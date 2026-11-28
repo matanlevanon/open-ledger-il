@@ -64,7 +64,7 @@ describe('createWhatsAppLink', () => {
     }
   });
 
-  it('builds a signed 30-day link and a wa.me URL once consent is granted', async () => {
+  it('builds a signed one-year link and a wa.me URL once consent is granted', async () => {
     const clientId = await insertSendingClient({ phone: '+972501234567' });
     await acceptConsent(db(), { clientId, ip: null, userAgent: null });
     const docId = await insertPaymentRequest(clientId);
@@ -78,9 +78,9 @@ describe('createWhatsAppLink', () => {
     const code = result.url.split('/').pop()!;
     expect(await verifyShareCode(env, code)).toBe(docId);
 
-    const near30Days = Math.round((Date.parse(result.expiresAt) - Date.now()) / 86400000);
-    expect(near30Days).toBeGreaterThanOrEqual(29);
-    expect(near30Days).toBeLessThanOrEqual(30);
+    const nearOneYear = Math.round((Date.parse(result.expiresAt) - Date.now()) / 86400000);
+    expect(nearOneYear).toBeGreaterThanOrEqual(364);
+    expect(nearOneYear).toBeLessThanOrEqual(365);
   });
 
   it('leaves the recipient open in the wa.me URL when the client has no phone number', async () => {

@@ -70,7 +70,7 @@ export async function verifySendToken(env: Pick<Env, 'SEND_LINK_KEY'>, token: st
 const DAY_SECONDS = 24 * 60 * 60;
 
 export const CONSENT_LINK_TTL_SECONDS = 14 * DAY_SECONDS;
-export const SHARE_LINK_TTL_SECONDS = 30 * DAY_SECONDS;
+export const SHARE_LINK_TTL_SECONDS = 365 * DAY_SECONDS; // Client-copy links last a year.
 
 export function expiresAt(ttlSeconds: number, now = Date.now()): number {
   return Math.floor(now / 1000) + ttlSeconds;
