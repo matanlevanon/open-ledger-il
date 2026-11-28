@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Sending
+- The link to a document's client copy, in email and WhatsApp, now lasts a year instead of 30 days.
+  Links already sent keep their old end date.
+
 ### Wise Business
 - Settings > Expenses > Wise connection: paste a Wise Business API token and the Ledger reads the
   business profile's balances and statements, read only. The token is stored encrypted and never
