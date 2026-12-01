@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Dashboard
+- Recurring documents waiting for approval now show on the Dashboard too, with a Review link,
+  the same line as on Quick.
+
 ### Sending
 - The link to a document's client copy, in email and WhatsApp, now lasts a year instead of 30 days.
   Links already sent keep their old end date.
