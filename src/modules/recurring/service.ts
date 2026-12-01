@@ -21,6 +21,20 @@ export const RECURRING_KINDS = ['demand', 'invoice'] as const;
 export const FREQUENCIES = ['weekly', 'monthly', 'quarterly', 'yearly'] as const;
 export type Frequency = (typeof FREQUENCIES)[number];
 export type RecurringMode = 'approve' | 'auto';
+export const SERVICE_PERIODS = ['previous_month', 'current_month', 'next_month'] as const;
+export type ServicePeriod = (typeof SERVICE_PERIODS)[number];
+
+const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const MONTHS_HE = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
+
+/** The month a copy dated `date` (YYYY-MM-DD) is for, in English and Hebrew: "November 2026" / "נובמבר 2026". */
+export function servicePeriodLabel(date: string, period: ServicePeriod): { en: string; he: string } {
+  const shift = period === 'previous_month' ? -1 : period === 'next_month' ? 1 : 0;
+  const total = Number(date.slice(0, 4)) * 12 + Number(date.slice(5, 7)) - 1 + shift;
+  const year = Math.floor(total / 12);
+  const month = total - year * 12;
+  return { en: `${MONTHS_EN[month]} ${year}`, he: `${MONTHS_HE[month]} ${year}` };
+}
 
 export interface ScheduleRow {
   id: number;
@@ -36,6 +50,8 @@ export interface ScheduleRow {
   last_run_at: string | null;
   /** Each copy is due this many days after it is issued. Null: the template's own gap. */
   due_days: number | null;
+  /** The month each copy names at the end of its lines. Null: lines as in the template. */
+  service_period: ServicePeriod | null;
 }
 
 export interface ScheduleView extends ScheduleRow {
@@ -115,6 +131,7 @@ export interface CreateScheduleInput {
   mode: RecurringMode;
   sendEmail: boolean;
   dueDays?: number | null;
+  servicePeriod?: ServicePeriod | null;
 }
 
 export async function createSchedule(ctx: Ctx, input: CreateScheduleInput): Promise<number> {
@@ -125,8 +142,8 @@ export async function createSchedule(ctx: Ctx, input: CreateScheduleInput): Prom
   if (input.endDate && input.endDate < input.startDate) throw new ValidationError('The end date is before the first run date.');
   const { lastRowId } = await run(
     db,
-    `INSERT INTO recurring_schedules (name, template_document_id, frequency, anchor_day, next_run_date, end_date, mode, send_email, due_days, created_by, business_id)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO recurring_schedules (name, template_document_id, frequency, anchor_day, next_run_date, end_date, mode, send_email, due_days, service_period, created_by, business_id)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     input.name?.trim() || null,
     input.templateDocumentId,
     input.frequency,
@@ -136,6 +153,7 @@ export async function createSchedule(ctx: Ctx, input: CreateScheduleInput): Prom
     input.mode,
     input.sendEmail ? 1 : 0,
     input.dueDays ?? null,
+    input.servicePeriod ?? null,
     actor.userId,
     bizOf(ctx),
   );
@@ -152,12 +170,18 @@ export interface UpdateScheduleInput {
   sendEmail?: boolean;
   active?: boolean;
   dueDays?: number | null;
+  /** Another template document for the next copies. Copies already made keep theirs. */
+  templateDocumentId?: number;
+  servicePeriod?: ServicePeriod | null;
 }
 
 export async function updateSchedule(ctx: Ctx, id: number, patch: UpdateScheduleInput): Promise<void> {
   const { db, actor } = ctx;
   const before = await first<ScheduleRow>(db, 'SELECT * FROM recurring_schedules WHERE id = ? AND business_id = ?', id, bizOf(ctx));
   if (!before) throw new NotFoundError('Recurring schedule', id);
+  if (patch.templateDocumentId !== undefined && patch.templateDocumentId !== before.template_document_id) {
+    await templateOf(db, patch.templateDocumentId, bizOf(ctx));
+  }
   if (patch.nextRunDate && patch.nextRunDate < ctx.services.today()) throw new ValidationError('The next run date cannot be in the past.');
   const next = patch.nextRunDate ?? before.next_run_date;
   const end = patch.endDate !== undefined ? patch.endDate : before.end_date;
@@ -165,7 +189,7 @@ export async function updateSchedule(ctx: Ctx, id: number, patch: UpdateSchedule
   await run(
     db,
     `UPDATE recurring_schedules SET name = ?, frequency = ?, anchor_day = ?, next_run_date = ?, end_date = ?, mode = ?, send_email = ?, active = ?,
-       due_days = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?`,
+       due_days = ?, template_document_id = ?, service_period = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?`,
     patch.name !== undefined ? patch.name?.trim() || null : before.name,
     patch.frequency ?? before.frequency,
     patch.nextRunDate ? Number(patch.nextRunDate.slice(8, 10)) : before.anchor_day,
@@ -175,6 +199,8 @@ export async function updateSchedule(ctx: Ctx, id: number, patch: UpdateSchedule
     patch.sendEmail !== undefined ? (patch.sendEmail ? 1 : 0) : before.send_email,
     patch.active !== undefined ? (patch.active ? 1 : 0) : before.active,
     patch.dueDays !== undefined ? patch.dueDays : before.due_days,
+    patch.templateDocumentId ?? before.template_document_id,
+    patch.servicePeriod !== undefined ? patch.servicePeriod : before.service_period,
     id,
   );
   await auditAs(db, actor, 'recurring.update', 'recurring_schedule', id, patch);
@@ -244,6 +270,23 @@ async function applyDueDays(ctx: Ctx, documentId: number, date: string, dueDays:
   await updateDraft(ctx, documentId, { dueDate: addDays(date, dueDays) } as never);
 }
 
+/** Ends each line of a recurring copy with its service month: "Retainer for November 2026". The copy is still a draft. */
+async function applyServicePeriod(ctx: Ctx, documentId: number, date: string, period: ServicePeriod | null): Promise<void> {
+  if (!period) return;
+  const label = servicePeriodLabel(date, period);
+  await run(
+    ctx.db,
+    `UPDATE document_lines SET description_en = description_en || ?,
+       description_he = CASE WHEN description_he IS NULL OR description_he = '' THEN description_he ELSE description_he || ? END
+     WHERE document_id = ? AND document_id IN (SELECT id FROM documents WHERE id = ? AND business_id = ? AND status = 'draft')`,
+    ` for ${label.en}`,
+    ` עבור ${label.he}`,
+    documentId,
+    documentId,
+    bizOf(ctx),
+  );
+}
+
 /** Tells the owner a copy waits for approval (Slack). Never fails the run. */
 export type PendingNotifier = (pending: { runId: number; documentId: number; scheduleName: string | null }) => Promise<void>;
 
@@ -257,6 +300,7 @@ async function runOne(ctx: Ctx, s: ScheduleRow, runDate: string, send: SendFn, n
   try {
     documentId = await duplicateDocument(ctx, s.template_document_id, { date: ctx.services.today() });
     await applyDueDays(ctx, documentId, ctx.services.today(), s.due_days);
+    await applyServicePeriod(ctx, documentId, ctx.services.today(), s.service_period);
     if (s.mode === 'approve') {
       await setRun(db, runId, 'pending_approval', null, documentId);
       if (notify) {

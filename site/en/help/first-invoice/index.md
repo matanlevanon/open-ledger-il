@@ -36,6 +36,10 @@ You skip steps you do not need. A client who already paid gets a receipt straigh
 
 For a monthly retainer, **Income > Recurring** issues a payment request or a receipt every month, and sends it if you choose **Issue and send automatically**.
 
+- **Edit** on a schedule changes it in place: template, name, frequency, next run, end date, payment terms and mode. Copies already made stay as they are.
+- **Service period on each line** adds the month to every line of each copy. With **Previous month**, a copy dated 1 December 2026 reads "Retainer for November 2026", and "עבור נובמבר 2026" in Hebrew.
+- A client's page has a **Recurring** tab with that client's schedules.
+
 Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pricing/#setup)
 
 ## More help

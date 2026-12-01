@@ -3,6 +3,7 @@ import type { contracts as en } from '../en/contracts';
 /** R25: הסכמים והזמנות עבודה. */
 export const contracts: Record<keyof typeof en, string> = {
   'clients.page.tabContracts': 'הסכמים',
+  'clients.page.tabRecurring': 'חוזרים',
   'settings.tabs.contracts': 'תבניות הסכם',
   'access.feature.contracts': 'הסכמים חתומים',
   'dashboard.contractUnsigned': '{title} לא נחתם {days} ימים אחרי השליחה.',

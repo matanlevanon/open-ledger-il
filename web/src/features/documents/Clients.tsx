@@ -35,6 +35,7 @@ import { type BusinessList, fetchBusinesses } from '../../api/businesses';
 import { apiSend } from './api';
 import { Card, ErrorNote, Loading, PageTitle, btnPrimary, btnSecondary, errorText, input, label, useLoad } from './ui';
 import { showDate } from '../../lib/dates';
+import { ClientRecurring } from './Recurring';
 
 function todayDate(): string {
   return new Date().toISOString().slice(0, 10);
@@ -442,11 +443,12 @@ export function ClientForm() {
   );
 }
 
-const TABS: { key: 'overview' | 'ledger' | 'documents' | 'contracts'; label: MessageKey }[] = [
+const TABS: { key: 'overview' | 'ledger' | 'documents' | 'contracts' | 'recurring'; label: MessageKey }[] = [
   { key: 'overview', label: 'clients.page.tabOverview' },
   { key: 'documents', label: 'clients.page.tabDocuments' },
   // R25 Screen A: Overview, Documents, Contracts, Ledger.
   { key: 'contracts', label: 'clients.page.tabContracts' },
+  { key: 'recurring', label: 'clients.page.tabRecurring' },
   { key: 'ledger', label: 'clients.page.tabLedger' },
 ];
 
@@ -724,6 +726,7 @@ export function ClientPage() {
       {tab === 'ledger' && <LedgerView clientId={c.id} />}
       {tab === 'documents' && <DocumentTable clientId={c.id} />}
       {tab === 'contracts' && <ClientContracts clientId={c.id} canCreate={issuing} />}
+      {tab === 'recurring' && <ClientRecurring clientId={c.id} />}
     </section>
   );
 }

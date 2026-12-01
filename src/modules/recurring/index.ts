@@ -12,7 +12,7 @@ import { type DocumentsModuleOptions, buildDocumentsServices } from '../document
 import type { Ctx } from '../documents/service';
 import { ResendMailer, sendDocumentEmail } from '../sending';
 import { slackNotifier } from '../ita/notify';
-import { FREQUENCIES, type PendingNotifier, type SendFn, approveRun, createSchedule, listRuns, listSchedules, runDue, skipRun, updateSchedule } from './service';
+import { FREQUENCIES, SERVICE_PERIODS, type PendingNotifier, type SendFn, approveRun, createSchedule, listRuns, listSchedules, runDue, skipRun, updateSchedule } from './service';
 
 /**
  * Posts to Slack (SLACK_WEBHOOK_URL) when a recurring copy waits for approval: what it is, for whom,
@@ -69,6 +69,8 @@ const createInput = z.object({
   sendEmail: z.boolean().default(true),
   /** Payment terms: each copy is due this many days after it is issued. */
   dueDays: z.number().int().min(0).max(365).nullable().optional(),
+  /** The month each copy names at the end of its lines, counted from the copy's date. */
+  servicePeriod: z.enum(SERVICE_PERIODS).nullable().optional(),
 });
 const patchInput = z.object({
   name: z.string().max(200).nullable().optional(),
@@ -79,6 +81,8 @@ const patchInput = z.object({
   sendEmail: z.boolean().optional(),
   active: z.boolean().optional(),
   dueDays: z.number().int().min(0).max(365).nullable().optional(),
+  templateDocumentId: z.number().int().positive().optional(),
+  servicePeriod: z.enum(SERVICE_PERIODS).nullable().optional(),
 });
 
 async function body(c: Context<AppEnv>): Promise<unknown> {
@@ -181,4 +185,4 @@ export function createRecurringModule(options: RecurringModuleOptions = {}): Mod
   };
 }
 
-export { nextRunDate, runDue, skipMissedRuns } from './service';
+export { nextRunDate, runDue, servicePeriodLabel, skipMissedRuns } from './service';

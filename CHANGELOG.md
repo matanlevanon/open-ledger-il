@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Recurring
+- Edit a recurring schedule in place: template, name, frequency, next run, end date, payment terms,
+  service period, mode and email. Changes apply to the next copies.
+- Service period: each copy can end every line with the previous, same or next month, for example
+  "Retainer for November 2026" / "עבור נובמבר 2026" on a copy dated 1 December 2026.
+- The client page has a Recurring tab with the client's schedules.
+- Migration `4700_recurring_service_period.sql`.
+
 ### Dashboard
 - Recurring documents waiting for approval now show on the Dashboard too, with a Review link,
   the same line as on Quick.

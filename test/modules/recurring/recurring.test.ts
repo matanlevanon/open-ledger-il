@@ -4,7 +4,7 @@ import { createApp } from '../../../src/index';
 import { createClientsModule } from '../../../src/modules/clients';
 import { createDocumentsModule } from '../../../src/modules/documents';
 import { createPaymentMethodsModule } from '../../../src/modules/payment-methods';
-import { createRecurringModule, nextRunDate } from '../../../src/modules/recurring';
+import { createRecurringModule, nextRunDate, servicePeriodLabel } from '../../../src/modules/recurring';
 import { ceiling, clock, fx } from '../../documents/helpers';
 
 const sent: number[] = [];
@@ -46,6 +46,15 @@ describe('nextRunDate', () => {
   });
 });
 
+describe('servicePeriodLabel', () => {
+  it('names the previous, current or next month, across a year end', () => {
+    expect(servicePeriodLabel('2026-12-01', 'previous_month')).toEqual({ en: 'November 2026', he: 'נובמבר 2026' });
+    expect(servicePeriodLabel('2027-01-01', 'previous_month')).toEqual({ en: 'December 2026', he: 'דצמבר 2026' });
+    expect(servicePeriodLabel('2026-12-15', 'current_month')).toEqual({ en: 'December 2026', he: 'דצמבר 2026' });
+    expect(servicePeriodLabel('2026-12-31', 'next_month')).toEqual({ en: 'January 2027', he: 'ינואר 2027' });
+  });
+});
+
 describe('recurring documents', () => {
   it('issues and sends automatically, once per run date', async () => {
     const templateId = await template();
@@ -83,5 +92,33 @@ describe('recurring documents', () => {
     expect(after.runs.find((r: any) => r.id === pending.id)).toMatchObject({ status: 'skipped', document_id: null });
     const res = await app.request(`/api/documents/${draftId}`, {}, { ...env, DEV_AUTH_EMAIL: 'owner@example.com' });
     expect(res.status).toBe(404);
+  });
+});
+
+describe('recurring edits and service period', () => {
+  it('ends each line of a copy with the previous month', async () => {
+    const templateId = await template();
+    await call('POST', '/recurring', { templateDocumentId: templateId, frequency: 'monthly', startDate: clock.today, mode: 'approve', sendEmail: false, servicePeriod: 'previous_month' });
+    const state = await call('POST', '/recurring/run-due');
+    const schedule = state.schedules.find((s: any) => s.template_document_id === templateId);
+    expect(schedule.service_period).toBe('previous_month');
+    const pending = state.runs.find((r: any) => r.schedule_id === schedule.id);
+    const copy = await call('GET', `/documents/${pending.document_id}`);
+    const label = servicePeriodLabel(clock.today, 'previous_month').en;
+    expect(copy.lines[0].description_en).toBe(`Retainer for ${label}`);
+    const original = await call('GET', `/documents/${templateId}`);
+    expect(original.lines[0].description_en).toBe('Retainer');
+  });
+
+  it('edits a schedule in place: template, name, period and terms', async () => {
+    const first = await template();
+    const second = await template();
+    const created = await call('POST', '/recurring', { templateDocumentId: first, frequency: 'monthly', startDate: clock.today, mode: 'approve', sendEmail: true });
+    const schedule = created.schedules.find((s: any) => s.template_document_id === first);
+    const after = await call('PATCH', `/recurring/${schedule.id}`, { templateDocumentId: second, name: 'Edited', servicePeriod: 'current_month', dueDays: 10, frequency: 'quarterly' });
+    const edited = after.schedules.find((s: any) => s.id === schedule.id);
+    expect(edited).toMatchObject({ template_document_id: second, name: 'Edited', service_period: 'current_month', due_days: 10, frequency: 'quarterly', active: 1 });
+    const cleared = await call('PATCH', `/recurring/${schedule.id}`, { servicePeriod: null });
+    expect(cleared.schedules.find((s: any) => s.id === schedule.id).service_period).toBeNull();
   });
 });
