@@ -366,6 +366,12 @@ section[id] { scroll-margin-top: 64px; }
   </div>
   <section class="plain">
     <div class="wrap"><div class="prose changelog" lang="en"><h2 id="unreleased">Unreleased</h2>
+<h3 id="recurring">Recurring</h3>
+<ul><li>Edit a recurring schedule in place: template, name, frequency, next run, end date, payment terms, service period, mode and email. Changes apply to the next copies.</li><li>Service period: each copy can end every line with the previous, same or next month, for example "Retainer for November 2026" / "עבור נובמבר 2026" on a copy dated 1 December 2026.</li><li>The client page has a Recurring tab with the client's schedules.</li><li>Migration <code>4700_recurring_service_period.sql</code>.</li></ul>
+<h3 id="dashboard">Dashboard</h3>
+<ul><li>Recurring documents waiting for approval now show on the Dashboard too, with a Review link, the same line as on Quick.</li></ul>
+<h3 id="sending">Sending</h3>
+<ul><li>The link to a document's client copy, in email and WhatsApp, now lasts a year instead of 30 days. Links already sent keep their old end date.</li></ul>
 <h3 id="wise-business">Wise Business</h3>
 <ul><li>Settings &gt; Expenses &gt; Wise connection: paste a Wise Business API token and the Ledger reads the business profile's balances and statements, read only. The token is stored encrypted and never shown again. A personal profile is never read.</li><li>Each Wise balance shows as an account in Expenses &gt; Bank activity and the bank dashboard tab. The tab and Bank activity open with Wise alone, without Financy.</li><li>A webhook at <code>/v1/hooks/wise/&lt;id&gt;</code> hears about money in. Each call is checked against Wise's RSA signature. The Ledger creates the webhook in Wise when the token allows it, and shows the address to add by hand when it does not. Money in pulls the last week at once. A daily sync covers the rest.</li><li>A deposit that arrived net of a bank fee matches a payment request for the amount the payer sent. A conversion between two of the business's own balances is not counted as income or an expense.</li><li>Migration <code>4600_wise_connection.sql</code>.</li></ul>
 <h2 id="1-8-1-2026-11-12">1.8.1 (2026-11-12)</h2>

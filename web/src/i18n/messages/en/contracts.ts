@@ -1,6 +1,7 @@
 /** R25: contracts and work orders. */
 export const contracts = {
   'clients.page.tabContracts': 'Contracts',
+  'clients.page.tabRecurring': 'Recurring',
   'settings.tabs.contracts': 'Contract templates',
   'access.feature.contracts': 'Signed contracts',
   'dashboard.contractUnsigned': '{title} is not signed {days} days after sending.',

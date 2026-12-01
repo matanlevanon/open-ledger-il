@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useIssuing } from '../../app/issuing';
 import { Link, useSearchParams } from 'react-router-dom';
 import { apiGet } from '../../api/client';
@@ -10,6 +10,8 @@ import { Card, ErrorNote, Loading, PageTitle, btnPrimary, btnSecondary, errorTex
 
 type Frequency = 'weekly' | 'monthly' | 'quarterly' | 'yearly';
 type Mode = 'approve' | 'auto';
+type Period = 'previous_month' | 'current_month' | 'next_month';
+const PERIODS: Period[] = ['previous_month', 'current_month', 'next_month'];
 
 interface Schedule {
   id: number;
@@ -19,6 +21,7 @@ interface Schedule {
   template_number: number | null;
   template_type_name_en: string;
   template_type_name_he: string | null;
+  client_id: number | null;
   client_name_en: string | null;
   client_name_he: string | null;
   currency: string;
@@ -30,6 +33,7 @@ interface Schedule {
   send_email: number;
   active: number;
   due_days: number | null;
+  service_period: Period | null;
 }
 
 interface Run {
@@ -65,21 +69,40 @@ const STATUS_KEY: Record<Run['status'], MessageKey> = {
   failed: 'recurring.status.failed',
 };
 
-function NewSchedule({ onCreated }: { onCreated: (s: RecurringState) => void }) {
+/**
+ * The schedule form. Without `editing` it creates a schedule. With `editing` it changes that one in
+ * place: template, name, frequency, next run, end, payment terms, service period, mode and email.
+ */
+function ScheduleForm({ editing, onSaved, onCancel }: { editing?: Schedule; onSaved: (s: RecurringState) => void; onCancel?: () => void }) {
   const t = useT();
   const { locale } = usePreferences();
   const [params] = useSearchParams();
   const [templates, setTemplates] = useState<DocListItem[]>([]);
-  const [form, setForm] = useState({
-    templateDocumentId: Number(params.get('template')) || 0,
-    name: '',
-    frequency: 'monthly' as Frequency,
-    startDate: todayLocal(),
-    endDate: '',
-    mode: 'approve' as Mode,
-    sendEmail: true,
-    dueDays: '',
-  });
+  const [form, setForm] = useState(() =>
+    editing
+      ? {
+          templateDocumentId: editing.template_document_id,
+          name: editing.name ?? '',
+          frequency: editing.frequency,
+          startDate: editing.next_run_date < todayLocal() ? todayLocal() : editing.next_run_date,
+          endDate: editing.end_date ?? '',
+          mode: editing.mode,
+          sendEmail: editing.send_email === 1,
+          dueDays: editing.due_days === null ? '' : String(editing.due_days),
+          servicePeriod: (editing.service_period ?? '') as Period | '',
+        }
+      : {
+          templateDocumentId: Number(params.get('template')) || 0,
+          name: '',
+          frequency: 'monthly' as Frequency,
+          startDate: todayLocal(),
+          endDate: '',
+          mode: 'approve' as Mode,
+          sendEmail: true,
+          dueDays: '',
+          servicePeriod: '' as Period | '',
+        },
+  );
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -94,14 +117,21 @@ function NewSchedule({ onCreated }: { onCreated: (s: RecurringState) => void }) 
     setBusy(true);
     setError(null);
     try {
-      const next = await apiSend<RecurringState>('POST', '/recurring', {
-        ...form,
-        endDate: form.endDate || null,
+      const common = {
+        templateDocumentId: form.templateDocumentId,
         name: form.name || null,
+        frequency: form.frequency,
+        endDate: form.endDate || null,
+        mode: form.mode,
+        sendEmail: form.sendEmail,
         dueDays: form.dueDays.trim() === '' ? null : Number(form.dueDays),
-      });
-      onCreated(next);
-      setForm((f) => ({ ...f, templateDocumentId: 0, name: '', endDate: '', dueDays: '' }));
+        servicePeriod: form.servicePeriod || null,
+      };
+      const next = editing
+        ? await apiSend<RecurringState>('PATCH', `/recurring/${editing.id}`, { ...common, nextRunDate: form.startDate })
+        : await apiSend<RecurringState>('POST', '/recurring', { ...common, startDate: form.startDate });
+      onSaved(next);
+      if (!editing) setForm((f) => ({ ...f, templateDocumentId: 0, name: '', endDate: '', dueDays: '', servicePeriod: '' }));
     } catch (e) {
       setError(errorText(e, t));
     } finally {
@@ -110,8 +140,8 @@ function NewSchedule({ onCreated }: { onCreated: (s: RecurringState) => void }) 
   }
 
   return (
-    <Card title={t('recurring.new.title')}>
-      <p className="mb-3 text-sm text-muted">{t('recurring.new.hint')}</p>
+    <Card title={editing ? t('recurring.edit.title') : t('recurring.new.title')}>
+      <p className="mb-3 text-sm text-muted">{editing ? t('recurring.edit.hint') : t('recurring.new.hint')}</p>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <label className="sm:col-span-2">
           <span className={label}>{t('recurring.field.template')}</span>
@@ -143,7 +173,7 @@ function NewSchedule({ onCreated }: { onCreated: (s: RecurringState) => void }) 
           </select>
         </label>
         <label>
-          <span className={label}>{t('recurring.field.startDate')}</span>
+          <span className={label}>{editing ? t('recurring.field.nextRun') : t('recurring.field.startDate')}</span>
           <input type="date" dir="ltr" className={input} value={form.startDate} min={todayLocal()} onChange={(e) => setForm({ ...form, startDate: e.target.value })} />
         </label>
         <label>
@@ -162,6 +192,17 @@ function NewSchedule({ onCreated }: { onCreated: (s: RecurringState) => void }) 
           />
         </label>
         <label className="sm:col-span-2">
+          <span className={label}>{t('recurring.field.servicePeriod')}</span>
+          <select className={input} value={form.servicePeriod} onChange={(e) => setForm({ ...form, servicePeriod: e.target.value as Period | '' })}>
+            <option value="">{t('recurring.servicePeriod.none')}</option>
+            {PERIODS.map((p) => (
+              <option key={p} value={p}>
+                {t(`recurring.servicePeriod.${p}` as MessageKey)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="sm:col-span-2">
           <span className={label}>{t('recurring.field.mode')}</span>
           <select className={input} value={form.mode} onChange={(e) => setForm({ ...form, mode: e.target.value as Mode })}>
             <option value="approve">{t('recurring.mode.approve')}</option>
@@ -174,9 +215,16 @@ function NewSchedule({ onCreated }: { onCreated: (s: RecurringState) => void }) 
         </label>
       </div>
       <ErrorNote error={error} />
-      <button type="button" className={`${btnPrimary} mt-3`} disabled={busy || !form.templateDocumentId} onClick={() => void save()}>
-        {t('recurring.new.save')}
-      </button>
+      <div className="mt-3 flex gap-2">
+        <button type="button" className={btnPrimary} disabled={busy || !form.templateDocumentId} onClick={() => void save()}>
+          {editing ? t('recurring.edit.save') : t('recurring.new.save')}
+        </button>
+        {editing && onCancel && (
+          <button type="button" className={btnSecondary} disabled={busy} onClick={onCancel}>
+            {t('recurring.edit.cancel')}
+          </button>
+        )}
+      </div>
     </Card>
   );
 }
@@ -294,9 +342,17 @@ export function RecurringPage() {
   const [state, setState] = useState<RecurringState | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // ?edit=<id> (from a client page) opens that schedule in the form.
+  const [params] = useSearchParams();
+  const [editingId, setEditingId] = useState<number | null>(Number(params.get('edit')) || null);
+  const formRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (data) setState(data);
   }, [data]);
+  useEffect(() => {
+    if (editingId && state) formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [editingId, state]);
+  const editing = editingId ? state?.schedules.find((s) => s.id === editingId) : undefined;
 
   async function act(work: () => Promise<RecurringState>) {
     setBusy(true);
@@ -424,7 +480,10 @@ export function RecurringPage() {
                             {t('recurring.field.sendEmail')}
                           </label>
                         </td>
-                        <td className="px-3 py-2 text-end">
+                        <td className="whitespace-nowrap px-3 py-2 text-end">
+                          <button type="button" className={`${btnSecondary} me-2`} disabled={busy} onClick={() => setEditingId(s.id)}>
+                            {t('recurring.edit')}
+                          </button>
                           <button
                             type="button"
                             className={btnSecondary}
@@ -449,7 +508,21 @@ export function RecurringPage() {
             )}
           </Card>
 
-          <NewSchedule onCreated={setState} />
+          <div ref={formRef}>
+            {editing ? (
+              <ScheduleForm
+                key={editing.id}
+                editing={editing}
+                onSaved={(next) => {
+                  setState(next);
+                  setEditingId(null);
+                }}
+                onCancel={() => setEditingId(null)}
+              />
+            ) : (
+              <ScheduleForm onSaved={setState} />
+            )}
+          </div>
 
           {history.length > 0 && (
             <Card title={t('recurring.history.title')}>
@@ -478,5 +551,47 @@ export function RecurringPage() {
         </>
       )}
     </section>
+  );
+}
+
+/** A client's recurring schedules, on the client page. Edit opens the schedule on the Recurring page. */
+export function ClientRecurring({ clientId }: { clientId: number }) {
+  const t = useT();
+  const { locale } = usePreferences();
+  const { data, error } = useLoad(() => apiGet<RecurringState>('/recurring'), []);
+  const mine = (data?.schedules ?? []).filter((s) => s.client_id === clientId);
+  return (
+    <Card
+      title={t('nav.incomeRecurring')}
+      actions={
+        <Link to="/income/recurring" className={btnSecondary}>
+          {t('recurring.client.new')}
+        </Link>
+      }
+    >
+      <ErrorNote error={error} />
+      {!data ? (
+        !error && <Loading />
+      ) : mine.length === 0 ? (
+        <p className="py-4 text-center text-sm text-muted">{t('recurring.client.empty')}</p>
+      ) : (
+        <ul className="flex flex-col divide-y divide-line text-sm">
+          {mine.map((s) => (
+            <li key={s.id} className={`flex flex-wrap items-center justify-between gap-3 py-2 ${s.active ? '' : 'opacity-60'}`}>
+              <span>
+                <Link to={`/income/documents/${s.template_document_id}`} className="font-semibold text-brand hover:underline">
+                  {s.name || `${locale === 'he' ? s.template_type_name_he || s.template_type_name_en : s.template_type_name_en} ${s.template_number ?? ''}`}
+                </Link>{' '}
+                · <span className="ltr-nums">{money(s.total_minor, s.currency)}</span> · {t(`recurring.frequency.${s.frequency}` as MessageKey)} ·{' '}
+                {s.active ? t('recurring.client.next', { date: s.next_run_date }) : t('recurring.paused')}
+              </span>
+              <Link to={`/income/recurring?edit=${s.id}`} className={btnSecondary}>
+                {t('recurring.edit')}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
   );
 }
