@@ -32,3 +32,6 @@ site-reports/
 
 # Python bytecode from scripts/build-site.py. Local only.
 __pycache__/
+
+# Local brag output (screenshots, browser profile, work files). Local only.
+brag-output/
