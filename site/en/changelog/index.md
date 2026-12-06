@@ -4,6 +4,11 @@ Every release, newest first. The current version is 1.8.1.
 
 ## Unreleased
 
+### Document design font library
+
+- The site serves an open-licence font library at `/fonts/index.json` and `/fonts/<family>/<weight>-<subset>.woff2`: ten families with Hebrew and Latin, or a Latin display serif paired with a Hebrew font, each with its licence. A Ledger copies a family into its own storage the first time it is picked.
+- Help page "Document design" in English and Hebrew: designs per document group, fonts, what stays fixed, contracts, export and import, and what happens if the add-on is off.
+
 ### Recurring
 
 - Edit a recurring schedule in place: template, name, frequency, next run, end date, payment terms, service period, mode and email. Changes apply to the next copies.

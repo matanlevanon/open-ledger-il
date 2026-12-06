@@ -81,5 +81,6 @@
 - [הוספה או החלפה של מפתח אחרי ההתקנה](https://open-ledger.dev/help/keys-later/)
 - [עדכונים וגיבויים](https://open-ledger.dev/help/updates-backups/)
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
+- [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
 
 Source: https://open-ledger.dev/help/for-accounting-firms/

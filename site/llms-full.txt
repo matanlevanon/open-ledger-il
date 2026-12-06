@@ -621,6 +621,7 @@ Source: https://open-ledger.dev/guides/
 - [עדכונים וגיבויים](https://open-ledger.dev/help/updates-backups/)איך בודקים אם יש גרסה חדשה של Open Ledger IL ומעדכנים עם תוכנת ההתקנה, ואיפה הלדג'ר שומר גיבויים.
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)פתרונות למקומות שבהם נתקעים: אזהרות Windows, הטוקן של Cloudflare, Zero Trust, מפתחות שנדחים, כניסה, הורדות ומייל.
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)ניהול הספרים של כל הלקוחות בלדג'ר אחד. מה משתנה במהדורת המשרד, מי ניגש למה, מפתחות חתימה, מעבר לקוח, תקופת שמירה ועלויות.
+- [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)גופנים, צבעים, כותרת ורקע משלכם במסמכים ובחוזים. מה נשאר קבוע, ייצוא וייבוא, ומה קורה כשהתוסף כבוי.
 
 Source: https://open-ledger.dev/help/
 
@@ -634,6 +635,11 @@ Source: https://open-ledger.dev/help/
 יומן השינויים נכתב באנגלית.
 
 ## Unreleased
+
+### Document design font library
+
+- The site serves an open-licence font library at `/fonts/index.json` and `/fonts/<family>/<weight>-<subset>.woff2`: ten families with Hebrew and Latin, or a Latin display serif paired with a Hebrew font, each with its licence. A Ledger copies a family into its own storage the first time it is picked.
+- Help page "Document design" in English and Hebrew: designs per document group, fonts, what stays fixed, contracts, export and import, and what happens if the add-on is off.
 
 ### Recurring
 
@@ -1607,6 +1613,7 @@ Step-by-step instructions, in the order you need them. Start at the top if this 
 - [Updates and backups](https://open-ledger.dev/en/help/updates-backups/)How to check for a new Open Ledger IL version and update with the installer, and where the Ledger keeps its backups.
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)Fixes for the places people get stuck: Windows warnings, the Cloudflare token, Zero Trust, keys the installer refuses, sign-in, downloads and email.
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)Run your clients' books in one Ledger. What the firm edition changes, who reaches what, signing keys, moving a client out, retention and the costs.
+- [Document design](https://open-ledger.dev/en/help/document-design/)Your own fonts, colours, header and background on quotes, invoices, receipts and contracts. What stays fixed, export and import, turning it off.
 
 Source: https://open-ledger.dev/en/help/
 
@@ -1618,6 +1625,11 @@ Source: https://open-ledger.dev/en/help/
 Every release, newest first. The current version is 1.8.1.
 
 ## Unreleased
+
+### Document design font library
+
+- The site serves an open-licence font library at `/fonts/index.json` and `/fonts/<family>/<weight>-<subset>.woff2`: ten families with Hebrew and Latin, or a Latin display serif paired with a Hebrew font, each with its licence. A Ledger copies a family into its own storage the first time it is picked.
+- Help page "Document design" in English and Hebrew: designs per document group, fonts, what stays fixed, contracts, export and import, and what happens if the add-on is off.
 
 ### Recurring
 
@@ -4104,6 +4116,7 @@ Source: https://open-ledger.dev/en/guides/unified-file/
 - [עדכונים וגיבויים](https://open-ledger.dev/help/updates-backups/)
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
+- [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
 
 Source: https://open-ledger.dev/help/api/
 
@@ -4163,6 +4176,7 @@ Source: https://open-ledger.dev/help/api/
 - [עדכונים וגיבויים](https://open-ledger.dev/help/updates-backups/)
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
+- [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
 
 Source: https://open-ledger.dev/help/before-you-start/
 
@@ -4244,6 +4258,7 @@ Source: https://open-ledger.dev/help/before-you-start/
 - [עדכונים וגיבויים](https://open-ledger.dev/help/updates-backups/)
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
+- [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
 
 Source: https://open-ledger.dev/help/cloudflare-token/
 
@@ -4336,6 +4351,7 @@ Cloudflare לא מציג סוד שוב, אז יוצרים טוקן חדש. הי�
 - [עדכונים וגיבויים](https://open-ledger.dev/help/updates-backups/)
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
+- [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
 
 Source: https://open-ledger.dev/help/connect-claude/
 
@@ -4455,8 +4471,101 @@ Source: https://open-ledger.dev/help/connect-claude/
 - [עדכונים וגיבויים](https://open-ledger.dev/help/updates-backups/)
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
+- [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
 
 Source: https://open-ledger.dev/help/digital-signature/
+
+
+---
+
+# עיצוב מסמכים
+
+גופנים, צבעים, כותרת ורקע משלכם במסמכים ובחוזים. מה נשאר קבוע, ייצוא וייבוא, ומה קורה כשהתוסף כבוי.
+
+עודכן 2026-12-06
+
+עיצוב מסמכים הוא תוסף. הוא קובע את המראה של קובצי ה-PDF שהלדג'ר מפיק: גופנים, צבעים, הכותרת העליונה, הרקע, הטבלאות ושורה תחתונה. פותחים אותו ב**הגדרות**, **עיצוב מסמכים**.
+
+## קבלת התוסף
+
+עיצוב מסמכים כבוי עד ש-MTN מפעילה אותו בלדג'ר שלכם. [פנייה ל-MTN](https://get.open-ledger.dev/contact). כשהוא כבוי, העמוד מראה מה הוא עושה ותו לא.
+
+## עיצוב לכל קבוצת מסמכים
+
+אפשר לשמור כמה עיצובים. אחד מהם הוא ברירת המחדל. כל קבוצה הולכת לפי ברירת המחדל או מקבלת עיצוב משלה:
+
+| קבוצה | כוללת |
+| --- | --- |
+| הצעות מחיר | הצעות מחיר |
+| דרישות תשלום וחשבונות עסקה | דרישות תשלום, חשבונות עסקה וחשבוניות עסקה |
+| קבלות, חשבוניות וזיכויים | קבלות, חשבוניות מס, חשבוניות מס קבלה וזיכויים |
+| חוזים והזמנות עבודה | חוזים והזמנות עבודה שנשלחים לחתימה |
+
+בלי עיצוב, כל מסמך נשאר במראה הרגיל.
+
+## עריכת עיצוב
+
+בעורך שישה חלקים: גופנים וכותרות, צבעים, כותרת עליונה, רקע ושוליים, טבלאות וסיכומים, ושורה תחתונה. התצוגה המקדימה בצד מראה מסמך לדוגמה מהקבוצה שבחרתם, בעברית או באנגלית. היא מתעדכנת תוך כדי שינוי. **הורדת PDF לדוגמה** מפיקה PDF אמיתי אחד של הדוגמה.
+
+עיצוב חל על מסמכים שמופקים אחרי השמירה. PDF שהלדג'ר כבר הפיק לא משתנה אף פעם.
+
+## גופנים
+
+בוחרים מעשר משפחות ברישיון פתוח: Hanken Grotesk, Heebo, Assistant, Rubik, IBM Plex Sans Hebrew, Alef, Frank Ruhl Libre, David Libre, Bodoni Moda ו-Playfair Display. לכל אחת יש אותיות עבריות או גופן עברי שמשויך אליה. הלדג'ר מעתיק משפחה לאחסון שלו בפעם הראשונה שעיצוב משתמש בה.
+
+אפשר גם להעלות גופן משלכם: קובץ אחד לכל משקל, woff2, woff, ttf או otf, עד 2 MB לקובץ. ההעלאה מראה אם יש בגופן אותיות עבריות ולטיניות. גופן בלי עברית מדפיס טקסט עברי בגופן העברי הרגיל.
+
+העלו רק גופנים שהרישיון שלהם מתיר להטמיע ב-PDF.
+
+## רקעים
+
+בוחרים בלי רקע, צבע, צבע עם לוח פנימי, או תמונות משלכם: אחת לעמוד הראשון ואחת לשאר העמודים. PNG או JPG, A4 לאורך, 300 dpi, עד 5 MB לתמונה. הטקסט שומר על שוליים בטוחים.
+
+## מה נשאר קבוע
+
+חלקים מסוימים מודפסים בכל מסמך ובכל עיצוב: סוג המסמך ומספרו, חותמת מקור או העתק, שורת מספר ההקצאה, תג החתימה הדיגיטלית, בלוק החתימה והשורות המשפטיות. עיצוב יכול לשנות את הגופן והצבע שלהם. הוא לא יכול להסתיר אותם, להוציא אותם מהעמוד או להקטין אותם מתחת ל-8 נקודות. מסמכי מס חייבים להציג אותם, ולכן הלדג'ר שומר עליהם.
+
+## חוזים
+
+בתבנית חוזה אפשר לקבוע את העמודים:
+
+- `---page---` לבד בשורה פותח עמוד חדש.
+- `:::labels` בשורה שלפני טבלה בת שתי עמודות מדפיס טבלת תוויות: עמודת תווית צרה בצבע ההדגשה, בלי קווים.
+- `:::section key="about" label="עלינו" optional` ושורת `:::` סוגרת מסמנים חלק. בטופס החוזה יש תיבה לכל חלק אופציונלי. מסירים את הסימון והחלק, העמודים שלו והשדות שלו יוצאים מהחוזה הזה.
+
+חוזה שומר על העיצוב שאיתו נשלח, עד החתימה.
+
+## העברת עיצוב ללדג'ר אחר
+
+**ייצוא** שומר עיצוב אחד כקובץ `.oldesign`, עם הגופנים ותמונות הרקע בתוכו. **ייבוא עיצוב** בלדג'ר השני קורא אותו. הקובץ נבדק במלואו לפני שמשהו נשמר. הייבוא דורש את התוסף בלדג'ר ההוא.
+
+## אם התוסף כבה
+
+העיצובים שלכם נשמרים. PDF חדש מופק במראה הרגיל והעמוד מסביר למה. PDF שהופק קודם נשאר כמו שהיה. כשהתוסף פועל שוב, העיצובים חלים שוב.
+
+עדיין תקועים? [כתבו לנו מעמוד המחירים.](https://open-ledger.dev/pricing/#setup)
+
+## עוד עזרה
+
+- [לפני ההתקנה: מה צריך להכין](https://open-ledger.dev/help/before-you-start/)
+- [התקנת Open Ledger IL צעד אחר צעד](https://open-ledger.dev/help/install/)
+- [יצירת ה-API token ב-Cloudflare](https://open-ledger.dev/help/cloudflare-token/)
+- [כניסה ראשונה והגדרות](https://open-ledger.dev/help/first-sign-in/)
+- [גישה לרואה חשבון או לעוזר](https://open-ledger.dev/help/users/)
+- [חיבור לרשות המסים למספרי הקצאה](https://open-ledger.dev/help/tax-authority/)
+- [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
+- [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
+- [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
+- [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)
+- [שליחת מסמכים במייל, בלי ספאם](https://open-ledger.dev/help/email/)
+- [חיבור Claude או אפליקציית AI אחרת (MCP)](https://open-ledger.dev/help/connect-claude/)
+- [API לאפליקציות אחרות](https://open-ledger.dev/help/api/)
+- [הוספה או החלפה של מפתח אחרי ההתקנה](https://open-ledger.dev/help/keys-later/)
+- [עדכונים וגיבויים](https://open-ledger.dev/help/updates-backups/)
+- [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
+- [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
+
+Source: https://open-ledger.dev/help/document-design/
 
 
 ---
@@ -4512,6 +4621,7 @@ Source: https://open-ledger.dev/help/digital-signature/
 - [עדכונים וגיבויים](https://open-ledger.dev/help/updates-backups/)
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
+- [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
 
 Source: https://open-ledger.dev/help/email/
 
@@ -4751,6 +4861,7 @@ Source: https://open-ledger.dev/help/email/
 - [עדכונים וגיבויים](https://open-ledger.dev/help/updates-backups/)
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
+- [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
 
 Source: https://open-ledger.dev/help/expenses/
 
@@ -4819,6 +4930,7 @@ Source: https://open-ledger.dev/help/expenses/
 - [עדכונים וגיבויים](https://open-ledger.dev/help/updates-backups/)
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
+- [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
 
 Source: https://open-ledger.dev/help/first-invoice/
 
@@ -4890,6 +5002,7 @@ Source: https://open-ledger.dev/help/first-invoice/
 - [עדכונים וגיבויים](https://open-ledger.dev/help/updates-backups/)
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
+- [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
 
 Source: https://open-ledger.dev/help/first-sign-in/
 
@@ -4979,6 +5092,7 @@ Source: https://open-ledger.dev/help/first-sign-in/
 - [הוספה או החלפה של מפתח אחרי ההתקנה](https://open-ledger.dev/help/keys-later/)
 - [עדכונים וגיבויים](https://open-ledger.dev/help/updates-backups/)
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
+- [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
 
 Source: https://open-ledger.dev/help/for-accounting-firms/
 
@@ -5114,6 +5228,7 @@ Source: https://open-ledger.dev/help/for-accounting-firms/
 - [עדכונים וגיבויים](https://open-ledger.dev/help/updates-backups/)
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
+- [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
 
 Source: https://open-ledger.dev/help/install/
 
@@ -5177,6 +5292,7 @@ Source: https://open-ledger.dev/help/install/
 - [עדכונים וגיבויים](https://open-ledger.dev/help/updates-backups/)
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
+- [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
 
 Source: https://open-ledger.dev/help/keys-later/
 
@@ -5237,6 +5353,7 @@ Source: https://open-ledger.dev/help/keys-later/
 - [עדכונים וגיבויים](https://open-ledger.dev/help/updates-backups/)
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
+- [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
 
 Source: https://open-ledger.dev/help/payment-providers/
 
@@ -5304,6 +5421,7 @@ Source: https://open-ledger.dev/help/payment-providers/
 - [עדכונים וגיבויים](https://open-ledger.dev/help/updates-backups/)
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
+- [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
 
 Source: https://open-ledger.dev/help/tax-authority/
 
@@ -5374,6 +5492,7 @@ Source: https://open-ledger.dev/help/tax-authority/
 - [הוספה או החלפה של מפתח אחרי ההתקנה](https://open-ledger.dev/help/keys-later/)
 - [עדכונים וגיבויים](https://open-ledger.dev/help/updates-backups/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
+- [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
 
 Source: https://open-ledger.dev/help/troubleshooting/
 
@@ -5428,6 +5547,7 @@ Source: https://open-ledger.dev/help/troubleshooting/
 - [הוספה או החלפה של מפתח אחרי ההתקנה](https://open-ledger.dev/help/keys-later/)
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
+- [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
 
 Source: https://open-ledger.dev/help/updates-backups/
 
@@ -5505,6 +5625,7 @@ Source: https://open-ledger.dev/help/updates-backups/
 - [עדכונים וגיבויים](https://open-ledger.dev/help/updates-backups/)
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
+- [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
 
 Source: https://open-ledger.dev/help/users/
 
@@ -5629,6 +5750,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Updates and backups](https://open-ledger.dev/en/help/updates-backups/)
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
+- [Document design](https://open-ledger.dev/en/help/document-design/)
 
 Source: https://open-ledger.dev/en/help/api/
 
@@ -5688,6 +5810,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Updates and backups](https://open-ledger.dev/en/help/updates-backups/)
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
+- [Document design](https://open-ledger.dev/en/help/document-design/)
 
 Source: https://open-ledger.dev/en/help/before-you-start/
 
@@ -5769,6 +5892,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Updates and backups](https://open-ledger.dev/en/help/updates-backups/)
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
+- [Document design](https://open-ledger.dev/en/help/document-design/)
 
 Source: https://open-ledger.dev/en/help/cloudflare-token/
 
@@ -5861,6 +5985,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Updates and backups](https://open-ledger.dev/en/help/updates-backups/)
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
+- [Document design](https://open-ledger.dev/en/help/document-design/)
 
 Source: https://open-ledger.dev/en/help/connect-claude/
 
@@ -5980,8 +6105,101 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Updates and backups](https://open-ledger.dev/en/help/updates-backups/)
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
+- [Document design](https://open-ledger.dev/en/help/document-design/)
 
 Source: https://open-ledger.dev/en/help/digital-signature/
+
+
+---
+
+# Document design
+
+Your own fonts, colours, header and background on quotes, invoices, receipts and contracts. What stays fixed, export and import, turning it off.
+
+Updated 2026-12-06
+
+Document design is an add-on. It sets the look of the PDFs the Ledger makes: fonts, colours, the header, the background, tables and a footer line. Open it in **Settings**, **Document design**.
+
+## Get the add-on
+
+Document design is off until MTN turns it on for your Ledger. [Contact MTN](https://get.open-ledger.dev/contact). While it is off, the page shows what it does and nothing else.
+
+## Designs per document group
+
+You can keep several designs. One is the default. Each group follows the default or takes its own design:
+
+| Group | Covers |
+| --- | --- |
+| Quotes | Quotes |
+| Payment requests and pro forma | Payment requests, pro forma and transaction invoices |
+| Receipts, invoices and credits | Receipts, tax invoices, invoice receipts and credits |
+| Contracts and work orders | Contracts and work orders you send to sign |
+
+With no design, every document keeps the standard look.
+
+## Edit a design
+
+The editor has six parts: fonts and headings, colours, header, background and margins, tables and totals, and the footer. The preview on the right shows a sample document of the group you pick, in English or Hebrew. It updates as you change things. **Download sample PDF** makes one real PDF of the sample.
+
+A design applies to documents rendered after you save it. A PDF the Ledger already made never changes.
+
+## Fonts
+
+Pick from ten open-licence families: Hanken Grotesk, Heebo, Assistant, Rubik, IBM Plex Sans Hebrew, Alef, Frank Ruhl Libre, David Libre, Bodoni Moda and Playfair Display. Each has Hebrew letters or a Hebrew font paired with it. The Ledger copies a family into its own storage the first time a design uses it.
+
+You can upload your own font too: one file per weight, woff2, woff, ttf or otf, 2 MB each at most. The upload says whether the font has Hebrew and Latin letters. A font without Hebrew prints Hebrew text in the default Hebrew font.
+
+Upload only fonts your licence lets you embed in PDFs.
+
+## Backgrounds
+
+Pick no background, a colour, a colour with an inset panel, or your own images: one for the first page and one for the following pages. Use PNG or JPG, A4 portrait, 300 dpi, 5 MB each at most. Text keeps a safe margin.
+
+## What stays fixed
+
+Some parts print on every document, in every design: the document type and number, the original or copy stamp, the allocation number line, the digital signature badge, the signature block and the legal lines. A design can change their font and colour. It cannot hide them, move them off the page or make them smaller than 8 points. Tax documents must show these parts, so the Ledger keeps them.
+
+## Contracts
+
+In a contract template you can lay out the pages:
+
+- `---page---` alone on a line starts a new page.
+- `:::labels` on the line before a two-column table prints a label table: a narrow label column in the accent colour, no lines.
+- `:::section key="about" label="About us" optional` and a closing `:::` line mark a part. In the contract form, each optional part has a box. Untick it and the part, its pages and its fields leave that contract.
+
+A contract keeps the design it was sent with, through signing.
+
+## Move a design to another Ledger
+
+**Export** saves one design as a `.oldesign` file, with its fonts and background images inside. **Import a design** on the other Ledger reads it back. The file is checked in full before anything is saved. Import needs the add-on on that Ledger.
+
+## If the add-on is turned off
+
+Your designs stay. New PDFs use the standard look and the page says why. PDFs made before stay as they were. When the add-on is on again, the designs apply again.
+
+Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pricing/#setup)
+
+## More help
+
+- [Before you install: what you need](https://open-ledger.dev/en/help/before-you-start/)
+- [Install Open Ledger IL step by step](https://open-ledger.dev/en/help/install/)
+- [Create the Cloudflare API token](https://open-ledger.dev/en/help/cloudflare-token/)
+- [First sign-in and setup](https://open-ledger.dev/en/help/first-sign-in/)
+- [Give your accountant or assistant access](https://open-ledger.dev/en/help/users/)
+- [Connect to the Tax Authority for allocation numbers](https://open-ledger.dev/en/help/tax-authority/)
+- [From quote to receipt: your first documents](https://open-ledger.dev/en/help/first-invoice/)
+- [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
+- [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
+- [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
+- [Send documents by email, and keep them out of spam](https://open-ledger.dev/en/help/email/)
+- [Connect Claude or another AI app (MCP)](https://open-ledger.dev/en/help/connect-claude/)
+- [API for other apps](https://open-ledger.dev/en/help/api/)
+- [Add or change a key after the install](https://open-ledger.dev/en/help/keys-later/)
+- [Updates and backups](https://open-ledger.dev/en/help/updates-backups/)
+- [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
+- [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
+
+Source: https://open-ledger.dev/en/help/document-design/
 
 
 ---
@@ -6037,6 +6255,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Updates and backups](https://open-ledger.dev/en/help/updates-backups/)
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
+- [Document design](https://open-ledger.dev/en/help/document-design/)
 
 Source: https://open-ledger.dev/en/help/email/
 
@@ -6276,6 +6495,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Updates and backups](https://open-ledger.dev/en/help/updates-backups/)
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
+- [Document design](https://open-ledger.dev/en/help/document-design/)
 
 Source: https://open-ledger.dev/en/help/expenses/
 
@@ -6344,6 +6564,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Updates and backups](https://open-ledger.dev/en/help/updates-backups/)
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
+- [Document design](https://open-ledger.dev/en/help/document-design/)
 
 Source: https://open-ledger.dev/en/help/first-invoice/
 
@@ -6415,6 +6636,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Updates and backups](https://open-ledger.dev/en/help/updates-backups/)
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
+- [Document design](https://open-ledger.dev/en/help/document-design/)
 
 Source: https://open-ledger.dev/en/help/first-sign-in/
 
@@ -6504,6 +6726,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Add or change a key after the install](https://open-ledger.dev/en/help/keys-later/)
 - [Updates and backups](https://open-ledger.dev/en/help/updates-backups/)
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
+- [Document design](https://open-ledger.dev/en/help/document-design/)
 
 Source: https://open-ledger.dev/en/help/for-accounting-firms/
 
@@ -6639,6 +6862,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Updates and backups](https://open-ledger.dev/en/help/updates-backups/)
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
+- [Document design](https://open-ledger.dev/en/help/document-design/)
 
 Source: https://open-ledger.dev/en/help/install/
 
@@ -6702,6 +6926,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Updates and backups](https://open-ledger.dev/en/help/updates-backups/)
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
+- [Document design](https://open-ledger.dev/en/help/document-design/)
 
 Source: https://open-ledger.dev/en/help/keys-later/
 
@@ -6762,6 +6987,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Updates and backups](https://open-ledger.dev/en/help/updates-backups/)
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
+- [Document design](https://open-ledger.dev/en/help/document-design/)
 
 Source: https://open-ledger.dev/en/help/payment-providers/
 
@@ -6829,6 +7055,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Updates and backups](https://open-ledger.dev/en/help/updates-backups/)
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
+- [Document design](https://open-ledger.dev/en/help/document-design/)
 
 Source: https://open-ledger.dev/en/help/tax-authority/
 
@@ -6899,6 +7126,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Add or change a key after the install](https://open-ledger.dev/en/help/keys-later/)
 - [Updates and backups](https://open-ledger.dev/en/help/updates-backups/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
+- [Document design](https://open-ledger.dev/en/help/document-design/)
 
 Source: https://open-ledger.dev/en/help/troubleshooting/
 
@@ -6953,6 +7181,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Add or change a key after the install](https://open-ledger.dev/en/help/keys-later/)
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
+- [Document design](https://open-ledger.dev/en/help/document-design/)
 
 Source: https://open-ledger.dev/en/help/updates-backups/
 
@@ -7030,5 +7259,6 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Updates and backups](https://open-ledger.dev/en/help/updates-backups/)
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
+- [Document design](https://open-ledger.dev/en/help/document-design/)
 
 Source: https://open-ledger.dev/en/help/users/

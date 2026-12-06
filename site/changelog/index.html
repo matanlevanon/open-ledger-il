@@ -366,6 +366,8 @@ section[id] { scroll-margin-top: 64px; }
   </div>
   <section class="plain">
     <div class="wrap"><p>יומן השינויים נכתב באנגלית.</p><div class="prose changelog" lang="en"><h2 id="unreleased">Unreleased</h2>
+<h3 id="document-design-font-library">Document design font library</h3>
+<ul><li>The site serves an open-licence font library at <code>/fonts/index.json</code> and <code>/fonts/&lt;family&gt;/&lt;weight&gt;-&lt;subset&gt;.woff2</code>: ten families with Hebrew and Latin, or a Latin display serif paired with a Hebrew font, each with its licence. A Ledger copies a family into its own storage the first time it is picked.</li><li>Help page "Document design" in English and Hebrew: designs per document group, fonts, what stays fixed, contracts, export and import, and what happens if the add-on is off.</li></ul>
 <h3 id="recurring">Recurring</h3>
 <ul><li>Edit a recurring schedule in place: template, name, frequency, next run, end date, payment terms, service period, mode and email. Changes apply to the next copies.</li><li>Service period: each copy can end every line with the previous, same or next month, for example "Retainer for November 2026" / "עבור נובמבר 2026" on a copy dated 1 December 2026.</li><li>The client page has a Recurring tab with the client's schedules.</li><li>Migration <code>4700_recurring_service_period.sql</code>.</li></ul>
 <h3 id="dashboard">Dashboard</h3>
