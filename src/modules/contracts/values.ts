@@ -3,7 +3,8 @@ import { ValidationError } from '../../core/errors';
 import { isCurrency } from '../../core/money';
 import { printedIdentity } from '../businesses/service';
 import type { ClientRow } from '../clients/service';
-import { isChoice, isMoney, isScope, valueText } from './render';
+import { applySections, tokensIn } from './markdown';
+import { DROPPED_SECTIONS_KEY, droppedSections, isChoice, isMoney, isScope, valueText } from './render';
 import {
   type ChoiceValue,
   choiceValue,
@@ -226,6 +227,13 @@ function choice(field: FieldDef, raw: unknown): ChoiceValue {
   return { selected: selected.map((s) => ({ value: s.value, text: field.options.find((o) => o.value === s.value)?.freeText ? (s.text ?? null) : null })), other: v.other ?? null };
 }
 
+/** R50: the optional sections dropped, as a comma separated list of section keys. */
+function droppedValue(v: unknown): string {
+  const keys = (Array.isArray(v) ? v.map(String) : String(v ?? '').split(',')).map((k) => k.trim()).filter(Boolean);
+  for (const k of keys) if (!/^[a-z][a-z0-9_]{0,39}$/.test(k)) throw new ValidationError(`Unknown section ${k.slice(0, 40)}.`);
+  return [...new Set(keys)].slice(0, 50).join(',');
+}
+
 /**
  * Checks what the owner typed against the field list. Signer inputs, signatures and signing dates
  * are not the owner's to fill and are dropped.
@@ -260,7 +268,20 @@ export async function normalizeOwnerValues(db: D1Database, businessId: number, f
         break;
     }
   }
+  if (DROPPED_SECTIONS_KEY in raw) out[DROPPED_SECTIONS_KEY] = droppedValue(raw[DROPPED_SECTIONS_KEY]);
   return out;
+}
+
+/**
+ * R50: the fields still in the contract once its dropped sections are gone. A field used only
+ * inside a dropped section is not asked for, not required and not on the signing page.
+ */
+export function activeFields(fields: FieldDef[], bodies: string[], values: FieldValues): FieldDef[] {
+  const dropped = droppedSections(values);
+  if (dropped.size === 0) return fields;
+  const all = new Set(bodies.flatMap((b) => tokensIn(b)));
+  const kept = new Set(bodies.flatMap((b) => tokensIn(applySections(b, dropped))));
+  return fields.filter((f) => !all.has(f.key) || kept.has(f.key));
 }
 
 function isFilled(field: FieldDef, v: FieldValue | undefined): boolean {

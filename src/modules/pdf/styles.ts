@@ -1,3 +1,4 @@
+import { type RenderDesign, documentDesignCss } from '../design/render';
 import { FONT_STACK, fontFaceCss } from './fonts';
 
 /**
@@ -5,7 +6,13 @@ import { FONT_STACK, fontFaceCss } from './fonts';
  * table, right-aligned totals, and a right-aligned signature block above a footer rule. Numbers
  * stay left-to-right even in the Hebrew section (`.ltr-nums`, matching the web app's own rule).
  */
-export function documentStyles(): string {
+export function documentStyles(design?: RenderDesign | null): string {
+  return design ? `${baseStyles()}
+${documentDesignCss(design)}` : baseStyles();
+}
+
+/** Today's page CSS. R50: a design adds its rules after this, never in place of it. */
+function baseStyles(): string {
   return `
 ${fontFaceCss()}
 @page { size: A4; margin: 16mm; }

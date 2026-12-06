@@ -63,6 +63,10 @@ export interface Env {
   SOFTWARE_PRODUCER_NAME?: string;
   /** R26: "1" turns the Worker into the public demo (src/modules/demo). Empty in a normal Ledger. */
   DEMO_MODE?: string;
+  /** R50: paid add-ons turned on for this Ledger, comma separated, for example "design". A plain variable. */
+  ADDONS?: string;
+  /** R50: where the document design font library is served (/fonts/...). Empty means https://open-ledger.dev. */
+  FONT_LIBRARY_URL?: string;
   /** R26: where the banner's "Get your own Ledger" goes. */
   DEMO_CTA_URL?: string;
   /** R26: the name in the gate's marketing consent text, and the product name on the gate. */

@@ -198,6 +198,8 @@ export interface TemplateVersionRow {
 
 export interface ContractRow {
   id: number;
+  /** R50: the design snapshot ({ id, hash, spec }) taken at send. Null renders today's look. */
+  design_json?: string | null;
   business_id: number;
   client_id: number;
   template_id: number;

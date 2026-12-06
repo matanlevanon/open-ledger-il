@@ -1,3 +1,4 @@
+import { hasAddon } from '../addons';
 import { type AuditActor, actorBiz, auditStatement, systemActorFor } from '../../core/audit';
 import type { Role } from '../../core/auth';
 import { all, first, nowIso, stmt, todayIsrael, transaction } from '../../core/db';
@@ -18,6 +19,8 @@ import { type Mailer, businessReplyTo } from '../sending/mailer';
 import { signSendToken, verifySendToken } from '../sending/tokens';
 import { signPdf } from '../signing';
 import { placeFields } from './fields-pdf';
+import { designSpec } from '../design/schema';
+import { type RenderDesign, loadRenderDesign, prepareDesign } from '../design/render';
 import { deviceOf, type EvidenceEvent, FIELD_LINK_PREFIX, type FieldBox, formatMoney, isMoney, isScope, renderContract, valueText } from './render';
 import { getLedgerTemplate, getTemplate, templateVersion } from './templates';
 import {
@@ -36,7 +39,7 @@ import {
   type TemplateVersionRow,
   UNSIGNED_AFTER_DAYS,
 } from './types';
-import { missingOwnerFields, normalizeOwnerValues, prefill, scopeFees, suggestedSigner } from './values';
+import { activeFields, missingOwnerFields, normalizeOwnerValues, prefill, scopeFees, suggestedSigner } from './values';
 
 /** R25: the life of a contract. Draft, send, view, sign or decline, void, pro forma. */
 
@@ -108,9 +111,20 @@ export async function contractParts(
   return { version, included, fields: combineFields(JSON.parse(version.fields_json) as FieldDef[], included ? (JSON.parse(included.fields_json) as FieldDef[]) : null) };
 }
 
-/** The parts a stored contract was made with. */
-export const rowParts = (db: D1Database, row: ContractRow) =>
-  contractParts(db, row.business_id, { templateId: row.template_id, version: row.template_version, includedId: row.included_template_id, includedVersion: row.included_template_version });
+/**
+ * The parts a stored contract was made with. R50: fields used only inside a dropped optional
+ * section are left out, so they are not required to send and not on the signing page.
+ */
+export async function rowParts(db: D1Database, row: ContractRow): Promise<ContractParts> {
+  const parts = await contractParts(db, row.business_id, {
+    templateId: row.template_id,
+    version: row.template_version,
+    includedId: row.included_template_id,
+    includedVersion: row.included_template_version,
+  });
+  const bodies = [parts.version.body_en, parts.version.body_he, parts.included?.body_en ?? '', parts.included?.body_he ?? ''];
+  return { ...parts, fields: activeFields(parts.fields, bodies, JSON.parse(row.field_values_json) as FieldValues) };
+}
 
 /** "Work Order + Standard Terms" for a combined contract, else the template name. */
 export const combinedName = (main: string, included: string | null | undefined) => (included ? `${main} + ${included}` : main);
@@ -546,6 +560,20 @@ export async function updateContractDraft(db: D1Database, env: Pick<Env, 'OWNER_
 // Rendering
 // ---------------------------------------------------------------------------
 
+/** R50: the contracts group's design now, for a draft and its preview, and the snapshot a send stores. */
+async function contractDesignNow(env: Env, businessId: number): Promise<RenderDesign | null> {
+  if (!(await hasAddon(env, 'design'))) return null;
+  return loadRenderDesign(env.DB, env.FILES, businessId, 'contracts');
+}
+
+/** R50: the design a sent contract was sent with. The signing page and the signed PDF use the same look. */
+async function contractDesignOf(env: Env, row: ContractRow): Promise<RenderDesign | null> {
+  if (!row.design_json) return null;
+  const snap = JSON.parse(row.design_json) as { id: number; hash: string; spec: unknown };
+  const spec = designSpec.safeParse(snap.spec);
+  return spec.success ? prepareDesign(env.DB, env.FILES, row.business_id, { id: snap.id, hash: snap.hash, spec: spec.data }) : null;
+}
+
 async function identityFor(env: Env, businessId: number) {
   const identity = await printedIdentity(env.DB, businessId, null);
   return { nameEn: identity.nameEn, nameHe: identity.nameHe, logoDataUri: await imageDataUri(env.FILES, identity.logoR2Key) };
@@ -586,6 +614,7 @@ export async function previewHtml(env: Env, actor: AuditActor, input: ContractIn
     identity: await identityFor(env, businessId),
     mode: 'preview',
     signatureImages: owner ? { owner: owner.dataUri } : {},
+    design: await contractDesignNow(env, businessId),
   }).html;
 }
 
@@ -684,6 +713,7 @@ export async function sendContract(deps: ContractDeps, actor: AuditActor & { nam
     for (const f of fields) if (f.kind === 'signed_date' && f.party === 'owner') values[f.key] = today;
   }
 
+  const design = await contractDesignNow(env, businessId);
   const rendered = renderContract({
     title: row.title,
     kind: row.kind,
@@ -695,6 +725,7 @@ export async function sendContract(deps: ContractDeps, actor: AuditActor & { nam
     values,
     identity: await identityFor(env, businessId),
     mode: 'pdf',
+    design,
   });
   const images: Record<string, Uint8Array> = {};
   if (ownerImage) for (const f of fields) if (f.kind === 'signature' && f.party === 'owner') images[f.key] = ownerImage;
@@ -710,8 +741,9 @@ export async function sendContract(deps: ContractDeps, actor: AuditActor & { nam
   const statements: D1PreparedStatement[] = [
     stmt(
       db,
-      `UPDATE contracts SET status = 'sent', field_values_json = ?, sent_at = ?, expires_at = ?, sent_pdf_r2_key = ?, sent_pdf_sha256 = ?,
+      `UPDATE contracts SET status = 'sent', design_json = ?, field_values_json = ?, sent_at = ?, expires_at = ?, sent_pdf_r2_key = ?, sent_pdf_sha256 = ?,
          owner_signed_at = ?, owner_signed_by = ?, updated_at = ? WHERE id = ? AND status = 'draft'`,
+      design ? JSON.stringify({ id: design.id, hash: design.hash, spec: design.spec }) : null,
       JSON.stringify(values),
       sentAt,
       expiresAt,
@@ -1005,6 +1037,7 @@ export async function signContract(deps: ContractDeps, row: ContractRow, req: Pu
     values,
     identity: await identityFor(env, row.business_id),
     mode: 'pdf',
+    design: await contractDesignOf(env, row),
     evidence: {
       contractId: row.id,
       title: row.title,
@@ -1120,6 +1153,7 @@ export async function viewHtml(env: Env, row: ContractRow, signUrl: string, lang
     values,
     identity: await identityFor(env, row.business_id),
     mode: 'pdf',
+    design: await contractDesignOf(env, row),
   }).html;
   const prefix = FIELD_LINK_PREFIX.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
   const owner = row.owner_sign === 1 ? await ownerSignatureImage(env, row.business_id) : null;

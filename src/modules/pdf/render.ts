@@ -3,6 +3,7 @@ import { ICONS } from './icons';
 import { LABELS, PAYMENT_METHOD_LABELS, allocationLabel, computerizedLabel, copyLabel, printNoteText, type Lang } from './labels';
 import { logoMarkup } from './logo';
 import { paymentMethodDetailText } from './payment-method-text';
+import { designFooterText } from '../design/render';
 import { documentStyles } from './styles';
 import type { RenderDocument, RenderVariant } from './types';
 
@@ -535,7 +536,7 @@ function bilingualRenderSection(doc: RenderDocument): string {
   ${isReceiptLike ? bilingualPaymentMethodTableHtml(doc) : bilingualPaymentTransferMethodHtml(doc)}
   ${bilingualPaymentInstructionsHtml(doc)}
   ${notes}
-  ${bilingualSignatureBlockHtml(doc)}
+  ${bilingualSignatureBlockHtml(doc)}${bilingualDesignFooterHtml(doc)}
   ${bilingualFooterHtml(doc, { number: 1, of: 1 })}
 </section>`;
 }
@@ -572,9 +573,24 @@ function renderSection(doc: RenderDocument, lang: Lang): string {
   ${isReceiptLike ? paymentMethodTableHtml(doc, lang, t) : paymentTransferMethodHtml(doc, lang, t)}
   ${paymentInstructionsHtml(doc, t)}
   ${notes}
-  ${signatureBlockHtml(doc, t)}
+  ${signatureBlockHtml(doc, t)}${designFooterHtml(doc, lang)}
   ${footerHtml(lang, doc, { number: 1, of: 1 }, t)}
 </section>`;
+}
+
+/** R50: the design's free footer line, escaped. Empty without a design or a line. */
+function designFooterHtml(doc: RenderDocument, lang: Lang): string {
+  const text = designFooterText(doc.design, lang);
+  return text ? `
+<div class="design-footer" dir="auto">${esc(text)}</div>` : '';
+}
+
+function bilingualDesignFooterHtml(doc: RenderDocument): string {
+  const en = designFooterText(doc.design, 'en');
+  const he = designFooterText(doc.design, 'he');
+  if (!en) return '';
+  return `
+<div class="design-footer">${en === he ? esc(en) : `${esc(en)} / <span dir="rtl" lang="he">${esc(he)}</span>`}</div>`;
 }
 
 /** A diagonal stamp across every page of a draft preview (R16 task 3), so it is never mistaken for the issued document. */
@@ -618,7 +634,7 @@ export function renderDocument(doc: RenderDocument, variant: RenderVariant): str
 <head>
 <meta charset="utf-8" />
 <title>${esc(title)}${doc.number !== null ? ` ${doc.numberText ?? doc.number}` : ''}</title>
-<style>${documentStyles()}</style>
+<style>${documentStyles(doc.design)}</style>
 </head>
 <body>
 ${doc.status === 'draft' ? draftStampHtml() : ''}

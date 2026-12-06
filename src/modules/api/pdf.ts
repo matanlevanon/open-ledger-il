@@ -32,6 +32,6 @@ export const defaultClientPdf: ClientPdf = async (env, businessId, documentId) =
   const signing = await resolveSigningIdentity(env.DB, env, businessId, { require: true });
   if (!signing) throw new ValidationError('Set up the digital signature before the API can hand out PDFs.');
   const engine = withDemoWatermark(new BrowserRenderingPdfEngine(env.BROWSER), env);
-  const stored = await renderAndStore(env.DB, env.FILES, engine, documentId, 'client', { ownerTaxId: env.OWNER_TAX_ID ?? null }, signing);
+  const stored = await renderAndStore(env.DB, env.FILES, engine, documentId, 'client', { ownerTaxId: env.OWNER_TAX_ID ?? null, env }, signing);
   return stored.bytes;
 };

@@ -125,7 +125,7 @@ export async function sendDocumentEmail(deps: SendDeps, input: SendEmailInput): 
 
   const engine = deps.engine ?? engineFor(env);
   const signing = await resolveSigningIdentity(db, env, businessId, { require: true });
-  const options = { ownerTaxId: env.OWNER_TAX_ID ?? null, files: env.FILES };
+  const options = { ownerTaxId: env.OWNER_TAX_ID ?? null, files: env.FILES, env };
   const clientPdf = await pdfForSend(db, files, engine, doc.id, 'client', options, signing);
   await pdfForSend(db, files, engine, doc.id, 'filed', options, signing);
 

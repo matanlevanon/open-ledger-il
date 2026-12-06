@@ -1,7 +1,7 @@
 import { env } from 'cloudflare:workers';
 import { unzipSync } from 'fflate';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { run } from '../../src/core/db';
+import { run, todayIsrael } from '../../src/core/db';
 import { createApp } from '../../src/index';
 import { sha256Bytes } from '../../src/modules/business-export';
 import { makeKey } from '../modules/api/helpers';
@@ -14,7 +14,8 @@ import { makeKey } from '../modules/api/helpers';
 const app = createApp();
 const OWNER = 'owner@example.com';
 const OWNER_B = 'noauto-export-owner-b@example.com';
-const TODAY = '2026-11-12';
+// Today in Israel: a fixed date fell more than 3 days back and finalize then asks for a backdate reason.
+const TODAY = todayIsrael();
 
 async function call(email: string, businessId: number, method: string, path: string, body?: unknown) {
   const res = await app.request(

@@ -43,7 +43,7 @@ const routes = new Hono<AppEnv>();
 routes.get('/documents/:id', requireFeature('income_documents'), async (c) => {
   const id = await documentIdInBusiness(c);
   const variant = parseVariant(c.req.query('variant') ?? 'client');
-  const doc = await loadRenderDocument(c.env.DB, id, variant, { ownerTaxId: c.env.OWNER_TAX_ID ?? null, files: c.env.FILES });
+  const doc = await loadRenderDocument(c.env.DB, id, variant, { ownerTaxId: c.env.OWNER_TAX_ID ?? null, files: c.env.FILES, env: c.env });
   // The badge follows what the stored PDF gets: signed only when a signing identity is configured.
   const signed = doc.status !== 'draft' && (await resolveSigningIdentity(c.env.DB, c.env, businessIdOf(c))) !== null;
   const html = renderDocument({ ...doc, signed }, variant);
@@ -56,7 +56,7 @@ routes.post('/documents/:id/pdf', requireFeature('issue_documents'), async (c) =
   const variant = parseVariant(c.req.query('variant') ?? 'client');
   const engine = engineFor(c.env);
   const signing = await resolveSigningIdentity(c.env.DB, c.env, businessIdOf(c));
-  const result = await renderAndStore(c.env.DB, c.env.FILES, engine, id, variant, { ownerTaxId: c.env.OWNER_TAX_ID ?? null, files: c.env.FILES }, signing);
+  const result = await renderAndStore(c.env.DB, c.env.FILES, engine, id, variant, { ownerTaxId: c.env.OWNER_TAX_ID ?? null, files: c.env.FILES, env: c.env }, signing);
   return c.json({ key: result.key, sha256: result.sha256 });
 });
 
@@ -68,7 +68,7 @@ routes.post('/documents/:id/pdf', requireFeature('issue_documents'), async (c) =
 routes.get('/documents/:id/draft.pdf', requireFeature('income_documents'), async (c) => {
   const id = await documentIdInBusiness(c);
   const variant = parseVariant(c.req.query('variant') ?? 'client');
-  const options = { ownerTaxId: c.env.OWNER_TAX_ID ?? null, files: c.env.FILES };
+  const options = { ownerTaxId: c.env.OWNER_TAX_ID ?? null, files: c.env.FILES, env: c.env };
   // Check the document is still a draft before touching Browser Rendering, so a bad request
   // fails fast instead of behind an engine call.
   const preview = await loadRenderDocument(c.env.DB, id, variant, options);
@@ -91,7 +91,7 @@ routes.get('/documents/:id/draft.pdf', requireFeature('income_documents'), async
  * sign its own link with the disposition and filename it wants (R17 task 3).
  */
 async function ensureStored(c: Context<AppEnv>, id: number, variant: RenderVariant) {
-  const options = { ownerTaxId: c.env.OWNER_TAX_ID ?? null, files: c.env.FILES };
+  const options = { ownerTaxId: c.env.OWNER_TAX_ID ?? null, files: c.env.FILES, env: c.env };
   const doc = await loadRenderDocument(c.env.DB, id, variant, options);
   if (doc.number === null) throw new ValidationError('Finalize the document before viewing its PDF.');
 
@@ -134,7 +134,7 @@ routes.post('/documents/:id/download', requireFeature('issue_documents'), async 
  */
 export async function prerenderPdfs(env: Env, documentId: number, businessId: number, engine?: PdfEngine): Promise<void> {
   if (!engine && !env.BROWSER) return;
-  const options = { ownerTaxId: env.OWNER_TAX_ID ?? null, files: env.FILES };
+  const options = { ownerTaxId: env.OWNER_TAX_ID ?? null, files: env.FILES, env };
   let signing;
   try {
     signing = await resolveSigningIdentity(env.DB, env, businessId, { require: true });

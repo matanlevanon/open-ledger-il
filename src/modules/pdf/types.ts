@@ -1,4 +1,5 @@
 import type { Currency } from '../../core/money';
+import type { RenderDesign } from '../design/render';
 
 /**
  * Input contract for `renderDocument`. Kept independent of the `documents` row shape so this
@@ -139,4 +140,6 @@ export interface RenderDocument {
   payments: RenderPayment[];
   client: RenderClient | null;
   business: RenderBusiness;
+  /** R50: the document design of this document's group, when the add-on is on and one applies. Absent renders today's look. */
+  design?: RenderDesign | null;
 }

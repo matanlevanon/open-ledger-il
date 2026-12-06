@@ -8,6 +8,10 @@ import { ALLOCATION_STATUSES } from '../ita/documents';
 import { type AllocationGate, allocationGate } from '../ita/gate';
 import { signPdf } from '../signing';
 import type { SigningIdentity } from '../signing';
+import type { Env } from '../../env';
+import { groupForDocument } from '../design/schema';
+import { loadRenderDesign } from '../design/render';
+import { hasAddon } from '../addons';
 import type { PdfEngine } from './engine';
 import { renderDocument } from './render';
 import { imageDataUri } from './signature-image';
@@ -19,6 +23,9 @@ interface PdfHashEntry {
   at: string;
   /** Where this render was stored. Entries written before write-once storage have none. */
   key?: string;
+  /** R50: the document design that made this PDF and the SHA-256 of its JSON. Absent: today's look. */
+  designId?: number;
+  designHash?: string;
 }
 
 function parsePdfHashes(raw: unknown): PdfHashEntry[] {
@@ -101,7 +108,7 @@ async function fetchClient(db: D1Database, clientId: number | null): Promise<Ren
  * The tax id and the legal name always come from the business. Business 1's default brand is
  * empty, so its documents print exactly what they printed before brands.
  */
-async function fetchBusiness(db: D1Database, businessId: number, brandId: number | null, taxId: string | null, files: R2Bucket | null | undefined) {
+export async function fetchBusiness(db: D1Database, businessId: number, brandId: number | null, taxId: string | null, files: R2Bucket | null | undefined) {
   const row = await first<BusinessRow>(db, 'SELECT * FROM businesses WHERE id = ?', businessId);
   if (!row) throw new ConfigError('Business profile is not set up.');
   const identity = await printedIdentity(db, businessId, brandId);
@@ -164,6 +171,8 @@ export interface LoadRenderDocumentOptions {
   ownerTaxId: string | null;
   /** R2 bucket with the uploaded logo and signature. Without it the PDF prints the default logo and no signature. */
   files?: R2Bucket | null;
+  /** R50: the Worker env, for the document design add-on. Without it the document renders today's look. */
+  env?: Pick<Env, 'ADDONS' | 'DEMO_MODE'> | null;
 }
 
 /** Builds a `RenderDocument` from the database for one document and variant. */
@@ -196,6 +205,8 @@ export async function loadRenderDocument(
   const existingHashes = parsePdfHashes(row.pdf_hashes);
   const isOriginal = !existingHashes.some((h) => h.variant === variant);
   const gate = await allocationGate(db, documentId);
+
+  const design = options.env && options.files && (await hasAddon(options.env, 'design')) ? await loadRenderDesign(db, options.files, businessId, groupForDocument(String(row.type), kind)) : null;
 
   const paymentRows = loaded.payments as unknown as { method_id: number | null }[];
   const paymentMethodIds = [...new Set(paymentRows.map((p) => p.method_id).filter((id): id is number => id !== null))];
@@ -257,6 +268,7 @@ export async function loadRenderDocument(
     })),
     client,
     business,
+    ...(design ? { design } : {}),
   };
 }
 
@@ -445,7 +457,7 @@ export async function renderAndStore(
   while (await files.head(key)) key = r2CopyKey(doc.date, doc.seriesId, doc.number, variant, ++n);
   await files.put(key, bytes, { httpMetadata: { contentType: 'application/pdf' } });
 
-  entries.push({ variant, sha256, at: new Date().toISOString(), key });
+  entries.push({ variant, sha256, at: new Date().toISOString(), key, ...(doc.design ? { designId: doc.design.id, designHash: doc.design.hash } : {}) });
   const result = await run(
     db,
     'UPDATE documents SET pdf_hashes = ?, updated_at = ? WHERE id = ? AND pdf_hashes IS ?',

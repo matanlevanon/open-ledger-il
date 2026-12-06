@@ -78,7 +78,7 @@ async function ownDraft(c: Context<AppEnv>, variant: 'client' | 'filed' = 'clien
   await assertOwnRow(db, 'documents', id, sessionKeyOf(c));
   const row = await first<{ business_id: number }>(db, 'SELECT business_id FROM documents WHERE id = ?', id);
   if (!row || row.business_id !== businessIdOf(c)) throw new NotFoundError('Document', id);
-  const doc = await loadRenderDocument(db, id, variant, { ownerTaxId: c.env.OWNER_TAX_ID ?? null, files: c.env.FILES });
+  const doc = await loadRenderDocument(db, id, variant, { ownerTaxId: c.env.OWNER_TAX_ID ?? null, files: c.env.FILES, env: c.env });
   if (doc.status !== 'draft') throw new ConflictError('not_draft', 'Previews are for your own drafts.');
   return doc;
 }

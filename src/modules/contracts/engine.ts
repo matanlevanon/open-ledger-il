@@ -19,8 +19,9 @@ export class FakeContractPdfEngine implements PdfEngine {
     const title = /<title>([^<]*)<\/title>/.exec(html)?.[1] ?? 'Contract';
     page.drawText(title.replace(/[^\x20-\x7e]/g, '?').slice(0, 80), { x: 40, y: 810, size: 11, font });
     // R25b: a section marked part-break starts a new page, as break-before: page does in Chrome.
-    for (const m of html.matchAll(/<a class="f ([^"]*)" dir="auto" href="([^"]+)"|<section class="body part-break"/g)) {
-      if (m[0].startsWith('<section')) {
+    // R50: so does a ---page--- break.
+    for (const m of html.matchAll(/<a class="f ([^"]*)" dir="auto" href="([^"]+)"|<section class="body part-break"|<div class="page-break">/g)) {
+      if (m[0].startsWith('<section') || m[0].startsWith('<div')) {
         page = doc.addPage([595, 842]);
         y = 800;
         continue;

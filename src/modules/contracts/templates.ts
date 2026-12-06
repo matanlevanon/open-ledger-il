@@ -2,7 +2,7 @@ import { type AuditActor, actorBiz, auditStatement, systemActorFor } from '../..
 import { settingKey } from '../../core/business';
 import { all, first, nowIso, stmt, transaction } from '../../core/db';
 import { NotFoundError, ValidationError } from '../../core/errors';
-import { tokensIn } from './markdown';
+import { type SectionDef, sectionProblem, sectionsIn, tokensIn } from './markdown';
 import { seedFor } from './seed';
 import {
   BUSINESS_SOURCES,
@@ -178,6 +178,10 @@ export function checkFields(fields: FieldDef[], bodies: string[]): FieldDef[] {
     if (field.role === 'terms_date' && (field.kind !== 'owner_input' || field.inputType !== 'date')) throw new ValidationError(`The terms date ${field.key} is a date the owner fills.`);
   }
   if (parsed.filter((f) => f.role === 'terms_date').length > 1) throw new ValidationError('Mark one field as the terms date.');
+  for (const b of bodies) {
+    const problem = sectionProblem(b);
+    if (problem) throw new ValidationError(problem);
+  }
   const used = bodies.flatMap((b) => tokensIn(b));
   const unknown = used.filter((k) => !keys.has(k));
   if (unknown.length > 0) throw new ValidationError(`The text uses fields that are not in the list: ${[...new Set(unknown)].join(', ')}.`);
@@ -200,6 +204,15 @@ export interface TemplateView {
   fieldCount: number;
   usedCount: number;
   updatedAt: string;
+  /** R50: the sections the text declares, English first, then any only the Hebrew text has. */
+  sections: SectionDef[];
+}
+
+/** R50: the sections of a template, from both texts, each key once. */
+export function templateSections(bodyEn: string, bodyHe: string): SectionDef[] {
+  const out = sectionsIn(bodyEn);
+  for (const s of sectionsIn(bodyHe)) if (!out.some((o) => o.key === s.key)) out.push(s);
+  return out;
 }
 
 function toView(t: TemplateRow, v: TemplateVersionRow, usedCount: number): TemplateView {
@@ -216,6 +229,7 @@ function toView(t: TemplateRow, v: TemplateVersionRow, usedCount: number): Templ
     fieldCount: fields.length,
     usedCount,
     updatedAt: t.updated_at,
+    sections: templateSections(v.body_en, v.body_he),
   };
 }
 

@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:workers';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { first, run } from '../../src/core/db';
+import { first, run, todayIsrael } from '../../src/core/db';
 import { createApp } from '../../src/index';
 import { modules } from '../../src/modules';
 import { makeKey, v1 } from '../modules/api/helpers';
@@ -19,7 +19,8 @@ const app = createApp();
 const ADMIN = 'owner@example.com';
 const OWNER_A = 'noauto-iso-owner-a@example.com';
 const OWNER_B = 'noauto-iso-owner-b@example.com';
-const TODAY = '2026-11-12';
+// Today in Israel: a fixed date fell more than 3 days back and finalize then asks for a backdate reason.
+const TODAY = todayIsrael();
 
 type Edition = 'firm' | 'single';
 
@@ -183,6 +184,12 @@ const PROBES: Record<string, Probe> = {
   'POST /sending/public/consent/:token/accept': pub,
   'GET /business-export/runs/:run': { id: 'exportRun' },
   'POST /business-export/runs/:run/files/:name': { id: 'exportRun', sub: 'exportFile' },
+  'PATCH /design/:id': { id: 'design' },
+  'POST /design/:id/duplicate': { id: 'design' },
+  'POST /design/:id/archive': { id: 'design' },
+  'GET /design/:id/export': { id: 'design' },
+  'DELETE /design/fonts/:family': { id: 'designFont' },
+  'POST /design/fonts/library/:family': { skip: 'the id is a library font name, not a row. Files are shared, content addressed' },
   'PATCH /services/:id': { id: 'service' },
   'POST /services/:id/activate': { id: 'service' },
   'POST /services/:id/archive': { id: 'service' },
@@ -207,6 +214,7 @@ const BODIES: Record<string, () => unknown> = {
   'POST /import/series/:id/start': () => ({ startNumber: 5, confirm: true }),
   'PUT /ops/series/:id/start-number': () => ({ startNumber: 5 }),
   'PUT /expenses/business-categories/:key': () => ({ nameEn: 'Taken over' }),
+  'PATCH /design/:id': () => ({ name: 'Taken over' }),
 };
 
 /** Every (method, full path) the registry serves. */
@@ -318,6 +326,9 @@ beforeAll(async () => {
   B.series = series!.id;
   B.exportRun = (await ok(OWNER_B, b, 'POST', '/business-export/runs')).run.id;
   B.ownCategoryKey = encodeURIComponent((await ok(OWNER_B, b, 'POST', '/expenses/business-categories', { nameEn: 'B only' })).categories.find((x: { own: number }) => x.own === 1).key);
+  B.design = await ins("INSERT INTO document_designs (business_id, name, json) VALUES (?, 'B design', '{}')", b);
+  B.designFont = `custom-${'b'.repeat(64)}`;
+  await ins("INSERT INTO design_fonts (business_id, family, name, weight, ext, sha256, size_bytes) VALUES (?, ?, 'B font', 'regular', 'ttf', 'x', 1)", b, B.designFont);
   B.service = await ins("INSERT INTO items (name_en, business_id) VALUES ('B item', ?)", b).catch(() => 0);
 });
 

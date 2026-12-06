@@ -1,7 +1,8 @@
 import { type Currency, isCurrency } from '../../core/money';
 import { FONT_STACK, fontFaceCss } from '../pdf/fonts';
 import { currencySymbol, formatAmount, formatDate } from '../pdf/format';
-import { escapeHtml as esc, renderMarkdown } from './markdown';
+import { type RenderDesign, contractDesignCss, designFooterText } from '../design/render';
+import { applySections, escapeHtml as esc, PAGE_BREAK_HTML, renderMarkdown } from './markdown';
 import {
   type ChoiceValue,
   type ContractLanguage,
@@ -89,6 +90,8 @@ export interface ContractRenderInput {
   /** Preview only: images shown inside signature boxes. The PDF puts them in the field appearance. */
   signatureImages?: Partial<Record<Party, string>>;
   evidence?: EvidenceView | null;
+  /** R50: the contracts group's design, when the add-on is on and one applies. Absent renders today's look. */
+  design?: RenderDesign | null;
 }
 
 export interface ContractRenderResult {
@@ -203,9 +206,20 @@ function feesBlock(c: BoxCollector, field: FieldDef, value: ScopeValue | null, l
     .join('')}</span>`;
 }
 
+/**
+ * R50: the reserved value key that holds the optional sections the person preparing the contract
+ * dropped, comma separated. It is saved with the field values, so the sent and signed PDFs match.
+ */
+export const DROPPED_SECTIONS_KEY = '__dropped_sections';
+
+export function droppedSections(values: FieldValues): Set<string> {
+  const raw = values[DROPPED_SECTIONS_KEY];
+  return new Set(typeof raw === 'string' && raw ? raw.split(',').map((k) => k.trim()).filter(Boolean) : []);
+}
+
 function renderBody(body: string, lang: Lang, input: ContractRenderInput, c: BoxCollector): string {
   const byKey = new Map(input.fields.map((f) => [f.key, f]));
-  return renderMarkdown(body, (token, block) => {
+  return renderMarkdown(applySections(body, droppedSections(input.values)), (token, block) => {
     const [key, part] = token.split(':') as [string, string | undefined];
     const field = byKey.get(key);
     if (!field) return esc(`{{${token}}}`);
@@ -302,6 +316,14 @@ body { padding: 6mm; }`
 }`;
 }
 
+/** R50: the ---page--- break and the :::labels table. Only added when the text uses them, so other contracts print as before. */
+const PAGE_BREAK_CSS = `
+.page-break { break-before: page; height: 0; margin: 0; padding: 0; }`;
+const LABELS_CSS = `
+table.md-labels { border: none; }
+table.md-labels th, table.md-labels td { border: none; padding: 1.2mm 0; vertical-align: top; text-align: start; }
+table.md-labels td:first-child, table.md-labels th:first-child { width: 30%; padding-inline-end: 6mm; color: #2a6fdb; font-weight: 600; }`;
+
 /** R25b: the main text after an included template starts on a new page. Only added when included. */
 const PART_BREAK_CSS = `
 .body.part-break { break-before: page; border-top: none; margin-top: 0; padding-top: 0; }`;
@@ -330,8 +352,16 @@ export function renderContract(input: ContractRenderInput): ContractRenderResult
     .join('\n');
   const name = input.identity.nameEn || input.identity.nameHe;
   const head = `<header class="head" dir="ltr"><span class="biz" dir="auto">${esc(name)}</span>${input.identity.logoDataUri ? `<img src="${esc(input.identity.logoDataUri)}" alt="">` : ''}</header>`;
-  const css = styles(input.mode) + (included.length > 0 ? PART_BREAK_CSS : '');
-  const html = `<!doctype html><html lang="${sections[0]?.lang ?? 'en'}"><head><meta charset="utf-8"><title>${esc(input.title)}</title><style>${css}</style></head><body>${head}${bodies}${
+  const css =
+    styles(input.mode) +
+    (included.length > 0 ? PART_BREAK_CSS : '') +
+    (bodies.includes(PAGE_BREAK_HTML) ? PAGE_BREAK_CSS : '') +
+    (bodies.includes('md-labels') ? LABELS_CSS : '') +
+    (input.design ? `
+${contractDesignCss(input.design)}` : '');
+  const footerText = designFooterText(input.design, sections[0]?.lang ?? 'en');
+  const footer = footerText ? `<div class="design-footer" dir="auto">${esc(footerText)}</div>` : '';
+  const html = `<!doctype html><html lang="${sections[0]?.lang ?? 'en'}"><head><meta charset="utf-8"><title>${esc(input.title)}</title><style>${css}</style></head><body>${head}${bodies}${footer}${
     input.evidence ? evidenceHtml(input.evidence) : ''
   }</body></html>`;
   return { html, boxes: [...c.boxes.values()] };
