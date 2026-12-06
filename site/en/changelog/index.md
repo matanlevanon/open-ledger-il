@@ -4,6 +4,17 @@ Every release, newest first. The current version is 1.8.1.
 
 ## Unreleased
 
+### Document design (add-on)
+
+- Designs per business: create, rename, duplicate, archive, export and import as a `.oldesign` file. A default design and one design per document group (quotes, requests, tax documents, contracts). With no design, every document renders exactly as before.
+- Fonts: ten open-licence families from the font library, copied into the Ledger's own storage the first time a design picks them, and uploaded fonts (woff2, woff, ttf, otf, 2 MB each). The upload says which Hebrew and Latin letters the font has. A font without Hebrew uses the default Hebrew font.
+- Rendering: documents and contracts use the design of their group. The stored PDF records the design id and hash. A PDF already stored never changes when a design changes. A sent contract keeps the design it went out with.
+- Contracts: `---page---` starts a new page, `:::labels` makes a label table, and `:::section ... optional` marks a part the contract form can keep or drop. A dropped part takes its pages and fields with it.
+- Settings, Document design: the design list, a design per document group, and an editor with a live preview of a sample document in English or Hebrew. "Download sample PDF" renders one PDF on request.
+- Add-on gate: Document design is a switch on the licence key. The Ledger turns it on only with a grant the licence service signed, passed on by the login broker (`GET /addons`), unexpired, for this business tax id and Cloudflare account. It asks once a day, when the design page opens, and on "Check again". No variable or setting turns it on. The demo has it on. Off, the design page says how to ask for it, designs are kept and new PDFs use the standard look.
+- `CF_ACCOUNT_ID`: the installer sets this Ledger's Cloudflare account id. An add-on grant must name it.
+- Migrations `4800_document_designs.sql`, `4801_design_fonts.sql`, `4802_contract_design.sql`.
+
 ### Document design font library
 
 - The site serves an open-licence font library at `/fonts/index.json` and `/fonts/<family>/<weight>-<subset>.woff2`: ten families with Hebrew and Latin, or a Latin display serif paired with a Hebrew font, each with its licence. A Ledger copies a family into its own storage the first time it is picked.
