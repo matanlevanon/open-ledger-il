@@ -8,7 +8,7 @@ Document design is an add-on. It sets the look of the PDFs the Ledger makes: fon
 
 ## Get the add-on
 
-Document design is part of an upgraded licence. MTN adds it to your licence key. [Contact MTN](https://get.open-ledger.dev/contact). The Ledger checks the key once a day. To check at once, click **Check again** on the page. While it is off, the page shows what it does and nothing else.
+Document design is off until MTN turns it on for your Ledger. [Contact MTN](https://get.open-ledger.dev/contact). While it is off, the page shows what it does and nothing else.
 
 ## Designs per document group
 
