@@ -175,8 +175,8 @@ for `ledger` on this zone first, or the add is refused.
 | `OWNER_TAX_ID` | Your ID number (ת"ז). The ITA user id, and the fallback when Settings > Business has no tax id |
 | `SIGNING_KEY_PEM` | PDF signing private key. See "Make the PDF signing key" below |
 | `SIGNING_CERT_PEM` | PDF signing certificate, from the same step |
-| `ITA_CLIENT_ID_SANDBOX`, `ITA_CLIENT_SECRET_SANDBOX` | ITA developer portal, sandbox app registration: https://openapi-portal.taxes.gov.il/sandbox |
-| `ITA_CLIENT_ID_PRODUCTION`, `ITA_CLIENT_SECRET_PRODUCTION` | ITA developer portal, production app registration, once approved: https://openapi-portal.taxes.gov.il/shaam/production |
+| `ITA_CLIENT_ID_SANDBOX`, `ITA_CLIENT_SECRET_SANDBOX` | Your own Tax Authority sandbox app. Applying for one is up to you. The installer connects through MTN's approved API instead |
+| `ITA_CLIENT_ID_PRODUCTION`, `ITA_CLIENT_SECRET_PRODUCTION` | Your own Tax Authority production app, once approved. Applying for one is up to you |
 | `ITA_TOKEN_KEY` | 32 random bytes, base64. Generate on your computer: `openssl rand -base64 32` |
 | `ITA_VAT_NUMBER` | Optional. Business VAT number once עוסק מורשה. Leave unset until then |
 | `ANTHROPIC_API_KEY` | Anthropic console, a key scoped to this Worker's use. Reads expense documents (R07) and "Upload existing documents" under Import (R17). One of two document readers since R24 |

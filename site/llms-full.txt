@@ -2026,7 +2026,7 @@ Source: https://open-ledger.dev/en/license/
 4. כשמתקבל מספר הוא נשמר, והחשבונית נחתמת ונשלחת.
 5. כשהרשות לא עונה, הבקשה נשמרת בתור ונשלחת שוב. אפשר גם לעבור לבקשה ידנית.
 
-מי שמפתח תוכנה לעצמו יכול להירשם כבית תוכנה עם תעודת זהות, ולפתוח אפליקציה בפורטל המפתחים של הרשות [2]. ההרשמה לסביבת הייצור דורשת אישור של שירות הלקוחות של הרשות, ואין לה לוח זמנים מפורסם [2]. כדאי להתחיל מוקדם.
+כדי לחבר את Open Ledger IL מיד, [רוכשים את תוכנת ההתקנה](https://open-ledger.dev/help/install/) ומתחברים דרך ה-API המאושר של MTN. הגשת בקשה לאפליקציית API משלכם ברשות המסים היא באחריותכם.
 
 ## איך Open Ledger IL עושה את זה
 
@@ -3037,7 +3037,7 @@ The steps in such software [2]:
 4. When a number comes back, it is stored, and the invoice is signed and sent.
 5. When the Tax Authority does not answer, the request waits in a queue and is sent again. A manual request remains a fallback.
 
-A business that builds software for its own use can register as a software house with an ID number and open an app on the Tax Authority developer portal [2]. Production access needs approval from Tax Authority customer service, with no published timeline [2]. Start early.
+To connect Open Ledger IL right away, [buy the installer](https://open-ledger.dev/en/help/install/) and connect through MTN's approved API. Applying for your own Tax Authority API app is up to you.
 
 ## How Open Ledger IL does it
 
@@ -5272,14 +5272,9 @@ Source: https://open-ledger.dev/help/payment-providers/
 
 ## התקנה עצמית
 
-1. נרשמים בפורטל המפתחים של רשות המסים ויוצרים אפליקציית API לחשבוניות ישראל. מחכים לאישור לסביבת הייצור.
-2. שמים את ה-client id וה-secret של האפליקציה בסודות של ה-Worker, לפי [מדריך ההתקנה](https://github.com/matanlevanon/open-ledger-il/blob/main/docs/deploy.md).
-3. פותרים את חסימת הפניות מחו"ל. בעמוד ITA לוחצים **Check route**. "Direct (from TLV): reached the ITA" אומר שהפנייה עברה הפעם. "From FRA: turned away, HTTP 403" אומר ש-Cloudflare הריץ אתכם מפרנקפורט. לפניות שעובדות תמיד, מפעילים את הממסר מ-`tools/ita-relay` על שרת עם כתובת ישראלית, למשל התוכנית החינמית של Oracle Cloud בירושלים.
-4. אחר כך **Connect to ITA** כמו למעלה.
+הגשת בקשה לאפליקציית API משלכם ברשות המסים היא באחריותכם, והמדריך הזה לא מכסה אותה. כדי להתחבר מיד, [רוכשים את תוכנת ההתקנה](https://open-ledger.dev/help/install/) ומתחברים דרך ה-API המאושר של MTN.
 
 בלי אפליקציה בכלל? הלדג'ר עובד גם במצב ידני: כל חשבונית שצריכה מספר מחכה בעמוד ITA, מבקשים את המספר באתר של רשות המסים ומקלידים אותו בחזרה.
-
-[לרכישת תוכנת ההתקנה](https://open-ledger.dev/help/install/) ודילוג על שלבים 1 עד 3.
 
 ## כל 90 יום
 
@@ -6802,14 +6797,9 @@ An עוסק פטור issues no tax invoices, so it needs no connection. Connect 
 
 ## Self setup
 
-1. Register in the Tax Authority developer portal and create an API app for Israel Invoices. Wait for production approval.
-2. Put the app's client id and secret in the Worker's secrets, as the [setup guide](https://github.com/matanlevanon/open-ledger-il/blob/main/docs/deploy.md) lists.
-3. Solve the Israel-only rule. On the ITA page, click **Check route**. "Direct (from TLV): reached the ITA" means the call got through this time. "From FRA: turned away, HTTP 403" means Cloudflare served you from Frankfurt. For calls that work every time, run the relay from `tools/ita-relay` on a server with an Israeli address, for example Oracle Cloud's free tier in Jerusalem.
-4. Then **Connect to ITA** as above.
+Applying for your own Tax Authority API app is up to you, and this guide does not cover it. To connect right away, [buy the installer](https://open-ledger.dev/en/help/install/) and connect through MTN's approved API.
 
 No app at all? The Ledger also runs in manual mode: each invoice that needs a number waits on the ITA page, you request the number in the Tax Authority web app, and type it back.
-
-[Buy the installer](https://open-ledger.dev/en/help/install/) to skip steps 1 to 3.
 
 ## Every 90 days
 

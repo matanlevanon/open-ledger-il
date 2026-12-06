@@ -20,27 +20,9 @@ Outside the rule:
 
 Voluntary requests are allowed for any amount. For a client who does not deduct input VAT, send customer_vat_number 999999998 (FAQ 55).
 
-## 2. Onboarding path for you as a self-developer
+## 2. Getting an API app
 
-The developer portal admits software houses only. An individual registers as one with a ת"ז. Self-use software needs no תעודת רישום תוכנה.
-
-1. Register to the ITA personal area with your ID number. https://secapp.taxes.gov.il/logon/LogonPoint/tmindex.html . You receive a 6-character user code.
-2. Skip the separate permission step. Procedure §1: when the software-house owner and the portal user are the same person, no separate permission is needed.
-3. Sign every page of two documents:
-   - כתב התחייבות לשימוש בשירותי API: https://www.gov.il/BlobFolder/service/connect-to-shaam/he/Service_Pages_shaam_Written-commitment-to-use-API-services.pdf
-   - נספח אבטחת מידע: https://www.gov.il/BlobFolder/service/connect-to-shaam/he/Service_Pages_shaam_appen-info-security-for-software-house.pdf
-4. Submit the software-house digital form with both scans: https://secapp.taxes.gov.il/mm-rishum-tochna/confirm-api/init-id-av . An approval email names you as the portal admin.
-5. Developer portal: https://openapi-portal.taxes.gov.il/sandbox/support
-   - Create an organization.
-   - My Org Apps, Create new app. Redirect URI: `https://ledger.example.com/api/ita/callback` (the Worker serves every API route under `/api`).
-   - Save client ID and client secret. The secret is not recoverable.
-   - Subscribe the app to the Invoices product. No token works before the subscription.
-6. Sandbox: open right away. Test VAT numbers look like 777777715.
-7. Production: a separate PROD app, released only after ITA customer-service confirmation. No published timeline.
-
-Contacts: registration lakohot-bt@taxes.gov.il. Technical APIsupport@taxes.gov.il, 02-5688444, Sunday to Thursday 8:00 to 17:00.
-
-Start in October 2026. Production approval has no published lead time and you need numbers from the day you switch to עוסק מורשה.
+Applying for your own Tax Authority API app is up to you, and these docs do not cover it. To connect right away, buy the installer at https://open-ledger.dev/en/help/install/ and connect through MTN's approved API.
 
 ## 3. OAuth2 flow the Worker implements
 

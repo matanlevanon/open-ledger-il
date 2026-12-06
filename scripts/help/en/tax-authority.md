@@ -30,14 +30,9 @@ An עוסק פטור issues no tax invoices, so it needs no connection. Connect 
 
 ## Self setup
 
-1. Register in the Tax Authority developer portal and create an API app for Israel Invoices. Wait for production approval.
-2. Put the app's client id and secret in the Worker's secrets, as the [setup guide]({{repo}}/blob/main/docs/deploy.md) lists.
-3. Solve the Israel-only rule. On the ITA page, click **Check route**. "Direct (from TLV): reached the ITA" means the call got through this time. "From FRA: turned away, HTTP 403" means Cloudflare served you from Frankfurt. For calls that work every time, run the relay from `tools/ita-relay` on a server with an Israeli address, for example Oracle Cloud's free tier in Jerusalem.
-4. Then **Connect to ITA** as above.
+Applying for your own Tax Authority API app is up to you, and this guide does not cover it. To connect right away, [buy the installer](/en/help/install/) and connect through MTN's approved API.
 
 No app at all? The Ledger also runs in manual mode: each invoice that needs a number waits on the ITA page, you request the number in the Tax Authority web app, and type it back.
-
-[Buy the installer](/en/help/install/) to skip steps 1 to 3.
 
 ## Every 90 days
 

@@ -73,7 +73,7 @@ The steps in such software [2]:
 4. When a number comes back, it is stored, and the invoice is signed and sent.
 5. When the Tax Authority does not answer, the request waits in a queue and is sent again. A manual request remains a fallback.
 
-A business that builds software for its own use can register as a software house with an ID number and open an app on the Tax Authority developer portal [2]. Production access needs approval from Tax Authority customer service, with no published timeline [2]. Start early.
+To connect Open Ledger IL right away, [buy the installer](/en/help/install/) and connect through MTN's approved API. Applying for your own Tax Authority API app is up to you.
 
 ## How Open Ledger IL does it
 
