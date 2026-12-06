@@ -41,6 +41,12 @@ export interface IncludedTemplate {
   version: number;
 }
 
+export interface TemplateSection {
+  key: string;
+  label: string;
+  optional: boolean;
+}
+
 export interface Template {
   id: number;
   name: string;
@@ -50,6 +56,8 @@ export interface Template {
   bodyEn: string;
   bodyHe: string;
   fields: FieldDef[];
+  /** R50: the sections the bodies declare. The contract form keeps or drops each optional one. */
+  sections?: TemplateSection[];
   fieldCount: number;
   usedCount: number;
   updatedAt: string;

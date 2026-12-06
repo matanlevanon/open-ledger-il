@@ -3,6 +3,7 @@ import { access } from './access';
 import { analytics } from './analytics';
 import { contracts } from './contracts';
 import { demo } from './demo';
+import { design } from './design';
 import { common } from './common';
 import { dashboard } from './dashboard';
 import { documents } from './documents';
@@ -26,4 +27,5 @@ export const he: Record<keyof typeof en, string> = {
   ...analytics,
   ...contracts,
   ...demo,
+  ...design,
 };

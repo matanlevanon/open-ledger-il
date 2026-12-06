@@ -169,6 +169,13 @@ function TemplateForm({ initial, onDone, onCancel }: { initial: Template | null;
         </label>
       </div>
       <p className="text-xs text-muted">{t('contracts.templates.bodyHint')}</p>
+      <p className="text-xs text-muted">{t('contracts.templates.layoutHint')}</p>
+      {initial?.sections && initial.sections.length > 0 && (
+        <p className="text-xs text-muted" data-testid="template-sections">
+          {t('contracts.templates.sections')}:{' '}
+          {initial.sections.map((s) => (s.optional ? `${s.label} (${t('contracts.templates.optional')})` : s.label)).join(', ')}
+        </p>
+      )}
       <div className="grid gap-3 md:grid-cols-2">
         <label className="block">
           <span className={label}>{t('contracts.templates.bodyEn')}</span>

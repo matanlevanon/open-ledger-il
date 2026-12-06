@@ -187,6 +187,39 @@ function FieldInput({ field, value, setValue, services, locale }: { field: Field
 
 const OWNER_KINDS = ['client', 'business', 'owner_input', 'choice'];
 
+/** R50: the value key that lists the optional sections left out of this contract. */
+const DROPPED = '__dropped_sections';
+
+/**
+ * R50: field keys used only inside dropped sections. The form hides them, as the server leaves
+ * them out of the contract. Mirrors applySections in the Worker.
+ */
+export function hiddenByDropped(bodies: string[], dropped: string[]): Set<string> {
+  if (dropped.length === 0) return new Set();
+  const inside = new Set<string>();
+  const outside = new Set<string>();
+  const open = /^\s*:::section\s+key="([a-z][a-z0-9_]*)".*?(\s+optional)?\s*$/;
+  for (const body of bodies) {
+    let skipping = false;
+    let inSection = false;
+    for (const line of body.replace(/\r\n?/g, '\n').split('\n')) {
+      const m = open.exec(line);
+      if (m) {
+        inSection = true;
+        skipping = Boolean(m[2]) && dropped.includes(m[1]!);
+        continue;
+      }
+      if (inSection && /^\s*:::\s*$/.test(line)) {
+        inSection = false;
+        skipping = false;
+        continue;
+      }
+      for (const t of line.matchAll(/\{\{\s*([a-z][a-z0-9_]*)/g)) (skipping ? inside : outside).add(t[1]!);
+    }
+  }
+  return new Set([...inside].filter((k) => !outside.has(k)));
+}
+
 /** True when a field you fill on this screen has no value yet: the same test the server's "Fill these fields first" makes. */
 export function isEmptyValue(v: unknown): boolean {
   if (v === null || v === undefined) return true;
@@ -246,6 +279,11 @@ export function ContractEditor() {
   const active = useMemo(() => (templates.data?.templates ?? []).filter((x) => x.active), [templates.data]);
   const termsTemplates = useMemo(() => active.filter((x) => x.kind === 'contract'), [active]);
   const isWorkOrder = active.find((x) => x.id === templateId)?.kind === 'work_order';
+  const picked = active.find((x) => x.id === templateId);
+  const optionalSections = (picked?.sections ?? []).filter((s) => s.optional);
+  const dropped = Array.isArray(values[DROPPED]) ? (values[DROPPED] as string[]) : [];
+  const droppedKey = dropped.join(',');
+  const hidden = useMemo(() => hiddenByDropped(picked ? [picked.bodyEn, picked.bodyHe] : [], dropped), [picked, droppedKey]);
   const includeId = isWorkOrder && includeTerms ? termsId : null;
   const loadedTemplate = useRef<number | null>(null);
 
@@ -323,7 +361,6 @@ export function ContractEditor() {
         .catch(() => undefined);
     }, 500);
     return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bodyKey, fields.length]);
 
   if (!templates.data || !services.data || (editId && !existing.data)) return templates.error || existing.error ? <ErrorNote error={templates.error ?? existing.error} /> : <Loading />;
@@ -476,7 +513,29 @@ export function ContractEditor() {
               <span className={label}>{t('contracts.editor.name')}</span>
               <input className={input} dir="auto" value={title} onChange={(e) => setTitle(e.target.value)} />
             </label>
+            {optionalSections.length > 0 && (
+              <fieldset className="flex flex-col gap-1" data-testid="sections">
+                <legend className={label}>{t('contracts.editor.sections')}</legend>
+                {optionalSections.map((s) => (
+                  <label key={s.key} className="flex items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={!dropped.includes(s.key)}
+                      onChange={(e) =>
+                        setValues((prev) => {
+                          const now = Array.isArray(prev[DROPPED]) ? (prev[DROPPED] as string[]) : [];
+                          return { ...prev, [DROPPED]: e.target.checked ? now.filter((k) => k !== s.key) : [...now, s.key] };
+                        })
+                      }
+                    />
+                    <span dir="auto">{s.label}</span>
+                  </label>
+                ))}
+                <p className="text-xs text-muted">{t('contracts.editor.sectionsHint')}</p>
+              </fieldset>
+            )}
             {fields
+              .filter((f) => !hidden.has(f.key))
               .filter((f) => OWNER_KINDS.includes(f.kind) || f.role === 'terms_date')
               .map((f) =>
                 OWNER_KINDS.includes(f.kind) ? (

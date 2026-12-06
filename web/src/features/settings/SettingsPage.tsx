@@ -6,6 +6,7 @@ import type { MessageKey } from '../../i18n';
 import { useT } from '../../i18n';
 import { BusinessDocumentsPanel } from '../business-documents/BusinessDocumentsPanel';
 import { ContractTemplatesTab } from '../contracts/ContractTemplatesTab';
+import { DesignSection } from '../design/DesignSection';
 import { BackupsTab } from './BackupsTab';
 import { BrandsTab } from './BrandsTab';
 import { BusinessesTab } from './BusinessesTab';
@@ -24,7 +25,7 @@ import { SignatureTab } from './SignatureTab';
 import { TaxTab } from './TaxTab';
 import { UpdatesTab } from './UpdatesTab';
 
-type Tab = 'business' | 'documents' | 'businesses' | 'brands' | 'issuing' | 'email' | 'mcp' | 'numbering' | 'tax' | 'rates' | 'paymentMethods' | 'services' | 'contracts' | 'signature' | 'expenses' | 'dashboard' | 'backups' | 'updates' | 'firmTeam';
+type Tab = 'business' | 'documents' | 'businesses' | 'brands' | 'issuing' | 'email' | 'mcp' | 'numbering' | 'tax' | 'rates' | 'paymentMethods' | 'services' | 'contracts' | 'design' | 'signature' | 'expenses' | 'dashboard' | 'backups' | 'updates' | 'firmTeam';
 
 /** The help section on the site for each tab that has one, behind the "?" on the panel's corner. */
 const TAB_GUIDE: Partial<Record<Tab, GuideId>> = {
@@ -56,6 +57,7 @@ const TABS: [Tab, MessageKey][] = [
   ['paymentMethods', 'settings.tabs.paymentMethods'],
   ['services', 'settings.tabs.services'],
   ['contracts', 'settings.tabs.contracts'],
+  ['design', 'settings.tabs.design'],
   ['signature', 'settings.tabs.signature'],
   ['expenses', 'settings.tabs.expenses'],
   ['dashboard', 'settings.tabs.dashboard'],
@@ -138,6 +140,7 @@ export function SettingsPage() {
           {tab === 'paymentMethods' && <PaymentMethodsTab />}
           {tab === 'services' && <ServicesTab />}
           {tab === 'contracts' && <ContractTemplatesTab />}
+          {tab === 'design' && <DesignSection />}
           {tab === 'signature' && <SignatureTab />}
           {tab === 'expenses' && <ExpensesTab />}
           {tab === 'dashboard' && <DashboardTab />}
