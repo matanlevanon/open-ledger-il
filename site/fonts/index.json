@@ -1,0 +1,586 @@
+{
+ "version": 1,
+ "note": "Open-licence (SIL OFL 1.1) fonts for Open Ledger document designs. Each folder holds the licence of its family.",
+ "families": [
+  {
+   "id": "hanken-grotesk",
+   "name": "Hanken Grotesk",
+   "category": "sans",
+   "picker": true,
+   "weights": [
+    300,
+    400,
+    700
+   ],
+   "hebrew": false,
+   "latin": true,
+   "hebrewPair": "noto-sans-hebrew",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2021 The Hanken Grotesk Project Authors (https://github.com/marcologous/hanken-grotesk)",
+   "source": "https://github.com/google/fonts",
+   "version": "v12",
+   "files": {
+    "300": [
+     {
+      "file": "300-latin.woff2",
+      "subset": "latin",
+      "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+      "bytes": 14520
+     }
+    ],
+    "400": [
+     {
+      "file": "400-latin.woff2",
+      "subset": "latin",
+      "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+      "bytes": 13460
+     }
+    ],
+    "700": [
+     {
+      "file": "700-latin.woff2",
+      "subset": "latin",
+      "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+      "bytes": 13844
+     }
+    ]
+   }
+  },
+  {
+   "id": "heebo",
+   "name": "Heebo",
+   "category": "sans",
+   "picker": true,
+   "weights": [
+    300,
+    400,
+    700
+   ],
+   "hebrew": true,
+   "latin": true,
+   "hebrewPair": null,
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2014 The Heebo Project Authors (https://github.com/OdedEzer/heebo)",
+   "source": "https://github.com/google/fonts",
+   "version": "v28",
+   "files": {
+    "300": [
+     {
+      "file": "300-hebrew.woff2",
+      "subset": "hebrew",
+      "unicodeRange": "U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F",
+      "bytes": 5104
+     },
+     {
+      "file": "300-latin.woff2",
+      "subset": "latin",
+      "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+      "bytes": 12088
+     }
+    ],
+    "400": [
+     {
+      "file": "400-hebrew.woff2",
+      "subset": "hebrew",
+      "unicodeRange": "U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F",
+      "bytes": 5084
+     },
+     {
+      "file": "400-latin.woff2",
+      "subset": "latin",
+      "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+      "bytes": 11956
+     }
+    ],
+    "700": [
+     {
+      "file": "700-hebrew.woff2",
+      "subset": "hebrew",
+      "unicodeRange": "U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F",
+      "bytes": 5116
+     },
+     {
+      "file": "700-latin.woff2",
+      "subset": "latin",
+      "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+      "bytes": 12216
+     }
+    ]
+   }
+  },
+  {
+   "id": "assistant",
+   "name": "Assistant",
+   "category": "sans",
+   "picker": true,
+   "weights": [
+    300,
+    400,
+    700
+   ],
+   "hebrew": true,
+   "latin": true,
+   "hebrewPair": null,
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2020 The Assistant Project Authors (https://github.com/hafontia/Assistant). Copyright 2010 The Source Sans Pro Authors (https://github.com/adobe-fonts/source-sans-pro), with Reserved Font Name 'Source'. Source is a trademark of Adobe Systems Incorporated in the United States and/or other countries.",
+   "source": "https://github.com/google/fonts",
+   "version": "v24",
+   "files": {
+    "300": [
+     {
+      "file": "300-hebrew.woff2",
+      "subset": "hebrew",
+      "unicodeRange": "U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F",
+      "bytes": 4256
+     },
+     {
+      "file": "300-latin.woff2",
+      "subset": "latin",
+      "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+      "bytes": 12280
+     }
+    ],
+    "400": [
+     {
+      "file": "400-hebrew.woff2",
+      "subset": "hebrew",
+      "unicodeRange": "U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F",
+      "bytes": 4240
+     },
+     {
+      "file": "400-latin.woff2",
+      "subset": "latin",
+      "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+      "bytes": 12352
+     }
+    ],
+    "700": [
+     {
+      "file": "700-hebrew.woff2",
+      "subset": "hebrew",
+      "unicodeRange": "U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F",
+      "bytes": 4248
+     },
+     {
+      "file": "700-latin.woff2",
+      "subset": "latin",
+      "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+      "bytes": 12364
+     }
+    ]
+   }
+  },
+  {
+   "id": "rubik",
+   "name": "Rubik",
+   "category": "sans",
+   "picker": true,
+   "weights": [
+    300,
+    400,
+    700
+   ],
+   "hebrew": true,
+   "latin": true,
+   "hebrewPair": null,
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2015 The Rubik Project Authors (https://github.com/googlefonts/rubik)",
+   "source": "https://github.com/google/fonts",
+   "version": "v31",
+   "files": {
+    "300": [
+     {
+      "file": "300-hebrew.woff2",
+      "subset": "hebrew",
+      "unicodeRange": "U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F",
+      "bytes": 5032
+     },
+     {
+      "file": "300-latin.woff2",
+      "subset": "latin",
+      "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+      "bytes": 17556
+     }
+    ],
+    "400": [
+     {
+      "file": "400-hebrew.woff2",
+      "subset": "hebrew",
+      "unicodeRange": "U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F",
+      "bytes": 5320
+     },
+     {
+      "file": "400-latin.woff2",
+      "subset": "latin",
+      "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+      "bytes": 18936
+     }
+    ],
+    "700": [
+     {
+      "file": "700-hebrew.woff2",
+      "subset": "hebrew",
+      "unicodeRange": "U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F",
+      "bytes": 5456
+     },
+     {
+      "file": "700-latin.woff2",
+      "subset": "latin",
+      "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+      "bytes": 19112
+     }
+    ]
+   }
+  },
+  {
+   "id": "ibm-plex-sans-hebrew",
+   "name": "IBM Plex Sans Hebrew",
+   "category": "sans",
+   "picker": true,
+   "weights": [
+    300,
+    400,
+    700
+   ],
+   "hebrew": true,
+   "latin": true,
+   "hebrewPair": null,
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2019 IBM Corp. All rights reserved.",
+   "source": "https://github.com/google/fonts",
+   "version": "v12",
+   "files": {
+    "300": [
+     {
+      "file": "300-hebrew.woff2",
+      "subset": "hebrew",
+      "unicodeRange": "U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F",
+      "bytes": 5716
+     },
+     {
+      "file": "300-latin.woff2",
+      "subset": "latin",
+      "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+      "bytes": 20704
+     }
+    ],
+    "400": [
+     {
+      "file": "400-hebrew.woff2",
+      "subset": "hebrew",
+      "unicodeRange": "U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F",
+      "bytes": 5476
+     },
+     {
+      "file": "400-latin.woff2",
+      "subset": "latin",
+      "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+      "bytes": 19452
+     }
+    ],
+    "700": [
+     {
+      "file": "700-hebrew.woff2",
+      "subset": "hebrew",
+      "unicodeRange": "U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F",
+      "bytes": 5644
+     },
+     {
+      "file": "700-latin.woff2",
+      "subset": "latin",
+      "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+      "bytes": 19708
+     }
+    ]
+   }
+  },
+  {
+   "id": "alef",
+   "name": "Alef",
+   "category": "sans",
+   "picker": true,
+   "weights": [
+    400,
+    700
+   ],
+   "hebrew": true,
+   "latin": true,
+   "hebrewPair": null,
+   "licence": "OFL-1.1",
+   "copyright": "Copyright (c) 2012 by Hagilda. All rights reserved.",
+   "source": "https://github.com/google/fonts",
+   "version": "v24",
+   "files": {
+    "400": [
+     {
+      "file": "400-hebrew.woff2",
+      "subset": "hebrew",
+      "unicodeRange": "U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F",
+      "bytes": 9724
+     },
+     {
+      "file": "400-latin.woff2",
+      "subset": "latin",
+      "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+      "bytes": 20060
+     }
+    ],
+    "700": [
+     {
+      "file": "700-hebrew.woff2",
+      "subset": "hebrew",
+      "unicodeRange": "U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F",
+      "bytes": 9816
+     },
+     {
+      "file": "700-latin.woff2",
+      "subset": "latin",
+      "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+      "bytes": 19576
+     }
+    ]
+   }
+  },
+  {
+   "id": "frank-ruhl-libre",
+   "name": "Frank Ruhl Libre",
+   "category": "serif",
+   "picker": true,
+   "weights": [
+    300,
+    400,
+    700
+   ],
+   "hebrew": true,
+   "latin": true,
+   "hebrewPair": null,
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2015 The Frank Ruhl Libre Project Authors (https://github.com/fontef/frankruhllibre)",
+   "source": "https://github.com/google/fonts",
+   "version": "v23",
+   "files": {
+    "300": [
+     {
+      "file": "300-hebrew.woff2",
+      "subset": "hebrew",
+      "unicodeRange": "U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F",
+      "bytes": 6212
+     },
+     {
+      "file": "300-latin.woff2",
+      "subset": "latin",
+      "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+      "bytes": 14816
+     }
+    ],
+    "400": [
+     {
+      "file": "400-hebrew.woff2",
+      "subset": "hebrew",
+      "unicodeRange": "U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F",
+      "bytes": 6684
+     },
+     {
+      "file": "400-latin.woff2",
+      "subset": "latin",
+      "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+      "bytes": 15312
+     }
+    ],
+    "700": [
+     {
+      "file": "700-hebrew.woff2",
+      "subset": "hebrew",
+      "unicodeRange": "U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F",
+      "bytes": 6864
+     },
+     {
+      "file": "700-latin.woff2",
+      "subset": "latin",
+      "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+      "bytes": 15488
+     }
+    ]
+   }
+  },
+  {
+   "id": "david-libre",
+   "name": "David Libre",
+   "category": "serif",
+   "picker": true,
+   "weights": [
+    400,
+    700
+   ],
+   "hebrew": true,
+   "latin": true,
+   "hebrewPair": null,
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2016 The David Libre Project Authors (https://github.com/meirsadan/david-libre), with reserved font name \"Hadash\", \"Gentium\" and 'SIL'.",
+   "source": "https://github.com/google/fonts",
+   "version": "v17",
+   "files": {
+    "400": [
+     {
+      "file": "400-hebrew.woff2",
+      "subset": "hebrew",
+      "unicodeRange": "U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F",
+      "bytes": 12156
+     },
+     {
+      "file": "400-latin.woff2",
+      "subset": "latin",
+      "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+      "bytes": 24988
+     }
+    ],
+    "700": [
+     {
+      "file": "700-hebrew.woff2",
+      "subset": "hebrew",
+      "unicodeRange": "U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F",
+      "bytes": 12852
+     },
+     {
+      "file": "700-latin.woff2",
+      "subset": "latin",
+      "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+      "bytes": 26296
+     }
+    ]
+   }
+  },
+  {
+   "id": "bodoni-moda",
+   "name": "Bodoni Moda",
+   "category": "display",
+   "picker": true,
+   "weights": [
+    400,
+    700
+   ],
+   "hebrew": false,
+   "latin": true,
+   "hebrewPair": "frank-ruhl-libre",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2020 The Bodoni Moda Project Authors (https://github.com/indestructible-type/Bodoni)",
+   "source": "https://github.com/google/fonts",
+   "version": "v28",
+   "files": {
+    "400": [
+     {
+      "file": "400-latin.woff2",
+      "subset": "latin",
+      "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+      "bytes": 14528
+     }
+    ],
+    "700": [
+     {
+      "file": "700-latin.woff2",
+      "subset": "latin",
+      "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+      "bytes": 14988
+     }
+    ]
+   }
+  },
+  {
+   "id": "playfair-display",
+   "name": "Playfair Display",
+   "category": "display",
+   "picker": true,
+   "weights": [
+    400,
+    700
+   ],
+   "hebrew": false,
+   "latin": true,
+   "hebrewPair": "frank-ruhl-libre",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2017 The Playfair Display Project Authors (https://github.com/clauseggers/Playfair-Display), with Reserved Font Name \"Playfair Display\".",
+   "source": "https://github.com/google/fonts",
+   "version": "v40",
+   "files": {
+    "400": [
+     {
+      "file": "400-latin.woff2",
+      "subset": "latin",
+      "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+      "bytes": 21856
+     }
+    ],
+    "700": [
+     {
+      "file": "700-latin.woff2",
+      "subset": "latin",
+      "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+      "bytes": 23224
+     }
+    ]
+   }
+  },
+  {
+   "id": "noto-sans-hebrew",
+   "name": "Noto Sans Hebrew",
+   "category": "sans",
+   "picker": false,
+   "weights": [
+    300,
+    400,
+    700
+   ],
+   "hebrew": true,
+   "latin": true,
+   "hebrewPair": null,
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2024 The Noto Project Authors (https://github.com/notofonts/hebrew)",
+   "source": "https://github.com/google/fonts",
+   "version": "v50",
+   "files": {
+    "300": [
+     {
+      "file": "300-hebrew.woff2",
+      "subset": "hebrew",
+      "unicodeRange": "U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F",
+      "bytes": 7020
+     },
+     {
+      "file": "300-latin.woff2",
+      "subset": "latin",
+      "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+      "bytes": 10740
+     }
+    ],
+    "400": [
+     {
+      "file": "400-hebrew.woff2",
+      "subset": "hebrew",
+      "unicodeRange": "U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F",
+      "bytes": 7068
+     },
+     {
+      "file": "400-latin.woff2",
+      "subset": "latin",
+      "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+      "bytes": 10804
+     }
+    ],
+    "700": [
+     {
+      "file": "700-hebrew.woff2",
+      "subset": "hebrew",
+      "unicodeRange": "U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F",
+      "bytes": 7040
+     },
+     {
+      "file": "700-latin.woff2",
+      "subset": "latin",
+      "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+      "bytes": 10808
+     }
+    ]
+   }
+  }
+ ]
+}

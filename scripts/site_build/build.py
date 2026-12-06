@@ -1306,7 +1306,8 @@ def prune(written):
     """Removes pages a previous build wrote and this one did not, so a renamed page leaves nothing behind."""
     for folder, dirs, files in os.walk(OUT, topdown=False):
         rel = os.path.relpath(folder, OUT)
-        if rel.split(os.sep)[0] in ('assets', 'data'):
+        # fonts: the document design font library (site/fonts/index.json), copied in, never built.
+        if rel.split(os.sep)[0] in ('assets', 'data', 'fonts'):
             continue
         for f in files:
             p = (OUT / rel / f).resolve() if rel != '.' else (OUT / f).resolve()
