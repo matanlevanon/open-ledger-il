@@ -8,6 +8,9 @@
 //                          request address). It is removed from a line before the checks run.
 //   allow-in:<path>,<path>:<text>  the same, but only in the listed files (paths from the repo root,
 //                          * and ** globs allowed, for example site/**)
+//   exact:<text>           R51: a case-sensitive substring to refuse outright (a private code name)
+//   path:<glob>            R51: a file path that must not exist here (paid code lives only in the
+//                          private repo), * and ** globs allowed
 // The script hashes candidate strings (words, word pairs and triples, dotted or dashed compound
 // tokens, and their prefixes) and compares. Binary files (PDF, PNG, fonts) are checked through
 // their printable strings, which covers PDF info and XMP metadata and PNG text chunks.
@@ -32,6 +35,8 @@ function loadDenylist() {
   const fragments = [];
   const allowed = [];
   const allowedIn = [];
+  const exact = [];
+  const paths = [];
   for (const raw of readFileSync(DENYLIST, 'utf8').split(/\r?\n/)) {
     const line = raw.trim();
     if (!line || line.startsWith('#')) continue;
@@ -40,6 +45,11 @@ function loadDenylist() {
       hashes.set(hex.toLowerCase(), Number(len));
     } else if (line.startsWith('fragment:')) {
       fragments.push(line.slice('fragment:'.length).toLowerCase());
+    } else if (line.startsWith('exact:')) {
+      exact.push(line.slice('exact:'.length));
+    } else if (line.startsWith('path:')) {
+      const glob = line.slice('path:'.length).trim();
+      paths.push({ glob, re: globToRegExp(glob) });
     } else if (line.startsWith('allow:')) {
       allowed.push(line.slice('allow:'.length).toLowerCase());
     } else if (line.startsWith('allow-in:')) {
@@ -49,7 +59,7 @@ function loadDenylist() {
       allowedIn.push({ files: new Set(files), globs: files.filter((f) => f.includes('*')).map(globToRegExp), text: rest.slice(sep + 1).toLowerCase() });
     }
   }
-  return { hashes, lengths: [...new Set(hashes.values())].sort((a, b) => a - b), fragments, allowed, allowedIn };
+  return { hashes, lengths: [...new Set(hashes.values())].sort((a, b) => a - b), fragments, allowed, allowedIn, exact, paths };
 }
 
 /** A path pattern from the repo root: ** matches any run of folders, * anything but a slash. */
@@ -61,7 +71,7 @@ function globToRegExp(glob) {
   return new RegExp(`^${body}$`);
 }
 
-const { hashes, lengths, fragments, allowed, allowedIn } = loadDenylist();
+const { hashes, lengths, fragments, allowed, allowedIn, exact, paths } = loadDenylist();
 
 /** True when an allow-in rule covers this file, by exact path or by glob. */
 function allowedFor(rule, file) {
@@ -133,6 +143,9 @@ function checkText(file, text, findings, binary = false) {
     for (const fragment of fragments) {
       if (lower.includes(fragment)) findings.push({ file, line: i + 1, rule: `fragment "${fragment}"` });
     }
+    for (const name of exact) {
+      if (lines[i].includes(name)) findings.push({ file, line: i + 1, rule: `private name "${name}"` });
+    }
     for (const candidate of candidates(line)) {
       // Numbers inside binary data are object ids and lengths, not document numbers.
       if (binary && !HAS_LETTER.test(candidate)) continue;
@@ -176,6 +189,8 @@ for (const file of files) {
   checkText(rel, binary ? printableStrings(bytes) : bytes.toString('utf8'), findings, binary);
   // A file name can leak too.
   checkText(`${rel} (file name)`, rel, findings);
+  // R51: paid code has no place here, whatever it holds.
+  for (const p of paths) if (p.re.test(rel)) findings.push({ file: rel, line: 0, rule: `private path "${p.glob}"` });
 }
 
 if (findings.length > 0) {

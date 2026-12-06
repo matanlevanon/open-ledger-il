@@ -79,3 +79,13 @@ allow-in:docs/index.html,docs/he.html:open-ledger.matanlevanon.com
 # The old site host answers 301 to open-ledger.dev (R36). The site Worker's custom domain list
 # names it, and its README says so.
 allow-in:tools/site/wrangler.toml,tools/site/README.md:open-ledger.matanlevanon.com
+# R51: the paid code (Document design, the add-on grant) lives only in MTN's private repo and its
+# pro/ folder. Open Ledger keeps the hooks (src/modules/design-hooks.ts) and empty pro stubs.
+path:src/modules/design/**
+path:web/src/features/design/**
+path:src/modules/addons/**
+path:pro/**
+exact:varAddonSource
+exact:brokerAddonSource
+exact:ADDON_SIGNING
+exact:ADDONS =
