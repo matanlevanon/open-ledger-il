@@ -1,4 +1,5 @@
 import type { Env } from '../../env';
+import { type ItaEnv, itaBroker } from '../ita/config';
 import { ADDON_GRANT_PUBLIC_KEY, type GrantCheck, type SignedGrant, checkGrant } from './grant';
 import { type Addon, onlyKnown } from './names';
 
@@ -10,15 +11,7 @@ import { type Addon, onlyKnown } from './names';
  * place until it expires.
  */
 
-export type BrokerAddonEnv = Pick<Env, 'DB' | 'CF_ACCOUNT_ID'> & { ITA_BROKER_URL?: string; ITA_BROKER_CLIENT?: string; ITA_BROKER_KEY?: string };
-
-/** The login broker's address and this install's name and key there, or null when any is missing. */
-function brokerOf(env: BrokerAddonEnv): { url: string; client: string; key: string } | null {
-  const url = (env.ITA_BROKER_URL ?? '').trim().replace(/\/+$/, '');
-  const client = (env.ITA_BROKER_CLIENT ?? '').trim();
-  const key = (env.ITA_BROKER_KEY ?? '').trim();
-  return url && client && key ? { url, client, key } : null;
-}
+export type BrokerAddonEnv = Pick<Env, 'DB' | 'CF_ACCOUNT_ID'> & Pick<ItaEnv, 'ITA_BROKER_URL' | 'ITA_BROKER_CLIENT' | 'ITA_BROKER_KEY'>;
 
 export const GRANT_SETTING = 'addon_grant';
 
@@ -71,7 +64,12 @@ export type RefreshResult = { status: 'no_broker' } | { status: 'ok'; addons: Ad
 /** Asks the broker for the grant and stores the answer. Never throws: a failure keeps the last grant. */
 export async function refreshGrant(env: BrokerAddonEnv, deps: RefreshDeps = {}): Promise<RefreshResult> {
   const now = (deps.now ?? new Date()).toISOString();
-  const broker = brokerOf(env);
+  let broker;
+  try {
+    broker = itaBroker(env as ItaEnv);
+  } catch {
+    broker = null;
+  }
   if (!broker) return { status: 'no_broker' };
   const prior = await readStoredGrant(env.DB);
   try {
