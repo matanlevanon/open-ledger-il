@@ -58,10 +58,33 @@ describe('R50 Settings > Document design', () => {
   it('shows the locked state when the add-on is off, with the contact link and no editor', async () => {
     show(fakeApi({ state: vi.fn(async () => ({ ...STATE, addon: { on: false } })) }));
     expect(await screen.findByTestId('design-locked')).toBeTruthy();
-    expect(screen.getByText('Ask MTN to turn on Document design.')).toBeTruthy();
+    expect(screen.getByText('Document design is part of an upgraded licence. Ask MTN to add it to your key.')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Contact MTN' }).getAttribute('href')).toBe(DESIGN_CONTACT_URL);
     expect(screen.getByText(/Your designs are kept/)).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'New design' })).toBeNull();
+  });
+
+  it('R51: Check again asks the broker, then opens the page when the key has the add-on', async () => {
+    let on = false;
+    const api = fakeApi({
+      state: vi.fn(async () => ({ ...STATE, addon: on ? { on: true, reason: 'on' as const } : { on: false, reason: 'not_in_licence' as const, checkedAt: '2026-12-01T08:00:00.000Z' } })),
+      refreshAddons: vi.fn(async () => {
+        on = true;
+        return { status: 'ok' as const };
+      }),
+    });
+    show(api);
+    expect(await screen.findByTestId('design-locked')).toBeTruthy();
+    expect(screen.getByText(/Last checked/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Check again' }));
+    await waitFor(() => expect(api.refreshAddons).toHaveBeenCalledTimes(1));
+    expect((await screen.findAllByText('Studio')).length).toBeGreaterThan(0);
+    expect(screen.queryByTestId('design-locked')).toBeNull();
+  });
+
+  it('R51: an expired grant says why, and when', async () => {
+    show(fakeApi({ state: vi.fn(async () => ({ ...STATE, addon: { on: false, reason: 'expired' as const, expiresAt: '2026-11-30T10:00:00.000Z' } })) }));
+    expect(await screen.findByText(/The licence check for Document design ran out on/)).toBeTruthy();
   });
 
   it('turns to the locked state on a 402 answer', async () => {

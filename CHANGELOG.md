@@ -16,9 +16,12 @@
   marks a part the contract form can keep or drop. A dropped part takes its pages and fields with it.
 - Settings, Document design: the design list, a design per document group, and an editor with a live
   preview of a sample document in English or Hebrew. "Download sample PDF" renders one PDF on request.
-- Add-on gate: Document design is on when the `ADDONS` variable lists `design`, and always in the demo.
-  Set `ADDONS` in the Cloudflare dashboard. Off, the design page says how to ask for it, designs are
-  kept and new PDFs use the standard look.
+- Add-on gate: Document design is a switch on the licence key. The Ledger turns it on only with a
+  grant the licence service signed, passed on by the login broker (`GET /addons`), unexpired, for this
+  business tax id and Cloudflare account. It asks once a day, when the design page opens, and on
+  "Check again". No variable or setting turns it on. The demo has it on. Off, the design page says
+  how to ask for it, designs are kept and new PDFs use the standard look.
+- `CF_ACCOUNT_ID`: the installer sets this Ledger's Cloudflare account id. An add-on grant must name it.
 - Migrations `4800_document_designs.sql`, `4801_design_fonts.sql`, `4802_contract_design.sql`.
 
 ### Document design font library

@@ -83,6 +83,9 @@ import { firmModule } from './firm';
 // R50: Settings > Document design, a paid add-on (designs per document group).
 import { createDesignModule } from './design';
 
+// R51: paid add-ons from the licence broker's signed grant. Check again, and the daily refresh.
+import { createAddonsModule } from './addons/module';
+
 // R14 mcp: `mcpModule` mounts at the top-level `/mcp` path in src/index.ts, not under /api. It
 // authenticates with the MCP_TOKEN bearer secret, not Cloudflare Access, and owns no cron, so it
 // does not belong in this registry.
@@ -175,4 +178,6 @@ export const modules: ModuleDef[] = [
   firmModule,
 
   createDesignModule(),
+
+  createAddonsModule(),
 ];

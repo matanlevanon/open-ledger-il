@@ -49,7 +49,7 @@ Sandbox and production ITA credentials sit under separate names. `ITA_ENV` picks
 | `PUBLIC_APP_URL` | empty | Origin used to build consent and share links in emails. Empty falls back to the request origin |
 | `LEDGER_EDITION` | empty (`single`) | R48. `firm` for an accounting firm that runs many client businesses: Ledger admins, the firm team, any business type for any client, business-bound MCP tokens. Needs Workers Paid. Empty or `single`: one person or company, as before. Set it in the Worker's variables (the public repo has no installer). Shown in Settings > Updates |
 | `FONT_LIBRARY_URL` | empty (`https://open-ledger.dev`) | R50. Where the document design font library is served (`/fonts/index.json`, `/fonts/<family>/<weight>-<subset>.woff2`). A family is copied into `FILES` the first time a design picks it |
-| `ADDONS` | variable | R50. Paid add-ons this Ledger has, comma separated. `design` turns on Document design. Empty or unset: none. Set it in the Cloudflare dashboard on the Worker, Settings, Variables and Secrets, as a text variable. `wrangler.toml` does not list it and `keep_vars` is on, so a deploy keeps it. The demo has every add-on on |
+| `CF_ACCOUNT_ID` | variable | R51. This Ledger's Cloudflare account id. The installer sets it. A paid add-on grant (Document design) must name it. Unset on an install not updated since: the login broker checks the account instead. Paid add-ons are a switch on the licence key, turned on only by the seller. No variable turns one on |
 
 ## Bindings
 

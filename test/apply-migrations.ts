@@ -1,5 +1,7 @@
 import { applyD1Migrations } from 'cloudflare:test';
 import { env } from 'cloudflare:workers';
+import { useAddonSourcesForTests } from '../src/modules/addons';
+import { testAddonSource } from './addons-on';
 
 // Runs before each test file. applyD1Migrations skips migrations already applied.
 await applyD1Migrations(env.DB, env.TEST_MIGRATIONS);
@@ -21,3 +23,6 @@ await env.DB.prepare(
   `UPDATE business_profile SET name_en = 'Sample Business Ltd', name_he = 'עסק לדוגמה בע"מ', tax_id = '123456782',
      address_en = '1 Example Street, Tel Aviv' WHERE id = 1 AND name_en = ''`,
 ).run();
+
+// R51: Document design is on in tests through a test-only source (test/addons-on.ts).
+useAddonSourcesForTests([testAddonSource]);

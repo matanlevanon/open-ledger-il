@@ -11,7 +11,7 @@ import type { SigningIdentity } from '../signing';
 import type { Env } from '../../env';
 import { groupForDocument } from '../design/schema';
 import { loadRenderDesign } from '../design/render';
-import { hasAddon } from '../addons';
+import { type AddonEnv, hasAddon } from '../addons';
 import type { PdfEngine } from './engine';
 import { renderDocument } from './render';
 import { imageDataUri } from './signature-image';
@@ -172,7 +172,7 @@ export interface LoadRenderDocumentOptions {
   /** R2 bucket with the uploaded logo and signature. Without it the PDF prints the default logo and no signature. */
   files?: R2Bucket | null;
   /** R50: the Worker env, for the document design add-on. Without it the document renders today's look. */
-  env?: Pick<Env, 'ADDONS' | 'DEMO_MODE'> | null;
+  env?: AddonEnv | null;
 }
 
 /** Builds a `RenderDocument` from the database for one document and variant. */
