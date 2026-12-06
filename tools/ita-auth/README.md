@@ -103,6 +103,24 @@ count is sent, never a call's content.
 
 The admin page shows each install's licence last 4, or "no licence".
 
+### Paid add-ons
+
+A licence can carry paid add-ons, for example Document design. The seller
+turns them on in the licence service, never in the Ledger. The licence
+service's `/licence/check` answer carries `addons` and a `grant`: the payload
+`{ licenceId, accountId, taxId, addons, issuedAt, expiresAt }` in base64url
+and its Ed25519 signature. The broker keeps the grant next to the licence
+answer, in the same 10-minute cache.
+
+A Ledger asks `GET /addons` with `X-Ita-Client` and `X-Ita-Client-Key` once a
+day and when its owner opens the design page. The broker answers
+`{ addons, grant }` with the grant unchanged. It does not check the signature:
+the Ledger does, against the public key built into its code. An install with
+no licence gets `{ "addons": [], "grant": null }`, the basic set. A grant that
+names another account or tax number than the install registered with is not
+passed on. A wrong key is a 401. If the licence service does not answer, the
+last grant stands. An install with no answer yet gets a 503.
+
 ### Phasing out the relay token from installs
 
 Before 1.6.0 every broker install held the relay's service token and called
@@ -141,5 +159,6 @@ so the page stays closed if the Access app is ever removed.
 | `POST /token` | Code exchange and renewal. Headers `X-Ita-Broker-Client` and `X-Ita-Broker-Key` |
 | `POST /register` | Adds an install. Header `X-Ita-Broker-Admin`, JSON `{ origin, business }`. Or no header, JSON `{ origin, business, licence, accountId, taxId }` |
 | `GET` or `POST /ita/<openapi\|ita-api>/shaam/<env>/...` | A Tax Authority call from an install. Headers `X-Ita-Client` and `X-Ita-Client-Key`. Same path and header rules as tools/ita-relay |
+| `GET /addons` | The install's paid add-ons and the signed grant, unchanged. Headers `X-Ita-Client` and `X-Ita-Client-Key`. See Paid add-ons |
 | `GET /admin` | The client list, with Pause and Resume |
 | `GET /health` | `{"ok":true}` |

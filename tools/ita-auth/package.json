@@ -7,6 +7,6 @@
   "license": "FSL-1.1-ALv2",
   "scripts": {
     "deploy": "wrangler deploy",
-    "test": "node test/broker.test.mjs && node test/licence.test.mjs"
+    "test": "node test/broker.test.mjs && node test/licence.test.mjs && node test/addons.test.mjs"
   }
 }

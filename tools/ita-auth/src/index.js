@@ -24,6 +24,9 @@
  *   GET|POST /ita/<openapi|ita-api>/shaam/<env>/...   headers X-Ita-Client and X-Ita-Client-Key
  *        Forwards a Tax Authority call for an active install with a good licence, same path,
  *        three headers (Authorization, Content-Type, Accept), no redirects. Bodies never logged.
+ *   GET  /addons   headers X-Ita-Client and X-Ita-Client-Key
+ *        R51. The install's paid add-ons and the shop's signed grant, unchanged. No licence: an
+ *        empty list and no grant. The Ledger checks the signature itself.
  *   GET  /admin, POST /admin/clients/<name>/pause | resume
  *        The client list, behind Cloudflare Access. Pause blocks a client at once and keeps its row.
  *   GET  /health
@@ -269,40 +272,94 @@ const ITA_PASS_HEADERS = ['authorization', 'content-type', 'accept'];
 const LICENCE_TTL_MS = 10 * 60_000;
 const MAX_ITA_BODY = 1_000_000;
 
-/** Licence answers per client name: { ok, at }. In memory, per isolate, 10 minutes. */
+/** Licence answers per client name: { ok, at, addons, grant }. In memory, per isolate, 10 minutes. */
 const licenceCache = new Map();
 /** /ita/* calls per client since its last licence check, reported to the licence service as usage. */
 const callsSince = new Map();
 
-/** True when the client's licence is still good. A client with no licence id needs no check. */
-async function licenceOk(env, client) {
-  if (!client.licence_id) return true;
+/**
+ * The client's licence answer: { ok, addons, grant }. A client with no licence id, or a broker with
+ * no licence service, is ok with no add-ons and no grant. The shop's signed add-on grant (R51) is
+ * kept next to ok, so /addons reuses the same check and cache.
+ */
+async function licenceState(env, client) {
+  const none = { ok: true, addons: [], grant: null };
+  if (!client.licence_id) return none;
   const svc = licenceService(env);
-  if (!svc) return true;
+  if (!svc) return none;
   const cached = licenceCache.get(client.name);
-  if (cached && Date.now() - cached.at < LICENCE_TTL_MS) return cached.ok;
+  if (cached && Date.now() - cached.at < LICENCE_TTL_MS) return cached;
   const calls = callsSince.get(client.name) ?? 0;
   try {
     const r = await callLicence(svc, '/licence/check', { licenceId: client.licence_id, accountId: client.account_id, taxId: client.tax_id, client: client.name, calls });
     const ok = r.status === 200 && r.body?.ok === true;
-    licenceCache.set(client.name, { ok, at: Date.now() });
+    const grant = r.status === 200 && r.body?.grant && typeof r.body.grant.payload === 'string' && typeof r.body.grant.signature === 'string' ? r.body.grant : null;
+    const addons = grant && Array.isArray(r.body.addons) ? r.body.addons.filter((a) => typeof a === 'string') : [];
+    const state = { ok, at: Date.now(), addons, grant };
+    licenceCache.set(client.name, state);
     // Reported, so these calls are not counted again. Calls made during the check stay counted.
     if (r.status === 200) callsSince.set(client.name, Math.max(0, (callsSince.get(client.name) ?? 0) - calls));
-    return ok;
+    return state;
   } catch {
     // The licence service is down: keep the last answer, if there is one, rather than stop invoices.
-    if (cached) return cached.ok;
+    if (cached) return cached;
     throw new Error('licence service unreachable');
   }
 }
 
-async function itaProxy(env, request, url) {
+/** True when the client's licence is still good. A client with no licence id needs no check. */
+async function licenceOk(env, client) {
+  return (await licenceState(env, client)).ok;
+}
+
+/** The grant's payload, decoded, or null. The broker does not check the signature: the Ledger does. */
+function grantPayload(grant) {
+  try {
+    const b64 = grant.payload.replace(/-/g, '+').replace(/_/g, '/');
+    return JSON.parse(dec.decode(Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0))));
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * GET /addons, R51. The install's add-ons as the shop signed them, passed on unchanged. A client
+ * with no licence gets an empty list and no grant, which the Ledger reads as the basic set. A
+ * grant for another account or tax number than the one this install registered with is not passed on.
+ */
+async function addons(env, request) {
+  const client = await authClient(env, request);
+  if (!client) return fail(401, 'Unknown client, wrong key or paused install.');
+  let state;
+  try {
+    state = await licenceState(env, client);
+  } catch {
+    return fail(503, 'The licence service did not answer. Try again in a minute.');
+  }
+  const empty = { addons: [], grant: null };
+  if (!state.grant) return json(200, empty);
+  const p = grantPayload(state.grant);
+  if (!p || p.accountId !== client.account_id || p.taxId !== client.tax_id) {
+    console.log(`addons client=${client.name} grant for another install, not passed on`);
+    return json(200, empty);
+  }
+  return json(200, { addons: state.addons, grant: state.grant });
+}
+
+/** An active install from X-Ita-Client and X-Ita-Client-Key, or null. */
+async function authClient(env, request) {
   const name = request.headers.get('X-Ita-Client') ?? '';
   const key = request.headers.get('X-Ita-Client-Key') ?? '';
   const client = name && name.length <= 80
     ? await db(env).prepare("SELECT name, key_sha256, licence_id, account_id, tax_id FROM clients WHERE name = ? AND status = 'active'").bind(name).first()
     : null;
-  if (!client || !key || !sameText(await sha256Hex(key), client.key_sha256.toLowerCase())) return fail(401, 'Unknown client, wrong key or paused install.');
+  if (!client || !key || !sameText(await sha256Hex(key), client.key_sha256.toLowerCase())) return null;
+  return client;
+}
+
+async function itaProxy(env, request, url) {
+  const client = await authClient(env, request);
+  if (!client) return fail(401, 'Unknown client, wrong key or paused install.');
   let ok;
   try {
     ok = await licenceOk(env, client);
@@ -520,6 +577,7 @@ export default {
       if (request.method === 'GET' && url.pathname === '/callback') return await callback(env, url);
       if (request.method === 'POST' && url.pathname === '/token') return await token(env, request);
       if (request.method === 'POST' && url.pathname === '/register') return await register(env, request);
+      if (request.method === 'GET' && url.pathname === '/addons') return await addons(env, request);
       if (url.pathname.startsWith('/ita/')) return await itaProxy(env, request, url);
       if (url.pathname === '/admin' || url.pathname.startsWith('/admin/')) {
         const email = await accessEmail(env, request);
