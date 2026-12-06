@@ -3,7 +3,7 @@ import { createApp } from '../../../src/index';
 
 export const app = createApp();
 
-/** Calls /api/design as the owner of business 1, or with a different env (add-on off, demo). */
+/** Calls /api/design as the owner of business 1, or with a different env (ADDONS off, demo). */
 export async function api(method: string, path: string, body?: unknown, extraEnv: Record<string, unknown> = {}, headers: Record<string, string> = {}) {
   const res = await app.request(
     `/api/design${path === '/' ? '' : path}`,

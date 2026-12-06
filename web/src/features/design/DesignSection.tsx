@@ -4,10 +4,8 @@ import { usePreferences } from '../../app/preferences';
 import { useToast } from '../../components/Toast';
 import type { MessageKey } from '../../i18n';
 import { useT } from '../../i18n';
-import { showDate } from '../../lib/dates';
 import { btnPrimary, btnSecondary, input, label } from '../documents/ui';
 import {
-  type AddonView,
   type CustomFont,
   DESIGN_GROUPS,
   type DesignGroup,
@@ -62,41 +60,20 @@ export function DesignSection({ api = designApi }: Props) {
     else toast.push(errorMessage(err, t('design.error')), 'danger');
   };
 
-  const load = () =>
+  useEffect(() => {
     api
       .state()
       .then((s) => {
         setState(s);
-        const off = !!s.addon && !s.addon.on;
-        setLocked(off);
-        if (!off) api.fonts().then(setFonts).catch(fail);
-        return s;
+        if (s.addon && !s.addon.on) setLocked(true);
+        else api.fonts().then(setFonts).catch(fail);
       })
-      .catch((err) => {
-        if (isLocked(err)) setLocked(true);
-        else setError(errorMessage(err, t('design.loadError')));
-        return null;
-      });
-
-  useEffect(() => {
-    void load();
+      .catch((err) => (isLocked(err) ? setLocked(true) : setError(errorMessage(err, t('design.loadError')))));
   }, [api]);
-
-  /** R51: Check again asks the licence broker at once, then reads the page again. */
-  const checkAgain = async () => {
-    try {
-      const r = await api.refreshAddons();
-      const s = await load();
-      if (s?.addon?.on) toast.push(t('design.locked.nowOn'), 'success');
-      else toast.push(r.status === 'failed' ? t('design.locked.checkFailed') : t('design.locked.stillOff'), r.status === 'failed' ? 'danger' : 'brand');
-    } catch (err) {
-      toast.push(errorMessage(err, t('design.locked.checkFailed')), 'danger');
-    }
-  };
 
   if (error) return <p className="text-sm text-danger">{error}</p>;
   if (!state && !locked) return <p className="text-sm text-muted">{t('settings.loading')}</p>;
-  if (locked) return <LockedPanel keptDesigns={state?.designs.filter((d) => !d.archivedAt).length ?? 0} addon={state?.addon} onCheck={checkAgain} />;
+  if (locked) return <LockedPanel keptDesigns={state?.designs.filter((d) => !d.archivedAt).length ?? 0} />;
   const s = state!;
   const live = s.designs.filter((d) => !d.archivedAt);
   const current = editing === null ? null : (live.find((d) => d.id === editing) ?? null);
@@ -262,18 +239,8 @@ export function DesignSection({ api = designApi }: Props) {
   );
 }
 
-function LockedPanel({ keptDesigns, addon, onCheck }: { keptDesigns: number; addon?: AddonView; onCheck: () => Promise<void> }) {
+function LockedPanel({ keptDesigns }: { keptDesigns: number }) {
   const t = useT();
-  const [checking, setChecking] = useState(false);
-  const check = async () => {
-    setChecking(true);
-    try {
-      await onCheck();
-    } finally {
-      setChecking(false);
-    }
-  };
-  const why = addon?.reason === 'expired' && addon.expiresAt ? t('design.locked.expired', { date: showDate(addon.expiresAt) }) : t('design.locked.off');
   return (
     <div className="flex flex-col gap-3" data-testid="design-locked">
       <h2 className="font-heading text-xl text-ink">{t('design.title')}</h2>
@@ -285,12 +252,7 @@ function LockedPanel({ keptDesigns, addon, onCheck }: { keptDesigns: number; add
       </ul>
       {keptDesigns > 0 && (
         <p role="note" className="rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-sm text-ink">
-          {why}
-        </p>
-      )}
-      {keptDesigns === 0 && addon?.reason === 'expired' && addon.expiresAt && (
-        <p role="note" className="rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-sm text-ink">
-          {why}
+          {t('design.locked.off')}
         </p>
       )}
       <p className="text-sm text-ink">
@@ -299,12 +261,6 @@ function LockedPanel({ keptDesigns, addon, onCheck }: { keptDesigns: number; add
           {t('design.locked.contact')}
         </a>
       </p>
-      <div className="flex flex-wrap items-center gap-3">
-        <button type="button" className={btnSecondary} onClick={() => void check()} disabled={checking}>
-          {checking ? t('design.locked.checking') : t('design.locked.check')}
-        </button>
-        {addon?.checkedAt && <span className="text-xs text-muted">{t('design.locked.lastChecked', { date: showDate(addon.checkedAt) })}</span>}
-      </div>
     </div>
   );
 }

@@ -36,11 +36,6 @@ export interface DesignView {
 export interface AddonView {
   /** True when Document design is on for this Ledger. */
   on: boolean;
-  /** R51: why it is off. none: no grant. not_in_licence: the key lacks it. expired: the grant ran out. invalid: a grant that does not check. */
-  reason?: 'on' | 'none' | 'not_in_licence' | 'expired' | 'invalid';
-  checkedAt?: string | null;
-  expiresAt?: string | null;
-  error?: string | null;
 }
 
 export interface DesignState {
@@ -104,8 +99,6 @@ export interface PreviewRequest {
 
 export const designApi = {
   state: () => apiGet<DesignState>('/design'),
-  /** R51: Check again. Asks the licence broker at once. */
-  refreshAddons: () => apiSend<{ status: 'ok' | 'no_broker' | 'failed'; error?: string }>('POST', '/addons/refresh'),
   create: (name: string, spec?: DesignSpec) => apiSend<DesignState & { id: number }>('POST', '/design', spec ? { name, spec } : { name }),
   update: (id: number, input: { name?: string; spec?: DesignSpec }) => apiSend<DesignState>('PATCH', `/design/${id}`, input),
   duplicate: (id: number) => apiSend<DesignState & { id: number }>('POST', `/design/${id}/duplicate`),

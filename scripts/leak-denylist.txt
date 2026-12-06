@@ -79,5 +79,3 @@ allow-in:docs/index.html,docs/he.html:open-ledger.matanlevanon.com
 # The old site host answers 301 to open-ledger.dev (R36). The site Worker's custom domain list
 # names it, and its README says so.
 allow-in:tools/site/wrangler.toml,tools/site/README.md:open-ledger.matanlevanon.com
-# R51: the private-only ADDONS variable source never ships here.
-fragment:varAddonSource

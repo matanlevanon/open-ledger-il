@@ -39,7 +39,8 @@ GEMINI_MODEL = ""                   # Empty uses the default in src/modules/ai. 
 SETUP_BUSINESS_TYPE = ""            # Set by the installer only: osek_patur, osek_murshe or company. Preselects the first-run Business type step. Ignored once setup is done (R24).
 LEDGER_EDITION = ""                # R48: "firm" for an accounting firm with many client businesses (needs Workers Paid). Empty or "single": one person or company.
 # R50: FONT_LIBRARY_URL (optional, unset) is where the document design font library is served. Unset means https://open-ledger.dev.
-# R51: CF_ACCOUNT_ID (optional, unset) is this Ledger's Cloudflare account id. The installer sets it. A paid add-on grant must name it.
+# R50: ADDONS (optional, unset) lists paid add-ons, comma separated. "design" turns on Document design.
+# Set it in the Cloudflare dashboard, not here: keep_vars keeps it on deploy, and a value here would replace it.
 UPDATE_REPO = ""                   # owner/name of the GitHub repo you deploy from. Settings > Updates and a monthly check compare against its latest release. Empty turns the check off.
 
 # Secrets. Set with `wrangler secret put <NAME>` or in the dashboard. Never commit a value.

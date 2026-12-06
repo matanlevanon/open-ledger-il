@@ -5,9 +5,7 @@ import { businessIdOf } from '../../core/business';
 import { DomainError, NotFoundError, ValidationError } from '../../core/errors';
 import type { ModuleDef } from '../../core/module';
 import type { AppEnv, Env } from '../../env';
-import { addonStatus, hasAddon } from '../addons';
-import { type RefreshDeps, readStoredGrant, refreshGrant } from '../addons/broker';
-import type { ItaEnv } from '../ita/config';
+import { hasAddon } from '../addons';
 import { BrowserRenderingPdfEngine, type PdfEngine } from '../pdf/engine';
 import {
   DEFAULT_FONT_LIBRARY_URL,
@@ -57,12 +55,7 @@ export interface DesignModuleOptions {
   fontSource?: (env: Env) => FontLibrarySource;
   /** The PDF engine for the sample PDF. Tests pass a fake. Default: Browser Rendering. */
   engineFor?: (env: Env) => PdfEngine;
-  /** R51: how the page asks the licence broker for the add-on grant. Tests pass a fake fetch. */
-  addonDeps?: (env: Env) => RefreshDeps;
 }
-
-/** R51: opening the design page asks the broker again, at most every 10 minutes. Check again skips the wait. */
-const PAGE_REFRESH_MS = 10 * 60_000;
 
 function defaultEngine(env: Env): PdfEngine {
   if (!env.BROWSER) throw new ValidationError('Browser Rendering is not configured (the BROWSER binding is missing).');
@@ -81,20 +74,14 @@ export function createDesignRoutes(options: DesignModuleOptions = {}): Hono<AppE
   r.use('*', async (c, next) => {
     const pageState = c.req.method === 'GET' && /\/api\/design\/?$/.test(c.req.path);
     if (!pageState && !(await hasAddon(c.env, 'design'))) {
-      throw new DomainError('addon_required', 'Document design is part of an upgraded licence. Ask MTN to add it to your key.', 402);
+      throw new DomainError('addon_required', 'Document design is not on for this Ledger. Ask MTN to turn it on.', 402);
     }
     await next();
   });
 
-  const state = async (c: Context<AppEnv>) => ({ ...(await designState(c.env.DB, businessIdOf(c))), addon: await addonStatus(c.env, 'design') });
+  const state = async (c: Context<AppEnv>) => ({ ...(await designState(c.env.DB, businessIdOf(c))), addon: { on: await hasAddon(c.env, 'design') } });
 
-  r.get('/', async (c) => {
-    const last = await readStoredGrant(c.env.DB);
-    if (!last || Date.now() - Date.parse(last.checkedAt) > PAGE_REFRESH_MS) {
-      await refreshGrant(c.env as ItaEnv, { timeoutMs: 5_000, ...(options.addonDeps?.(c.env) ?? {}) });
-    }
-    return c.json(await state(c));
-  });
+  r.get('/', async (c) => c.json(await state(c)));
 
   r.post('/', async (c) => {
     const input = createInput.parse(await jsonBody(c));

@@ -18,6 +18,8 @@ export default defineConfig(async () => {
             ACCESS_AUD: 'test-aud',
             DOWNLOAD_SIGN_KEY: 'test-download-signing-key-not-a-secret',
             SEND_LINK_KEY: 'test-send-link-key-not-a-secret',
+            // R50: the Document design add-on is on in tests. A Ledger turns it on with the ADDONS variable.
+            ADDONS: 'design',
           },
           // Test-only scratch D1, declared here rather than wrangler.toml so it never ships to
           // production (that binding was removed there; the quarterly restore check now runs
