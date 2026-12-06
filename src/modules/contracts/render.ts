@@ -1,7 +1,7 @@
 import { type Currency, isCurrency } from '../../core/money';
 import { FONT_STACK, fontFaceCss } from '../pdf/fonts';
 import { currencySymbol, formatAmount, formatDate } from '../pdf/format';
-import { type RenderDesign, contractDesignCss, designFooterText } from '../design/render';
+import { type RenderDesign, contractDesignCss, designFooterText } from '../design-hooks';
 import { applySections, escapeHtml as esc, PAGE_BREAK_HTML, renderMarkdown } from './markdown';
 import {
   type ChoiceValue,

@@ -80,8 +80,8 @@ import { businessExportModule } from './business-export';
 // R48: the Clients page of the firm edition.
 import { firmModule } from './firm';
 
-// R50: Settings > Document design, a paid add-on (designs per document group).
-import { createDesignModule } from './design';
+// R51: the paid edition's modules. The public stub returns none. Licensed builds overlay src/pro.
+import { startPro } from '../pro';
 
 // R14 mcp: `mcpModule` mounts at the top-level `/mcp` path in src/index.ts, not under /api. It
 // authenticates with the MCP_TOKEN bearer secret, not Cloudflare Access, and owns no cron, so it
@@ -174,5 +174,5 @@ export const modules: ModuleDef[] = [
 
   firmModule,
 
-  createDesignModule(),
+  ...startPro(),
 ];

@@ -48,6 +48,15 @@ const business = {
 };
 
 describe('SettingsPage', () => {
+  it('R51: the basic Ledger has no Document design tab', async () => {
+    mockFetch({ 'GET /api/ops/business': () => json({ business }) });
+    renderPage();
+    await screen.findByDisplayValue('Sample Business Ltd');
+    const tabs = screen.getAllByRole('tab').map((t) => t.textContent);
+    expect(tabs).toContain('Contract templates');
+    expect(tabs).not.toContain('Document design');
+  });
+
   it('shows the business profile on the Business tab', async () => {
     mockFetch({ 'GET /api/ops/business': () => json({ business }) });
     renderPage();

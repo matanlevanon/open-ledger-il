@@ -3,7 +3,7 @@ import { ICONS } from './icons';
 import { LABELS, PAYMENT_METHOD_LABELS, allocationLabel, computerizedLabel, copyLabel, printNoteText, type Lang } from './labels';
 import { logoMarkup } from './logo';
 import { paymentMethodDetailText } from './payment-method-text';
-import { designFooterText } from '../design/render';
+import { designFooterText } from '../design-hooks';
 import { documentStyles } from './styles';
 import type { RenderDocument, RenderVariant } from './types';
 

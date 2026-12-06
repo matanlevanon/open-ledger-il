@@ -1,4 +1,4 @@
-import { type RenderDesign, documentDesignCss } from '../design/render';
+import { type RenderDesign, documentDesignCss } from '../design-hooks';
 import { FONT_STACK, fontFaceCss } from './fonts';
 
 /**

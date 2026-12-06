@@ -16,9 +16,9 @@
   marks a part the contract form can keep or drop. A dropped part takes its pages and fields with it.
 - Settings, Document design: the design list, a design per document group, and an editor with a live
   preview of a sample document in English or Hebrew. "Download sample PDF" renders one PDF on request.
-- Add-on gate: Document design is on when the `ADDONS` variable lists `design`, and always in the demo.
-  Set `ADDONS` in the Cloudflare dashboard. Off, the design page says how to ask for it, designs are
-  kept and new PDFs use the standard look.
+- Document design ships in licensed builds only. MTN turns it on for a licence key. This repository has
+  the hooks it plugs into, so every document here keeps the standard look. Contract sections, page
+  breaks and labels are in every Ledger.
 - Migrations `4800_document_designs.sql`, `4801_design_fonts.sql`, `4802_contract_design.sql`.
 
 ### Document design font library

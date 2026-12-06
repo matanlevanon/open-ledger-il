@@ -6,7 +6,7 @@ import type { MessageKey } from '../../i18n';
 import { useT } from '../../i18n';
 import { BusinessDocumentsPanel } from '../business-documents/BusinessDocumentsPanel';
 import { ContractTemplatesTab } from '../contracts/ContractTemplatesTab';
-import { DesignSection } from '../design/DesignSection';
+import { proSettingsTabs } from '../../pro';
 import { BackupsTab } from './BackupsTab';
 import { BrandsTab } from './BrandsTab';
 import { BusinessesTab } from './BusinessesTab';
@@ -25,10 +25,12 @@ import { SignatureTab } from './SignatureTab';
 import { TaxTab } from './TaxTab';
 import { UpdatesTab } from './UpdatesTab';
 
-type Tab = 'business' | 'documents' | 'businesses' | 'brands' | 'issuing' | 'email' | 'mcp' | 'numbering' | 'tax' | 'rates' | 'paymentMethods' | 'services' | 'contracts' | 'design' | 'signature' | 'expenses' | 'dashboard' | 'backups' | 'updates' | 'firmTeam';
+type BuiltInTab = 'business' | 'documents' | 'businesses' | 'brands' | 'issuing' | 'email' | 'mcp' | 'numbering' | 'tax' | 'rates' | 'paymentMethods' | 'services' | 'contracts' | 'signature' | 'expenses' | 'dashboard' | 'backups' | 'updates' | 'firmTeam';
+/** A built-in tab, or one a licensed build adds (web/src/pro). */
+type Tab = BuiltInTab | (string & {});
 
 /** The help section on the site for each tab that has one, behind the "?" on the panel's corner. */
-const TAB_GUIDE: Partial<Record<Tab, GuideId>> = {
+const TAB_GUIDE: Partial<Record<BuiltInTab, GuideId>> = {
   business: 'business',
   brands: 'brands',
   issuing: 'issuing',
@@ -57,7 +59,6 @@ const TABS: [Tab, MessageKey][] = [
   ['paymentMethods', 'settings.tabs.paymentMethods'],
   ['services', 'settings.tabs.services'],
   ['contracts', 'settings.tabs.contracts'],
-  ['design', 'settings.tabs.design'],
   ['signature', 'settings.tabs.signature'],
   ['expenses', 'settings.tabs.expenses'],
   ['dashboard', 'settings.tabs.dashboard'],
@@ -75,7 +76,17 @@ const TABS: [Tab, MessageKey][] = [
 /** `?tab=dashboard` opens a tab directly, for links such as the dashboard's "Customize". */
 function initialTab(): Tab {
   const wanted = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('tab');
-  return TABS.some(([key]) => key === wanted) ? (wanted as Tab) : 'business';
+  return allTabs().some(([key]) => key === wanted) ? (wanted as Tab) : 'business';
+}
+
+/** R51: the built-in tabs, with any tab a licensed build adds placed after the one it names. */
+function allTabs(): [Tab, MessageKey][] {
+  const out = [...TABS];
+  for (const p of proSettingsTabs()) {
+    const at = out.findIndex(([key]) => key === p.after);
+    out.splice(at < 0 ? out.length : at + 1, 0, [p.key, p.label]);
+  }
+  return out;
 }
 
 export function SettingsPage() {
@@ -96,7 +107,7 @@ export function SettingsPage() {
       .catch(() => setIsOwner(false));
   }, []);
   const showMcp = isOwner && !demo;
-  const tabs = TABS.filter(([key]) => (key !== 'mcp' || showMcp) && (key !== 'firmTeam' || firmAdmin));
+  const tabs = allTabs().filter(([key]) => (key !== 'mcp' || showMcp) && (key !== 'firmTeam' || firmAdmin));
 
   return (
     <section aria-labelledby="page-title" className="mx-auto max-w-5xl">
@@ -125,7 +136,7 @@ export function SettingsPage() {
         </p>
       )}
       <div className="relative mt-6">
-        {TAB_GUIDE[tab] && <GuideTip id={TAB_GUIDE[tab]!} inline={false} />}
+        {TAB_GUIDE[tab as BuiltInTab] && <GuideTip id={TAB_GUIDE[tab as BuiltInTab]!} inline={false} />}
         <fieldset disabled={locked} className="min-w-0 rounded-card border border-line bg-canvas p-4 shadow-card disabled:opacity-90">
           {tab === 'business' && <BusinessTab />}
           {tab === 'documents' && <BusinessDocumentsPanel onUseDetails={() => setTab('business')} />}
@@ -140,13 +151,13 @@ export function SettingsPage() {
           {tab === 'paymentMethods' && <PaymentMethodsTab />}
           {tab === 'services' && <ServicesTab />}
           {tab === 'contracts' && <ContractTemplatesTab />}
-          {tab === 'design' && <DesignSection />}
           {tab === 'signature' && <SignatureTab />}
           {tab === 'expenses' && <ExpensesTab />}
           {tab === 'dashboard' && <DashboardTab />}
           {tab === 'backups' && <BackupsTab />}
           {tab === 'updates' && <UpdatesTab />}
           {tab === 'firmTeam' && firmAdmin && <FirmTeamTab />}
+          {proSettingsTabs().map(({ key, Component }) => tab === key && <Component key={key} />)}
         </fieldset>
       </div>
     </section>

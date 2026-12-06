@@ -1,5 +1,5 @@
 import type { Currency } from '../../core/money';
-import type { RenderDesign } from '../design/render';
+import type { RenderDesign } from '../design-hooks';
 
 /**
  * Input contract for `renderDocument`. Kept independent of the `documents` row shape so this

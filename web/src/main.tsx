@@ -5,11 +5,13 @@ import { App } from './App';
 import { ToastProvider } from './components/Toast';
 import { installContentZoom } from './lib/contentZoom';
 import { trackPressedButtons } from './lib/pressedButton';
+import { startPro } from './pro';
 import './styles/index.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing #root element');
 trackPressedButtons();
+startPro();
 installContentZoom();
 
 createRoot(root).render(

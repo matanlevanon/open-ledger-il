@@ -9,9 +9,7 @@ import { type AllocationGate, allocationGate } from '../ita/gate';
 import { signPdf } from '../signing';
 import type { SigningIdentity } from '../signing';
 import type { Env } from '../../env';
-import { groupForDocument } from '../design/schema';
-import { loadRenderDesign } from '../design/render';
-import { hasAddon } from '../addons';
+import { groupForDocument, loadRenderDesign } from '../design-hooks';
 import type { PdfEngine } from './engine';
 import { renderDocument } from './render';
 import { imageDataUri } from './signature-image';
@@ -172,7 +170,7 @@ export interface LoadRenderDocumentOptions {
   /** R2 bucket with the uploaded logo and signature. Without it the PDF prints the default logo and no signature. */
   files?: R2Bucket | null;
   /** R50: the Worker env, for the document design add-on. Without it the document renders today's look. */
-  env?: Pick<Env, 'ADDONS' | 'DEMO_MODE'> | null;
+  env?: object | null;
 }
 
 /** Builds a `RenderDocument` from the database for one document and variant. */
@@ -206,7 +204,7 @@ export async function loadRenderDocument(
   const isOriginal = !existingHashes.some((h) => h.variant === variant);
   const gate = await allocationGate(db, documentId);
 
-  const design = options.env && options.files && (await hasAddon(options.env, 'design')) ? await loadRenderDesign(db, options.files, businessId, groupForDocument(String(row.type), kind)) : null;
+  const design = options.env && options.files ? await loadRenderDesign(db, options.files, options.env, businessId, groupForDocument(String(row.type), kind)) : null;
 
   const paymentRows = loaded.payments as unknown as { method_id: number | null }[];
   const paymentMethodIds = [...new Set(paymentRows.map((p) => p.method_id).filter((id): id is number => id !== null))];

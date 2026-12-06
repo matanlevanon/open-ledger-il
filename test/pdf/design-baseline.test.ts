@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { contractCases, documentCases, documentHtml } from '../../fixtures/design/baseline-cases';
-import baseline from '../../fixtures/design/baseline.json';
+import { contractCases, documentCases, documentHtml } from '../fixtures/design/baseline-cases';
+import baseline from '../fixtures/design/baseline.json';
 
 async function sha(text: string) {
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));

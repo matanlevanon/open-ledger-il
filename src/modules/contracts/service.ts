@@ -1,4 +1,3 @@
-import { hasAddon } from '../addons';
 import { type AuditActor, actorBiz, auditStatement, systemActorFor } from '../../core/audit';
 import type { Role } from '../../core/auth';
 import { all, first, nowIso, stmt, todayIsrael, transaction } from '../../core/db';
@@ -19,8 +18,7 @@ import { type Mailer, businessReplyTo } from '../sending/mailer';
 import { signSendToken, verifySendToken } from '../sending/tokens';
 import { signPdf } from '../signing';
 import { placeFields } from './fields-pdf';
-import { designSpec } from '../design/schema';
-import { type RenderDesign, loadRenderDesign, prepareDesign } from '../design/render';
+import { type DesignSnapshot, type RenderDesign, loadRenderDesign, loadSnapshotDesign } from '../design-hooks';
 import { deviceOf, type EvidenceEvent, FIELD_LINK_PREFIX, type FieldBox, formatMoney, isMoney, isScope, renderContract, valueText } from './render';
 import { getLedgerTemplate, getTemplate, templateVersion } from './templates';
 import {
@@ -562,16 +560,13 @@ export async function updateContractDraft(db: D1Database, env: Pick<Env, 'OWNER_
 
 /** R50: the contracts group's design now, for a draft and its preview, and the snapshot a send stores. */
 async function contractDesignNow(env: Env, businessId: number): Promise<RenderDesign | null> {
-  if (!(await hasAddon(env, 'design'))) return null;
-  return loadRenderDesign(env.DB, env.FILES, businessId, 'contracts');
+  return loadRenderDesign(env.DB, env.FILES, env, businessId, 'contracts');
 }
 
 /** R50: the design a sent contract was sent with. The signing page and the signed PDF use the same look. */
 async function contractDesignOf(env: Env, row: ContractRow): Promise<RenderDesign | null> {
   if (!row.design_json) return null;
-  const snap = JSON.parse(row.design_json) as { id: number; hash: string; spec: unknown };
-  const spec = designSpec.safeParse(snap.spec);
-  return spec.success ? prepareDesign(env.DB, env.FILES, row.business_id, { id: snap.id, hash: snap.hash, spec: spec.data }) : null;
+  return loadSnapshotDesign(env.DB, env.FILES, row.business_id, JSON.parse(row.design_json) as DesignSnapshot);
 }
 
 async function identityFor(env: Env, businessId: number) {
