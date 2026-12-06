@@ -7,7 +7,6 @@ import type { ModuleDef } from '../../core/module';
 import type { AppEnv, Env } from '../../env';
 import { addonStatus, hasAddon } from '../addons';
 import { type RefreshDeps, readStoredGrant, refreshGrant } from '../addons/broker';
-import type { ItaEnv } from '../ita/config';
 import { BrowserRenderingPdfEngine, type PdfEngine } from '../pdf/engine';
 import {
   DEFAULT_FONT_LIBRARY_URL,
@@ -91,7 +90,7 @@ export function createDesignRoutes(options: DesignModuleOptions = {}): Hono<AppE
   r.get('/', async (c) => {
     const last = await readStoredGrant(c.env.DB);
     if (!last || Date.now() - Date.parse(last.checkedAt) > PAGE_REFRESH_MS) {
-      await refreshGrant(c.env as ItaEnv, { timeoutMs: 5_000, ...(options.addonDeps?.(c.env) ?? {}) });
+      await refreshGrant(c.env, { timeoutMs: 5_000, ...(options.addonDeps?.(c.env) ?? {}) });
     }
     return c.json(await state(c));
   });
