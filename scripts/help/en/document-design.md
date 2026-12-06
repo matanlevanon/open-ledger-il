@@ -1,6 +1,6 @@
 ---
 title: Document design
-description: Give your quotes, invoices, receipts and contracts your own fonts, colours, header and background. What stays fixed, export and import, and what happens if the add-on is off.
+description: Your own fonts, colours, header and background on quotes, invoices, receipts and contracts. What stays fixed, export and import, turning it off.
 updated: 2026-12-06
 published: true
 nav: Document design
