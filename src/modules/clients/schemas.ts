@@ -37,6 +37,8 @@ const clientFields = z.object({
   autoReminders: z.boolean().default(true),
   /** R28 task 11: the payment methods a new document for this client starts with. Empty keeps the earlier rule. */
   defaultPaymentMethodIds: z.array(z.number().int().positive()).max(20).default([]),
+  /** R53: the client's home brand. Null: the default brand. New items for the client start with it. */
+  brandId: z.number().int().positive().nullish(),
 });
 
 /** R19 rule 1: a client must have at least one of nameEn, nameHe. Both fields are already trimmed. */
@@ -87,6 +89,8 @@ export const clientListQuery = z.object({
   active: z.enum(['0', '1', 'all']).default('1'),
   /** R45: absent, every group. NO_GROUP: clients with no group. Anything else: that group only. */
   group: z.string().trim().max(60).optional(),
+  /** R53: absent, every brand. A brand id: clients whose home brand it is. The default brand includes clients with none. */
+  brand: z.coerce.number().int().positive().optional(),
 });
 
 /** R45: the group filter value for "no group". Not a name a person types. */

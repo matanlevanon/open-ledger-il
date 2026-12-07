@@ -35,6 +35,8 @@ export interface ClientRow {
   archived_at: string | null;
   /** R18 task 6, replacing archived_at as the field the app reads: default active. */
   active: number;
+  /** R53: the client's home brand. NULL: the default brand. New items for the client start with it. */
+  brand_id?: number | null;
   created_at: string;
   updated_at: string;
 }
@@ -72,6 +74,14 @@ const COLUMNS: [keyof ClientInput, keyof ClientRow][] = [
   ['defaultPaymentMethodIds', 'default_payment_method_ids'],
 ];
 
+/** R53: a turned-on brand of this business. Another business's brand reads as not found. */
+async function homeBrand(db: D1Database, brandId: number, businessId: number): Promise<number> {
+  const row = await first<{ active: number }>(db, 'SELECT active FROM brands WHERE id = ? AND business_id = ?', brandId, businessId);
+  if (!row) throw new NotFoundError('Brand', brandId);
+  if (row.active !== 1) throw new ValidationError('This brand is turned off.');
+  return brandId;
+}
+
 /** R24: a client of another business reads as not found. */
 export async function getClient(db: D1Database, id: number, businessId: number): Promise<ClientRow> {
   const row = await first<ClientRow>(db, 'SELECT * FROM clients WHERE id = ? AND business_id = ?', id, businessId);
@@ -79,9 +89,16 @@ export async function getClient(db: D1Database, id: number, businessId: number):
   return row;
 }
 
-export async function listClients(db: D1Database, q: { q?: string; active: '0' | '1' | 'all'; group?: string }, today: string, businessId: number) {
+export async function listClients(db: D1Database, q: { q?: string; active: '0' | '1' | 'all'; group?: string; brand?: number }, today: string, businessId: number) {
   const where: string[] = ['business_id = ?'];
   const params: (string | number)[] = [businessId];
+  // R53: a client with no home brand belongs to the default brand.
+  if (q.brand !== undefined) {
+    const brand = await first<{ is_default: number }>(db, 'SELECT is_default FROM brands WHERE id = ? AND business_id = ?', q.brand, businessId);
+    if (!brand) throw new NotFoundError('Brand', q.brand);
+    where.push(brand.is_default === 1 ? '(brand_id IS NULL OR brand_id = ?)' : 'brand_id = ?');
+    params.push(q.brand);
+  }
   if (q.active === '1') where.push('active = 1');
   if (q.active === '0') where.push('active = 0');
   if (q.group === NO_GROUP) where.push('client_group IS NULL');
@@ -153,8 +170,9 @@ function columnValue(key: keyof ClientInput, value: SqlValue | boolean | number[
 
 export async function createClient(db: D1Database, actor: AuditActor, input: ClientInput, consent?: ConsentInput | null): Promise<number> {
   await assertMethodIdsExist(db, input.defaultPaymentMethodIds ?? [], actorBiz(actor));
-  const cols = [...COLUMNS.map(([, col]) => col), 'business_id'];
-  const values = [...COLUMNS.map(([key]) => columnValue(key, input[key])), actorBiz(actor)];
+  const brandId = input.brandId ? await homeBrand(db, input.brandId, actorBiz(actor)) : null;
+  const cols = [...COLUMNS.map(([, col]) => col), 'business_id', 'brand_id'];
+  const values = [...COLUMNS.map(([key]) => columnValue(key, input[key])), actorBiz(actor), brandId];
   const results = await transaction(db, [
     stmt(db, `INSERT INTO clients (${cols.join(', ')}) VALUES (${cols.map(() => '?').join(', ')})`, ...values),
     auditStatement(db, actor, 'client.create', 'client', null, { nameEn: input.nameEn }),
@@ -177,6 +195,14 @@ export async function updateClient(
   if (!hasClientName({ nameEn: nextNameEn, nameHe: nextNameHe })) throw new ValidationError(NO_NAME_MESSAGE);
   if (patch.defaultPaymentMethodIds) await assertMethodIdsExist(db, patch.defaultPaymentMethodIds, actorBiz(actor));
   const set = COLUMNS.filter(([key]) => patch[key] !== undefined);
+  // R53: the home brand, outside COLUMNS so a copy to another business never carries it.
+  if (patch.brandId !== undefined) {
+    const brandId = patch.brandId === null ? null : await homeBrand(db, patch.brandId, actorBiz(actor));
+    await transaction(db, [
+      stmt(db, 'UPDATE clients SET brand_id = ?, updated_at = ? WHERE id = ?', brandId, nowIso(), id),
+      auditStatement(db, actor, 'client.update', 'client', id, { fields: ['brand_id'], brandId }),
+    ]);
+  }
   if (set.length > 0) {
     await transaction(db, [
       stmt(

@@ -104,6 +104,8 @@ export interface ListFilter {
   type?: string;
   kind?: string;
   clientId?: number;
+  /** R53: one brand's documents. A document with no brand belongs to the default brand. */
+  brand?: number;
   from?: string;
   to?: string;
   limit: number;
@@ -128,6 +130,10 @@ export async function listDocuments(db: D1Database, user: AuthUser, filter: List
   if (filter.clientId) {
     where.push('d.client_id = ?');
     params.push(filter.clientId);
+  }
+  if (filter.brand) {
+    where.push('COALESCE(d.brand_id, (SELECT b.id FROM brands b WHERE b.business_id = d.business_id AND b.is_default = 1)) = ?');
+    params.push(filter.brand);
   }
   if (filter.from) {
     where.push('d.date >= ?');

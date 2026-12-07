@@ -331,7 +331,7 @@ export function createContractsPublicModule(options: ContractsOptions = {}): Mod
     const base = `${new URL(c.req.url).origin}/api/sending/public/c/${c.req.param('token')}`;
     if (link.state === 'closed') return c.html(closedPageHtml(pageLang(c, link.row?.language ?? 'en'), link.message), 410);
     const row = link.row;
-    const identity = await printedIdentity(c.env.DB, row.business_id, null);
+    const identity = await printedIdentity(c.env.DB, row.business_id, row.brand_id ?? null);
     const sender = identity.nameEn || identity.nameHe || 'Your supplier';
     if (link.state === 'signed') return c.html(signedPageHtml(pageLang(c, row.language), base, sender, row.title, row.signed_at ?? ''));
     await markViewed(c.env.DB, row, requestOf(c));

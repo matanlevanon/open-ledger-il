@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { fetchMe } from '../../api/client';
 import { DemoReadOnlyNote, useDemoReadOnly } from '../../app/demo';
 import { usePreferences } from '../../app/preferences';
+import { BrandChip, useBrands } from '../../components/brands';
 import { useT } from '../../i18n';
 import { btnDanger, btnPrimary, btnSecondary, Card, ErrorNote, errorText, input, label, Loading, PageTitle, useLoad } from '../documents/ui';
 import { contractsApi, type ContractOverview, type ExternalRecord } from './api';
@@ -180,6 +181,7 @@ function RecordCard({ count, children }: { count: number; children: ReactNode })
 /** R25, Screen D: the record you keep. Signed PDF, events, pro forma. */
 export function ContractPage() {
   const t = useT();
+  const brands = useBrands();
   const { locale } = usePreferences();
   const navigate = useNavigate();
   const id = Number(useParams().id);
@@ -259,7 +261,7 @@ export function ContractPage() {
           </>
         }
       >
-        <bdi>{c.title}</bdi> <ContractChip c={c} />
+        <bdi>{c.title}</bdi> <ContractChip c={c} /> <BrandChip brands={brands} brandId={c.brandId} />
       </PageTitle>
       <ErrorNote error={actionError} />
       {demoReadOnly && <DemoReadOnlyNote />}

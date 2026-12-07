@@ -4,7 +4,7 @@ import { type FormEvent, useEffect, useRef, useState } from 'react';
 const NO_GROUP = '__none__';
 
 /** R46: the client list's filters, remembered per browser. Never throws in private browsing. */
-function readListPref(name: 'group' | 'inactive'): string | null {
+function readListPref(name: 'group' | 'inactive' | `brand:${string}`): string | null {
   try {
     return localStorage.getItem(`mtn-ledger-clients-list-${name}`);
   } catch {
@@ -12,7 +12,7 @@ function readListPref(name: 'group' | 'inactive'): string | null {
   }
 }
 
-function writeListPref(name: 'group' | 'inactive', value: string): void {
+function writeListPref(name: 'group' | 'inactive' | `brand:${string}`, value: string): void {
   try {
     if (value) localStorage.setItem(`mtn-ledger-clients-list-${name}`, value);
     else localStorage.removeItem(`mtn-ledger-clients-list-${name}`);
@@ -36,6 +36,8 @@ import { apiSend } from './api';
 import { Card, ErrorNote, Loading, PageTitle, btnPrimary, btnSecondary, errorText, input, label, useLoad } from './ui';
 import { showDate } from '../../lib/dates';
 import { ClientRecurring } from './Recurring';
+import { fetchMe } from '../../api/client';
+import { BrandChip, BrandSelect, brandName, manyBrands, useBrands } from '../../components/brands';
 
 function todayDate(): string {
   return new Date().toISOString().slice(0, 10);
@@ -90,10 +92,25 @@ export function ClientList() {
     setGroupState(v);
     writeListPref('group', v);
   };
+  // R53: the brand filter, remembered per user and business in this browser. '' is every brand.
+  const brands = useBrands();
+  const me = useLoad(() => fetchMe(), []);
+  const brandKey = me.data ? (`brand:${me.data.email}:${me.data.businessId ?? 1}` as const) : null;
+  const [brand, setBrandState] = useState('');
+  useEffect(() => {
+    if (!brandKey || brands.length === 0) return;
+    const saved = readListPref(brandKey) ?? '';
+    setBrandState(saved && brands.some((b) => String(b.id) === saved) ? saved : '');
+  }, [brandKey, brands]);
+  const setBrand = (v: string) => {
+    setBrandState(v);
+    if (brandKey) writeListPref(brandKey, v);
+  };
+  const brandFilter = manyBrands(brands) && brand ? { brand } : {};
   const groups = useLoad(() => clientsApi.groups().catch(() => ({ groups: [] })), []);
   const { data, error } = useLoad(
-    () => clientsApi.list({ q, active: showInactive ? 'all' : '1', ...(group ? { group } : {}) }),
-    [q, showInactive, group],
+    () => clientsApi.list({ q, active: showInactive ? 'all' : '1', ...(group ? { group } : {}), ...brandFilter }),
+    [q, showInactive, group, brandFilter.brand],
   );
 
   return (
@@ -107,6 +124,22 @@ export function ClientList() {
       >
         {t('clients.list.title')}
       </PageTitle>
+      {manyBrands(brands) && (
+        <div role="tablist" aria-label={t('clients.list.brandFilter')} className="mb-4 flex flex-wrap gap-2" data-testid="client-brand-filter">
+          {[{ id: '', name: t('clients.list.allBrands') }, ...brands.filter((b) => b.active === 1).map((b) => ({ id: String(b.id), name: brandName(b, t('brands.sameAsBusiness')) }))].map((b) => (
+            <button
+              key={b.id || 'all'}
+              type="button"
+              role="tab"
+              aria-selected={brand === b.id}
+              onClick={() => setBrand(b.id)}
+              className={`rounded-full border px-3 py-1 text-sm ${brand === b.id ? 'border-brand bg-brand text-brand-ink' : 'border-line text-muted hover:text-ink'}`}
+            >
+              {b.name}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <input
           aria-label={t('clients.list.searchAriaLabel')}
@@ -169,6 +202,11 @@ export function ClientList() {
                       </Link>
                     )}
                     {c.client_group && <span className="ms-3 rounded bg-band px-1.5 py-0.5 text-xs text-muted">{c.client_group}</span>}
+                    {manyBrands(brands) && (
+                      <span className="ms-3">
+                        <BrandChip brands={brands} brandId={c.brand_id} />
+                      </span>
+                    )}
                     {c.active !== 1 && <span className="ms-3 text-xs text-muted">{t('clients.notActiveBadge')}</span>}
                   </td>
                   <td className="px-4 py-2">{c.country}</td>
@@ -211,6 +249,8 @@ type ClientFields = {
   paymentInstructions: string;
   autoReminders: boolean;
   defaultPaymentMethodIds: number[];
+  /** R53: the client's home brand. Null: the default brand. */
+  brandId: number | null;
 };
 
 function fieldsFrom(c?: Client): ClientFields {
@@ -234,6 +274,7 @@ function fieldsFrom(c?: Client): ClientFields {
     paymentInstructions: c?.payment_instructions ?? '',
     autoReminders: c?.auto_reminders !== 0,
     defaultPaymentMethodIds: c?.default_payment_method_ids ? (JSON.parse(c.default_payment_method_ids) as number[]) : [],
+    brandId: c?.brand_id ?? null,
   };
 }
 
@@ -257,6 +298,7 @@ export function ClientForm() {
   // R28 task 11: the business's active payment methods, one checkbox each.
   const methods = useLoad(() => paymentMethodsApi.list(true), []);
   const groupList = useLoad(() => clientsApi.groups().catch(() => ({ groups: [] })), []);
+  const brands = useBrands();
   const [fields, setFields] = useState<ClientFields | null>(null);
   const [consent, setConsent] = useState<ConsentFields | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -366,6 +408,10 @@ export function ClientForm() {
             </datalist>
             <span className="mt-1 block text-xs text-muted">{t('clients.form.groupHint')}</span>
           </label>
+          <div className="mt-4 md:max-w-sm">
+            <BrandSelect brands={brands} value={current.brandId} onChange={(v) => set('brandId', v)} label={t('clients.form.brand')} labelClass={label} inputClass={input} />
+            {manyBrands(brands) && <span className="mt-1 block text-xs text-muted">{t('clients.form.brandHint')}</span>}
+          </div>
           <label className="mt-4 block">
             <span className={label}>{t('clients.form.paymentInstructions')}</span>
             <textarea
@@ -506,6 +552,7 @@ export function ClientPage() {
   const wantedTab = TABS.find((x) => x.key === search.get('tab'))?.key ?? 'overview';
   const [tab, setTab] = useState<(typeof TABS)[number]['key']>(wantedTab);
   const { data, error, setData } = useLoad(() => clientsApi.get(id), [id]);
+  const brands = useBrands();
   const [actionError, setActionError] = useState<string | null>(null);
   const [contact, setContact] = useState({ name: '', email: '', role: '' });
   const types = useLoad(() => docsApi.types(), []);
@@ -607,6 +654,7 @@ export function ClientPage() {
       <p className="mb-4 text-sm text-muted">
         {t('clients.page.balanceLabel')} <span className="ltr-nums font-semibold text-ink">{totalsText(data.balances)}</span>
         {c.client_group && <span className="ms-3 rounded bg-band px-1.5 py-0.5 text-xs text-muted">{c.client_group}</span>}
+        {manyBrands(brands) && (<span className="ms-3"><BrandChip brands={brands} brandId={c.brand_id} /></span>)}
         {c.active !== 1 && <span className="ms-3 text-danger">{t('clients.notActiveBadge')}</span>}
       </p>
       {readOnly && <DemoReadOnlyNote />}

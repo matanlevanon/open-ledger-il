@@ -32,7 +32,7 @@ export type FieldKind = (typeof FIELD_KINDS)[number];
 
 /** Where a `client` field reads from. */
 export const CLIENT_SOURCES = ['name', 'name_en', 'name_he', 'tax_id', 'address', 'address_en', 'address_he', 'contact_name', 'contact_email', 'contact_phone', 'email'] as const;
-/** Where a `business` field reads from: the business and its default brand. */
+/** Where a `business` field reads from: the business and the contract's brand (R53), else its default brand. */
 export const BUSINESS_SOURCES = ['name', 'name_en', 'name_he', 'legal_name', 'tax_id', 'address', 'address_en', 'address_he', 'email', 'phone', 'website'] as const;
 export const OWNER_INPUT_TYPES = ['text', 'multiline', 'money', 'date', 'number'] as const;
 export const SIGNER_INPUT_TYPES = ['name', 'role', 'text', 'date'] as const;
@@ -89,6 +89,8 @@ export const templateInput = z.object({
   bodyHe: z.string().max(200_000).default(''),
   fields: z.array(fieldDef).max(200).default([]),
   active: z.boolean().default(true),
+  /** R53: the brand this template's contracts start with. Null: the default brand. Absent: unchanged. */
+  brandId: z.number().int().positive().nullish(),
 });
 export type TemplateInput = z.infer<typeof templateInput>;
 
@@ -166,6 +168,8 @@ export const contractInput = z.object({
   signer: z.object({ name: z.string().trim().max(200).nullish(), email: z.string().trim().max(200).nullish(), phone: z.string().trim().max(40).nullish() }).default({}),
   linkDays: z.union([z.literal(7), z.literal(14), z.literal(30)]).default(DEFAULT_LINK_DAYS),
   ownerSign: z.boolean().default(false),
+  /** R53: the brand the contract prints under. Null: the default brand. Absent: the template's, else the client's. */
+  brandId: z.number().int().positive().nullish(),
 });
 export type ContractInput = z.infer<typeof contractInput>;
 
@@ -178,6 +182,8 @@ export interface TemplateRow {
   active: number;
   /** R28: 'external' marks the hidden template a contract signed elsewhere points at. */
   origin: ContractOrigin;
+  /** R53: the brand its contracts start with. Null: the default brand. */
+  brand_id?: number | null;
   created_at: string;
   updated_at: string;
 }
@@ -200,6 +206,8 @@ export interface ContractRow {
   id: number;
   /** R50: the design snapshot ({ id, hash, spec }) taken at send. Null renders today's look. */
   design_json?: string | null;
+  /** R53: the brand it prints, mails and signs under. Null: the default brand. Fixed at send. */
+  brand_id?: number | null;
   business_id: number;
   client_id: number;
   template_id: number;

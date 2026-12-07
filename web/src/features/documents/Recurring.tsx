@@ -1,3 +1,4 @@
+import { BrandChip, useBrands } from '../../components/brands';
 import { useEffect, useRef, useState } from 'react';
 import { useIssuing } from '../../app/issuing';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -26,6 +27,8 @@ interface Schedule {
   client_name_he: string | null;
   currency: string;
   total_minor: number;
+  /** R53: the brand every run prints, from the template document. Older servers leave it out. */
+  brand_id?: number | null;
   frequency: Frequency;
   next_run_date: string;
   end_date: string | null;
@@ -559,6 +562,7 @@ export function ClientRecurring({ clientId }: { clientId: number }) {
   const t = useT();
   const { locale } = usePreferences();
   const { data, error } = useLoad(() => apiGet<RecurringState>('/recurring'), []);
+  const brands = useBrands();
   const mine = (data?.schedules ?? []).filter((s) => s.client_id === clientId);
   return (
     <Card
@@ -583,7 +587,7 @@ export function ClientRecurring({ clientId }: { clientId: number }) {
                   {s.name || `${locale === 'he' ? s.template_type_name_he || s.template_type_name_en : s.template_type_name_en} ${s.template_number ?? ''}`}
                 </Link>{' '}
                 · <span className="ltr-nums">{money(s.total_minor, s.currency)}</span> · {t(`recurring.frequency.${s.frequency}` as MessageKey)} ·{' '}
-                {s.active ? t('recurring.client.next', { date: s.next_run_date }) : t('recurring.paused')}
+                {s.active ? t('recurring.client.next', { date: s.next_run_date }) : t('recurring.paused')} <BrandChip brands={brands} brandId={s.brand_id} />
               </span>
               <Link to={`/income/recurring?edit=${s.id}`} className={btnSecondary}>
                 {t('recurring.edit')}

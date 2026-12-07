@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { BackLink } from '../../components/BackLink';
+import { BrandChip, BrandSelect, useBrands } from '../../components/brands';
 import { usePreferences } from '../../app/preferences';
 import { useT } from '../../i18n';
 import { btnPrimary, btnSecondary, ErrorNote, errorText, input, label, Loading, useLoad } from '../documents/ui';
@@ -137,9 +138,10 @@ function TemplateForm({ initial, onDone, onCancel }: { initial: Template | null;
   const t = useT();
   const [form, setForm] = useState<TemplateInput>(
     initial
-      ? { name: initial.name, kind: initial.kind, bodyEn: initial.bodyEn, bodyHe: initial.bodyHe, fields: initial.fields, active: initial.active }
-      : { name: '', kind: 'contract', bodyEn: '', bodyHe: '', fields: [], active: true },
+      ? { name: initial.name, kind: initial.kind, bodyEn: initial.bodyEn, bodyHe: initial.bodyHe, fields: initial.fields, active: initial.active, brandId: initial.brandId ?? null }
+      : { name: '', kind: 'contract', bodyEn: '', bodyHe: '', fields: [], active: true, brandId: null },
   );
+  const brands = useBrands();
   const [error, setError] = useState<string | null>(null);
   const save = async () => {
     setError(null);
@@ -167,6 +169,7 @@ function TemplateForm({ initial, onDone, onCancel }: { initial: Template | null;
             <option value="work_order">{t('contracts.templates.kind.work_order')}</option>
           </select>
         </label>
+        <BrandSelect brands={brands} value={form.brandId ?? null} onChange={(id) => setForm({ ...form, brandId: id })} label={t('contracts.templates.brand')} labelClass={label} inputClass={input} />
       </div>
       <p className="text-xs text-muted">{t('contracts.templates.bodyHint')}</p>
       <p className="text-xs text-muted">{t('contracts.templates.layoutHint')}</p>
@@ -337,6 +340,7 @@ function ServicesSection() {
 export function ContractTemplatesTab() {
   const t = useT();
   const { data, error, reload } = useLoad(() => contractsApi.templates(), []);
+  const brands = useBrands();
   const [editing, setEditing] = useState<number | 'new' | null>(null);
   const [note, setNote] = useState<string | null>(null);
   if (!data) return error ? <ErrorNote error={error} /> : <Loading />;
@@ -376,7 +380,8 @@ export function ContractTemplatesTab() {
               {data.templates.map((tpl) => (
                 <tr key={tpl.id} className={`border-b border-line ${tpl.active ? '' : 'opacity-60'}`}>
                   <td className="py-2">
-                    <bdi>{tpl.name}</bdi> <span className="text-xs text-muted">· {t(`contracts.templates.kind.${tpl.kind}`)} · v{tpl.version}</span>
+                    <bdi>{tpl.name}</bdi> <span className="text-xs text-muted">· {t(`contracts.templates.kind.${tpl.kind}`)} · v{tpl.version}</span>{' '}
+                    <BrandChip brands={brands} brandId={tpl.brandId} />
                   </td>
                   <td className="py-2 ltr-nums">{tpl.fieldCount}</td>
                   <td className="py-2 ltr-nums">{tpl.usedCount}</td>

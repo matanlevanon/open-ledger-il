@@ -49,6 +49,8 @@ export interface Client {
   active: number;
   /** R29: on the public demo, the session key of the visitor who created it. Null for the sample set. */
   demo_session_id?: string | null;
+  /** R53: the client's home brand. Null: the default brand. Older servers leave it out. */
+  brand_id?: number | null;
   balances?: Totals;
   overdue?: Totals;
 }
@@ -317,7 +319,7 @@ function announceClients<T>(p: Promise<T>): Promise<T> {
 }
 
 export const clientsApi = {
-  list: (params: { q?: string; active?: string; group?: string } = {}) => apiGet<{ clients: Client[] }>(`/clients${qs(params)}`),
+  list: (params: { q?: string; active?: string; group?: string; brand?: string } = {}) => apiGet<{ clients: Client[] }>(`/clients${qs(params)}`),
   /** R45: the groups in use, with a count each. */
   groups: () => apiGet<{ groups: { name: string; count: number }[] }>('/clients/groups'),
   get: (id: number) => apiGet<ClientDetail>(`/clients/${id}`),
@@ -332,7 +334,7 @@ export const clientsApi = {
 
 export const docsApi = {
   types: () => apiGet<{ types: DocType[] }>('/documents/types'),
-  list: (params: { tab?: string; type?: string; clientId?: number } = {}) => apiGet<DocList>(`/documents${qs(params)}`),
+  list: (params: { tab?: string; type?: string; clientId?: number; brand?: string } = {}) => apiGet<DocList>(`/documents${qs(params)}`),
   get: (id: number) => apiGet<DocView>(`/documents/${id}`),
   create: (body: DraftInput) => apiSend<DocView>('POST', '/documents', body),
   update: (id: number, body: DraftInput) => apiSend<DocView>('PATCH', `/documents/${id}`, body),

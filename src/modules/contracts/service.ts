@@ -34,6 +34,7 @@ import {
   type FieldDef,
   type FieldValues,
   MAX_SIGNATURE_BYTES,
+  type TemplateRow,
   type TemplateVersionRow,
   UNSIGNED_AFTER_DAYS,
 } from './types';
@@ -236,6 +237,8 @@ export interface ContractSummary {
   signerEmail: string | null;
   /** R28: 'external' for a contract signed outside the Ledger. */
   origin: ContractRow['origin'];
+  /** R53: the brand it prints under. Null: the default brand. */
+  brandId: number | null;
 }
 
 export async function listClientContracts(db: D1Database, businessId: number, clientId: number, role: Role): Promise<ContractSummary[]> {
@@ -260,6 +263,7 @@ export async function listClientContracts(db: D1Database, businessId: number, cl
     expiresAt: r.expires_at,
     signerEmail: r.signer_email,
     origin: r.origin,
+    brandId: r.brand_id ?? null,
   }));
 }
 
@@ -412,6 +416,7 @@ export async function contractDetail(db: D1Database, businessId: number, id: num
     events,
     overview: buildOverview(JSON.parse(mainVersion.fields_json) as FieldDef[], values, signerValues, events, row),
     origin: row.origin,
+    brandId: row.brand_id ?? null,
     external: externalRecord(row, values),
   };
 }
@@ -449,6 +454,26 @@ function eventStatement(db: D1Database, contract: Pick<ContractRow, 'id' | 'busi
 // Drafts
 // ---------------------------------------------------------------------------
 
+/**
+ * R53: the brand a contract prints under. An explicit choice wins (null is the default brand).
+ * Absent: the template's brand, else the client's home brand, else the default brand (null).
+ * A brand of another business, or a turned-off brand, is refused.
+ */
+export async function contractBrand(
+  db: D1Database,
+  businessId: number,
+  chosen: number | null | undefined,
+  template: Pick<TemplateRow, 'brand_id'>,
+  client: { brand_id?: number | null },
+): Promise<number | null> {
+  const id = chosen !== undefined ? chosen : (template.brand_id ?? client.brand_id ?? null);
+  if (id === null) return null;
+  const row = await first<{ active: number }>(db, 'SELECT active FROM brands WHERE id = ? AND business_id = ?', id, businessId);
+  if (!row) throw new NotFoundError('Brand', id);
+  if (row.active !== 1 && chosen !== undefined) throw new ValidationError('This brand is turned off.');
+  return row.active === 1 ? id : null;
+}
+
 /** What Screen B starts from: the template's fields with every value the Ledger already knows. */
 export async function newContractDefaults(
   db: D1Database,
@@ -462,20 +487,30 @@ export async function newContractDefaults(
   const main = await getLedgerTemplate(db, businessId, templateId);
   await includedTemplateFor(db, businessId, main.kind, includeTemplateId);
   const { version, included, fields } = await contractParts(db, businessId, { templateId, includedId: includeTemplateId });
+  const brandId = await contractBrand(db, businessId, undefined, main, client);
   return {
     templateId,
+    brandId,
     templateVersion: version.version,
     includedTemplate: included ? { id: included.template_id, name: included.name, version: included.version } : null,
     kind: version.kind,
     title: `${version.name}, ${clientDisplayName(client, 'en')}`,
     fields,
-    values: await prefill(db, businessId, client, fields, env.OWNER_TAX_ID ?? null),
+    values: await prefill(db, businessId, client, fields, env.OWNER_TAX_ID ?? null, brandId),
     signer: await suggestedSigner(db, client),
   };
 }
 
-async function draftValues(db: D1Database, env: Pick<Env, 'OWNER_TAX_ID'>, businessId: number, client: ClientRow, fields: FieldDef[], raw: Record<string, unknown>): Promise<FieldValues> {
-  const base = await prefill(db, businessId, client, fields, env.OWNER_TAX_ID ?? null);
+async function draftValues(
+  db: D1Database,
+  env: Pick<Env, 'OWNER_TAX_ID'>,
+  businessId: number,
+  client: ClientRow,
+  fields: FieldDef[],
+  raw: Record<string, unknown>,
+  brandId: number | null,
+): Promise<FieldValues> {
+  const base = await prefill(db, businessId, client, fields, env.OWNER_TAX_ID ?? null, brandId);
   return { ...base, ...(await normalizeOwnerValues(db, businessId, fields, raw)) };
 }
 
@@ -486,14 +521,15 @@ export async function createContractDraft(db: D1Database, env: Pick<Env, 'OWNER_
   if (template.active !== 1) throw new ValidationError('This template is turned off.');
   await includedTemplateFor(db, businessId, template.kind, input.includeTemplateId);
   const { version, included, fields } = await contractParts(db, businessId, { templateId: template.id, includedId: input.includeTemplateId });
-  const values = await draftValues(db, env, businessId, client, fields, input.values);
+  const brandId = await contractBrand(db, businessId, input.brandId, template, client);
+  const values = await draftValues(db, env, businessId, client, fields, input.values, brandId);
   const title = input.title?.trim() || `${version.name}, ${clientDisplayName(client, 'en')}`;
   const res = await transaction(db, [
     stmt(
       db,
       `INSERT INTO contracts (business_id, client_id, template_id, template_version, included_template_id, included_template_version, kind, title, language, field_values_json,
-         signer_name, signer_email, signer_phone, link_days, owner_sign, created_by)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         signer_name, signer_email, signer_phone, link_days, owner_sign, created_by, brand_id)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       businessId,
       client.id,
       template.id,
@@ -510,6 +546,7 @@ export async function createContractDraft(db: D1Database, env: Pick<Env, 'OWNER_
       input.linkDays,
       input.ownerSign ? 1 : 0,
       actor.userId,
+      brandId,
     ),
     auditStatement(db, actor, 'contract.create', 'contract', null, { clientId: client.id, templateId: template.id, version: version.version, ...(included ? { includedTemplateId: included.template_id, includedVersion: included.version } : {}) }),
   ]);
@@ -529,12 +566,14 @@ export async function updateContractDraft(db: D1Database, env: Pick<Env, 'OWNER_
   if (template.kind !== row.kind) throw new ValidationError('Pick a template of the same kind, or make a new contract.');
   await includedTemplateFor(db, businessId, template.kind, input.includeTemplateId);
   const { version, included, fields } = await contractParts(db, businessId, { templateId: template.id, includedId: input.includeTemplateId });
-  const values = await draftValues(db, env, businessId, client, fields, input.values);
+  // R53: a draft keeps its brand unless the form sends another.
+  const brandId = input.brandId === undefined ? (row.brand_id ?? null) : await contractBrand(db, businessId, input.brandId, template, client);
+  const values = await draftValues(db, env, businessId, client, fields, input.values, brandId);
   await transaction(db, [
     stmt(
       db,
       `UPDATE contracts SET template_id = ?, template_version = ?, included_template_id = ?, included_template_version = ?, title = ?, language = ?, field_values_json = ?,
-         signer_name = ?, signer_email = ?, signer_phone = ?, link_days = ?, owner_sign = ?, updated_at = ? WHERE id = ? AND status = 'draft'`,
+         signer_name = ?, signer_email = ?, signer_phone = ?, link_days = ?, owner_sign = ?, brand_id = ?, updated_at = ? WHERE id = ? AND status = 'draft'`,
       template.id,
       version.version,
       included?.template_id ?? null,
@@ -547,6 +586,7 @@ export async function updateContractDraft(db: D1Database, env: Pick<Env, 'OWNER_
       input.signer.phone?.trim() || null,
       input.linkDays,
       input.ownerSign ? 1 : 0,
+      brandId,
       nowIso(),
       id,
     ),
@@ -569,8 +609,9 @@ async function contractDesignOf(env: Env, row: ContractRow): Promise<RenderDesig
   return loadSnapshotDesign(env.DB, env.FILES, row.business_id, JSON.parse(row.design_json) as DesignSnapshot);
 }
 
-async function identityFor(env: Env, businessId: number) {
-  const identity = await printedIdentity(env.DB, businessId, null);
+/** R53: the name and logo a contract prints, its brand over its business. Null: the default brand. */
+async function identityFor(env: Env, businessId: number, brandId: number | null) {
+  const identity = await printedIdentity(env.DB, businessId, brandId);
   return { nameEn: identity.nameEn, nameHe: identity.nameHe, logoDataUri: await imageDataUri(env.FILES, identity.logoR2Key) };
 }
 
@@ -595,7 +636,8 @@ export async function previewHtml(env: Env, actor: AuditActor, input: ContractIn
   const main = await getLedgerTemplate(env.DB, businessId, input.templateId);
   await includedTemplateFor(env.DB, businessId, main.kind, input.includeTemplateId);
   const { version, included, fields } = await contractParts(env.DB, businessId, { templateId: input.templateId, includedId: input.includeTemplateId });
-  const values = await draftValues(env.DB, env, businessId, client, fields, input.values);
+  const brandId = await contractBrand(env.DB, businessId, input.brandId, main, client);
+  const values = await draftValues(env.DB, env, businessId, client, fields, input.values, brandId);
   const owner = input.ownerSign ? await ownerSignatureImage(env, businessId) : null;
   return renderContract({
     title: input.title?.trim() || version.name,
@@ -606,7 +648,7 @@ export async function previewHtml(env: Env, actor: AuditActor, input: ContractIn
     included: included ? { bodyEn: included.body_en, bodyHe: included.body_he } : null,
     fields,
     values: { ...values, ...signerNameValues(fields, input.signer.name ?? '') },
-    identity: await identityFor(env, businessId),
+    identity: await identityFor(env, businessId, brandId),
     mode: 'preview',
     signatureImages: owner ? { owner: owner.dataUri } : {},
     design: await contractDesignNow(env, businessId),
@@ -656,8 +698,9 @@ export function whatsappUrl(phone: string | null, message: string): string {
   return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
 }
 
-async function senderLabel(db: D1Database, businessId: number): Promise<string> {
-  const identity = await printedIdentity(db, businessId, null);
+/** R53: the name a contract goes out under, its brand over its business. */
+async function senderLabel(db: D1Database, businessId: number, brandId: number | null): Promise<string> {
+  const identity = await printedIdentity(db, businessId, brandId);
   return identity.nameEn.trim() || identity.nameHe.trim() || 'Your supplier';
 }
 
@@ -718,7 +761,7 @@ export async function sendContract(deps: ContractDeps, actor: AuditActor & { nam
     included: included ? { bodyEn: included.body_en, bodyHe: included.body_he } : null,
     fields,
     values,
-    identity: await identityFor(env, businessId),
+    identity: await identityFor(env, businessId, row.brand_id ?? null),
     mode: 'pdf',
     design,
   });
@@ -757,7 +800,7 @@ export async function sendContract(deps: ContractDeps, actor: AuditActor & { nam
   );
   await transaction(db, statements);
 
-  const sender = await senderLabel(db, businessId);
+  const sender = await senderLabel(db, businessId, row.brand_id ?? null);
   let emailed = false;
   if (opts.channel === 'email' && deps.mailer) {
     const mail = inviteEmail(sender, row.title, url, expiresAt, false);
@@ -787,7 +830,7 @@ export async function remindContract(deps: ContractDeps, actor: AuditActor, id: 
     eventStatement(env.DB, row, 'reminded', fromAudit(actor), { channel: opts.channel, to: opts.channel === 'email' ? row.signer_email : null }),
     auditStatement(env.DB, actor, 'contract.remind', 'contract', row.id, { channel: opts.channel }),
   ]);
-  const sender = await senderLabel(env.DB, businessId);
+  const sender = await senderLabel(env.DB, businessId, row.brand_id ?? null);
   let emailed = false;
   if (opts.channel === 'email' && deps.mailer && row.signer_email) {
     await deps.mailer.send({
@@ -904,7 +947,7 @@ export async function requestCode(deps: ContractDeps, row: ContractRow, req: Pub
     eventStatement(deps.env.DB, row, 'code_sent', signerActor(row, req), { to: row.signer_email }),
   ]);
   if (deps.demoCodes) return { sentTo: row.signer_email, demoCode: code };
-  const sender = await senderLabel(deps.env.DB, row.business_id);
+  const sender = await senderLabel(deps.env.DB, row.business_id, row.brand_id ?? null);
   await deps.mailer!.send({
     to: row.signer_email,
     fromName: sender,
@@ -1030,7 +1073,7 @@ export async function signContract(deps: ContractDeps, row: ContractRow, req: Pu
     included: included ? { bodyEn: included.body_en, bodyHe: included.body_he } : null,
     fields,
     values,
-    identity: await identityFor(env, row.business_id),
+    identity: await identityFor(env, row.business_id, row.brand_id ?? null),
     mode: 'pdf',
     design: await contractDesignOf(env, row),
     evidence: {
@@ -1062,7 +1105,7 @@ export async function signContract(deps: ContractDeps, row: ContractRow, req: Pu
       certify: true,
       signedAt: now,
       fieldName: 'ledger_certification',
-      signerName: (await senderLabel(db, row.business_id)).slice(0, 100),
+      signerName: (await senderLabel(db, row.business_id, row.brand_id ?? null)).slice(0, 100),
       reason: 'Signed electronically through the Ledger. Evidence page attached.',
     });
   }
@@ -1092,7 +1135,7 @@ export async function signContract(deps: ContractDeps, row: ContractRow, req: Pu
   const check = await first<{ status: string }>(db, 'SELECT status FROM contracts WHERE id = ?', row.id);
   if (check?.status !== 'signed') throw new ConflictError('contract_not_open', 'This contract can no longer be signed.');
 
-  const sender = await senderLabel(db, row.business_id);
+  const sender = await senderLabel(db, row.business_id, row.brand_id ?? null);
   if (deps.mailer) {
     const ownerEmails = (
       await all<{ email: string }>(db, "SELECT u.email FROM user_businesses ub JOIN users u ON u.id = ub.user_id WHERE ub.business_id = ? AND ub.role = 'owner' AND u.active = 1", row.business_id)
@@ -1124,7 +1167,7 @@ export async function declineContract(deps: ContractDeps, row: ContractRow, req:
     stmt(db, "UPDATE contracts SET status = 'declined', declined_at = ?, decline_reason = ?, updated_at = ? WHERE id = ? AND status IN ('sent', 'viewed')", at, clean, at, row.id),
     eventStatement(db, row, 'declined', signerActor(row, req), { reason: clean }, at),
   ]);
-  const sender = await senderLabel(db, row.business_id);
+  const sender = await senderLabel(db, row.business_id, row.brand_id ?? null);
   await deps.notifier.send(`:x: ${row.signer_name ?? row.signer_email} declined ${row.title} for ${sender}.${clean ? ` Reason: ${clean}` : ''}`);
 }
 
@@ -1146,7 +1189,7 @@ export async function viewHtml(env: Env, row: ContractRow, signUrl: string, lang
     included: included ? { bodyEn: included.body_en, bodyHe: included.body_he } : null,
     fields,
     values,
-    identity: await identityFor(env, row.business_id),
+    identity: await identityFor(env, row.business_id, row.brand_id ?? null),
     mode: 'pdf',
     design: await contractDesignOf(env, row),
   }).html;
@@ -1239,6 +1282,8 @@ export async function createProformaFromContract(docCtx: DocumentsCtx, actor: Au
     clientId: row.client_id,
     currency: (currency ?? HOME_CURRENCY) as DraftInput['currency'],
     notes: notes.slice(0, 5000),
+    // R53: the pro forma prints under the work order's brand.
+    brandId: row.brand_id ?? null,
     lines: lines.map((l) => ({ description: l.description, descriptionHe: l.descriptionHe ?? null, quantityMilli: 1000, unitPriceMinor: l.unitPriceMinor, discountMinor: 0 })),
     paymentMethodIds: [],
     payments: [],

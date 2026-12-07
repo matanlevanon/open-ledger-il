@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { fetchMe } from '../../api/client';
 import { usePreferences } from '../../app/preferences';
+import { BrandSelect, useBrands } from '../../components/brands';
 import { useT } from '../../i18n';
 import { formatMinor } from '../../lib/money';
 import { btnPrimary, btnSecondary, Card, ErrorNote, errorText, input, label, Loading, PageTitle, useLoad } from '../documents/ui';
@@ -264,6 +265,9 @@ export function ContractEditor() {
   const [signer, setSigner] = useState({ name: '', email: '', phone: '' });
   const [linkDays, setLinkDays] = useState<7 | 14 | 30>(14);
   const [ownerSign, setOwnerSign] = useState(false);
+  // R53: the brand the contract prints, mails and signs under. Null: the default brand.
+  const [brandId, setBrandId] = useState<number | null>(null);
+  const brands = useBrands();
   // After a send or save that failed, empty required fields show in red until they are filled.
   const [showMissing, setShowMissing] = useState(false);
   const [ownerSignature, setOwnerSignature] = useState(false);
@@ -308,6 +312,7 @@ export function ContractEditor() {
     setSigner({ name: c.signer.name ?? '', email: c.signer.email ?? '', phone: c.signer.phone ?? '' });
     setLinkDays(c.linkDays as 7 | 14 | 30);
     setOwnerSign(c.ownerSign);
+    setBrandId(c.brandId ?? null);
     setOwnerSignature(d.ownerSignature);
     setEmailReady(d.emailReady);
     loadedFor.current = `${c.clientId}:${c.templateId}:${c.includedTemplate?.id ?? 0}`;
@@ -339,6 +344,8 @@ export function ContractEditor() {
         }
         setValues(d.values as Record<string, unknown>);
         setTitle(d.title);
+        // R53: a new template brings its brand, else the client's home brand. A saved draft keeps its own.
+        if (!editId) setBrandId(d.brandId ?? null);
         if (!editId) setSigner(d.signer);
         setOwnerSignature(d.ownerSignature);
         setOwnerSign(d.ownerSignature);
@@ -348,7 +355,7 @@ export function ContractEditor() {
   }, [templateId, clientId, includeId, editId, t]);
 
   const body: ContractInput | null = templateId
-    ? { clientId, templateId, includeTemplateId: includeId, title, language, values, signer, linkDays, ownerSign }
+    ? { clientId, templateId, includeTemplateId: includeId, title, language, values, signer, linkDays, ownerSign, brandId }
     : null;
   const bodyKey = JSON.stringify(body);
 
@@ -509,6 +516,7 @@ export function ContractEditor() {
                 <option value="he">{t('contracts.editor.lang.he')}</option>
               </select>
             </label>
+            <BrandSelect brands={brands} value={brandId} onChange={setBrandId} label={t('contracts.editor.brand')} labelClass={label} inputClass={input} />
             <label className="block">
               <span className={label}>{t('contracts.editor.name')}</span>
               <input className={input} dir="auto" value={title} onChange={(e) => setTitle(e.target.value)} />

@@ -125,6 +125,8 @@ export const listQuery = z.object({
   type: z.string().optional(),
   kind: z.string().optional(),
   clientId: z.coerce.number().int().positive().optional(),
+  /** R53: one brand's documents. A document with no brand belongs to the default brand. */
+  brand: z.coerce.number().int().positive().optional(),
   from: dateString.optional(),
   to: dateString.optional(),
   limit: z.coerce.number().int().min(1).max(500).default(200),

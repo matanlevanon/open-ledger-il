@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { fetchMe } from '../../api/client';
 import { usePreferences } from '../../app/preferences';
+import { BrandChip, useBrands } from '../../components/brands';
 import { useT } from '../../i18n';
 import { btnPrimary, btnSecondary, ErrorNote, errorText, Loading, useLoad } from '../documents/ui';
 import { contractsApi, type ContractStatus, type ContractSummary } from './api';
@@ -36,6 +37,7 @@ export function ContractChip({ c }: { c: Pick<ContractSummary, 'status' | 'signe
 /** R25, Screen A: every contract and work order for this client, with its status. */
 export function ClientContracts({ clientId, canCreate: issuing }: { clientId: number; canCreate: boolean }) {
   const t = useT();
+  const brands = useBrands();
   const me = useLoad(() => fetchMe(), []);
   const canCreate = issuing && (me.data?.role === 'owner' || me.data?.role === 'assistant');
   const { locale } = usePreferences();
@@ -112,7 +114,7 @@ export function ClientContracts({ clientId, canCreate: issuing }: { clientId: nu
               {data.contracts.map((c) => (
                 <tr key={c.id} className="border-b border-line">
                   <td className="py-2">
-                    <bdi>{c.title}</bdi>
+                    <bdi>{c.title}</bdi> <BrandChip brands={brands} brandId={c.brandId} />
                   </td>
                   <td className="py-2">{c.origin === 'external' ? <span className="text-muted">{t('contracts.external.label')}</span> : <bdi>{c.templateName}</bdi>}</td>
                   <td className="py-2">{shortDate(c.origin === 'external' ? c.signedAt : c.sentAt, locale)}</td>

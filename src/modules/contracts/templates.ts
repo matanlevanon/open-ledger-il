@@ -206,6 +206,8 @@ export interface TemplateView {
   updatedAt: string;
   /** R50: the sections the text declares, English first, then any only the Hebrew text has. */
   sections: SectionDef[];
+  /** R53: the brand its contracts start with. Null: the default brand. */
+  brandId: number | null;
 }
 
 /** R50: the sections of a template, from both texts, each key once. */
@@ -230,6 +232,7 @@ function toView(t: TemplateRow, v: TemplateVersionRow, usedCount: number): Templ
     usedCount,
     updatedAt: t.updated_at,
     sections: templateSections(v.body_en, v.body_he),
+    brandId: t.brand_id ?? null,
   };
 }
 
@@ -284,11 +287,20 @@ export async function templateView(db: D1Database, businessId: number, id: numbe
   return toView(t, v, used);
 }
 
+/** R53: a brand of this business, turned on. Another business's brand reads as not found. */
+async function templateBrand(db: D1Database, businessId: number, brandId: number): Promise<number> {
+  const row = await first<{ active: number }>(db, 'SELECT active FROM brands WHERE id = ? AND business_id = ?', brandId, businessId);
+  if (!row) throw new NotFoundError('Brand', brandId);
+  if (row.active !== 1) throw new ValidationError('This brand is turned off.');
+  return brandId;
+}
+
 export async function createTemplate(db: D1Database, actor: AuditActor, input: TemplateInput): Promise<TemplateView> {
   const businessId = actorBiz(actor);
   const fields = checkFields(input.fields, [input.bodyEn, input.bodyHe]);
+  const brandId = input.brandId ? await templateBrand(db, businessId, input.brandId) : null;
   const res = await transaction(db, [
-    stmt(db, 'INSERT INTO contract_templates (business_id, name, kind, current_version, active) VALUES (?, ?, ?, 1, ?)', businessId, input.name, input.kind, input.active ? 1 : 0),
+    stmt(db, 'INSERT INTO contract_templates (business_id, name, kind, current_version, active, brand_id) VALUES (?, ?, ?, 1, ?, ?)', businessId, input.name, input.kind, input.active ? 1 : 0, brandId),
     stmt(
       db,
       `INSERT INTO contract_template_versions (template_id, business_id, version, name, kind, body_en, body_he, fields_json, created_by)
@@ -316,6 +328,8 @@ export async function updateTemplate(db: D1Database, actor: AuditActor, id: numb
   const t = await getLedgerTemplate(db, businessId, id);
   if (input.kind !== t.kind) throw new ValidationError('A template keeps its kind. Make a new template instead.');
   const fields = checkFields(input.fields, [input.bodyEn, input.bodyHe]);
+  // R53: the brand is not part of the text, so it changes without a new version. Absent: unchanged.
+  const brandId = input.brandId === undefined ? (t.brand_id ?? null) : input.brandId === null ? null : await templateBrand(db, businessId, input.brandId);
   const used = await first(db, VERSION_USED_SQL, id, t.current_version);
   const now = nowIso();
   const statements: D1PreparedStatement[] = [];
@@ -353,8 +367,8 @@ export async function updateTemplate(db: D1Database, actor: AuditActor, id: numb
     );
   }
   statements.push(
-    stmt(db, 'UPDATE contract_templates SET name = ?, active = ?, current_version = ?, updated_at = ? WHERE id = ?', input.name, input.active ? 1 : 0, version, now, id),
-    auditStatement(db, actor, 'contract_template.update', 'contract_template', id, { version, newVersion: Boolean(used) }),
+    stmt(db, 'UPDATE contract_templates SET name = ?, active = ?, current_version = ?, brand_id = ?, updated_at = ? WHERE id = ?', input.name, input.active ? 1 : 0, version, brandId, now, id),
+    auditStatement(db, actor, 'contract_template.update', 'contract_template', id, { version, newVersion: Boolean(used), brandId }),
   );
   await transaction(db, statements);
   return templateView(db, businessId, id);

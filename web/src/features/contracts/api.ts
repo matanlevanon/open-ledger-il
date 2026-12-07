@@ -61,6 +61,8 @@ export interface Template {
   fieldCount: number;
   usedCount: number;
   updatedAt: string;
+  /** R53: the brand its contracts start with. Null: the default brand. Older servers leave it out. */
+  brandId?: number | null;
 }
 
 export interface TemplateInput {
@@ -70,6 +72,8 @@ export interface TemplateInput {
   bodyHe: string;
   fields: FieldDef[];
   active: boolean;
+  /** R53: null is the default brand. Absent: unchanged. */
+  brandId?: number | null;
 }
 
 export interface ServiceItem {
@@ -141,6 +145,8 @@ export interface ContractSummary {
   signerEmail: string | null;
   /** R28: 'external' for a contract signed outside the Ledger. Older servers leave it out. */
   origin?: 'ledger' | 'external';
+  /** R53: the brand it prints under. Null: the default brand. Older servers leave it out. */
+  brandId?: number | null;
 }
 
 /** R28: what the owner entered for a contract signed elsewhere. */
@@ -206,10 +212,14 @@ export interface ContractInput {
   signer: { name?: string | null; email?: string | null; phone?: string | null };
   linkDays: 7 | 14 | 30;
   ownerSign: boolean;
+  /** R53: the brand it prints under. Null: the default brand. Absent: the template's, else the client's. */
+  brandId?: number | null;
 }
 
 export interface NewDefaults {
   templateId: number;
+  /** R53: the template's brand, else the client's home brand. Null: the default brand. */
+  brandId?: number | null;
   templateVersion: number;
   includedTemplate: IncludedTemplate | null;
   kind: TemplateKind;

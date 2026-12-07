@@ -400,12 +400,14 @@ interface ClientRow {
   payment_instructions: string | null;
   payment_method_ids: string | null;
   default_payment_method_ids: string | null;
+  /** R53: the client's home brand. */
+  brand_id: number | null;
 }
 
 async function loadClient(db: D1Database, clientId: number, businessId: number): Promise<ClientRow> {
   const client = await first<ClientRow>(
     db,
-    'SELECT id, currency, client_copy_lang, country, foreign_resident, vat_number, company_id, payment_instructions, payment_method_ids, default_payment_method_ids FROM clients WHERE id = ? AND business_id = ?',
+    'SELECT id, currency, client_copy_lang, country, foreign_resident, vat_number, company_id, payment_instructions, payment_method_ids, default_payment_method_ids, brand_id FROM clients WHERE id = ? AND business_id = ?',
     clientId,
     businessId,
   );
@@ -664,7 +666,8 @@ export async function createDraft(ctx: Ctx, input: DraftInput): Promise<number> 
       revisesId: null,
       backdateReason: null,
       creditReason: null,
-      brandId: input.brandId ?? null,
+      // R53: no brand sent, the client's home brand (when it is still turned on), else the default.
+      brandId: input.brandId !== undefined ? input.brandId : await clientHomeBrand(db, client?.brand_id ?? null, bizOf(ctx)),
     },
     { kind: 'created' },
   );
@@ -1391,6 +1394,13 @@ export async function repriceOpenDraftsForSwitch(ctx: Ctx, effectiveDate: string
     }
   }
   return repriced;
+}
+
+/** R53: the client's home brand when it is a turned-on brand of this business, else null (the default). */
+async function clientHomeBrand(db: D1Database, brandId: number | null, businessId: number): Promise<number | null> {
+  if (brandId === null) return null;
+  const row = await first<{ id: number }>(db, 'SELECT id FROM brands WHERE id = ? AND business_id = ? AND active = 1', brandId, businessId);
+  return row ? row.id : null;
 }
 
 /** R24: the business's default brand, printed when the editor picks none. */

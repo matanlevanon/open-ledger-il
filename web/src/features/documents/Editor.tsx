@@ -260,7 +260,8 @@ export function DocumentEditor({ type: fixedType }: { type?: string }) {
   useEffect(() => {
     if (editing || !state?.clientId || !clients.data) return;
     const c = clients.data.clients.find((x) => x.id === state.clientId);
-    if (c) setState((s) => (s ? { ...s, currency: c.currency, langVariant: c.client_copy_lang } : s));
+    // R53: and the client's home brand, still changeable on the draft.
+    if (c) setState((s) => (s ? { ...s, currency: c.currency, langVariant: c.client_copy_lang, brandId: c.brand_id ?? null } : s));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state?.clientId, clients.data]);
 

@@ -69,8 +69,9 @@ export interface BusinessFacts {
   website: string;
 }
 
-export async function businessFacts(db: D1Database, businessId: number, ownerTaxId: string | null): Promise<BusinessFacts> {
-  const identity = await printedIdentity(db, businessId, null);
+/** R53: the brand's value where set, else the business's. A null brand is the default brand. */
+export async function businessFacts(db: D1Database, businessId: number, ownerTaxId: string | null, brandId: number | null = null): Promise<BusinessFacts> {
+  const identity = await printedIdentity(db, businessId, brandId);
   const row = await first<{ name_en: string; tax_id: string | null }>(db, 'SELECT name_en, tax_id FROM businesses WHERE id = ?', businessId);
   return {
     nameEn: identity.nameEn,
@@ -113,9 +114,9 @@ export function businessValue(b: BusinessFacts, source: string | null | undefine
 }
 
 /** Values the Ledger knows before the owner types: client and business fields, and defaults. */
-export async function prefill(db: D1Database, businessId: number, client: ClientRow, fields: FieldDef[], ownerTaxId: string | null): Promise<FieldValues> {
+export async function prefill(db: D1Database, businessId: number, client: ClientRow, fields: FieldDef[], ownerTaxId: string | null, brandId: number | null = null): Promise<FieldValues> {
   const contact = await first<ContactRow>(db, 'SELECT name, role, email, phone FROM client_contacts WHERE client_id = ? ORDER BY is_primary DESC, id LIMIT 1', client.id);
-  const facts = await businessFacts(db, businessId, ownerTaxId);
+  const facts = await businessFacts(db, businessId, ownerTaxId, brandId);
   const out: FieldValues = {};
   for (const field of fields) {
     if (field.kind === 'client') out[field.key] = clientValue(client, contact, field.source);

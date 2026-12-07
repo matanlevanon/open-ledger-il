@@ -64,6 +64,8 @@ export interface ScheduleView extends ScheduleRow {
   client_name_he: string | null;
   currency: string;
   total_minor: number;
+  /** R53: the brand of the template document, the brand every run prints. Null: the default brand. */
+  brand_id: number | null;
 }
 
 export interface RunView {
@@ -210,7 +212,7 @@ export async function listSchedules(db: D1Database, businessId: number): Promise
   return all<ScheduleView>(
     db,
     `SELECT s.*, d.type AS template_type, d.number AS template_number, dt.name_en AS template_type_name_en, dt.name_he AS template_type_name_he,
-       d.client_id, c.name_en AS client_name_en, c.name_he AS client_name_he, d.currency, d.total_minor
+       d.client_id, c.name_en AS client_name_en, c.name_he AS client_name_he, d.currency, d.total_minor, d.brand_id
      FROM recurring_schedules s
      JOIN documents d ON d.id = s.template_document_id
      JOIN document_types dt ON dt.code = d.type
