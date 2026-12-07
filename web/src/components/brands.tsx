@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { type Brand, fetchBrands } from '../api/businesses';
+import { fetchMe } from '../api/client';
 import { useT } from '../i18n';
 import { StatusChip } from './StatusChip';
 
@@ -99,4 +100,102 @@ export function BrandChip({ brands, brandId }: { brands: Brand[]; brandId: numbe
   const b = (brandId ? brands.find((x) => x.id === brandId) : undefined) ?? defaultBrand(brands);
   if (!b) return null;
   return <StatusChip tone="neutral">{brandName(b, t('brands.sameAsBusiness'))}</StatusChip>;
+}
+
+/** R54: a list's brand filter, remembered in this browser per list, user and business. Never throws. */
+function readBrandPref(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeBrandPref(key: string, value: string): void {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Not remembered, still works this session.
+  }
+}
+
+/**
+ * R54: the brand a list shows, with no "All". Starts on the remembered brand, else the default
+ * brand. Null until the brands load, and always null for a one-brand business.
+ */
+export function useRememberedBrand(list: string, brands: Brand[]): [number | null, (id: number) => void] {
+  const [me, setMe] = useState<{ email: string; businessId?: number | null } | null>(null);
+  const [brand, setBrand] = useState<number | null>(null);
+  useEffect(() => {
+    let live = true;
+    fetchMe()
+      .then((m) => {
+        if (live) setMe(m);
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, []);
+  const key = `mtn-ledger-${list}-brand:${me?.email ?? ''}:${me?.businessId ?? 1}`;
+  useEffect(() => {
+    if (!manyBrands(brands)) {
+      setBrand(null);
+      return;
+    }
+    const active = brands.filter((b) => b.active === 1);
+    const saved = Number(readBrandPref(key) ?? '');
+    setBrand(active.some((b) => b.id === saved) ? saved : (defaultBrand(brands)?.id ?? active[0]?.id ?? null));
+  }, [key, brands]);
+  const choose = (id: number) => {
+    setBrand(id);
+    writeBrandPref(key, String(id));
+  };
+  return [brand, choose];
+}
+
+interface BrandFilterProps {
+  brands: Brand[];
+  /** '' is "All", when `allLabel` is given. */
+  value: string;
+  onChange: (id: string) => void;
+  label: string;
+  allLabel?: string;
+  testId?: string;
+}
+
+/** R53, R54: one pill per active brand, above a list. Renders nothing for a one-brand business. */
+export function BrandFilter({ brands, value, onChange, label, allLabel, testId }: BrandFilterProps) {
+  const t = useT();
+  if (!manyBrands(brands)) return null;
+  const pills = [
+    ...(allLabel !== undefined ? [{ id: '', name: allLabel }] : []),
+    ...brands.filter((b) => b.active === 1).map((b) => ({ id: String(b.id), name: brandName(b, t('brands.sameAsBusiness')) })),
+  ];
+  return (
+    <div role="tablist" aria-label={label} className="mb-4 flex flex-wrap gap-2" data-testid={testId}>
+      {pills.map((b) => (
+        <button
+          key={b.id || 'all'}
+          type="button"
+          role="tab"
+          aria-selected={value === b.id}
+          onClick={() => onChange(b.id)}
+          className={`rounded-full border px-3 py-1 text-sm ${value === b.id ? 'border-brand bg-brand text-brand-ink' : 'border-line text-muted hover:text-ink'}`}
+        >
+          {b.name}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * R54: the items of one brand, for the document line dropdown and the work order scope picker.
+ * An item with no brand counts as the default brand. Null `brandId` (a one-brand business) keeps all.
+ */
+export function ofBrand<T extends { brand_id?: number | null } | { brandId?: number | null }>(items: T[], brandId: number | null, defaultBrandId: number | null): T[] {
+  if (brandId === null) return items;
+  const own = (x: T) => ('brand_id' in x ? x.brand_id : 'brandId' in x ? x.brandId : null) ?? defaultBrandId;
+  return items.filter((x) => own(x) === brandId);
 }

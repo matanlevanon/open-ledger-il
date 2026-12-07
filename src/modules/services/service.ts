@@ -1,44 +1,100 @@
 import { type AuditActor, auditStatement, actorBiz } from '../../core/audit';
-import { nowIso, stmt, transaction } from '../../core/db';
-import { ValidationError } from '../../core/errors';
+import { all, first, nowIso, stmt, transaction } from '../../core/db';
+import { NotFoundError, ValidationError } from '../../core/errors';
 import { getService, listServices } from './repo';
 import type { ServiceInput, ServicePatch } from './schemas';
 
 export { listServices, getService } from './repo';
 export type { ServiceRow } from './repo';
 
-export async function createService(db: D1Database, actor: AuditActor, input: ServiceInput): Promise<number> {
-  const results = await transaction(db, [
-    stmt(
-      db,
-      `INSERT INTO items (name_en, name_he, description_en, description_he, unit_price_minor, currency,
-         default_quantity_milli, unit, vat_treatment, active, sort_order, business_id)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, (SELECT COALESCE(MAX(sort_order), -1) + 1 FROM items WHERE business_id = ?), ?)`,
-      input.nameEn,
-      input.nameHe ?? null,
-      input.descriptionEn ?? null,
-      input.descriptionHe ?? null,
-      input.unitPriceMinor,
-      input.currency,
-      input.defaultQuantityMilli,
-      input.unit,
-      input.vatTreatment,
-      input.active,
-      actorBiz(actor),
-      actorBiz(actor),
+/**
+ * R54: the brands a new service goes to. `allBrands` is every active brand. `brandIds` must be
+ * active brands of this business. With neither, a business with one active brand gets that brand
+ * and a business with more is refused.
+ */
+export async function brandsForCreate(
+  db: D1Database,
+  businessId: number,
+  choice: { brandIds?: number[] | undefined; allBrands?: boolean | undefined },
+): Promise<(number | null)[]> {
+  const brands = await all<{ id: number; active: number; is_default: number }>(
+    db,
+    'SELECT id, active, is_default FROM brands WHERE business_id = ? ORDER BY is_default DESC, id',
+    businessId,
+  );
+  const active = brands.filter((b) => b.active === 1);
+  if (choice.allBrands) return active.length > 0 ? active.map((b) => b.id) : [null];
+  if (choice.brandIds && choice.brandIds.length > 0) {
+    const ids = [...new Set(choice.brandIds)];
+    for (const id of ids) {
+      const b = brands.find((x) => x.id === id);
+      if (!b) throw new NotFoundError('Brand', id);
+      if (b.active !== 1) throw new ValidationError('This brand is turned off. Choose an active brand.');
+    }
+    return ids;
+  }
+  if (active.length > 1) throw new ValidationError('Choose a brand, or create the service in all brands.');
+  return [active[0]?.id ?? null];
+}
+
+/** R54: one row per brand, in one transaction, audited once with the new ids. Returns the first id. */
+export async function createService(
+  db: D1Database,
+  actor: AuditActor,
+  input: ServiceInput,
+  choice: { brandIds?: number[] | undefined; allBrands?: boolean | undefined } = {},
+): Promise<number> {
+  const businessId = actorBiz(actor);
+  const brandIds = await brandsForCreate(db, businessId, choice);
+  const top = await first<{ id: number }>(db, 'SELECT COALESCE(MAX(id), 0) AS id FROM items');
+  const ids = brandIds.map((_, i) => (top?.id ?? 0) + 1 + i);
+  await transaction(db, [
+    ...brandIds.map((brandId, i) =>
+      stmt(
+        db,
+        `INSERT INTO items (id, name_en, name_he, description_en, description_he, unit_price_minor, currency,
+           default_quantity_milli, unit, vat_treatment, active, sort_order, business_id, brand_id)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, (SELECT COALESCE(MAX(sort_order), -1) + 1 FROM items WHERE business_id = ?), ?, ?)`,
+        ids[i]!,
+        input.nameEn,
+        input.nameHe ?? null,
+        input.descriptionEn ?? null,
+        input.descriptionHe ?? null,
+        input.unitPriceMinor,
+        input.currency,
+        input.defaultQuantityMilli,
+        input.unit,
+        input.vatTreatment,
+        input.active,
+        businessId,
+        businessId,
+        brandId,
+      ),
     ),
-    auditStatement(db, actor, 'service.create', 'service', null, { nameEn: input.nameEn }),
+    auditStatement(db, actor, 'service.create', 'service', ids.length === 1 ? ids[0]! : null, {
+      nameEn: input.nameEn,
+      ids,
+      brandIds,
+    }),
   ]);
-  return results[0]!.meta.last_row_id;
+  return ids[0]!;
 }
 
 export async function updateService(db: D1Database, actor: AuditActor, id: number, patch: ServicePatch): Promise<void> {
   const existing = await getService(db, id, actorBiz(actor));
+  let brandId = existing.brand_id;
+  if (patch.brandId !== undefined && patch.brandId !== existing.brand_id) {
+    // R54: a move. Only to an active brand of this business. Sent documents keep their own lines.
+    const b = await first<{ id: number; active: number }>(db, 'SELECT id, active FROM brands WHERE id = ? AND business_id = ?', patch.brandId, actorBiz(actor));
+    if (!b) throw new NotFoundError('Brand', patch.brandId);
+    if (b.active !== 1) throw new ValidationError('This brand is turned off. Choose an active brand.');
+    brandId = b.id;
+  }
   await transaction(db, [
     stmt(
       db,
       `UPDATE items SET name_en = ?, name_he = ?, description_en = ?, description_he = ?, unit_price_minor = ?, currency = ?,
-         default_quantity_milli = ?, unit = ?, vat_treatment = ?, active = ?, updated_at = ? WHERE id = ?`,
+         default_quantity_milli = ?, unit = ?, vat_treatment = ?, active = ?, brand_id = ?, updated_at = ? WHERE id = ?`,
       patch.nameEn ?? existing.name_en,
       patch.nameHe !== undefined ? patch.nameHe : existing.name_he,
       patch.descriptionEn !== undefined ? patch.descriptionEn : existing.description_en,
@@ -49,6 +105,7 @@ export async function updateService(db: D1Database, actor: AuditActor, id: numbe
       patch.unit ?? existing.unit,
       patch.vatTreatment ?? existing.vat_treatment,
       patch.active !== undefined ? (patch.active ? 1 : 0) : existing.active,
+      brandId,
       nowIso(),
       id,
     ),

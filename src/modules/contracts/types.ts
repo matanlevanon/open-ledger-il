@@ -118,6 +118,16 @@ export const serviceInput = z.object({
 });
 export type ServiceInput = z.infer<typeof serviceInput>;
 
+/** R54: create asks where, as for document line services. `allBrands` copies it, items too. */
+export const serviceCreateInput = serviceInput.extend({
+  brandIds: z.array(z.number().int().positive()).min(1).max(50).optional(),
+  allBrands: z.boolean().optional(),
+});
+
+/** R54: `brandId` moves a work order service to another active brand. */
+export const serviceUpdateInput = serviceInput.extend({ brandId: z.number().int().positive().optional() });
+export type ServiceUpdateInput = z.infer<typeof serviceUpdateInput>;
+
 /** A money value typed by the owner: integer minor units and a currency. */
 export const moneyValue = z.object({
   amountMinor: z.number().int().refine(Number.isSafeInteger),

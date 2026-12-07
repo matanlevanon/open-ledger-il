@@ -37,7 +37,7 @@ import { Card, ErrorNote, Loading, PageTitle, btnPrimary, btnSecondary, errorTex
 import { showDate } from '../../lib/dates';
 import { ClientRecurring } from './Recurring';
 import { fetchMe } from '../../api/client';
-import { BrandChip, BrandSelect, brandName, manyBrands, useBrands } from '../../components/brands';
+import { BrandChip, BrandFilter, BrandSelect, manyBrands, useBrands } from '../../components/brands';
 
 function todayDate(): string {
   return new Date().toISOString().slice(0, 10);
@@ -124,22 +124,14 @@ export function ClientList() {
       >
         {t('clients.list.title')}
       </PageTitle>
-      {manyBrands(brands) && (
-        <div role="tablist" aria-label={t('clients.list.brandFilter')} className="mb-4 flex flex-wrap gap-2" data-testid="client-brand-filter">
-          {[{ id: '', name: t('clients.list.allBrands') }, ...brands.filter((b) => b.active === 1).map((b) => ({ id: String(b.id), name: brandName(b, t('brands.sameAsBusiness')) }))].map((b) => (
-            <button
-              key={b.id || 'all'}
-              type="button"
-              role="tab"
-              aria-selected={brand === b.id}
-              onClick={() => setBrand(b.id)}
-              className={`rounded-full border px-3 py-1 text-sm ${brand === b.id ? 'border-brand bg-brand text-brand-ink' : 'border-line text-muted hover:text-ink'}`}
-            >
-              {b.name}
-            </button>
-          ))}
-        </div>
-      )}
+      <BrandFilter
+        brands={brands}
+        value={brand}
+        onChange={setBrand}
+        label={t('clients.list.brandFilter')}
+        allLabel={t('clients.list.allBrands')}
+        testId="client-brand-filter"
+      />
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <input
           aria-label={t('clients.list.searchAriaLabel')}

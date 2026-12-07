@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { fetchMe } from '../../api/client';
 import { usePreferences } from '../../app/preferences';
-import { BrandSelect, useBrands } from '../../components/brands';
+import { BrandSelect, defaultBrand, manyBrands, ofBrand, useBrands } from '../../components/brands';
 import { useT } from '../../i18n';
 import { formatMinor } from '../../lib/money';
 import { btnPrimary, btnSecondary, Card, ErrorNote, errorText, input, label, Loading, PageTitle, useLoad } from '../documents/ui';
@@ -268,6 +268,34 @@ export function ContractEditor() {
   // R53: the brand the contract prints, mails and signs under. Null: the default brand.
   const [brandId, setBrandId] = useState<number | null>(null);
   const brands = useBrands();
+  // R54: the scope picker lists the work order brand's services only.
+  const defBrandId = defaultBrand(brands)?.id ?? null;
+  const woBrandId = manyBrands(brands) ? (brandId ?? defBrandId) : null;
+  const brandServices = ofBrand(services.data?.services ?? [], woBrandId, defBrandId);
+  const [brandNote, setBrandNote] = useState<string | null>(null);
+  // R54: a new brand on a draft clears ticks of the old brand's services. Other fields stay.
+  const changeBrand = (id: number | null) => {
+    setBrandId(id);
+    const keep = new Set(ofBrand(services.data?.services ?? [], id ?? defBrandId, defBrandId).map((s) => s.id));
+    let cleared = 0;
+    const kept: string[] = [];
+    const next = { ...values };
+    for (const f of fields) {
+      if (f.kind !== 'choice' || f.binding !== 'services') continue;
+      const entries = toScopeEntries(values[f.key]);
+      const gone = entries.filter((e) => !keep.has(e.serviceId));
+      if (gone.length === 0) continue;
+      cleared += gone.length;
+      kept.push(...gone.map((e) => (e.other ?? '').trim()).filter(Boolean));
+      next[f.key] = { services: entries.filter((e) => keep.has(e.serviceId)) };
+    }
+    if (cleared > 0) setValues(next);
+    setBrandNote(
+      cleared > 0
+        ? t('contracts.editor.brandClearedScope', { count: cleared }) + (kept.length ? ` ${t('contracts.editor.brandClearedOther', { text: kept.join(' | ') })}` : '')
+        : null,
+    );
+  };
   // After a send or save that failed, empty required fields show in red until they are filled.
   const [showMissing, setShowMissing] = useState(false);
   const [ownerSignature, setOwnerSignature] = useState(false);
@@ -516,7 +544,12 @@ export function ContractEditor() {
                 <option value="he">{t('contracts.editor.lang.he')}</option>
               </select>
             </label>
-            <BrandSelect brands={brands} value={brandId} onChange={setBrandId} label={t('contracts.editor.brand')} labelClass={label} inputClass={input} />
+            <BrandSelect brands={brands} value={brandId} onChange={changeBrand} label={t('contracts.editor.brand')} labelClass={label} inputClass={input} />
+            {brandNote && (
+              <p role="status" className="text-xs text-muted" data-testid="brand-scope-note">
+                {brandNote}
+              </p>
+            )}
             <label className="block">
               <span className={label}>{t('contracts.editor.name')}</span>
               <input className={input} dir="auto" value={title} onChange={(e) => setTitle(e.target.value)} />
@@ -552,7 +585,7 @@ export function ContractEditor() {
                     data-missing={showMissing && f.required && isEmptyValue(values[f.key]) ? 'true' : undefined}
                     className={showMissing && f.required && isEmptyValue(values[f.key]) ? 'rounded-md p-1 ring-2 ring-danger' : undefined}
                   >
-                    <FieldInput field={f} value={values[f.key]} setValue={setValue(f.key)} services={services.data!.services} locale={locale} />
+                    <FieldInput field={f} value={values[f.key]} setValue={setValue(f.key)} services={brandServices} locale={locale} />
                   </div>
                 ) : (
                   <div key={f.key}>

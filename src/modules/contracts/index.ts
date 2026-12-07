@@ -50,7 +50,7 @@ import {
   type ContractDeps,
 } from './service';
 import { createService, createTemplate, listServices, listTemplates, templateVersion, templateView, updateService, updateTemplate } from './templates';
-import { contractInput, LINK_DAYS, serviceInput, templateInput, type FieldDef } from './types';
+import { contractInput, LINK_DAYS, serviceCreateInput, serviceUpdateInput, templateInput, type FieldDef } from './types';
 
 export * from './service';
 export * from './external';
@@ -158,11 +158,17 @@ export function createContractsModule(options: ContractsOptions = {}): ModuleDef
   r.put('/templates/:id', requireRole('owner'), async (c) => c.json({ template: await updateTemplate(c.env.DB, actorFrom(c), idParam(c), templateInput.parse(await jsonBody(c))) }));
 
   // Services for the scope picker.
-  r.get('/services', requireRole('owner', 'assistant'), async (c) =>
-    c.json({ services: await listServices(c.env.DB, businessIdOf(c), { activeOnly: c.req.query('all') !== '1' }) }),
-  );
-  r.post('/services', requireRole('owner'), async (c) => c.json({ services: await createService(c.env.DB, actorFrom(c), serviceInput.parse(await jsonBody(c))) }, 201));
-  r.put('/services/:id', requireRole('owner'), async (c) => c.json({ services: await updateService(c.env.DB, actorFrom(c), idParam(c), serviceInput.parse(await jsonBody(c))) }));
+  // R54: ?brand=<id> lists one brand's services, for the scope picker of that brand's work order.
+  r.get('/services', requireRole('owner', 'assistant'), async (c) => {
+    const brand = Number(c.req.query('brand') ?? '');
+    const brandId = Number.isSafeInteger(brand) && brand > 0 ? brand : null;
+    return c.json({ services: await listServices(c.env.DB, businessIdOf(c), { activeOnly: c.req.query('all') !== '1', brandId }) });
+  });
+  r.post('/services', requireRole('owner'), async (c) => {
+    const { brandIds, allBrands, ...input } = serviceCreateInput.parse(await jsonBody(c));
+    return c.json({ services: await createService(c.env.DB, actorFrom(c), input, { brandIds, allBrands }) }, 201);
+  });
+  r.put('/services/:id', requireRole('owner'), async (c) => c.json({ services: await updateService(c.env.DB, actorFrom(c), idParam(c), serviceUpdateInput.parse(await jsonBody(c))) }));
 
   // Contracts.
   r.get('/clients/:clientId', requireFeature('contracts'), async (c) =>

@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Services by brand and a Settings search box
+- Each document line service and each work order service belongs to one brand. Migrations 5200 and
+  5201 put every existing service on the business's default brand.
+- Settings, Services and the work order services list filter by brand. A new service in a business
+  with more than one brand goes to all active brands or to one brand you pick.
+- A document's line dropdown and a work order's scope list show the services of its brand only.
+  Changing a work order's brand clears the ticked services of the old brand and shows their Other text.
+- Moving or editing a service never changes a finalized document or a sent work order.
+- A search box above the Settings tabs finds a tab or a section by its name or a related word, in
+  English or Hebrew, and opens it.
+
 ### Brands on contracts, work orders and clients
 - Contract templates and contracts carry a brand. It sets the business fields, logo, PDF, email sender,
   signing page, signed PDF and the pro forma made from a signed contract. A contract with no brand

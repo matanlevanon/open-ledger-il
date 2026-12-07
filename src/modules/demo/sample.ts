@@ -132,7 +132,18 @@ async function addTemplatesAndServices(db: D1Database, businessId: number, spec:
   const statements: D1PreparedStatement[] = [stmt(db, 'INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)', settingKey(businessId, 'contracts.seeded'), nowIso())];
   spec.services.forEach((s, i) => {
     statements.push(
-      stmt(db, 'INSERT INTO contract_services (business_id, name_en, model, description_en, sort_order) VALUES (?, ?, ?, ?, ?)', businessId, s.nameEn, s.model, s.descriptionEn, i + 1),
+      // R54: each service belongs to a brand. The sample has one, the default brand.
+      stmt(
+        db,
+        `INSERT INTO contract_services (business_id, name_en, model, description_en, sort_order, brand_id)
+         VALUES (?, ?, ?, ?, ?, (SELECT id FROM brands WHERE business_id = ? AND is_default = 1))`,
+        businessId,
+        s.nameEn,
+        s.model,
+        s.descriptionEn,
+        i + 1,
+        businessId,
+      ),
     );
     s.items.forEach((label, j) =>
       statements.push(

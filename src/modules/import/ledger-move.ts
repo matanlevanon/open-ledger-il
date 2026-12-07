@@ -95,7 +95,8 @@ export function startNumbersFromManifest(manifest: unknown): StartNumberEntry[] 
 // data.json: clients, items and payment methods
 // ---------------------------------------------------------------------------
 
-const NEVER_COPIED = new Set(['id', 'business_id', 'created_at', 'updated_at', 'demo_session_id', 'client_id']);
+// brand_id: brand ids belong to the other business. The row takes this business's default brand.
+const NEVER_COPIED = new Set(['id', 'business_id', 'brand_id', 'created_at', 'updated_at', 'demo_session_id', 'client_id']);
 
 async function columnsOf(db: D1Database, table: string): Promise<Set<string>> {
   const rows = await all<{ name: string }>(db, `SELECT name FROM pragma_table_info('${table}')`);

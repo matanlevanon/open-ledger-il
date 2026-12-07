@@ -176,6 +176,8 @@ export interface Service {
   vat_treatment: 'standard' | 'exempt' | 'zero_rated';
   active: number;
   sort_order: number;
+  /** R54: the brand this service belongs to. */
+  brand_id?: number | null;
 }
 
 /** R17 task 2. `details` fields depend on `type`: bank_transfer's eight fields, or a generic `identifier` for everything else. */
@@ -391,7 +393,13 @@ export const paymentMethodsApi = {
 
 /** R17 task 5: the services catalog, shared by document editors and the Settings/sidebar screen. */
 export const servicesApi = {
-  list: (activeOnly = false) => apiGet<{ services: Service[] }>(`/services${activeOnly ? '?active=1' : ''}`),
+  list: (activeOnly = false, brandId?: number | null) => {
+    const q = new URLSearchParams();
+    if (activeOnly) q.set('active', '1');
+    if (brandId) q.set('brand', String(brandId));
+    const s = q.toString();
+    return apiGet<{ services: Service[] }>(`/services${s ? `?${s}` : ''}`);
+  },
   create: (body: Record<string, unknown>) => apiSend<{ services: Service[] }>('POST', '/services', body),
   update: (id: number, body: Record<string, unknown>) => apiSend<{ services: Service[] }>('PATCH', `/services/${id}`, body),
   activate: (id: number) => apiSend<{ services: Service[] }>('POST', `/services/${id}/activate`),

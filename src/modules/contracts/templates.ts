@@ -4,6 +4,7 @@ import { all, first, nowIso, stmt, transaction } from '../../core/db';
 import { NotFoundError, ValidationError } from '../../core/errors';
 import { type SectionDef, sectionProblem, sectionsIn, tokensIn } from './markdown';
 import { seedFor } from './seed';
+import { brandsForCreate } from '../services/service';
 import {
   BUSINESS_SOURCES,
   CLIENT_SOURCES,
@@ -13,6 +14,7 @@ import {
   OWNER_INPUT_TYPES,
   type ServiceInput,
   type ServiceModel,
+  type ServiceUpdateInput,
   SIGNER_INPUT_TYPES,
   type TemplateInput,
   type TemplateKind,
@@ -389,6 +391,8 @@ export interface ServiceView {
   descriptionHe: string;
   sortOrder: number;
   active: boolean;
+  /** R54: the brand this service belongs to. */
+  brandId: number | null;
   items: { id: number; labelEn: string; labelHe: string; active: boolean }[];
 }
 
@@ -404,14 +408,23 @@ interface ServiceRow {
   description_he: string;
   sort_order: number;
   active: number;
+  brand_id: number | null;
 }
 
-export async function listServices(db: D1Database, businessId: number, opts: { activeOnly?: boolean } = {}): Promise<ServiceView[]> {
+/**
+ * The work order services of a business. R54: with `brandId`, only that brand's. A service with
+ * no brand counts as the default brand.
+ */
+export async function listServices(db: D1Database, businessId: number, opts: { activeOnly?: boolean; brandId?: number | null } = {}): Promise<ServiceView[]> {
   await ensureSeeded(db, businessId);
+  const brandWhere = opts.brandId
+    ? 'AND COALESCE(brand_id, (SELECT b.id FROM brands b WHERE b.business_id = contract_services.business_id AND b.is_default = 1)) = ?'
+    : '';
   const rows = await all<ServiceRow>(
     db,
-    `SELECT * FROM contract_services WHERE business_id = ? ${opts.activeOnly ? 'AND active = 1' : ''} ORDER BY sort_order, id`,
+    `SELECT * FROM contract_services WHERE business_id = ? ${opts.activeOnly ? 'AND active = 1' : ''} ${brandWhere} ORDER BY sort_order, id`,
     businessId,
+    ...(opts.brandId ? [opts.brandId] : []),
   );
   const items = await all<{ id: number; service_id: number; label_en: string; label_he: string; active: number }>(
     db,
@@ -429,6 +442,7 @@ export async function listServices(db: D1Database, businessId: number, opts: { a
     descriptionHe: r.description_he,
     sortOrder: r.sort_order,
     active: r.active === 1,
+    brandId: r.brand_id ?? null,
     items: items.filter((i) => i.service_id === r.id).map((i) => ({ id: i.id, labelEn: i.label_en, labelHe: i.label_he, active: i.active === 1 })),
   }));
 }
@@ -437,42 +451,82 @@ function requireName(input: ServiceInput): void {
   if (!input.nameEn && !input.nameHe) throw new ValidationError('Name the service in English or Hebrew.');
 }
 
-export async function createService(db: D1Database, actor: AuditActor, input: ServiceInput): Promise<ServiceView[]> {
+/**
+ * R54: one copy per chosen brand, each with its own items, in one transaction, audited once with
+ * the new ids. A multi-brand business must name the brands or ask for all of them.
+ */
+export async function createService(
+  db: D1Database,
+  actor: AuditActor,
+  input: ServiceInput,
+  choice: { brandIds?: number[] | undefined; allBrands?: boolean | undefined } = {},
+): Promise<ServiceView[]> {
   requireName(input);
   const businessId = actorBiz(actor);
   await ensureSeeded(db, businessId);
-  const res = await transaction(db, [
-    stmt(
-      db,
-      `INSERT INTO contract_services (business_id, name_en, name_he, model, model_label_en, model_label_he, description_en, description_he, sort_order, active)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      businessId,
-      input.nameEn,
-      input.nameHe,
-      input.model,
-      input.modelLabelEn ?? null,
-      input.modelLabelHe ?? null,
-      input.descriptionEn,
-      input.descriptionHe,
-      input.sortOrder,
-      input.active ? 1 : 0,
-    ),
-  ]);
-  const id = Number(res[0]!.meta.last_row_id);
-  await writeItems(db, actor, id, input, 'contract_service.create');
+  const brandIds = await brandsForCreate(db, businessId, choice);
+  const top = await first<{ id: number }>(db, 'SELECT COALESCE(MAX(id), 0) AS id FROM contract_services');
+  const ids = brandIds.map((_, i) => (top?.id ?? 0) + 1 + i);
+  const items = input.items.filter((item) => item.labelEn || item.labelHe);
+  const statements: D1PreparedStatement[] = [];
+  brandIds.forEach((brandId, i) => {
+    statements.push(
+      stmt(
+        db,
+        `INSERT INTO contract_services (id, business_id, name_en, name_he, model, model_label_en, model_label_he, description_en, description_he, sort_order, active, brand_id)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        ids[i]!,
+        businessId,
+        input.nameEn,
+        input.nameHe,
+        input.model,
+        input.modelLabelEn ?? null,
+        input.modelLabelHe ?? null,
+        input.descriptionEn,
+        input.descriptionHe,
+        input.sortOrder,
+        input.active ? 1 : 0,
+        brandId,
+      ),
+      ...items.map((item, idx) =>
+        stmt(
+          db,
+          'INSERT INTO contract_service_items (service_id, business_id, label_en, label_he, sort_order, active) VALUES (?, ?, ?, ?, ?, ?)',
+          ids[i]!,
+          businessId,
+          item.labelEn,
+          item.labelHe,
+          idx + 1,
+          item.active ? 1 : 0,
+        ),
+      ),
+    );
+  });
+  statements.push(
+    auditStatement(db, actor, 'contract_service.create', 'contract_service', ids.length === 1 ? ids[0]! : null, { ids, brandIds, items: input.items.length }),
+  );
+  await transaction(db, statements);
   return listServices(db, businessId);
 }
 
-export async function updateService(db: D1Database, actor: AuditActor, id: number, input: ServiceInput): Promise<ServiceView[]> {
+export async function updateService(db: D1Database, actor: AuditActor, id: number, input: ServiceUpdateInput): Promise<ServiceView[]> {
   requireName(input);
   const businessId = actorBiz(actor);
   const row = await first<ServiceRow>(db, 'SELECT * FROM contract_services WHERE id = ? AND business_id = ?', id, businessId);
   if (!row) throw new NotFoundError('Service', id);
+  let brandId = row.brand_id;
+  if (input.brandId !== undefined && input.brandId !== row.brand_id) {
+    // R54: a move. Sent and signed work orders keep the scope snapshot they were sent with.
+    const b = await first<{ id: number; active: number }>(db, 'SELECT id, active FROM brands WHERE id = ? AND business_id = ?', input.brandId, businessId);
+    if (!b) throw new NotFoundError('Brand', input.brandId);
+    if (b.active !== 1) throw new ValidationError('This brand is turned off. Choose an active brand.');
+    brandId = b.id;
+  }
   await transaction(db, [
     stmt(
       db,
       `UPDATE contract_services SET name_en = ?, name_he = ?, model = ?, model_label_en = ?, model_label_he = ?, description_en = ?, description_he = ?,
-         sort_order = ?, active = ?, updated_at = ? WHERE id = ?`,
+         sort_order = ?, active = ?, brand_id = ?, updated_at = ? WHERE id = ?`,
       input.nameEn,
       input.nameHe,
       input.model,
@@ -482,6 +536,7 @@ export async function updateService(db: D1Database, actor: AuditActor, id: numbe
       input.descriptionHe,
       input.sortOrder,
       input.active ? 1 : 0,
+      brandId,
       nowIso(),
       id,
     ),

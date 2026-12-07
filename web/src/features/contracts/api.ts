@@ -94,6 +94,8 @@ export interface Service {
   descriptionHe: string;
   sortOrder: number;
   active: boolean;
+  /** R54: the brand this service belongs to. */
+  brandId?: number | null;
   items: ServiceItem[];
 }
 
@@ -108,6 +110,11 @@ export interface ServiceInput {
   sortOrder: number;
   active: boolean;
   items: { id?: number | null; labelEn: string; labelHe: string; active: boolean }[];
+  /** R54, create only: one brand or more, or all brands. */
+  brandIds?: number[];
+  allBrands?: boolean;
+  /** R54, update only: move to this brand. */
+  brandId?: number;
 }
 
 export interface Money {

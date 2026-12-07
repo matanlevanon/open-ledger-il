@@ -2,6 +2,7 @@ import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { BackLink, documentParent } from '../../components/BackLink';
 import { useDemoLocked } from '../../app/demo';
 import { fetchBrands } from '../../api/businesses';
+import { ofBrand } from '../../components/brands';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ApiError } from '../../api/client';
 import { usePreferences } from '../../app/preferences';
@@ -328,6 +329,11 @@ export function DocumentEditor({ type: fixedType }: { type?: string }) {
 
   if (!state || !type) return <>{existing.error ? <ErrorNote error={existing.error} /> : <Loading />}</>;
   const set = (patch: Partial<EditorState>) => setState({ ...state, ...patch });
+  // R54: the line dropdown lists the services of the document's brand only. A service with no
+  // brand counts as the default brand. One brand: every service, as before.
+  const defaultBrandId = brands.data?.find((b) => b.is_default === 1)?.id ?? null;
+  const docBrandId = (brands.data?.length ?? 0) > 1 ? (state.brandId ?? defaultBrandId) : null;
+  const brandServices = ofBrand(services.data?.services ?? [], docBrandId, defaultBrandId);
   const locked = Boolean(existing.data?.source);
   const foreign = state.currency !== 'ILS';
 
@@ -508,14 +514,14 @@ export function DocumentEditor({ type: fixedType }: { type?: string }) {
           <div className="space-y-3">
             {state.lines.map((l, i) => (
               <div key={i} className="space-y-1">
-                {(services.data?.services.length ?? 0) > 0 && (
+                {brandServices.length > 0 && (
                   <div className="flex flex-wrap items-center gap-2">
                     <select
                       aria-label={t('documents.editor.serviceAriaLabel', { index: i + 1 })}
                       className={`${input} max-w-xs`}
                       value=""
                       onChange={(e) => {
-                        const svc = services.data!.services.find((s) => s.id === Number(e.target.value));
+                        const svc = brandServices.find((s) => s.id === Number(e.target.value));
                         if (!svc) return;
                         set({
                           lines: state.lines.map((x, j) =>
@@ -536,7 +542,7 @@ export function DocumentEditor({ type: fixedType }: { type?: string }) {
                       }}
                     >
                       <option value="">{t('documents.editor.fillFromServicePlaceholder')}</option>
-                      {services.data!.services.map((s) => (
+                      {brandServices.map((s) => (
                         <option key={s.id} value={s.id}>
                           {s.name_en} ({money(s.unit_price_minor, s.currency)})
                         </option>
@@ -556,6 +562,8 @@ export function DocumentEditor({ type: fixedType }: { type?: string }) {
                               unitPriceMinor: parseMinor(l.price) ?? 0,
                               currency: state.currency,
                               defaultQuantityMilli: parseMilli(l.quantity) ?? 1000,
+                              // R54: a new service goes to the document's brand.
+                              ...(docBrandId ? { brandIds: [docBrandId] } : {}),
                             });
                             await services.reload();
                             toast.push(t('documents.editor.savedAsServiceNotice'));

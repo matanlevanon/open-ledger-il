@@ -24,11 +24,24 @@ export const serviceInput = z.object({
   active: z.boolean().default(true),
 });
 
-export const servicePatch = partialWithoutDefaults(serviceInput);
+const id = z.number().int().positive();
+
+/**
+ * R54: create asks where. `allBrands` makes one copy per active brand. `brandIds` names the brands.
+ * A business with more than one active brand must send one of the two.
+ */
+export const serviceCreateInput = serviceInput.extend({
+  brandIds: z.array(id).min(1).max(50).optional(),
+  allBrands: z.boolean().optional(),
+});
+
+/** R54: `brandId` moves the service to another brand of the same business. */
+export const servicePatch = partialWithoutDefaults(serviceInput).extend({ brandId: id.optional() });
 
 export const reorderInput = z.object({
   ids: z.array(z.number().int().positive()).min(1),
 });
 
 export type ServiceInput = z.infer<typeof serviceInput>;
+export type ServiceCreateInput = z.infer<typeof serviceCreateInput>;
 export type ServicePatch = z.infer<typeof servicePatch>;

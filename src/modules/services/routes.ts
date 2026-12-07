@@ -6,7 +6,7 @@ import { NotFoundError, ValidationError } from '../../core/errors';
 import type { ModuleDef } from '../../core/module';
 import type { AppEnv } from '../../env';
 import { listServices } from './repo';
-import { reorderInput, serviceInput, servicePatch } from './schemas';
+import { reorderInput, serviceCreateInput, servicePatch } from './schemas';
 import { createService, reorder, setActive, updateService } from './service';
 
 function num(c: Context<AppEnv>): number {
@@ -33,12 +33,15 @@ export function createServicesModule(): ModuleDef {
 
   r.get('/', requireFeature('income_documents'), async (c) => {
     const activeOnly = c.req.query('active') === '1';
-    return c.json({ services: await listServices(c.env.DB, businessIdOf(c), activeOnly) });
+    // R54: ?brand=<id> lists one brand's services, for the document line dropdown and the filter.
+    const brand = Number(c.req.query('brand') ?? '');
+    const brandId = Number.isSafeInteger(brand) && brand > 0 ? brand : null;
+    return c.json({ services: await listServices(c.env.DB, businessIdOf(c), activeOnly, brandId) });
   });
 
   r.post('/', requireRole('owner'), async (c) => {
-    const input = serviceInput.parse(await body(c));
-    await createService(c.env.DB, actorFrom(c), input);
+    const { brandIds, allBrands, ...input } = serviceCreateInput.parse(await body(c));
+    await createService(c.env.DB, actorFrom(c), input, { brandIds, allBrands });
     return c.json({ services: await listServices(c.env.DB, businessIdOf(c)) }, 201);
   });
 

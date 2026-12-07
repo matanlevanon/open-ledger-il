@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { type GuideId, GuideTip } from '../../components/GuideTip';
 import { type Me, fetchMe } from '../../api/client';
 import { useDemo, useDemoLocked } from '../../app/demo';
@@ -19,6 +19,8 @@ import { McpTab } from './McpTab';
 import { NumberingTab } from './NumberingTab';
 import { PaymentMethodsTab } from './PaymentMethodsTab';
 import { RatesTab } from './RatesTab';
+import { SETTINGS_INDEX, type SettingsSearchEntry } from './searchIndex';
+import { SettingsSearch } from './SettingsSearch';
 import { ServicesTab } from './ServicesTab';
 import { SignatureTab } from './SignatureTab';
 import { TaxTab } from './TaxTab';
@@ -76,6 +78,28 @@ function initialTab(): Tab {
   return allTabs().some(([key]) => key === wanted) ? (wanted as Tab) : 'business';
 }
 
+/** R54: `&section=services` scrolls to a section of the tab, for links from the search box. */
+function initialSection(): string | null {
+  return typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('section');
+}
+
+/** R54: the search index, with an entry for each tab a licensed build adds, through the same hook. */
+export function settingsIndex(): SettingsSearchEntry[] {
+  return [...SETTINGS_INDEX, ...proSettingsTabs().map((p) => ({ tab: p.key, heading: p.label, keywords: [] }))];
+}
+
+/** Writes the open tab and section into the address, so a link to a setting works. */
+function writeUrl(tab: string, section: string | null): void {
+  if (typeof window === 'undefined') return;
+  const params = new URLSearchParams(window.location.search);
+  params.set('tab', tab);
+  if (section) params.set('section', section);
+  else params.delete('section');
+  window.history.replaceState(window.history.state, '', `${window.location.pathname}?${params.toString()}${window.location.hash}`);
+}
+
+const HIGHLIGHT = ['ring-2', 'ring-brand', 'rounded-md'];
+
 /** R51: the built-in tabs, with any tab a licensed build adds placed after the one it names. */
 function allTabs(): [Tab, MessageKey][] {
   const out = [...TABS];
@@ -87,8 +111,58 @@ function allTabs(): [Tab, MessageKey][] {
 }
 
 export function SettingsPage() {
-  const [tab, setTab] = useState<Tab>(initialTab);
+  const [tab, setTabState] = useState<Tab>(initialTab);
+  const [section, setSection] = useState<string | null>(initialSection);
+  // Bumped on each open from the search box, so opening the same section again scrolls again.
+  const [pulse, setPulse] = useState(0);
+  const panel = useRef<HTMLDivElement>(null);
   const t = useT();
+  const setTab = (key: Tab) => {
+    setTabState(key);
+    setSection(null);
+    writeUrl(key, null);
+  };
+  const openEntry = (e: SettingsSearchEntry) => {
+    setTabState(e.tab);
+    setSection(e.section ?? null);
+    setPulse((n) => n + 1);
+    writeUrl(e.tab, e.section ?? null);
+  };
+  // R54: scroll to the section and highlight it for two seconds. The tab loads its data first,
+  // so look for the heading for up to three seconds.
+  useEffect(() => {
+    if (!section) return;
+    const entry = SETTINGS_INDEX.find((e) => e.tab === tab && e.section === section);
+    if (!entry) return;
+    const text = t(entry.heading).trim();
+    let tries = 0;
+    let clear: ReturnType<typeof setTimeout> | undefined;
+    const timer = setInterval(() => {
+      tries += 1;
+      const root = panel.current;
+      const heading = root
+        ? (root.querySelector<HTMLElement>(`[data-settings-section="${section}"]`) ??
+          Array.from(root.querySelectorAll<HTMLElement>('h2, h3')).find((h) => (h.textContent ?? '').trim().startsWith(text)) ??
+          null)
+        : null;
+      if (!heading && tries < 30) return;
+      clearInterval(timer);
+      if (!heading) return;
+      const target = heading.matches('h2, h3') ? (heading.parentElement ?? heading) : heading;
+      target.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+      target.classList.add(...HIGHLIGHT);
+      target.setAttribute('data-settings-highlight', section);
+      clear = setTimeout(() => {
+        target.classList.remove(...HIGHLIGHT);
+        target.removeAttribute('data-settings-highlight');
+      }, 2000);
+    }, 100);
+    return () => {
+      clearInterval(timer);
+      if (clear) clearTimeout(clear);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tab, section, pulse]);
   // R26, R29: on the public demo Settings are visible and every tab is read-only.
   const demoLocked = useDemoLocked();
   const locked = demoLocked;
@@ -114,6 +188,8 @@ export function SettingsPage() {
         {t('settings.title')}
       </h1>
 
+      <SettingsSearch entries={settingsIndex()} tabs={tabs.map(([key, label]) => ({ key, label: t(label) }))} onOpen={openEntry} />
+
       <div role="tablist" aria-label={t('settings.title')} className="mt-6 flex flex-wrap gap-2 border-b border-line">
         {tabs.map(([key, label]) => (
           <button
@@ -134,7 +210,7 @@ export function SettingsPage() {
           {t('demo.settingsLocked')}
         </p>
       )}
-      <div className="relative mt-6">
+      <div className="relative mt-6" ref={panel}>
         {TAB_GUIDE[tab as BuiltInTab] && <GuideTip id={TAB_GUIDE[tab as BuiltInTab]!} inline={false} />}
         <fieldset disabled={locked} className="min-w-0 rounded-card border border-line bg-canvas p-4 shadow-card disabled:opacity-90">
           {tab === 'business' && <BusinessTab />}

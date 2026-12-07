@@ -164,6 +164,7 @@ const str = (v: unknown, max = 5000): string => {
 
 interface ServiceSnapshotRow {
   id: number;
+  brand_id: number | null;
   name_en: string;
   name_he: string;
   model: ServiceModel;
@@ -177,15 +178,21 @@ interface ServiceSnapshotRow {
  * The scope picker value, rebuilt from the business's services list: names and items are copied
  * in now, so a later edit of the list never changes this contract once it is sent.
  */
-async function scopeSnapshot(db: D1Database, businessId: number, raw: unknown): Promise<{ services: ScopeService[] }> {
+async function scopeSnapshot(db: D1Database, businessId: number, raw: unknown, brandId?: number | null): Promise<{ services: ScopeService[] }> {
   const input = (raw && typeof raw === 'object' ? (raw as { services?: unknown }).services : null) ?? [];
   if (!Array.isArray(input)) throw new ValidationError('The services list is not valid.');
   const services: ScopeService[] = [];
+  // R54: a work order offers its own brand's services only. Null on either side is the default brand.
+  const defaultBrandId = brandId === undefined ? null : ((await first<{ id: number }>(db, 'SELECT id FROM brands WHERE business_id = ? AND is_default = 1', businessId))?.id ?? null);
+  const wantBrand = brandId === undefined ? undefined : (brandId ?? defaultBrandId);
   for (const entry of input.slice(0, 30)) {
     const e = entry as { serviceId?: unknown; itemIds?: unknown; items?: unknown; other?: unknown; note?: unknown; fee?: unknown };
     const serviceId = Number(e.serviceId);
     const row = await first<ServiceSnapshotRow>(db, 'SELECT * FROM contract_services WHERE id = ? AND business_id = ?', serviceId, businessId);
     if (!row) throw new ValidationError('A ticked service is not in this business.');
+    if (wantBrand !== undefined && (row.brand_id ?? defaultBrandId) !== wantBrand) {
+      throw new ValidationError('A ticked service belongs to another brand. Untick it, or pick it from this brand.');
+    }
     const wanted: number[] = Array.isArray(e.itemIds)
       ? e.itemIds.map(Number)
       : Array.isArray(e.items)
@@ -239,7 +246,14 @@ function droppedValue(v: unknown): string {
  * Checks what the owner typed against the field list. Signer inputs, signatures and signing dates
  * are not the owner's to fill and are dropped.
  */
-export async function normalizeOwnerValues(db: D1Database, businessId: number, fields: FieldDef[], raw: Record<string, unknown>): Promise<FieldValues> {
+/** R54: `brandId` is the contract's brand. Given, ticked services must belong to it. */
+export async function normalizeOwnerValues(
+  db: D1Database,
+  businessId: number,
+  fields: FieldDef[],
+  raw: Record<string, unknown>,
+  brandId?: number | null,
+): Promise<FieldValues> {
   const out: FieldValues = {};
   for (const field of fields) {
     if (!(field.key in raw)) continue;
@@ -263,7 +277,7 @@ export async function normalizeOwnerValues(db: D1Database, businessId: number, f
         } else out[field.key] = str(v, field.inputType === 'multiline' ? 10000 : 1000);
         break;
       case 'choice':
-        out[field.key] = field.binding === 'services' ? await scopeSnapshot(db, businessId, v) : choice(field, v);
+        out[field.key] = field.binding === 'services' ? await scopeSnapshot(db, businessId, v, brandId) : choice(field, v);
         break;
       default:
         break;

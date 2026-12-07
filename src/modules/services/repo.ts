@@ -20,13 +20,28 @@ export interface ServiceRow {
   vat_treatment: VatTreatment;
   active: number;
   sort_order: number;
+  /** R54: the brand this service belongs to. Set on every row by migration 5200. */
+  brand_id: number | null;
   created_at: string;
   updated_at: string;
 }
 
-/** R24: each business has its own services catalog. */
-export async function listServices(db: D1Database, businessId: number, activeOnly = false): Promise<ServiceRow[]> {
+/**
+ * R24: each business has its own services catalog. R54: each service belongs to one brand.
+ * With `brandId`, only that brand's services. A row with no brand counts as the default brand.
+ */
+export async function listServices(db: D1Database, businessId: number, activeOnly = false, brandId?: number | null): Promise<ServiceRow[]> {
   const where = activeOnly ? 'AND active = 1' : '';
+  if (brandId) {
+    return all<ServiceRow>(
+      db,
+      `SELECT * FROM items WHERE business_id = ? ${where}
+         AND COALESCE(brand_id, (SELECT b.id FROM brands b WHERE b.business_id = items.business_id AND b.is_default = 1)) = ?
+       ORDER BY sort_order, id`,
+      businessId,
+      brandId,
+    );
+  }
   return all<ServiceRow>(db, `SELECT * FROM items WHERE business_id = ? ${where} ORDER BY sort_order, id`, businessId);
 }
 

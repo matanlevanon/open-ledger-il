@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { BackLink } from '../../components/BackLink';
-import { BrandChip, BrandSelect, useBrands } from '../../components/brands';
+import type { Brand } from '../../api/businesses';
+import { BrandChip, BrandFilter, BrandSelect, brandName, defaultBrand, manyBrands, ofBrand, useBrands, useRememberedBrand } from '../../components/brands';
 import { usePreferences } from '../../app/preferences';
 import { useT } from '../../i18n';
 import { btnPrimary, btnSecondary, ErrorNote, errorText, input, label, Loading, useLoad } from '../documents/ui';
@@ -236,12 +237,35 @@ function toInput(s: Service): ServiceInput {
     sortOrder: s.sortOrder,
     active: s.active,
     items: s.items.map((i) => ({ id: i.id, labelEn: i.labelEn, labelHe: i.labelHe, active: i.active })),
+    ...(s.brandId ? { brandId: s.brandId } : {}),
   };
 }
 
-function ServiceForm({ initial, onSave, onCancel }: { initial: ServiceInput; onSave: (s: ServiceInput) => Promise<void>; onCancel: () => void }) {
+interface ServiceFormProps {
+  initial: ServiceInput;
+  onSave: (s: ServiceInput) => Promise<void>;
+  onCancel: () => void;
+  /** R54: the business's brands, the list's brand, and whether this is a new service. */
+  brands: Brand[];
+  listBrand: number | null;
+  isNew: boolean;
+}
+
+function ServiceForm({ initial, onSave, onCancel, brands, listBrand, isNew }: ServiceFormProps) {
   const t = useT();
   const [s, setS] = useState(initial);
+  // R54: saving a new service in a multi-brand business first asks where it goes.
+  const [choice, setChoice] = useState<{ mode: 'all' | 'one'; brandId: number } | null>(null);
+  const many = manyBrands(brands);
+  const def = defaultBrand(brands)?.id ?? null;
+  const save = () => {
+    if (isNew && many && !choice) {
+      setChoice({ mode: 'one', brandId: listBrand ?? def ?? brands[0]!.id });
+      return;
+    }
+    const where = choice ? (choice.mode === 'all' ? { allBrands: true } : { brandIds: [choice.brandId] }) : {};
+    void onSave({ ...s, ...where });
+  };
   return (
     <div className="flex flex-col gap-2 rounded-md border border-line p-3" data-testid="service-form">
       <div className="grid gap-2 md:grid-cols-2">
@@ -255,6 +279,9 @@ function ServiceForm({ initial, onSave, onCancel }: { initial: ServiceInput; onS
         <input aria-label={t('contracts.services.modelLabel')} placeholder={t('contracts.services.modelLabel')} className={input} value={s.modelLabelEn ?? ''} onChange={(e) => setS({ ...s, modelLabelEn: e.target.value || null })} />
         <input aria-label={t('contracts.services.descriptionEn')} placeholder={t('contracts.services.descriptionEn')} className={input} value={s.descriptionEn} onChange={(e) => setS({ ...s, descriptionEn: e.target.value })} />
         <input aria-label={t('contracts.services.descriptionHe')} placeholder={t('contracts.services.descriptionHe')} className={input} dir="rtl" value={s.descriptionHe} onChange={(e) => setS({ ...s, descriptionHe: e.target.value })} />
+        {!isNew && (
+          <BrandSelect brands={brands} value={s.brandId ?? def} onChange={(id) => setS({ ...s, brandId: id ?? def ?? undefined })} label={t('contracts.services.brand')} labelClass={label} inputClass={input} />
+        )}
       </div>
       <span className={label}>{t('contracts.services.items')}</span>
       {s.items.map((it, i) => (
@@ -275,13 +302,40 @@ function ServiceForm({ initial, onSave, onCancel }: { initial: ServiceInput; onS
           <input type="checkbox" checked={s.active} onChange={(e) => setS({ ...s, active: e.target.checked })} />
           {t('contracts.services.active')}
         </label>
-        <button type="button" className={btnPrimary} onClick={() => void onSave(s)}>
-          {t('contracts.templates.save')}
+        <button type="button" className={btnPrimary} onClick={save}>
+          {choice ? t('contracts.services.create') : t('contracts.templates.save')}
         </button>
         <button type="button" className={btnSecondary} onClick={onCancel}>
           {t('contracts.templates.cancel')}
         </button>
       </div>
+      {choice && (
+        <fieldset className="flex flex-col gap-2 rounded-md border border-line p-3 text-sm" data-testid="wo-service-create-choice">
+          <legend className="px-1 font-medium">{t('contracts.services.createWhere')}</legend>
+          <label className="flex items-center gap-2">
+            <input type="radio" name="wo-service-brands" checked={choice.mode === 'all'} onChange={() => setChoice({ ...choice, mode: 'all' })} />
+            {t('contracts.services.createAllBrands')}
+          </label>
+          <label className="flex flex-wrap items-center gap-2">
+            <input type="radio" name="wo-service-brands" checked={choice.mode === 'one'} onChange={() => setChoice({ ...choice, mode: 'one' })} />
+            {t('contracts.services.createOnlyIn')}
+            <select
+              aria-label={t('contracts.services.brand')}
+              className={input}
+              value={choice.brandId}
+              onChange={(e) => setChoice({ mode: 'one', brandId: Number(e.target.value) })}
+            >
+              {brands
+                .filter((b) => b.active === 1)
+                .map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {brandName(b, t('brands.sameAsBusiness'))}
+                  </option>
+                ))}
+            </select>
+          </label>
+        </fieldset>
+      )}
     </div>
   );
 }
@@ -292,7 +346,12 @@ function ServicesSection() {
   const { data, error, setData } = useLoad(() => contractsApi.services(true), []);
   const [editing, setEditing] = useState<number | 'new' | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
+  // R54: one brand's services, the brand remembered per user, as on Settings, Services.
+  const brands = useBrands();
+  const [listBrand, setListBrand] = useRememberedBrand('wo-services', brands);
+  const def = defaultBrand(brands)?.id ?? null;
   if (!data) return error ? <ErrorNote error={error} /> : <Loading />;
+  const shown = ofBrand(data.services, listBrand, def);
   const save = (id: number | 'new') => async (s: ServiceInput) => {
     setSaveError(null);
     try {
@@ -303,7 +362,7 @@ function ServicesSection() {
     }
   };
   return (
-    <div className="mt-8">
+    <div className="mt-8" id="services">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-heading text-lg text-ink">{t('contracts.services.title')}</h3>
         <button type="button" className={btnSecondary} onClick={() => setEditing('new')}>
@@ -311,13 +370,22 @@ function ServicesSection() {
         </button>
       </div>
       <p className="mt-1 text-sm text-muted">{t('contracts.services.intro')}</p>
+      <div className="mt-3">
+        <BrandFilter
+          brands={brands}
+          value={listBrand === null ? '' : String(listBrand)}
+          onChange={(id) => setListBrand(Number(id))}
+          label={t('contracts.services.brandFilter')}
+          testId="wo-services-brand-filter"
+        />
+      </div>
       <ErrorNote error={saveError} />
-      {editing === 'new' && <ServiceForm initial={blankService()} onSave={save('new')} onCancel={() => setEditing(null)} />}
+      {editing === 'new' && <ServiceForm initial={blankService()} onSave={save('new')} onCancel={() => setEditing(null)} brands={brands} listBrand={listBrand} isNew />}
       <ul className="mt-3 flex flex-col gap-2">
-        {data.services.map((s) =>
+        {shown.map((s) =>
           editing === s.id ? (
             <li key={s.id}>
-              <ServiceForm initial={toInput(s)} onSave={save(s.id)} onCancel={() => setEditing(null)} />
+              <ServiceForm initial={toInput(s)} onSave={save(s.id)} onCancel={() => setEditing(null)} brands={brands} listBrand={listBrand} isNew={false} />
             </li>
           ) : (
             <li key={s.id} className={`flex flex-wrap items-center justify-between gap-2 rounded-md border border-line px-3 py-2 text-sm ${s.active ? '' : 'opacity-60'}`}>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { BrandFilter, BrandSelect, brandName, defaultBrand, manyBrands, useBrands, useRememberedBrand } from '../../components/brands';
 import { SelectField, TextField } from '../../components/fields';
 import { useToast } from '../../components/Toast';
 import { type MessageKey, useT } from '../../i18n';
@@ -34,6 +35,8 @@ interface FormState {
   quantity: string;
   unit: Service['unit'];
   vatTreatment: Service['vat_treatment'];
+  /** R54: the brand, for a move. Null on a new service: the create choice sets it. */
+  brandId: number | null;
 }
 
 const emptyForm = (): FormState => ({
@@ -47,6 +50,7 @@ const emptyForm = (): FormState => ({
   quantity: '1',
   unit: 'item',
   vatTreatment: 'standard',
+  brandId: null,
 });
 
 function toForm(s: Service): FormState {
@@ -61,6 +65,7 @@ function toForm(s: Service): FormState {
     quantity: String(s.default_quantity_milli / 1000),
     unit: s.unit,
     vatTreatment: s.vat_treatment,
+    brandId: s.brand_id ?? null,
   };
 }
 
@@ -85,8 +90,14 @@ export function ServicesTab() {
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState<FormState | null>(null);
   const [saving, setSaving] = useState(false);
+  // R54: the create choice. 'all' or 'one', shown after Save on a new service in a multi-brand business.
+  const [choice, setChoice] = useState<{ mode: 'all' | 'one'; brandId: number } | null>(null);
   const toast = useToast();
   const t = useT();
+  const brands = useBrands();
+  const many = manyBrands(brands);
+  const [filter, setFilter] = useRememberedBrand('services', brands);
+  const defId = defaultBrand(brands)?.id ?? null;
 
   const load = () =>
     servicesApi
@@ -106,13 +117,23 @@ export function ServicesTab() {
   if (error) return <p className="text-sm text-danger">{error}</p>;
   if (!services) return <p className="text-sm text-muted">{t('settings.loading')}</p>;
 
+  // R54: one brand's services. A service with no brand counts as the default brand.
+  const shown = many && filter !== null ? services.filter((s) => (s.brand_id ?? defId) === filter) : services;
+
   const save = async () => {
     if (!form) return;
+    if (form.id === null && many && !choice) {
+      setChoice({ mode: 'one', brandId: filter ?? defId ?? brands[0]!.id });
+      return;
+    }
     setSaving(true);
     try {
-      const body = form.id === null ? await servicesApi.create(toBody(form)) : await servicesApi.update(form.id, toBody(form));
+      const where = choice ? (choice.mode === 'all' ? { allBrands: true } : { brandIds: [choice.brandId] }) : {};
+      const moved = form.id !== null && many && form.brandId !== null ? { brandId: form.brandId } : {};
+      const body = form.id === null ? await servicesApi.create({ ...toBody(form), ...where }) : await servicesApi.update(form.id, { ...toBody(form), ...moved });
       setServices(body.services);
       setForm(null);
+      setChoice(null);
     } catch (err) {
       toast.push(err instanceof Error ? err.message : t('settings.services.saveErrorFallback'), 'danger');
     } finally {
@@ -125,11 +146,14 @@ export function ServicesTab() {
     setServices(body.services);
   };
 
+  // Moves within the shown brand's list. The server takes the whole order, so swap the two in it.
   const move = async (index: number, dir: -1 | 1) => {
-    const ids = services.map((s) => s.id);
     const target = index + dir;
-    if (target < 0 || target >= ids.length) return;
-    [ids[index], ids[target]] = [ids[target]!, ids[index]!];
+    if (target < 0 || target >= shown.length) return;
+    const ids = services.map((s) => s.id);
+    const a = ids.indexOf(shown[index]!.id);
+    const b = ids.indexOf(shown[target]!.id);
+    [ids[a], ids[b]] = [ids[b]!, ids[a]!];
     setServices((await servicesApi.reorder(ids)).services);
   };
 
@@ -137,10 +161,18 @@ export function ServicesTab() {
     <div className="flex flex-col gap-4">
       <p className="text-sm text-muted">{t('settings.services.intro')}</p>
 
-      {services.length === 0 && !form && <p className="text-sm text-muted">{t('settings.services.empty')}</p>}
+      <BrandFilter
+        brands={brands}
+        value={filter === null ? '' : String(filter)}
+        onChange={(id) => setFilter(Number(id))}
+        label={t('settings.services.brandFilter')}
+        testId="services-brand-filter"
+      />
+
+      {shown.length === 0 && !form && <p className="text-sm text-muted">{t('settings.services.empty')}</p>}
 
       <ul className="flex flex-col gap-2">
-        {services.map((s, i) => (
+        {shown.map((s, i) => (
           <li key={s.id} className="flex items-center justify-between gap-3 rounded-md border border-line px-3 py-2">
             <div className="text-sm">
               <span className={s.active === 0 ? 'text-muted' : ''}>{s.name_en}</span>
@@ -157,7 +189,7 @@ export function ServicesTab() {
                 type="button"
                 className="rounded-full border border-line px-2 py-1 hover:bg-surface"
                 onClick={() => move(i, 1)}
-                disabled={i === services.length - 1}
+                disabled={i === shown.length - 1}
               >
                 {t('settings.services.moveDownButton')}
               </button>
@@ -218,7 +250,44 @@ export function ServicesTab() {
               onChange={(e) => setForm({ ...form, vatTreatment: e.target.value as Service['vat_treatment'] })}
               options={VAT_TREATMENTS.map((v) => ({ value: v, label: t(VAT_KEYS[v]) }))}
             />
+            {form.id !== null && (
+              <BrandSelect
+                brands={brands}
+                value={form.brandId}
+                onChange={(id) => setForm({ ...form, brandId: id ?? defId })}
+                label={t('settings.services.brandLabel')}
+                labelClass="mb-1 block text-sm font-medium"
+                inputClass="w-full rounded-md border border-line bg-surface px-3 py-2 text-sm"
+              />
+            )}
           </div>
+          {choice && (
+            <fieldset className="flex flex-col gap-2 rounded-md border border-line p-3 text-sm" data-testid="service-create-choice">
+              <legend className="px-1 font-medium">{t('settings.services.createWhere')}</legend>
+              <label className="flex items-center gap-2">
+                <input type="radio" name="service-brands" checked={choice.mode === 'all'} onChange={() => setChoice({ ...choice, mode: 'all' })} />
+                {t('settings.services.createAllBrands')}
+              </label>
+              <label className="flex flex-wrap items-center gap-2">
+                <input type="radio" name="service-brands" checked={choice.mode === 'one'} onChange={() => setChoice({ ...choice, mode: 'one' })} />
+                {t('settings.services.createOnlyIn')}
+                <select
+                  aria-label={t('settings.services.brandLabel')}
+                  className="rounded-md border border-line bg-surface px-2 py-1"
+                  value={choice.brandId}
+                  onChange={(e) => setChoice({ mode: 'one', brandId: Number(e.target.value) })}
+                >
+                  {brands
+                    .filter((b) => b.active === 1)
+                    .map((b) => (
+                      <option key={b.id} value={b.id}>
+                        {brandName(b, t('brands.sameAsBusiness'))}
+                      </option>
+                    ))}
+                </select>
+              </label>
+            </fieldset>
+          )}
           <div className="flex gap-2">
             <button
               type="button"
@@ -226,9 +295,16 @@ export function ServicesTab() {
               onClick={save}
               className="w-fit rounded-full bg-brand px-4 py-2 text-sm font-semibold text-brand-ink hover:opacity-90 disabled:opacity-60"
             >
-              {t('settings.services.saveButton')}
+              {choice ? t('settings.services.createButton') : t('settings.services.saveButton')}
             </button>
-            <button type="button" className="w-fit rounded-full border border-line px-4 py-2 text-sm hover:bg-surface" onClick={() => setForm(null)}>
+            <button
+              type="button"
+              className="w-fit rounded-full border border-line px-4 py-2 text-sm hover:bg-surface"
+              onClick={() => {
+                setForm(null);
+                setChoice(null);
+              }}
+            >
               {t('settings.services.cancelButton')}
             </button>
           </div>

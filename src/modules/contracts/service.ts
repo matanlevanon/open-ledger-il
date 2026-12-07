@@ -511,7 +511,7 @@ async function draftValues(
   brandId: number | null,
 ): Promise<FieldValues> {
   const base = await prefill(db, businessId, client, fields, env.OWNER_TAX_ID ?? null, brandId);
-  return { ...base, ...(await normalizeOwnerValues(db, businessId, fields, raw)) };
+  return { ...base, ...(await normalizeOwnerValues(db, businessId, fields, raw, brandId)) };
 }
 
 export async function createContractDraft(db: D1Database, env: Pick<Env, 'OWNER_TAX_ID'>, actor: AuditActor, input: ContractInput): Promise<number> {
