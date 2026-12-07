@@ -10,6 +10,7 @@ import { BottomNav } from './BottomNav';
 import { Sidebar } from './Sidebar';
 import { useStackTables } from './stackTables';
 import { TopBar } from './TopBar';
+import { proSlot } from '../pro';
 
 const FOOTER_EMAIL = 'hello@open-ledger.dev';
 
@@ -78,6 +79,10 @@ export function AppShell({ children, loadMe = fetchMe }: AppShellProps) {
       )}
       <div className="flex min-w-0 flex-1 flex-col">
         <DemoBanner />
+        {/* R52: banners a licensed build adds. None in Open Ledger. */}
+        {proSlot('app.banner').map((Banner, i) => (
+          <Banner key={i} />
+        ))}
         <TopBar me={me} error={error} onMenu={() => setDrawerOpen(true)} />
         <main ref={mainRef} className="content-zoom flex-1 px-4 pb-6 pt-5 md:px-8 md:py-6">
           {showSetup ? <SetupScreen missing={missing} onSaved={checkSetup} /> : children}

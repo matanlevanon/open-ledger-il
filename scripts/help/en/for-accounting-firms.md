@@ -1,7 +1,7 @@
 ---
 title: The Ledger for accounting firms
 description: Run your clients' books in one Ledger. What the firm edition changes, who reaches what, signing keys, moving a client out, retention and the costs.
-updated: 2026-11-12
+updated: 2026-12-07
 published: true
 nav: For accounting firms
 order: 16
@@ -9,7 +9,7 @@ order: 16
 
 The firm edition runs many client businesses in one Ledger. Each client has its own numbers, hash chain, signing key, files and owner. The owners of two clients never see each other.
 
-You choose it in the installer: on the **Extras** step, tick **Accounting firm: manage many client businesses**. It sets the Worker variable `LEDGER_EDITION` to `firm`. **Settings > Updates** shows the edition.
+The firm edition comes with a firm licence from MTN. It is not part of the public Open Ledger IL code: MTN builds your Ledger with it, for your firm's key. [Ask MTN](https://get.open-ledger.dev/contact).
 
 ## What the firm edition changes
 

@@ -4,6 +4,12 @@ Every release, newest first. The current version is 1.8.1.
 
 ## Unreleased
 
+### The firm edition moves to licensed builds
+
+- The firm edition (the firm team, the Clients page, any business type for any client) ships in licensed builds only, with a firm licence from MTN. This repository always runs as one person or company.
+- The walls between businesses stay here: the edition hook in `src/core/edition.ts`, business grants, Ledger admins and the isolation suite, which runs with the edition forced to firm through a test hook.
+- The Worker variable for the edition is no longer read by this repository.
+
 ### Document design (add-on)
 
 - Designs per business: create, rename, duplicate, archive, export and import as a `.oldesign` file. A default design and one design per document group (quotes, requests, tax documents, contracts). With no design, every document renders exactly as before.

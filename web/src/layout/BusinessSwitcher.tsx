@@ -5,6 +5,7 @@ import { MOCK_MODE } from '../api/client';
 import { switchBusiness } from '../app/business';
 import { type MessageKey, useT } from '../i18n';
 import { usePreferences } from '../app/preferences';
+import { proSlot } from '../pro';
 
 /** R48: the search box shows above this many businesses. */
 export const SEARCH_ABOVE = 8;
@@ -48,7 +49,7 @@ export function BusinessSwitcher({ load = fetchBusinesses, onSwitch = switchBusi
 
   if (!data) return null;
   const canAdd = data.addableTypes.length > 0;
-  if (data.businesses.length < 2 && !canAdd && !data.clientsPage) return null;
+  if (data.businesses.length < 2 && !canAdd) return null;
   const name = (b: BusinessList['businesses'][number]) => (locale === 'he' ? b.nameHe || b.nameEn : b.nameEn || b.nameHe) || `#${b.id}`;
   const current = data.businesses.find((b) => b.id === data.current);
   // R48: a firm with many clients. Above 8 businesses the list is sorted by name with the tax id
@@ -129,19 +130,10 @@ export function BusinessSwitcher({ load = fetchBusinesses, onSwitch = switchBusi
               ))}
             </div>
           )}
-          {data.clientsPage && (
-            <button
-              role="menuitem"
-              type="button"
-              onClick={() => {
-                setOpen(false);
-                navigate('/firm/clients');
-              }}
-              className="mt-1 w-full rounded border-t border-line px-3 py-2 text-start text-sm text-ink hover:bg-surface"
-            >
-              {t('firm.clients.title')}
-            </button>
-          )}
+          {/* R52: items a licensed build adds (the firm edition's Clients link). */}
+          {proSlot('switcher.items').map((Item, i) => (
+            <Item key={i} close={() => setOpen(false)} />
+          ))}
           {canAdd && (
             <button
               role="menuitem"

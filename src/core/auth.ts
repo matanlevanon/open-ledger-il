@@ -73,7 +73,7 @@ export interface AuthUser {
   businesses: { id: number; role: Role }[];
   /** R48: users.is_ledger_admin. Ledger-wide actions need it in the firm edition. */
   ledgerAdmin?: boolean;
-  /** R48: LEDGER_EDITION, `single` unless set to `firm`. */
+  /** R48, R52: the edition (src/core/edition.ts). `single` unless a licensed build turns the firm edition on. */
   edition?: Edition;
 }
 
@@ -218,7 +218,7 @@ export function authenticate(options: AuthOptions = {}): MiddlewareHandler<AppEn
     }
 
     let user = await first<UserRow>(env.DB, 'SELECT * FROM users WHERE email = ?', email);
-    const edition = ledgerEdition(env);
+    const edition = await ledgerEdition(env);
     const grantsOf = (u: UserRow) =>
       businessGrants(env.DB, u.id, (options.today ?? todayIsrael)(), { edition, isAdmin: u.is_ledger_admin === 1 });
     if (!user || (await grantsOf(user)).length === 0) user = (await bootstrapOwner(env.DB, env, email)) ?? user;

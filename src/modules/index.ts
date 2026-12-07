@@ -77,10 +77,7 @@ import { apiSettingsModule } from './api';
 // R48: export one business, file by file.
 import { businessExportModule } from './business-export';
 
-// R48: the Clients page of the firm edition.
-import { firmModule } from './firm';
-
-// R51: the paid edition's modules. The public stub returns none. Licensed builds overlay src/pro.
+// R51, R52: the paid edition's modules. The public stub returns none. Licensed builds overlay src/pro.
 import { startPro } from '../pro';
 
 // R14 mcp: `mcpModule` mounts at the top-level `/mcp` path in src/index.ts, not under /api. It
@@ -171,8 +168,6 @@ export const modules: ModuleDef[] = [
   apiSettingsModule,
 
   businessExportModule,
-
-  firmModule,
 
   ...startPro(),
 ];

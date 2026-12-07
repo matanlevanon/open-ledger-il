@@ -464,7 +464,7 @@ Source: https://open-ledger.dev/pricing/
 
 ## בנויה ללקוחות רבים
 
-בוחרים בה בתוכנת ההתקנה בסימון אחד. התוכנה היא אותה Open Ledger IL, הרשומה ברשות המסים.
+היא מגיעה עם רישיון משרד מ-MTN. פנו ל-MTN. התוכנה היא אותה Open Ledger IL, הרשומה ברשות המסים.
 
 ### כמה לקוחות שצריך
 
@@ -635,6 +635,12 @@ Source: https://open-ledger.dev/help/
 יומן השינויים נכתב באנגלית.
 
 ## Unreleased
+
+### The firm edition moves to licensed builds
+
+- The firm edition (the firm team, the Clients page, any business type for any client) ships in licensed builds only, with a firm licence from MTN. This repository always runs as one person or company.
+- The walls between businesses stay here: the edition hook in `src/core/edition.ts`, business grants, Ledger admins and the isolation suite, which runs with the edition forced to firm through a test hook.
+- The Worker variable for the edition is no longer read by this repository.
 
 ### Document design (add-on)
 
@@ -1466,7 +1472,7 @@ The firm edition
 
 ## Built for many clients
 
-You choose it in the installer with one tick. The software is the same Open Ledger IL, registered with the Israel Tax Authority.
+It comes with a firm licence from MTN. Ask MTN. The software is the same Open Ledger IL, registered with the Israel Tax Authority.
 
 ### Any number of clients
 
@@ -1635,6 +1641,12 @@ Source: https://open-ledger.dev/en/help/
 Every release, newest first. The current version is 1.8.1.
 
 ## Unreleased
+
+### The firm edition moves to licensed builds
+
+- The firm edition (the firm team, the Clients page, any business type for any client) ships in licensed builds only, with a firm licence from MTN. This repository always runs as one person or company.
+- The walls between businesses stay here: the edition hook in `src/core/edition.ts`, business grants, Ledger admins and the isolation suite, which runs with the edition forced to firm through a test hook.
+- The Worker variable for the edition is no longer read by this repository.
 
 ### Document design (add-on)
 
@@ -5033,11 +5045,11 @@ Source: https://open-ledger.dev/help/first-sign-in/
 
 ניהול הספרים של כל הלקוחות בלדג'ר אחד. מה משתנה במהדורת המשרד, מי ניגש למה, מפתחות חתימה, מעבר לקוח, תקופת שמירה ועלויות.
 
-עודכן 2026-11-12
+עודכן 2026-12-07
 
 מהדורת המשרד מנהלת עסקי לקוחות רבים בלדג'ר אחד. לכל לקוח יש מספור, שרשרת hash, מפתח חתימה, קבצים ובעלים משלו. בעלים של שני לקוחות לא רואים זה את זה.
 
-הבחירה נעשית בתוכנת ההתקנה: בשלב **תוספות** מסמנים **Accounting firm: manage many client businesses**. הסימון קובע את משתנה ה-Worker `LEDGER_EDITION` ל-`firm`. **הגדרות > עדכונים** מציג את המהדורה.
+מהדורת המשרד מגיעה עם רישיון משרד מ-MTN. היא לא חלק מהקוד הציבורי של Open Ledger IL: MTN בונה את הלדג'ר שלכם איתה, למפתח של המשרד. [פנו ל-MTN](https://get.open-ledger.dev/contact).
 
 ## מה משתנה במהדורת המשרד
 
@@ -6667,11 +6679,11 @@ Source: https://open-ledger.dev/en/help/first-sign-in/
 
 Run your clients' books in one Ledger. What the firm edition changes, who reaches what, signing keys, moving a client out, retention and the costs.
 
-Updated 2026-11-12
+Updated 2026-12-07
 
 The firm edition runs many client businesses in one Ledger. Each client has its own numbers, hash chain, signing key, files and owner. The owners of two clients never see each other.
 
-You choose it in the installer: on the **Extras** step, tick **Accounting firm: manage many client businesses**. It sets the Worker variable `LEDGER_EDITION` to `firm`. **Settings > Updates** shows the edition.
+The firm edition comes with a firm licence from MTN. It is not part of the public Open Ledger IL code: MTN builds your Ledger with it, for your firm's key. [Ask MTN](https://get.open-ledger.dev/contact).
 
 ## What the firm edition changes
 

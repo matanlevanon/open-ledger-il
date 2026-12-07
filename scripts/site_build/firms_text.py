@@ -5,7 +5,7 @@ FIRMS = {
         lead="Run your clients' books in one Ledger, on your firm's own Cloudflare account. Each client is a separate business with its own numbering, signing key, files and owner.",
         feat_eyebrow='The firm edition',
         feat_h='Built for many clients',
-        feat_p='You choose it in the installer with one tick. The software is the same Open Ledger IL, registered with the Israel Tax Authority.',
+        feat_p='It comes with a firm licence from MTN. Ask MTN. The software is the same Open Ledger IL, registered with the Israel Tax Authority.',
         features=[
             ('▦', 'Any number of clients', 'עוסק פטור, עוסק מורשה and companies, each a separate business with its own tax id and gapless numbering.'),
             ('▢', 'Walls between clients', 'A client owner reaches their own business only. An automated test checks every route on every release.'),
@@ -47,7 +47,7 @@ FIRMS = {
         lead="ניהול הספרים של כל הלקוחות בלדג'ר אחד, בחשבון Cloudflare של המשרד. כל לקוח הוא עסק נפרד, עם מספור, מפתח חתימה, קבצים ובעלים משלו.",
         feat_eyebrow='מהדורת המשרד',
         feat_h='בנויה ללקוחות רבים',
-        feat_p='בוחרים בה בתוכנת ההתקנה בסימון אחד. התוכנה היא אותה Open Ledger IL, הרשומה ברשות המסים.',
+        feat_p='היא מגיעה עם רישיון משרד מ-MTN. פנו ל-MTN. התוכנה היא אותה Open Ledger IL, הרשומה ברשות המסים.',
         features=[
             ('▦', 'כמה לקוחות שצריך', 'עוסקים פטורים, עוסקים מורשים וחברות, כל אחד עסק נפרד עם מספר עוסק ומספור רציף משלו.'),
             ('▢', 'הפרדה בין לקוחות', 'בעלים של לקוח ניגש לעסק שלו בלבד. בדיקה אוטומטית עוברת על כל נתיב בכל גרסה.'),

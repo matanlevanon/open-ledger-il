@@ -1,5 +1,7 @@
 import { applyD1Migrations } from 'cloudflare:test';
 import { env } from 'cloudflare:workers';
+import { registerEditionHooks } from '../src/core/edition';
+import { testEditionHooks } from './edition';
 
 // Runs before each test file. applyD1Migrations skips migrations already applied.
 await applyD1Migrations(env.DB, env.TEST_MIGRATIONS);
@@ -21,3 +23,7 @@ await env.DB.prepare(
   `UPDATE business_profile SET name_en = 'Sample Business Ltd', name_he = 'עסק לדוגמה בע"מ', tax_id = '123456782',
      address_en = '1 Example Street, Tel Aviv' WHERE id = 1 AND name_en = ''`,
 ).run();
+
+// R52: Open Ledger always runs as `single`. Tests force the edition per request through TEST_EDITION
+// (test/edition.ts), so the walls between businesses stay tested here with the edition set to firm.
+registerEditionHooks(testEditionHooks);

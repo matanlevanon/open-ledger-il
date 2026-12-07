@@ -1,7 +1,7 @@
 import { type Context, Hono } from 'hono';
 import { z } from 'zod';
 import { actorFrom } from '../../core/audit';
-import { ledgerEdition } from '../../core/edition';
+import { newBusinessTypesFor } from '../../core/edition';
 import { isLedgerAdmin, requireFeature, requireLedgerAdmin, requireRole } from '../../core/auth';
 import { businessIdOf } from '../../core/business';
 import { todayIsrael } from '../../core/db';
@@ -13,7 +13,6 @@ import { allowedNewBusinessTypes } from '../legal-mode/business-type';
 import { switchToMurshe } from '../legal-mode/service';
 import { isValidIsraeliId } from '../ops/israeli-id';
 import { hasCompleteExport } from '../business-export/service';
-import { isFirmStaff } from '../firm';
 import { createBrand, createBusiness, listBrands, listMyBusinesses, markMovedOut, updateBrand } from './service';
 
 export * from './service';
@@ -54,6 +53,11 @@ const brandInput = z.object({
   active: z.boolean().optional(),
 });
 
+/** B3, R52: the one-עוסק rule, unless a licensed build's edition hook offers other types. */
+async function addableTypes(env: AppEnv['Bindings']) {
+  return (await newBusinessTypesFor(env)) ?? (await allowedNewBusinessTypes(env.DB));
+}
+
 /**
  * R24 Phase B: /api/businesses. Listing is open to every signed-in person (the top-bar switcher).
  * Adding a business and managing brands are owner actions, in Settings > Businesses and Brands.
@@ -66,9 +70,7 @@ export function createBusinessesModule(documentsOptions: DocumentsModuleOptions 
       current: businessIdOf(c),
       businesses: await listMyBusinesses(c.env.DB, c.get('user')),
       // B3: the types Add business offers. Only an owner adds one.
-      addableTypes: isLedgerAdmin(c.get('user')) ? await allowedNewBusinessTypes(c.env.DB, ledgerEdition(c.env)) : [],
-      // R48 task 7: the Clients page, for the firm team in the firm edition.
-      clientsPage: ledgerEdition(c.env) === 'firm' && (await isFirmStaff(c.env.DB, c.get('user'))),
+      addableTypes: isLedgerAdmin(c.get('user')) ? await addableTypes(c.env) : [],
     }),
   );
 
@@ -79,7 +81,7 @@ export function createBusinessesModule(documentsOptions: DocumentsModuleOptions 
     const input = newBusinessInput.parse(await body(c));
     const user = c.get('user');
     const actor = actorFrom(c);
-    const id = await createBusiness(c.env.DB, actor, user, input, ledgerEdition(c.env));
+    const id = await createBusiness(c.env.DB, actor, user, input, await addableTypes(c.env));
     if (input.entityType !== 'osek_patur') {
       await switchToMurshe(
         c.env,

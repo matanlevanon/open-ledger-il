@@ -4,7 +4,6 @@ import { actorFrom } from '../../core/audit';
 import { requireFeature, requireRole } from '../../core/auth';
 import { FIRST_BUSINESS, businessIdOf, forEachBusiness } from '../../core/business';
 import { first, todayIsrael } from '../../core/db';
-import { ledgerEdition } from '../../core/edition';
 import { ForbiddenError, ValidationError } from '../../core/errors';
 import type { ModuleDef } from '../../core/module';
 import type { AppEnv } from '../../env';
@@ -31,7 +30,7 @@ routes.get('/status', requireFeature('settings'), (c) => {
  */
 routes.get('/', requireRole('owner'), async (c) => {
   const businessId = businessIdOf(c);
-  const edition = ledgerEdition(c.env);
+  const edition = c.get('user').edition ?? 'single';
   const business = await first<{ name_en: string; name_he: string; tax_id: string | null }>(
     c.env.DB,
     'SELECT name_en, name_he, tax_id FROM businesses WHERE id = ?',

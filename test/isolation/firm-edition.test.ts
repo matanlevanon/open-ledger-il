@@ -13,7 +13,7 @@ async function call(method: string, path: string, body: unknown, edition: 'singl
   const res = await app.request(
     `/api${path}`,
     { method, headers: { 'content-type': 'application/json', 'X-Business-Id': String(businessId) }, body: body === undefined ? undefined : JSON.stringify(body) },
-    { ...env, DEV_AUTH_EMAIL: OWNER, LEDGER_EDITION: edition },
+    { ...env, DEV_AUTH_EMAIL: OWNER, TEST_EDITION: edition },
   );
   const text = await res.text();
   return { status: res.status, body: (text ? JSON.parse(text) : null) as any };
@@ -63,7 +63,7 @@ describe('R48 tax id unique in every edition', () => {
 });
 
 describe('R48 edition in Settings > Updates', () => {
-  it('reads the Worker variable, single by default', async () => {
+  it('reads the edition hook, single by default', async () => {
     expect((await call('GET', '/updates', undefined, 'single')).body.edition).toBe('single');
     expect((await call('GET', '/updates', undefined, 'firm')).body.edition).toBe('firm');
   });

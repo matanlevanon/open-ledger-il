@@ -6,7 +6,7 @@ The firm edition
 
 ## Built for many clients
 
-You choose it in the installer with one tick. The software is the same Open Ledger IL, registered with the Israel Tax Authority.
+It comes with a firm licence from MTN. Ask MTN. The software is the same Open Ledger IL, registered with the Israel Tax Authority.
 
 ### Any number of clients
 

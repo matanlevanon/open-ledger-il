@@ -36,7 +36,7 @@ let b2 = 0;
 let b3 = 0;
 
 function bindings(edition: 'single' | 'firm') {
-  return { ...env, DEV_AUTH_EMAIL: OWNER, LEDGER_EDITION: edition, ITA_TOKEN_KEY: TEST_TOKEN_KEY, SIGNING_KEY_PEM: LEDGER.keyPem, SIGNING_CERT_PEM: LEDGER.certPem };
+  return { ...env, DEV_AUTH_EMAIL: OWNER, TEST_EDITION: edition, ITA_TOKEN_KEY: TEST_TOKEN_KEY, SIGNING_KEY_PEM: LEDGER.keyPem, SIGNING_CERT_PEM: LEDGER.certPem };
 }
 
 async function call(method: string, path: string, businessId: number, body?: unknown, edition: 'single' | 'firm' = 'single') {

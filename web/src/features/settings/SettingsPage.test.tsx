@@ -57,6 +57,23 @@ describe('SettingsPage', () => {
     expect(tabs).not.toContain('Document design');
   });
 
+  it('R52: Open Ledger has no Firm team tab, even for a Ledger admin with the walls set to firm', async () => {
+    let asked = false;
+    mockFetch({
+      'GET /api/ops/business': () => json({ business }),
+      'GET /api/me': () => {
+        asked = true;
+        return json({ user: { email: 'a@example.com', name: null, role: 'owner', features: [], theme: null, locale: null, edition: 'firm', ledgerAdmin: true } });
+      },
+    });
+    renderPage();
+    await screen.findByDisplayValue('Sample Business Ltd');
+    await waitFor(() => expect(asked).toBe(true));
+    const tabs = screen.getAllByRole('tab').map((t) => t.textContent);
+    expect(tabs).toContain('Updates');
+    expect(tabs).not.toContain('Firm team');
+  });
+
   it('shows the business profile on the Business tab', async () => {
     mockFetch({ 'GET /api/ops/business': () => json({ business }) });
     renderPage();

@@ -11,8 +11,6 @@ import { businessIdOf } from '../../core/business';
 import { all, first, stmt, todayIsrael, transaction } from '../../core/db';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../../core/errors';
 import type { AppEnv } from '../../env';
-import { ledgerEdition } from '../../core/edition';
-import { isFirmTeam } from './firm-team';
 import { addUserSchema, updateUserSchema } from './schemas';
 
 /**
@@ -133,7 +131,18 @@ async function summarize(db: D1Database, businessId: number, firm?: { viewerIsAd
 
 /** R48: the firm-edition view of the user list, or undefined in the single edition. */
 function firmView(c: Context<AppEnv>): { viewerIsAdmin: boolean } | undefined {
-  return ledgerEdition(c.env) === 'firm' ? { viewerIsAdmin: c.get('user').ledgerAdmin === true } : undefined;
+  return c.get('user').edition === 'firm' ? { viewerIsAdmin: c.get('user').ledgerAdmin === true } : undefined;
+}
+
+/** True when this user is firm staff or an admin, so a business owner may not change the account. */
+export async function isFirmTeam(db: D1Database, userId: number): Promise<boolean> {
+  const row = await first<{ n: number }>(
+    db,
+    'SELECT COALESCE((SELECT is_ledger_admin FROM users WHERE id = ?), 0) + (SELECT COUNT(*) FROM ledger_grants WHERE user_id = ?) AS n',
+    userId,
+    userId,
+  );
+  return (row?.n ?? 0) > 0;
 }
 
 function parseId(raw: string): number {
@@ -293,7 +302,7 @@ usersRoutes.patch('/:id', requireRole('owner'), async (c) => {
   }
   // R48, firm edition: the users row is shared by every business the person reaches. A business
   // owner changes only the grant on this business, never the account itself.
-  const sharedAccount = ledgerEdition(c.env) === 'firm' && c.get('user').ledgerAdmin !== true;
+  const sharedAccount = c.get('user').edition === 'firm' && c.get('user').ledgerAdmin !== true;
   if (sharedAccount && body.accessEndsOn !== undefined) {
     statements.push(stmt(db, 'UPDATE user_businesses SET ends_at = ? WHERE user_id = ? AND business_id = ?', body.accessEndsOn, id, businessId));
   }

@@ -30,7 +30,7 @@ async function call(email: string, businessId: number | null, method: string, pa
   const res = await app.request(
     path.startsWith('/mcp') || path.startsWith('/v1') ? path : `/api${path}`,
     { method, headers, body: body === undefined || method === 'GET' ? undefined : JSON.stringify(body) },
-    { ...env, DEV_AUTH_EMAIL: email, LEDGER_EDITION: edition, MCP_TOKEN: undefined, MAIL_API_KEY: 'test-not-a-key', MAIL_FROM: 'Test <test@example.com>' },
+    { ...env, DEV_AUTH_EMAIL: email, TEST_EDITION: edition, MCP_TOKEN: undefined, MAIL_API_KEY: 'test-not-a-key', MAIL_FROM: 'Test <test@example.com>' },
   );
   const text = await res.text();
   let parsed: any = null;
@@ -59,10 +59,6 @@ const demo = { skip: 'demo only, 404 unless DEMO_MODE=1' };
 const ledger = { skip: 'Ledger-wide, firm admins only (probed in the Ledger-wide section)' };
 
 const PROBES: Record<string, Probe> = {
-  'DELETE /access/firm-team/:id': ledger,
-  'DELETE /access/firm-team/:id/admin': ledger,
-  'PATCH /access/firm-team/:id': ledger,
-  'POST /access/firm-team/:id/admin': ledger,
   'DELETE /access/users/:id': { id: 'userB' },
   'PATCH /access/users/:id': { id: 'userB' },
   'GET /access/downloads/:token': { skip: 'token probed below: a link signed for B is refused in A' },
@@ -406,9 +402,9 @@ describe('R48 isolation: Ledger-wide actions', () => {
     expect(failures).toEqual([]);
   });
 
-  it('the firm team screen answers 403 to a business owner and serves an admin', async () => {
-    expect((await call(OWNER_A, A, 'GET', '/access/firm-team')).status).toBe(403);
-    expect((await call(ADMIN, A, 'GET', '/access/firm-team')).status).toBe(200);
+  it('Open Ledger has no firm team screen, even with the walls forced to firm', async () => {
+    expect((await call(OWNER_A, A, 'GET', '/access/firm-team')).status).toBe(404);
+    expect((await call(ADMIN, A, 'GET', '/access/firm-team')).status).toBe(404);
   });
 });
 
@@ -423,7 +419,7 @@ describe('R48 isolation: tokens and keys', () => {
           headers: { 'content-type': 'application/json', Authorization: `Bearer ${made.token}`, 'X-Business-Id': String(business) },
           body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping' }),
         },
-        { ...env, LEDGER_EDITION: 'firm', MCP_TOKEN: undefined },
+        { ...env, TEST_EDITION: 'firm', MCP_TOKEN: undefined },
       );
     const refused = await mcp(B.business!);
     expect(refused.status).toBe(401);

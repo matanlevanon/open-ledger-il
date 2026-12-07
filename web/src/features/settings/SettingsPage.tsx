@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { type GuideId, GuideTip } from '../../components/GuideTip';
-import { fetchMe } from '../../api/client';
+import { type Me, fetchMe } from '../../api/client';
 import { useDemo, useDemoLocked } from '../../app/demo';
 import type { MessageKey } from '../../i18n';
 import { useT } from '../../i18n';
@@ -13,7 +13,6 @@ import { BusinessesTab } from './BusinessesTab';
 import { BusinessTab } from './BusinessTab';
 import { DashboardTab } from './DashboardTab';
 import { ExpensesTab } from './ExpensesTab';
-import { FirmTeamTab } from './FirmTeamTab';
 import { EmailTab } from './EmailTab';
 import { IssuingTab } from './IssuingTab';
 import { McpTab } from './McpTab';
@@ -25,7 +24,7 @@ import { SignatureTab } from './SignatureTab';
 import { TaxTab } from './TaxTab';
 import { UpdatesTab } from './UpdatesTab';
 
-type BuiltInTab = 'business' | 'documents' | 'businesses' | 'brands' | 'issuing' | 'email' | 'mcp' | 'numbering' | 'tax' | 'rates' | 'paymentMethods' | 'services' | 'contracts' | 'signature' | 'expenses' | 'dashboard' | 'backups' | 'updates' | 'firmTeam';
+type BuiltInTab = 'business' | 'documents' | 'businesses' | 'brands' | 'issuing' | 'email' | 'mcp' | 'numbering' | 'tax' | 'rates' | 'paymentMethods' | 'services' | 'contracts' | 'signature' | 'expenses' | 'dashboard' | 'backups' | 'updates';
 /** A built-in tab, or one a licensed build adds (web/src/pro). */
 type Tab = BuiltInTab | (string & {});
 
@@ -64,8 +63,6 @@ const TABS: [Tab, MessageKey][] = [
   ['dashboard', 'settings.tabs.dashboard'],
   ['backups', 'settings.tabs.backups'],
   ['updates', 'settings.tabs.updates'],
-  // R48: firm edition, Ledger admins only.
-  ['firmTeam', 'settings.tabs.firmTeam'],
 ];
 
 /**
@@ -97,17 +94,19 @@ export function SettingsPage() {
   const locked = demoLocked;
   const demo = useDemo();
   const [isOwner, setIsOwner] = useState(false);
-  const [firmAdmin, setFirmAdmin] = useState(false);
+  const [me, setMe] = useState<Me | null>(null);
   useEffect(() => {
     fetchMe()
       .then((me) => {
         setIsOwner(me.role === 'owner');
-        setFirmAdmin(me.edition === 'firm' && me.ledgerAdmin === true);
+        setMe(me);
       })
       .catch(() => setIsOwner(false));
   }, []);
   const showMcp = isOwner && !demo;
-  const tabs = allTabs().filter(([key]) => (key !== 'mcp' || showMcp) && (key !== 'firmTeam' || firmAdmin));
+  // R52: a tab a licensed build adds can say when it shows (the Firm team: Ledger admins of a firm).
+  const hidden = new Set(proSettingsTabs().filter((p) => p.visible && !(me && p.visible(me))).map((p) => p.key));
+  const tabs = allTabs().filter(([key]) => (key !== 'mcp' || showMcp) && !hidden.has(key));
 
   return (
     <section aria-labelledby="page-title" className="mx-auto max-w-5xl">
@@ -156,8 +155,7 @@ export function SettingsPage() {
           {tab === 'dashboard' && <DashboardTab />}
           {tab === 'backups' && <BackupsTab />}
           {tab === 'updates' && <UpdatesTab />}
-          {tab === 'firmTeam' && firmAdmin && <FirmTeamTab />}
-          {proSettingsTabs().map(({ key, Component }) => tab === key && <Component key={key} />)}
+          {proSettingsTabs().map(({ key, Component }) => tab === key && !hidden.has(key) && <Component key={key} />)}
         </fieldset>
       </div>
     </section>

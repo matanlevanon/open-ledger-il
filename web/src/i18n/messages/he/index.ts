@@ -4,6 +4,7 @@ import { analytics } from './analytics';
 import { contracts } from './contracts';
 import { demo } from './demo';
 import { design } from './design';
+import { firm } from './firm';
 import { common } from './common';
 import { dashboard } from './dashboard';
 import { documents } from './documents';
@@ -28,4 +29,5 @@ export const he: Record<keyof typeof en, string> = {
   ...contracts,
   ...demo,
   ...design,
+  ...firm,
 };

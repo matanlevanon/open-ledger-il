@@ -1,7 +1,6 @@
 import { type AuditActor, actorBiz, auditStatement } from '../../core/audit';
 import type { AuthUser } from '../../core/auth';
 import { seriesIdFor } from '../../core/business';
-import type { Edition } from '../../core/edition';
 import { all, first, nowIso, stmt, transaction } from '../../core/db';
 import { ConflictError, ForbiddenError, NotFoundError } from '../../core/errors';
 import { type EntityType, allowedNewBusinessTypes } from '../legal-mode/business-type';
@@ -66,10 +65,10 @@ export async function createBusiness(
   actor: AuditActor,
   user: AuthUser,
   input: NewBusinessInput,
-  edition: Edition = 'single',
+  allowedTypes?: readonly EntityType[],
 ): Promise<number> {
   if (user.role !== 'owner') throw new ForbiddenError('Only an owner adds a business.');
-  const allowed = await allowedNewBusinessTypes(db, edition);
+  const allowed = allowedTypes ?? (await allowedNewBusinessTypes(db));
   if (!allowed.includes(input.entityType)) {
     throw new ConflictError(
       'one_osek_only',

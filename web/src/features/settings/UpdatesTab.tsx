@@ -3,6 +3,7 @@ import { useToast } from '../../components/Toast';
 import { useT } from '../../i18n';
 import { ApiError, type UpdateCheck, type UpdatesInfo, checkUpdatesNow, fetchUpdates } from './api';
 import { showDateTime } from '../../lib/dates';
+import { proSlot } from '../../pro';
 
 /** Settings > Updates: the running version, the last check, and a Check for updates button. */
 export function UpdatesTab() {
@@ -43,9 +44,10 @@ export function UpdatesTab() {
       <h2 className="font-heading text-lg text-ink">{t('settings.updates.title')}</h2>
       <p className="text-xs text-muted">{t('settings.updates.hint')}</p>
       <p className="text-sm text-ink">{t('settings.updates.current', { version: info.current })}</p>
-      <p className="text-sm text-ink" data-testid="ledger-edition">
-        {info.edition === 'firm' ? t('settings.updates.editionFirm') : t('settings.updates.editionSingle')}
-      </p>
+      {/* R52: lines a licensed build adds (the edition). */}
+      {proSlot('settings.updates').map((Line, i) => (
+        <Line key={i} edition={info.edition} />
+      ))}
       <button
         type="button"
         disabled={checking}

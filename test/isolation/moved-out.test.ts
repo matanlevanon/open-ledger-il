@@ -21,7 +21,7 @@ async function call(businessId: number, method: string, path: string, body?: unk
   const res = await app.request(
     path.startsWith('/v1') || path.startsWith('/mcp') ? path : `/api${path}`,
     { method, headers: { 'content-type': 'application/json', 'X-Business-Id': String(businessId) }, body: body === undefined ? undefined : JSON.stringify(body) },
-    { ...env, DEV_AUTH_EMAIL: OWNER, LEDGER_EDITION: edition, MAIL_API_KEY: 'test-not-a-key' },
+    { ...env, DEV_AUTH_EMAIL: OWNER, TEST_EDITION: edition, MAIL_API_KEY: 'test-not-a-key' },
   );
   const buf = new Uint8Array(await res.arrayBuffer());
   const text = new TextDecoder().decode(buf);
@@ -96,7 +96,7 @@ describe('R48 mark as moved out', () => {
     const res = await app.request(
       `/api/businesses/1/moved-out`,
       { method: 'POST', headers: { 'content-type': 'application/json', 'X-Business-Id': '1' }, body: JSON.stringify({ confirmName: 'x' }) },
-      { ...env, DEV_AUTH_EMAIL: 'noauto-moved-owner@example.com', LEDGER_EDITION: 'firm' },
+      { ...env, DEV_AUTH_EMAIL: 'noauto-moved-owner@example.com', TEST_EDITION: 'firm' },
     );
     expect(res.status).toBe(403);
   });
@@ -205,7 +205,7 @@ describe('R48 the new Ledger continues', () => {
     const zip = zipSync({ 'OPENFRMT/INI.TXT': built.iniBytes, 'OPENFRMT/BKMVDATA.TXT': built.bkmvBytes });
     const form = new FormData();
     form.set('file', new File([zip], 'openfrmt.zip', { type: 'application/zip' }));
-    const res = await app.request('/api/import/sumit/unified/commit', { method: 'POST', headers: { 'X-Business-Id': String(NEW) }, body: form }, { ...env, DEV_AUTH_EMAIL: OWNER, LEDGER_EDITION: 'firm' });
+    const res = await app.request('/api/import/sumit/unified/commit', { method: 'POST', headers: { 'X-Business-Id': String(NEW) }, body: form }, { ...env, DEV_AUTH_EMAIL: OWNER, TEST_EDITION: 'firm' });
     expect(res.status).toBeLessThan(300);
     const rows = await all<{ doc_type: string; n: number; total: number }>(
       env.DB,

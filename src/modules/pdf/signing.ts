@@ -40,7 +40,7 @@ export async function assertSigningForSend(db: D1Database, businessId: number): 
  */
 export async function resolveSigningIdentity(
   db: D1Database,
-  env: Pick<Env, 'SIGNING_KEY_PEM' | 'SIGNING_CERT_PEM'> & Partial<Pick<Env, 'ITA_TOKEN_KEY' | 'LEDGER_EDITION'>>,
+  env: Pick<Env, 'SIGNING_KEY_PEM' | 'SIGNING_CERT_PEM'> & Partial<Env>,
   businessId: number,
   options: { require?: boolean } = {},
 ): Promise<SigningIdentity | null> {
@@ -48,7 +48,7 @@ export async function resolveSigningIdentity(
   if (mode === 'none') return null;
   const own = await decryptActiveKey(db, env, businessId);
   if (own) return own;
-  if (ledgerEdition(env) === 'firm' && businessId !== FIRST_BUSINESS) {
+  if ((await ledgerEdition({ ...env, DB: db })) === 'firm' && businessId !== FIRST_BUSINESS) {
     if (options.require) {
       throw new ConfigError('This business has no signing key yet. Create one in Settings > Digital signature.');
     }

@@ -9,7 +9,6 @@ import { runAccessExpiryCheck } from './expiry';
 import { logRoutes } from './log';
 import { SlackAccessNotifier } from './notifier';
 import { declareManualAuth } from './route-guard';
-import { firmTeamRoutes } from './firm-team';
 import { usersRoutes } from './users';
 
 export { signDownloadUrl } from './downloads';
@@ -21,8 +20,6 @@ const routes = new Hono<AppEnv>();
 
 routes.route('/users', usersRoutes);
 routes.route('/log', logRoutes);
-// R48: Settings > Firm team, firm edition, Ledger admins only.
-routes.route('/firm-team', firmTeamRoutes);
 
 // The feature that gates this download lives inside the signed token, chosen by whoever called
 // signDownloadUrl. Authorization is the hasFeature check below, not a static requireFeature.
