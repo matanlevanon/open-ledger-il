@@ -1,11 +1,11 @@
 import { type Context, Hono } from 'hono';
 import { z } from 'zod';
 import { actorFrom } from '../../core/audit';
-import { newBusinessTypesFor } from '../../core/edition';
+import { firmLocked, newBusinessTypesFor } from '../../core/edition';
 import { isLedgerAdmin, requireFeature, requireLedgerAdmin, requireRole } from '../../core/auth';
 import { businessIdOf } from '../../core/business';
 import { todayIsrael } from '../../core/db';
-import { NotFoundError, ValidationError } from '../../core/errors';
+import { DomainError, NotFoundError, ValidationError } from '../../core/errors';
 import type { ModuleDef } from '../../core/module';
 import type { AppEnv } from '../../env';
 import type { DocumentsModuleOptions } from '../documents';
@@ -78,6 +78,8 @@ export function createBusinessesModule(documentsOptions: DocumentsModuleOptions 
   // `registered` switch for that business, so it is VAT registered from its first day.
   // R48: a Ledger-wide action. Single edition: any owner, as before. Firm edition: Ledger admins.
   r.post('/', requireLedgerAdmin(), async (c) => {
+    // R52: a Ledger that ran as a firm keeps its walls without the firm licence, but adds no business.
+    if (await firmLocked(c.env)) throw new DomainError('addon_required', 'Adding a business needs the firm licence. Ask MTN to renew it.', 402);
     const input = newBusinessInput.parse(await body(c));
     const user = c.get('user');
     const actor = actorFrom(c);

@@ -1,7 +1,7 @@
 import { env } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
 import { createApp } from '../../src/index';
-import { firmManagementOn, ledgerEdition, newBusinessTypesFor, registerEditionHooks, resetEditionHooks } from '../../src/core/edition';
+import { firmLocked, firmManagementOn, ledgerEdition, newBusinessTypesFor, registerEditionHooks, resetEditionHooks } from '../../src/core/edition';
 import { testEditionHooks } from '../edition';
 
 /**
@@ -38,6 +38,7 @@ describe('R52 Open Ledger without the firm edition', () => {
         expect(await ledgerEdition(e)).toBe('single');
         expect(await firmManagementOn(e)).toBe(false);
         expect(await newBusinessTypesFor(e)).toBeNull();
+        expect(await firmLocked(e)).toBe(false);
       }
     } finally {
       registerEditionHooks(testEditionHooks);
