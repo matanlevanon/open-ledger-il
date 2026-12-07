@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
-import { all } from '../../../src/core/db';
+import { all, todayIsrael } from '../../../src/core/db';
 import { createApp } from '../../../src/index';
 import { createClientsModule } from '../../../src/modules/clients';
 import { createDocumentsModule } from '../../../src/modules/documents';
@@ -17,7 +17,8 @@ import { RATES } from '../../fixtures/documents/rates';
  */
 
 const passThroughCeiling: CeilingGuard = { async check() {} };
-const TODAY = '2026-11-20';
+// The switch route and access checks read the real clock, so the tests use the real date.
+const TODAY = todayIsrael();
 
 function app(itaConnectionCheck?: () => Promise<{ connected: boolean }>) {
   const fx = new FxRates(env.DB, new FakeFxHistory(RATES));

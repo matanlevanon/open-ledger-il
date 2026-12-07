@@ -2,6 +2,7 @@ import { env } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
 import { createCeilingGuard } from '../../src/modules/ceiling';
 import { buildE2eApp, makeClient, ok } from './helpers';
+import { todayIsrael } from '../../src/core/db';
 
 /**
  * End-to-end against the REAL ceiling guard (src/modules/ceiling/guard.ts), not the
@@ -12,7 +13,8 @@ import { buildE2eApp, makeClient, ok } from './helpers';
  * (POST /legal-mode/switch), and the system is now really in עוסק מורשה mode for later documents.
  */
 
-const TODAY = '2026-11-20';
+// The switch route and access checks read the real clock, so the tests use the real date.
+const TODAY = todayIsrael();
 
 describe('ceiling crossing blocks a receipt, then the owner confirms the real switch', () => {
   it('a receipt under the ceiling passes; one that would cross it is blocked with turnover/ceiling/gap, then the owner switches and issues מורשה instead', async () => {

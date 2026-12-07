@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { FakeAccessNotifier } from '../../src/modules/access/notifier';
 import { runAccessExpiryCheck } from '../../src/modules/access/expiry';
 import { ACCOUNTANT_FEATURES, OWNER_ONLY_FEATURES } from '../../src/core/auth';
-import { all } from '../../src/core/db';
+import { all, todayIsrael } from '../../src/core/db';
 import { buildE2eApp, callAs, makeClient, okAs } from './helpers';
 
 /**
@@ -18,7 +18,8 @@ import { buildE2eApp, callAs, makeClient, okAs } from './helpers';
  * next request.
  */
 
-const TODAY = '2026-11-20';
+// The switch route and access checks read the real clock, so the tests use the real date.
+const TODAY = todayIsrael();
 const ACCOUNTANT_EMAIL = 'cpa-e2e@example.com';
 
 const app = buildE2eApp({ today: () => TODAY });

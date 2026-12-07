@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { decodeIso88598 } from '../../src/modules/exports';
 import { CLIENT_VAT } from '../ita/helpers';
 import { buildE2eApp, connectIta, makeClient, ok } from './helpers';
+import { todayIsrael } from '../../src/core/db';
 
 /**
  * test/exports/r11-integration.test.ts calls `buildUnifiedFile`/`buildPcn874` directly as
@@ -14,7 +15,8 @@ import { buildE2eApp, connectIta, makeClient, ok } from './helpers';
  * bytes, and check the real document numbers and the real granted allocation number are in there.
  */
 
-const TODAY = '2026-11-20';
+// The switch route reads the real clock, so the test uses the real date.
+const TODAY = todayIsrael();
 
 const app = buildE2eApp({ today: () => TODAY });
 

@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { CLIENT_VAT, REFUSED_CLIENT_VAT } from '../ita/helpers';
 import { buildE2eApp, connectIta, makeClient, ok } from './helpers';
+import { todayIsrael } from '../../src/core/db';
 
 /**
  * The real עוסק מורשה + ITA allocation flow end to end: `POST /documents/:id/finalize` (real
@@ -15,7 +16,8 @@ import { buildE2eApp, connectIta, makeClient, ok } from './helpers';
  * connection each happen once, ever, against the D1 instance this test file owns.
  */
 
-const TODAY = '2026-11-20';
+// The switch route and access checks read the real clock, so the tests use the real date.
+const TODAY = todayIsrael();
 
 const app = buildE2eApp({ today: () => TODAY });
 
