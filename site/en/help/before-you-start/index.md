@@ -54,5 +54,6 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Document design](https://open-ledger.dev/en/help/document-design/)
 - [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
 - [From עוסק to company](https://open-ledger.dev/en/help/osek-to-company/)
+- [Find a setting](https://open-ledger.dev/en/help/settings/)
 
 Source: https://open-ledger.dev/en/help/before-you-start/

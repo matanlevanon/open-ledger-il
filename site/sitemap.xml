@@ -225,6 +225,13 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://open-ledger.dev/help/payment-providers/"/>
   </url>
   <url>
+    <loc>https://open-ledger.dev/help/settings/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://open-ledger.dev/en/help/settings/"/>
+    <xhtml:link rel="alternate" hreflang="he" href="https://open-ledger.dev/help/settings/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://open-ledger.dev/help/settings/"/>
+  </url>
+  <url>
     <loc>https://open-ledger.dev/help/tax-authority/</loc>
     <lastmod>2026-10-17</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://open-ledger.dev/en/help/tax-authority/"/>
@@ -496,6 +503,13 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://open-ledger.dev/en/help/payment-providers/"/>
     <xhtml:link rel="alternate" hreflang="he" href="https://open-ledger.dev/help/payment-providers/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://open-ledger.dev/help/payment-providers/"/>
+  </url>
+  <url>
+    <loc>https://open-ledger.dev/en/help/settings/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://open-ledger.dev/en/help/settings/"/>
+    <xhtml:link rel="alternate" hreflang="he" href="https://open-ledger.dev/help/settings/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://open-ledger.dev/help/settings/"/>
   </url>
   <url>
     <loc>https://open-ledger.dev/en/help/tax-authority/</loc>
