@@ -623,6 +623,7 @@ Source: https://open-ledger.dev/guides/
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)ניהול הספרים של כל הלקוחות בלדג'ר אחד. מה משתנה במהדורת המשרד, מי ניגש למה, מפתחות חתימה, מעבר לקוח, תקופת שמירה ועלויות.
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)גופנים, צבעים, כותרת ורקע משלכם במסמכים ובחוזים. מה נשאר קבוע, ייצוא וייבוא, ומה קורה כשהתוסף כבוי.
 - [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)הדפסת הסכם או הזמנת עבודה תחת אחד המותגים שלכם, מותג בית לכל לקוח, ופיצול רשימת הלקוחות לפי מותג.
+- [מעוסק לחברה בע"מ](https://open-ledger.dev/help/osek-to-company/)העסק שלכם הופך לחברה בע"מ. מוסיפים את החברה כעסק חדש, מחברים אותה, מעבירים את הלקוחות ומשאירים את העוסק לצורך ההיסטוריה.
 
 Source: https://open-ledger.dev/help/
 
@@ -1639,6 +1640,7 @@ Step-by-step instructions, in the order you need them. Start at the top if this 
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)Run your clients' books in one Ledger. What the firm edition changes, who reaches what, signing keys, moving a client out, retention and the costs.
 - [Document design](https://open-ledger.dev/en/help/document-design/)Your own fonts, colours, header and background on quotes, invoices, receipts and contracts. What stays fixed, export and import, turning it off.
 - [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)Print a contract or work order under one of your brands, give each client a home brand, and split the client list by brand.
+- [From עוסק to company](https://open-ledger.dev/en/help/osek-to-company/)Your business becomes a company (חברה בע"מ). Add the company as a new business, connect it, bring your clients over, and keep the עוסק for its history.
 
 Source: https://open-ledger.dev/en/help/
 
@@ -4166,6 +4168,7 @@ Source: https://open-ledger.dev/en/guides/unified-file/
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
 - [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
+- [מעוסק לחברה בע"מ](https://open-ledger.dev/help/osek-to-company/)
 
 Source: https://open-ledger.dev/help/api/
 
@@ -4227,6 +4230,7 @@ Source: https://open-ledger.dev/help/api/
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
 - [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
+- [מעוסק לחברה בע"מ](https://open-ledger.dev/help/osek-to-company/)
 
 Source: https://open-ledger.dev/help/before-you-start/
 
@@ -4299,6 +4303,7 @@ Source: https://open-ledger.dev/help/before-you-start/
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
+- [מעוסק לחברה בע"מ](https://open-ledger.dev/help/osek-to-company/)
 
 Source: https://open-ledger.dev/help/brands/
 
@@ -4382,6 +4387,7 @@ Source: https://open-ledger.dev/help/brands/
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
 - [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
+- [מעוסק לחברה בע"מ](https://open-ledger.dev/help/osek-to-company/)
 
 Source: https://open-ledger.dev/help/cloudflare-token/
 
@@ -4476,6 +4482,7 @@ Cloudflare לא מציג סוד שוב, אז יוצרים טוקן חדש. הי�
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
 - [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
+- [מעוסק לחברה בע"מ](https://open-ledger.dev/help/osek-to-company/)
 
 Source: https://open-ledger.dev/help/connect-claude/
 
@@ -4597,6 +4604,7 @@ Source: https://open-ledger.dev/help/connect-claude/
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
 - [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
+- [מעוסק לחברה בע"מ](https://open-ledger.dev/help/osek-to-company/)
 
 Source: https://open-ledger.dev/help/digital-signature/
 
@@ -4690,6 +4698,7 @@ Source: https://open-ledger.dev/help/digital-signature/
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
 - [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
+- [מעוסק לחברה בע"מ](https://open-ledger.dev/help/osek-to-company/)
 
 Source: https://open-ledger.dev/help/document-design/
 
@@ -4749,6 +4758,7 @@ Source: https://open-ledger.dev/help/document-design/
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
 - [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
+- [מעוסק לחברה בע"מ](https://open-ledger.dev/help/osek-to-company/)
 
 Source: https://open-ledger.dev/help/email/
 
@@ -4990,6 +5000,7 @@ Source: https://open-ledger.dev/help/email/
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
 - [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
+- [מעוסק לחברה בע"מ](https://open-ledger.dev/help/osek-to-company/)
 
 Source: https://open-ledger.dev/help/expenses/
 
@@ -5060,6 +5071,7 @@ Source: https://open-ledger.dev/help/expenses/
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
 - [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
+- [מעוסק לחברה בע"מ](https://open-ledger.dev/help/osek-to-company/)
 
 Source: https://open-ledger.dev/help/first-invoice/
 
@@ -5133,6 +5145,7 @@ Source: https://open-ledger.dev/help/first-invoice/
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
 - [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
+- [מעוסק לחברה בע"מ](https://open-ledger.dev/help/osek-to-company/)
 
 Source: https://open-ledger.dev/help/first-sign-in/
 
@@ -5224,6 +5237,7 @@ Source: https://open-ledger.dev/help/first-sign-in/
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
 - [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
+- [מעוסק לחברה בע"מ](https://open-ledger.dev/help/osek-to-company/)
 
 Source: https://open-ledger.dev/help/for-accounting-firms/
 
@@ -5361,6 +5375,7 @@ Source: https://open-ledger.dev/help/for-accounting-firms/
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
 - [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
+- [מעוסק לחברה בע"מ](https://open-ledger.dev/help/osek-to-company/)
 
 Source: https://open-ledger.dev/help/install/
 
@@ -5426,8 +5441,81 @@ Source: https://open-ledger.dev/help/install/
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
 - [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
+- [מעוסק לחברה בע"מ](https://open-ledger.dev/help/osek-to-company/)
 
 Source: https://open-ledger.dev/help/keys-later/
+
+
+---
+
+# מעוסק לחברה בע"מ
+
+העסק שלכם הופך לחברה בע"מ. מוסיפים את החברה כעסק חדש, מחברים אותה, מעבירים את הלקוחות ומשאירים את העוסק לצורך ההיסטוריה.
+
+עודכן 2026-12-07
+
+חברה היא ישות משפטית חדשה, עם ח.פ., מספור, תיק מע"מ וחתימה משלה. לכן הלדג'ר לא הופך את העוסק לחברה. מוסיפים את החברה כעסק שני, והעוסק נשאר לצורך ההיסטוריה.
+
+קודם קובעים עם רואה החשבון את תאריך המעבר, כדי שהחשבונית האחרונה של העוסק והחשבונית הראשונה של החברה יתאימו.
+
+## 1. מוסיפים את החברה
+
+**הגדרות > עסקים > הוספת עסק**: שם החברה, ח.פ. בן 9 ספרות והכתובת. לדג'ר שכבר יש בו עוסק מוסיף רק חברה. החברה מתחילה כרשומה במע"מ.
+
+עוברים בין השניים בבורר העסקים בראש המסך.
+
+## 2. מגדירים את החברה
+
+בתוך החברה מגדירים את מה ששייך לה:
+
+- **חתימה:הגדרות > חתימה**, יוצרים מפתח בדפדפן, כך שקובצי ה-PDF של החברה נחתמים בשם החברה. ראו [חתימה דיגיטלית](https://open-ledger.dev/help/digital-signature/).
+- **רשות המסים:** פותחים **ITA** ומתחברים עם המשתמש של החברה ברשות המסים. ראו [רשות המסים](https://open-ledger.dev/help/tax-authority/).
+- **מותג, אימייל ואמצעי תשלום:** השם, הלוגו, השולח ופרטי הבנק של החברה.
+
+## 3. מעבירים את הלקוחות
+
+1. בעוסק פותחים **הגדרות > עסקים > ייצוא** ובונים את `data.json`.
+2. עוברים לחברה, פותחים **הגדרות > עסקים > ייבוא נתונים מלדג'ר אחר** וטוענים את `data.json`.
+
+לקוחות עם אנשי הקשר, פריטים ואמצעי תשלום נכנסים כשורות חדשות. לקוח שכבר קיים בחברה (אותו אימייל, מספר חברה או מספר עוסק) מדולג, כך שייבוא שני לא יוצר כפילויות.
+
+מסמכים לא עוברים. כל חשבונית וקבלה שייכות לעסק שהוציא אותן.
+
+## 4. מה נשאר בעוסק
+
+- המסמכים והמספור, לכל תקופת השמירה. שום דבר לא נמחק.
+- חשבוניות פתוחות. גובים אותן שם, ומוציאים את הקבלות מהעוסק.
+- הדוחות, לתקופת המע"מ האחרונה ולדוח השנתי.
+
+מסמכים חוזרים לא עוברים. יוצרים אותם שוב תחת החברה, ואז עוצרים את אלה שבעוסק.
+
+מתאריך המעבר כל מסמך חדש יוצא מהחברה. סגירת תיק העוסק ברשות המסים ובמע"מ נעשית מחוץ ללדג'ר, עם רואה החשבון.
+
+עדיין תקועים? [כתבו לנו מעמוד המחירים.](https://open-ledger.dev/pricing/#setup)
+
+## עוד עזרה
+
+- [לפני ההתקנה: מה צריך להכין](https://open-ledger.dev/help/before-you-start/)
+- [התקנת Open Ledger IL צעד אחר צעד](https://open-ledger.dev/help/install/)
+- [יצירת ה-API token ב-Cloudflare](https://open-ledger.dev/help/cloudflare-token/)
+- [כניסה ראשונה והגדרות](https://open-ledger.dev/help/first-sign-in/)
+- [גישה לרואה חשבון או לעוזר](https://open-ledger.dev/help/users/)
+- [חיבור לרשות המסים למספרי הקצאה](https://open-ledger.dev/help/tax-authority/)
+- [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
+- [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
+- [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
+- [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)
+- [שליחת מסמכים במייל, בלי ספאם](https://open-ledger.dev/help/email/)
+- [חיבור Claude או אפליקציית AI אחרת (MCP)](https://open-ledger.dev/help/connect-claude/)
+- [API לאפליקציות אחרות](https://open-ledger.dev/help/api/)
+- [הוספה או החלפה של מפתח אחרי ההתקנה](https://open-ledger.dev/help/keys-later/)
+- [עדכונים וגיבויים](https://open-ledger.dev/help/updates-backups/)
+- [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
+- [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
+- [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
+- [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
+
+Source: https://open-ledger.dev/help/osek-to-company/
 
 
 ---
@@ -5488,6 +5576,7 @@ Source: https://open-ledger.dev/help/keys-later/
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
 - [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
+- [מעוסק לחברה בע"מ](https://open-ledger.dev/help/osek-to-company/)
 
 Source: https://open-ledger.dev/help/payment-providers/
 
@@ -5557,6 +5646,7 @@ Source: https://open-ledger.dev/help/payment-providers/
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
 - [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
+- [מעוסק לחברה בע"מ](https://open-ledger.dev/help/osek-to-company/)
 
 Source: https://open-ledger.dev/help/tax-authority/
 
@@ -5629,6 +5719,7 @@ Source: https://open-ledger.dev/help/tax-authority/
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
 - [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
+- [מעוסק לחברה בע"מ](https://open-ledger.dev/help/osek-to-company/)
 
 Source: https://open-ledger.dev/help/troubleshooting/
 
@@ -5685,6 +5776,7 @@ Source: https://open-ledger.dev/help/troubleshooting/
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
 - [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
+- [מעוסק לחברה בע"מ](https://open-ledger.dev/help/osek-to-company/)
 
 Source: https://open-ledger.dev/help/updates-backups/
 
@@ -5764,6 +5856,7 @@ Source: https://open-ledger.dev/help/updates-backups/
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
 - [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
+- [מעוסק לחברה בע"מ](https://open-ledger.dev/help/osek-to-company/)
 
 Source: https://open-ledger.dev/help/users/
 
@@ -5890,6 +5983,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
 - [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
+- [From עוסק to company](https://open-ledger.dev/en/help/osek-to-company/)
 
 Source: https://open-ledger.dev/en/help/api/
 
@@ -5951,6 +6045,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
 - [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
+- [From עוסק to company](https://open-ledger.dev/en/help/osek-to-company/)
 
 Source: https://open-ledger.dev/en/help/before-you-start/
 
@@ -6023,6 +6118,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
+- [From עוסק to company](https://open-ledger.dev/en/help/osek-to-company/)
 
 Source: https://open-ledger.dev/en/help/brands/
 
@@ -6106,6 +6202,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
 - [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
+- [From עוסק to company](https://open-ledger.dev/en/help/osek-to-company/)
 
 Source: https://open-ledger.dev/en/help/cloudflare-token/
 
@@ -6200,6 +6297,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
 - [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
+- [From עוסק to company](https://open-ledger.dev/en/help/osek-to-company/)
 
 Source: https://open-ledger.dev/en/help/connect-claude/
 
@@ -6321,6 +6419,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
 - [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
+- [From עוסק to company](https://open-ledger.dev/en/help/osek-to-company/)
 
 Source: https://open-ledger.dev/en/help/digital-signature/
 
@@ -6414,6 +6513,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
+- [From עוסק to company](https://open-ledger.dev/en/help/osek-to-company/)
 
 Source: https://open-ledger.dev/en/help/document-design/
 
@@ -6473,6 +6573,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
 - [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
+- [From עוסק to company](https://open-ledger.dev/en/help/osek-to-company/)
 
 Source: https://open-ledger.dev/en/help/email/
 
@@ -6714,6 +6815,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
 - [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
+- [From עוסק to company](https://open-ledger.dev/en/help/osek-to-company/)
 
 Source: https://open-ledger.dev/en/help/expenses/
 
@@ -6784,6 +6886,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
 - [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
+- [From עוסק to company](https://open-ledger.dev/en/help/osek-to-company/)
 
 Source: https://open-ledger.dev/en/help/first-invoice/
 
@@ -6857,6 +6960,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
 - [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
+- [From עוסק to company](https://open-ledger.dev/en/help/osek-to-company/)
 
 Source: https://open-ledger.dev/en/help/first-sign-in/
 
@@ -6948,6 +7052,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
 - [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
+- [From עוסק to company](https://open-ledger.dev/en/help/osek-to-company/)
 
 Source: https://open-ledger.dev/en/help/for-accounting-firms/
 
@@ -7085,6 +7190,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
 - [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
+- [From עוסק to company](https://open-ledger.dev/en/help/osek-to-company/)
 
 Source: https://open-ledger.dev/en/help/install/
 
@@ -7150,8 +7256,81 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
 - [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
+- [From עוסק to company](https://open-ledger.dev/en/help/osek-to-company/)
 
 Source: https://open-ledger.dev/en/help/keys-later/
+
+
+---
+
+# From עוסק to company
+
+Your business becomes a company (חברה בע"מ). Add the company as a new business, connect it, bring your clients over, and keep the עוסק for its history.
+
+Updated 2026-12-07
+
+A company is a new legal entity, with its own ח.פ., numbering, VAT file and signature. So the Ledger does not turn your עוסק into a company. You add the company as a second business, and the עוסק stays for its history.
+
+Agree the switch date with your accountant first, so the last invoice of the עוסק and the first invoice of the company line up.
+
+## 1. Add the company
+
+**Settings > Businesses > Add business**: the company name, the 9-digit ח.פ. and the address. A Ledger that already has an עוסק adds a company only. The company starts VAT registered.
+
+Switch between the two with the business switcher at the top of the screen.
+
+## 2. Set up the company
+
+In the company, set up what belongs to it:
+
+- **Signature:Settings > Signature**, make a key in the browser, so the company's PDFs sign as the company. See [Digital signature](https://open-ledger.dev/en/help/digital-signature/).
+- **Tax Authority:** open **ITA** and connect with the company's own Tax Authority user. See [Tax Authority](https://open-ledger.dev/en/help/tax-authority/).
+- **Brand, email and payment methods:** the company's name, logo, sender and bank details.
+
+## 3. Bring your clients over
+
+1. In the עוסק, open **Settings > Businesses > Export** and build `data.json`.
+2. Switch to the company, open **Settings > Businesses > Import data from another Ledger** and load `data.json`.
+
+Clients with their contacts, items and payment methods come in as new rows. A client already in the company (same email, company number or VAT number) is skipped, so a second import makes no duplicates.
+
+Documents do not move. Every invoice and receipt belongs to the business that issued it.
+
+## 4. What stays in the עוסק
+
+- Its documents and numbering, for the retention period. Nothing is deleted.
+- Unpaid invoices. Collect them there, and issue their receipts from the עוסק.
+- Its reports, for the last VAT period and the annual report.
+
+Recurring schedules do not move. Make them again under the company, then stop the ones in the עוסק.
+
+From the switch date, every new document comes from the company. Closing the עוסק file at the Tax Authority and VAT happens outside the Ledger, with your accountant.
+
+Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pricing/#setup)
+
+## More help
+
+- [Before you install: what you need](https://open-ledger.dev/en/help/before-you-start/)
+- [Install Open Ledger IL step by step](https://open-ledger.dev/en/help/install/)
+- [Create the Cloudflare API token](https://open-ledger.dev/en/help/cloudflare-token/)
+- [First sign-in and setup](https://open-ledger.dev/en/help/first-sign-in/)
+- [Give your accountant or assistant access](https://open-ledger.dev/en/help/users/)
+- [Connect to the Tax Authority for allocation numbers](https://open-ledger.dev/en/help/tax-authority/)
+- [From quote to receipt: your first documents](https://open-ledger.dev/en/help/first-invoice/)
+- [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
+- [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
+- [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
+- [Send documents by email, and keep them out of spam](https://open-ledger.dev/en/help/email/)
+- [Connect Claude or another AI app (MCP)](https://open-ledger.dev/en/help/connect-claude/)
+- [API for other apps](https://open-ledger.dev/en/help/api/)
+- [Add or change a key after the install](https://open-ledger.dev/en/help/keys-later/)
+- [Updates and backups](https://open-ledger.dev/en/help/updates-backups/)
+- [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
+- [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
+- [Document design](https://open-ledger.dev/en/help/document-design/)
+- [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
+
+Source: https://open-ledger.dev/en/help/osek-to-company/
 
 
 ---
@@ -7212,6 +7391,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
 - [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
+- [From עוסק to company](https://open-ledger.dev/en/help/osek-to-company/)
 
 Source: https://open-ledger.dev/en/help/payment-providers/
 
@@ -7281,6 +7461,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
 - [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
+- [From עוסק to company](https://open-ledger.dev/en/help/osek-to-company/)
 
 Source: https://open-ledger.dev/en/help/tax-authority/
 
@@ -7353,6 +7534,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
 - [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
+- [From עוסק to company](https://open-ledger.dev/en/help/osek-to-company/)
 
 Source: https://open-ledger.dev/en/help/troubleshooting/
 
@@ -7409,6 +7591,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
 - [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
+- [From עוסק to company](https://open-ledger.dev/en/help/osek-to-company/)
 
 Source: https://open-ledger.dev/en/help/updates-backups/
 
@@ -7488,5 +7671,6 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
 - [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
+- [From עוסק to company](https://open-ledger.dev/en/help/osek-to-company/)
 
 Source: https://open-ledger.dev/en/help/users/

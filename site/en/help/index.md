@@ -21,5 +21,6 @@ Step-by-step instructions, in the order you need them. Start at the top if this 
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)Run your clients' books in one Ledger. What the firm edition changes, who reaches what, signing keys, moving a client out, retention and the costs.
 - [Document design](https://open-ledger.dev/en/help/document-design/)Your own fonts, colours, header and background on quotes, invoices, receipts and contracts. What stays fixed, export and import, turning it off.
 - [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)Print a contract or work order under one of your brands, give each client a home brand, and split the client list by brand.
+- [From עוסק to company](https://open-ledger.dev/en/help/osek-to-company/)Your business becomes a company (חברה בע"מ). Add the company as a new business, connect it, bring your clients over, and keep the עוסק for its history.
 
 Source: https://open-ledger.dev/en/help/

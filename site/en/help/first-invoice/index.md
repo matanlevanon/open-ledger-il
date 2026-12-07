@@ -62,5 +62,6 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
 - [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
+- [From עוסק to company](https://open-ledger.dev/en/help/osek-to-company/)
 
 Source: https://open-ledger.dev/en/help/first-invoice/

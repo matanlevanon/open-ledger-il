@@ -64,5 +64,6 @@
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
+- [מעוסק לחברה בע"מ](https://open-ledger.dev/help/osek-to-company/)
 
 Source: https://open-ledger.dev/help/brands/

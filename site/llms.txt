@@ -43,6 +43,7 @@
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/): Run your clients' books in one Ledger. What the firm edition changes, who reaches what, signing keys, moving a client out, retention and the costs.
 - [Install Open Ledger IL step by step](https://open-ledger.dev/en/help/install/): Every screen of the Windows installer, from the licence key to the Ledger's address, with what to fill in and what to skip.
 - [Add or change a key after the install](https://open-ledger.dev/en/help/keys-later/): Add the Gemini, Anthropic, Resend, Slack or Google Drive key to your Ledger in the Cloudflare dashboard, without running the installer again.
+- [From עוסק to company](https://open-ledger.dev/en/help/osek-to-company/): Your business becomes a company (חברה בע"מ). Add the company as a new business, connect it, bring your clients over, and keep the עוסק for its history.
 - [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/): Use a card payment provider for collecting money and the Ledger for the receipts, by hand or automatically, without two documents for one payment.
 - [Connect to the Tax Authority for allocation numbers](https://open-ledger.dev/en/help/tax-authority/): Allocation numbers with the installer or with your own setup: what each path takes, how to connect, and the 90-day reconnect.
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/): Fixes for the places people get stuck: Windows warnings, the Cloudflare token, Zero Trust, keys the installer refuses, sign-in, downloads and email.
@@ -90,6 +91,7 @@
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/): ניהול הספרים של כל הלקוחות בלדג'ר אחד. מה משתנה במהדורת המשרד, מי ניגש למה, מפתחות חתימה, מעבר לקוח, תקופת שמירה ועלויות.
 - [התקנת Open Ledger IL צעד אחר צעד](https://open-ledger.dev/help/install/): כל מסך בתוכנת ההתקנה ל-Windows, ממפתח הרישיון ועד כתובת הלדג'ר, עם מה למלא ומה אפשר לדלג.
 - [הוספה או החלפה של מפתח אחרי ההתקנה](https://open-ledger.dev/help/keys-later/): הוספת מפתח Gemini, Anthropic, Resend, Slack או גוגל דרייב ללדג'ר דרך לוח הבקרה של Cloudflare, בלי להריץ שוב את ההתקנה.
+- [מעוסק לחברה בע"מ](https://open-ledger.dev/help/osek-to-company/): העסק שלכם הופך לחברה בע"מ. מוסיפים את החברה כעסק חדש, מחברים אותה, מעבירים את הלקוחות ומשאירים את העוסק לצורך ההיסטוריה.
 - [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/): סולק גובה את הכסף והלדג'ר מוציא את הקבלות, ידנית או אוטומטית, בלי שני מסמכים לאותו תשלום.
 - [חיבור לרשות המסים למספרי הקצאה](https://open-ledger.dev/help/tax-authority/): מספרי הקצאה עם תוכנת ההתקנה או בהתקנה עצמית: מה כל דרך דורשת, איך מתחברים, וההתחברות מחדש כל 90 יום.
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/): פתרונות למקומות שבהם נתקעים: אזהרות Windows, הטוקן של Cloudflare, Zero Trust, מפתחות שנדחים, כניסה, הורדות ומייל.

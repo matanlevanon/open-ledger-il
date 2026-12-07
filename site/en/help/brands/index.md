@@ -64,5 +64,6 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
+- [From עוסק to company](https://open-ledger.dev/en/help/osek-to-company/)
 
 Source: https://open-ledger.dev/en/help/brands/
