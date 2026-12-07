@@ -35,3 +35,6 @@ __pycache__/
 
 # Local brag output (screenshots, browser profile, work files). Local only.
 brag-output/
+
+# Claude Code instructions stay local, never on GitHub
+CLAUDE.md
