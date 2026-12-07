@@ -622,7 +622,7 @@ Source: https://open-ledger.dev/guides/
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)פתרונות למקומות שבהם נתקעים: אזהרות Windows, הטוקן של Cloudflare, Zero Trust, מפתחות שנדחים, כניסה, הורדות ומייל.
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)ניהול הספרים של כל הלקוחות בלדג'ר אחד. מה משתנה במהדורת המשרד, מי ניגש למה, מפתחות חתימה, מעבר לקוח, תקופת שמירה ועלויות.
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)גופנים, צבעים, כותרת ורקע משלכם במסמכים ובחוזים. מה נשאר קבוע, ייצוא וייבוא, ומה קורה כשהתוסף כבוי.
-- [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)הדפסת הסכם או הזמנת עבודה תחת אחד המותגים שלכם, מותג בית לכל לקוח, שירותים לכל מותג, ופיצול רשימת הלקוחות לפי מותג.
+- [מותגים כזהות מלאה](https://open-ledger.dev/help/brands/)לוגו, שולח, נוסחים, פרטי תשלום ואמצעי תשלום לכל מותג, הגדרות לפי מותג, והדפסת הסכמים ומסמכים תחת המותג הנכון.
 - [מעוסק לחברה בע"מ](https://open-ledger.dev/help/osek-to-company/)העסק שלכם הופך לחברה בע"מ. מוסיפים את החברה כעסק חדש, מחברים אותה, מעבירים את הלקוחות ומשאירים את העוסק לצורך ההיסטוריה.
 - [איך מוצאים הגדרה](https://open-ledger.dev/help/settings/)חיפוש בהגדרות לפי שם או לפי מילה קשורה, באנגלית או בעברית, ופתיחת הלשונית או החלק שצריך.
 
@@ -638,6 +638,15 @@ Source: https://open-ledger.dev/help/
 יומן השינויים נכתב באנגלית.
 
 ## Unreleased
+
+### Brands as full identities
+
+- A brand carries its own logo, contact block, owner's signature image, email sender, Reply-To, blind copies, message texts, payment details and payment links. A value a brand leaves empty uses the default brand's. Migration 5400 copies today's values to the default brand.
+- Payment methods belong to a brand. Migration 5401 puts every existing method on the default brand.
+- The design tables gain a brand. Migration 5402 moves today's design choices to the default brand.
+- With more than one brand, Settings opens on a level: Business entity, or one brand. A brand's empty field shows the default brand's value greyed.
+- A new brand can start from another brand and copy its values, payment methods, services, contract templates and designs. Any brand can become the default.
+- A brand's From address must use a domain the mail service has verified: the MAIL_FROM domain or one listed in the new MAIL_DOMAINS variable.
 
 ### Services by brand and a Settings search box
 
@@ -1648,7 +1657,7 @@ Step-by-step instructions, in the order you need them. Start at the top if this 
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)Fixes for the places people get stuck: Windows warnings, the Cloudflare token, Zero Trust, keys the installer refuses, sign-in, downloads and email.
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)Run your clients' books in one Ledger. What the firm edition changes, who reaches what, signing keys, moving a client out, retention and the costs.
 - [Document design](https://open-ledger.dev/en/help/document-design/)Your own fonts, colours, header and background on quotes, invoices, receipts and contracts. What stays fixed, export and import, turning it off.
-- [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)Print a contract or work order under one of your brands, give each client a home brand, keep services per brand, and split the client list by brand.
+- [Brands as full identities](https://open-ledger.dev/en/help/brands/)Give each brand its own logo, sender, texts, payment details and methods, set Settings per brand, and print under the right brand.
 - [From עוסק to company](https://open-ledger.dev/en/help/osek-to-company/)Your business becomes a company (חברה בע"מ). Add the company as a new business, connect it, bring your clients over, and keep the עוסק for its history.
 - [Find a setting](https://open-ledger.dev/en/help/settings/)Search Settings by name or by a related word, in English or Hebrew, and open the tab or section you need.
 
@@ -1662,6 +1671,15 @@ Source: https://open-ledger.dev/en/help/
 Every release, newest first. The current version is 1.8.1.
 
 ## Unreleased
+
+### Brands as full identities
+
+- A brand carries its own logo, contact block, owner's signature image, email sender, Reply-To, blind copies, message texts, payment details and payment links. A value a brand leaves empty uses the default brand's. Migration 5400 copies today's values to the default brand.
+- Payment methods belong to a brand. Migration 5401 puts every existing method on the default brand.
+- The design tables gain a brand. Migration 5402 moves today's design choices to the default brand.
+- With more than one brand, Settings opens on a level: Business entity, or one brand. A brand's empty field shows the default brand's value greyed.
+- A new brand can start from another brand and copy its values, payment methods, services, contract templates and designs. Any brand can become the default.
+- A brand's From address must use a domain the mail service has verified: the MAIL_FROM domain or one listed in the new MAIL_DOMAINS variable.
 
 ### Services by brand and a Settings search box
 
@@ -4185,7 +4203,7 @@ Source: https://open-ledger.dev/en/guides/unified-file/
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
-- [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
+- [מותגים כזהות מלאה](https://open-ledger.dev/help/brands/)
 - [מעוסק לחברה בע"מ](https://open-ledger.dev/help/osek-to-company/)
 - [איך מוצאים הגדרה](https://open-ledger.dev/help/settings/)
 
@@ -4248,7 +4266,7 @@ Source: https://open-ledger.dev/help/api/
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
-- [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
+- [מותגים כזהות מלאה](https://open-ledger.dev/help/brands/)
 - [מעוסק לחברה בע"מ](https://open-ledger.dev/help/osek-to-company/)
 - [איך מוצאים הגדרה](https://open-ledger.dev/help/settings/)
 
@@ -4257,15 +4275,53 @@ Source: https://open-ledger.dev/help/before-you-start/
 
 ---
 
-# מותגים בהסכמים, בהזמנות עבודה ובלקוחות
+# מותגים כזהות מלאה
 
-הדפסת הסכם או הזמנת עבודה תחת אחד המותגים שלכם, מותג בית לכל לקוח, שירותים לכל מותג, ופיצול רשימת הלקוחות לפי מותג.
+לוגו, שולח, נוסחים, פרטי תשלום ואמצעי תשלום לכל מותג, הגדרות לפי מותג, והדפסת הסכמים ומסמכים תחת המותג הנכון.
 
-עודכן 2026-12-07
+עודכן 2026-12-08
 
-מותג הוא השם, הסלוגן ופרטי הקשר שמסמך מדפיס. מוסיפים מותגים ב**הגדרות > מותגים**. מספר העוסק והשם המשפטי באים תמיד מהעסק.
+מותג הוא הפנים שהלקוח רואה: השם, הלוגו, פרטי הקשר, תמונת החתימה, שולח האימייל, נוסחי ההודעות, פרטי התשלום ואמצעי התשלום. מוסיפים מותגים ב**הגדרות > מותגים**. מספר העוסק, השם המשפטי והמספור באים תמיד מהעסק. כל המותגים חולקים ישות מס אחת וסדרה אחת לכל סוג מסמך.
 
 כשיש מותג אחד, שום דבר מהעמוד הזה לא מופיע. הפקדים של המותג מופיעים כשמותג שני פעיל.
+
+## מה יש לכל מותג
+
+לכל מותג יש משלו:
+
+- שם, סלוגן, לוגו ופרטי קשר על מסמכים, הסכמים ודפי חתימה
+- תמונת חתימה על מסמכים והסכמים
+- שם השולח, כתובת השולח, כתובת לתשובה ועותקים מוסתרים באימייל
+- נוסחי הודעות: הערה באימייל של מסמך, באימייל תזכורת, באימייל הסכם ובהודעת וואטסאפ
+- הוראות תשלום, פרטי בנק, קישורי Stripe ו-PayPal
+- אמצעי תשלום, שירותים ותבניות הסכם
+
+ערך שמותג משאיר ריק לוקח את הערך של מותג ברירת המחדל. בעדכון, הלדג'ר מעתיק את הערכים שהגדרתם קודם למותג ברירת המחדל, וכל מסמך מודפס כמו קודם.
+
+## הגדרות לפי רמה
+
+כשיש יותר ממותג פעיל אחד, ב**הגדרות** יש רשימה **הגדרות עבור** ליד תיבת החיפוש.
+
+- **הישות העסקית** מחזיקה את מה שיש לעסק פעם אחת: השם המשפטי, מספר העוסק, הגדרות המס, המספור, המשתמשים והחתימה המאשרת.
+- כל מותג מחזיק **פרופיל**, **אימייל**, **נוסחי הודעות**, **אמצעי תשלום**, **שירותים** ו**תבניות הסכם**.
+
+שדה של מותג בלי ערך מציג באפור את הערך של מותג ברירת המחדל, עם שורה כמו **משתמש בערך של Main Brand. אפשר להגדיר ערך משלך.** מקלידים ערך כדי להחליף אותו. מוחקים את השדה ושומרים כדי לחזור לערך של מותג ברירת המחדל.
+
+תיבת החיפוש מוצאת גם לשוניות של מותג. מקלידים את שם המותג ואת הלשונית, למשל **Studio אימייל**, ובוחרים **Studio North, אימייל**.
+
+## מותג חדש שמתחיל ממותג אחר
+
+כשמוסיפים מותג, בוחרים מותג תחת **להתחיל מ**. הלדג'ר מעתיק למותג החדש את הערכים, אמצעי התשלום, השירותים ותבניות ההסכם של אותו מותג. ההעתקים חדשים ועצמאיים. משנים אותם אחר כך. **ריק** לא מעתיק כלום.
+
+## החלפת מותג ברירת המחדל
+
+ב**הגדרות > מותגים**, לוחצים **הגדר כברירת מחדל** על מותג פעיל. ברירת המחדל החדשה שומרת כל ערך שיש לה, ולוקחת את הערך של ברירת המחדל הקודמת במקום שאין לה, כך שאף מסמך לא מודפס עם שדה ריק. תבניות הסכם בלי מותג נשארות עם ברירת המחדל הקודמת.
+
+## כתובת השולח
+
+**כתובת השולח** של מותג חייבת להיות בדומיין ששירות הדואר אימת. הלדג'ר מקבל את הדומיין של המשתנה `MAIL_FROM` וכל דומיין במשתנה `MAIL_DOMAINS`, מופרדים בפסיקים. מאמתים דומיין חדש קודם בשירות הדואר, ואז מוסיפים אותו ל-`MAIL_DOMAINS`. מותג בלי כתובת שולח שולח מ-`MAIL_FROM` עם שם המותג.
+
+תשובות מגיעות ל**כתובת לתשובה** של המותג, אחר כך לאימייל של המותג, ואחר כך לזה של מותג ברירת המחדל.
 
 ## הסכמים והזמנות עבודה
 
@@ -4426,7 +4482,7 @@ Source: https://open-ledger.dev/help/brands/
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
-- [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
+- [מותגים כזהות מלאה](https://open-ledger.dev/help/brands/)
 - [מעוסק לחברה בע"מ](https://open-ledger.dev/help/osek-to-company/)
 - [איך מוצאים הגדרה](https://open-ledger.dev/help/settings/)
 
@@ -4522,7 +4578,7 @@ Cloudflare לא מציג סוד שוב, אז יוצרים טוקן חדש. הי�
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
-- [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
+- [מותגים כזהות מלאה](https://open-ledger.dev/help/brands/)
 - [מעוסק לחברה בע"מ](https://open-ledger.dev/help/osek-to-company/)
 - [איך מוצאים הגדרה](https://open-ledger.dev/help/settings/)
 
@@ -4645,7 +4701,7 @@ Source: https://open-ledger.dev/help/connect-claude/
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
-- [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
+- [מותגים כזהות מלאה](https://open-ledger.dev/help/brands/)
 - [מעוסק לחברה בע"מ](https://open-ledger.dev/help/osek-to-company/)
 - [איך מוצאים הגדרה](https://open-ledger.dev/help/settings/)
 
@@ -4740,7 +4796,7 @@ Source: https://open-ledger.dev/help/digital-signature/
 - [עדכונים וגיבויים](https://open-ledger.dev/help/updates-backups/)
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
-- [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
+- [מותגים כזהות מלאה](https://open-ledger.dev/help/brands/)
 - [מעוסק לחברה בע"מ](https://open-ledger.dev/help/osek-to-company/)
 - [איך מוצאים הגדרה](https://open-ledger.dev/help/settings/)
 
@@ -4801,7 +4857,7 @@ Source: https://open-ledger.dev/help/document-design/
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
-- [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
+- [מותגים כזהות מלאה](https://open-ledger.dev/help/brands/)
 - [מעוסק לחברה בע"מ](https://open-ledger.dev/help/osek-to-company/)
 - [איך מוצאים הגדרה](https://open-ledger.dev/help/settings/)
 
@@ -5044,7 +5100,7 @@ Source: https://open-ledger.dev/help/email/
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
-- [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
+- [מותגים כזהות מלאה](https://open-ledger.dev/help/brands/)
 - [מעוסק לחברה בע"מ](https://open-ledger.dev/help/osek-to-company/)
 - [איך מוצאים הגדרה](https://open-ledger.dev/help/settings/)
 
@@ -5116,7 +5172,7 @@ Source: https://open-ledger.dev/help/expenses/
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
-- [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
+- [מותגים כזהות מלאה](https://open-ledger.dev/help/brands/)
 - [מעוסק לחברה בע"מ](https://open-ledger.dev/help/osek-to-company/)
 - [איך מוצאים הגדרה](https://open-ledger.dev/help/settings/)
 
@@ -5191,7 +5247,7 @@ Source: https://open-ledger.dev/help/first-invoice/
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
-- [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
+- [מותגים כזהות מלאה](https://open-ledger.dev/help/brands/)
 - [מעוסק לחברה בע"מ](https://open-ledger.dev/help/osek-to-company/)
 - [איך מוצאים הגדרה](https://open-ledger.dev/help/settings/)
 
@@ -5284,7 +5340,7 @@ Source: https://open-ledger.dev/help/first-sign-in/
 - [עדכונים וגיבויים](https://open-ledger.dev/help/updates-backups/)
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
-- [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
+- [מותגים כזהות מלאה](https://open-ledger.dev/help/brands/)
 - [מעוסק לחברה בע"מ](https://open-ledger.dev/help/osek-to-company/)
 - [איך מוצאים הגדרה](https://open-ledger.dev/help/settings/)
 
@@ -5423,7 +5479,7 @@ Source: https://open-ledger.dev/help/for-accounting-firms/
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
-- [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
+- [מותגים כזהות מלאה](https://open-ledger.dev/help/brands/)
 - [מעוסק לחברה בע"מ](https://open-ledger.dev/help/osek-to-company/)
 - [איך מוצאים הגדרה](https://open-ledger.dev/help/settings/)
 
@@ -5490,7 +5546,7 @@ Source: https://open-ledger.dev/help/install/
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
-- [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
+- [מותגים כזהות מלאה](https://open-ledger.dev/help/brands/)
 - [מעוסק לחברה בע"מ](https://open-ledger.dev/help/osek-to-company/)
 - [איך מוצאים הגדרה](https://open-ledger.dev/help/settings/)
 
@@ -5564,7 +5620,7 @@ Source: https://open-ledger.dev/help/keys-later/
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
-- [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
+- [מותגים כזהות מלאה](https://open-ledger.dev/help/brands/)
 - [איך מוצאים הגדרה](https://open-ledger.dev/help/settings/)
 
 Source: https://open-ledger.dev/help/osek-to-company/
@@ -5627,7 +5683,7 @@ Source: https://open-ledger.dev/help/osek-to-company/
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
-- [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
+- [מותגים כזהות מלאה](https://open-ledger.dev/help/brands/)
 - [מעוסק לחברה בע"מ](https://open-ledger.dev/help/osek-to-company/)
 - [איך מוצאים הגדרה](https://open-ledger.dev/help/settings/)
 
@@ -5640,7 +5696,7 @@ Source: https://open-ledger.dev/help/payment-providers/
 
 חיפוש בהגדרות לפי שם או לפי מילה קשורה, באנגלית או בעברית, ופתיחת הלשונית או החלק שצריך.
 
-עודכן 2026-12-07
+עודכן 2026-12-08
 
 ב**הגדרות** יש תיבת חיפוש מעל הלשוניות. מקלידים מה מחפשים, למשל לוגו, מע"מ או שירותים.
 
@@ -5651,6 +5707,8 @@ Source: https://open-ledger.dev/help/payment-providers/
 כשאין תוצאה, הרשימה מציגה את כל הלשוניות. לוחצים על אחת כדי לפתוח אותה.
 
 שורת הכתובת שומרת את הלשונית ואת החלק, כך שאפשר לשמור קישור להגדרה.
+
+כשיש יותר ממותג אחד, החיפוש מציג גם את הלשוניות של כל מותג בצורה **שם המותג, לשונית**. בחירה באחת מעבירה את **הגדרות עבור** לאותו מותג. ראו [מותגים כזהות מלאה](https://open-ledger.dev/help/brands/).
 
 עדיין תקועים? [כתבו לנו מעמוד המחירים.](https://open-ledger.dev/pricing/#setup)
 
@@ -5674,7 +5732,7 @@ Source: https://open-ledger.dev/help/payment-providers/
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
-- [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
+- [מותגים כזהות מלאה](https://open-ledger.dev/help/brands/)
 - [מעוסק לחברה בע"מ](https://open-ledger.dev/help/osek-to-company/)
 
 Source: https://open-ledger.dev/help/settings/
@@ -5744,7 +5802,7 @@ Source: https://open-ledger.dev/help/settings/
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
-- [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
+- [מותגים כזהות מלאה](https://open-ledger.dev/help/brands/)
 - [מעוסק לחברה בע"מ](https://open-ledger.dev/help/osek-to-company/)
 - [איך מוצאים הגדרה](https://open-ledger.dev/help/settings/)
 
@@ -5818,7 +5876,7 @@ Source: https://open-ledger.dev/help/tax-authority/
 - [עדכונים וגיבויים](https://open-ledger.dev/help/updates-backups/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
-- [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
+- [מותגים כזהות מלאה](https://open-ledger.dev/help/brands/)
 - [מעוסק לחברה בע"מ](https://open-ledger.dev/help/osek-to-company/)
 - [איך מוצאים הגדרה](https://open-ledger.dev/help/settings/)
 
@@ -5876,7 +5934,7 @@ Source: https://open-ledger.dev/help/troubleshooting/
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
-- [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
+- [מותגים כזהות מלאה](https://open-ledger.dev/help/brands/)
 - [מעוסק לחברה בע"מ](https://open-ledger.dev/help/osek-to-company/)
 - [איך מוצאים הגדרה](https://open-ledger.dev/help/settings/)
 
@@ -5957,7 +6015,7 @@ Source: https://open-ledger.dev/help/updates-backups/
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
-- [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
+- [מותגים כזהות מלאה](https://open-ledger.dev/help/brands/)
 - [מעוסק לחברה בע"מ](https://open-ledger.dev/help/osek-to-company/)
 - [איך מוצאים הגדרה](https://open-ledger.dev/help/settings/)
 
@@ -6085,7 +6143,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
-- [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
+- [Brands as full identities](https://open-ledger.dev/en/help/brands/)
 - [From עוסק to company](https://open-ledger.dev/en/help/osek-to-company/)
 - [Find a setting](https://open-ledger.dev/en/help/settings/)
 
@@ -6148,7 +6206,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
-- [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
+- [Brands as full identities](https://open-ledger.dev/en/help/brands/)
 - [From עוסק to company](https://open-ledger.dev/en/help/osek-to-company/)
 - [Find a setting](https://open-ledger.dev/en/help/settings/)
 
@@ -6157,15 +6215,53 @@ Source: https://open-ledger.dev/en/help/before-you-start/
 
 ---
 
-# Brands on contracts, work orders and clients
+# Brands as full identities
 
-Print a contract or work order under one of your brands, give each client a home brand, keep services per brand, and split the client list by brand.
+Give each brand its own logo, sender, texts, payment details and methods, set Settings per brand, and print under the right brand.
 
-Updated 2026-12-07
+Updated 2026-12-08
 
-A brand is the name, tagline and contact details a document prints. You add brands in **Settings > Brands**. The tax ID and the legal name always come from the business.
+A brand is the face a client sees: its name, logo, contact details, signature image, email sender, message texts, payment details and payment methods. You add brands in **Settings > Brands**. The tax ID, the legal name and the numbering always come from the business. All brands share one tax entity and one series per document type.
 
 With one brand, nothing on this page shows up. The brand controls appear once a second brand is turned on.
+
+## What a brand carries
+
+Each brand has its own:
+
+- name, tagline, logo and contact block on documents, contracts and signing pages
+- signature image on documents and contracts
+- email sender name, From address, Reply-To and blind copies
+- message texts: a note in document emails, reminder emails, contract emails and WhatsApp messages
+- payment instructions, bank details, Stripe and PayPal links
+- payment methods, services and contract templates
+
+A value a brand leaves empty uses the default brand's value. When you update, the Ledger copies the values you set before to the default brand, so every document prints as before.
+
+## Settings by level
+
+With more than one active brand, **Settings** has a **Settings for** list next to the search box.
+
+- **Business entity** holds what the business has once: the legal name, tax ID, tax settings, numbering, users and the certifying signature.
+- Each brand holds **Profile**, **Email**, **Message texts**, **Payment methods**, **Services** and **Contract templates**.
+
+A brand field with no value shows the default brand's value in grey, with a line such as **Using Main Brand's value. Set your own.** Type a value to replace it. Clear the field and save to use the default brand's value again.
+
+The search box finds a brand's tabs too. Type the brand name and the tab, for example **Studio email**, and pick **Studio North, Email**.
+
+## Start a new brand from another
+
+When you add a brand, pick a brand under **Start from**. The Ledger copies the chosen brand's values, payment methods, services and contract templates to the new brand. The copies are new and independent. Change them after. **Empty** copies nothing.
+
+## Change the default brand
+
+In **Settings > Brands**, click **Set as default** on an active brand. The new default keeps every value it has and takes the old default's value where it has none, so no document prints an empty field. Contract templates with no brand stay with the old default.
+
+## The From address
+
+A brand's **From address** must use a domain the mail service has verified. The Ledger accepts the domain of the `MAIL_FROM` variable and any domain in the `MAIL_DOMAINS` variable, comma separated. Verify a new domain with the mail service first, then add it to `MAIL_DOMAINS`. A brand with no From address sends from `MAIL_FROM` with the brand's name.
+
+Replies go to the brand's **Reply-To**, then the brand's email, then the default brand's.
 
 ## Contracts and work orders
 
@@ -6326,7 +6422,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
-- [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
+- [Brands as full identities](https://open-ledger.dev/en/help/brands/)
 - [From עוסק to company](https://open-ledger.dev/en/help/osek-to-company/)
 - [Find a setting](https://open-ledger.dev/en/help/settings/)
 
@@ -6422,7 +6518,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
-- [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
+- [Brands as full identities](https://open-ledger.dev/en/help/brands/)
 - [From עוסק to company](https://open-ledger.dev/en/help/osek-to-company/)
 - [Find a setting](https://open-ledger.dev/en/help/settings/)
 
@@ -6545,7 +6641,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
-- [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
+- [Brands as full identities](https://open-ledger.dev/en/help/brands/)
 - [From עוסק to company](https://open-ledger.dev/en/help/osek-to-company/)
 - [Find a setting](https://open-ledger.dev/en/help/settings/)
 
@@ -6640,7 +6736,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Updates and backups](https://open-ledger.dev/en/help/updates-backups/)
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
-- [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
+- [Brands as full identities](https://open-ledger.dev/en/help/brands/)
 - [From עוסק to company](https://open-ledger.dev/en/help/osek-to-company/)
 - [Find a setting](https://open-ledger.dev/en/help/settings/)
 
@@ -6701,7 +6797,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
-- [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
+- [Brands as full identities](https://open-ledger.dev/en/help/brands/)
 - [From עוסק to company](https://open-ledger.dev/en/help/osek-to-company/)
 - [Find a setting](https://open-ledger.dev/en/help/settings/)
 
@@ -6944,7 +7040,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
-- [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
+- [Brands as full identities](https://open-ledger.dev/en/help/brands/)
 - [From עוסק to company](https://open-ledger.dev/en/help/osek-to-company/)
 - [Find a setting](https://open-ledger.dev/en/help/settings/)
 
@@ -7016,7 +7112,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
-- [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
+- [Brands as full identities](https://open-ledger.dev/en/help/brands/)
 - [From עוסק to company](https://open-ledger.dev/en/help/osek-to-company/)
 - [Find a setting](https://open-ledger.dev/en/help/settings/)
 
@@ -7091,7 +7187,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
-- [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
+- [Brands as full identities](https://open-ledger.dev/en/help/brands/)
 - [From עוסק to company](https://open-ledger.dev/en/help/osek-to-company/)
 - [Find a setting](https://open-ledger.dev/en/help/settings/)
 
@@ -7184,7 +7280,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Updates and backups](https://open-ledger.dev/en/help/updates-backups/)
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
-- [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
+- [Brands as full identities](https://open-ledger.dev/en/help/brands/)
 - [From עוסק to company](https://open-ledger.dev/en/help/osek-to-company/)
 - [Find a setting](https://open-ledger.dev/en/help/settings/)
 
@@ -7323,7 +7419,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
-- [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
+- [Brands as full identities](https://open-ledger.dev/en/help/brands/)
 - [From עוסק to company](https://open-ledger.dev/en/help/osek-to-company/)
 - [Find a setting](https://open-ledger.dev/en/help/settings/)
 
@@ -7390,7 +7486,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
-- [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
+- [Brands as full identities](https://open-ledger.dev/en/help/brands/)
 - [From עוסק to company](https://open-ledger.dev/en/help/osek-to-company/)
 - [Find a setting](https://open-ledger.dev/en/help/settings/)
 
@@ -7464,7 +7560,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
-- [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
+- [Brands as full identities](https://open-ledger.dev/en/help/brands/)
 - [Find a setting](https://open-ledger.dev/en/help/settings/)
 
 Source: https://open-ledger.dev/en/help/osek-to-company/
@@ -7527,7 +7623,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
-- [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
+- [Brands as full identities](https://open-ledger.dev/en/help/brands/)
 - [From עוסק to company](https://open-ledger.dev/en/help/osek-to-company/)
 - [Find a setting](https://open-ledger.dev/en/help/settings/)
 
@@ -7540,7 +7636,7 @@ Source: https://open-ledger.dev/en/help/payment-providers/
 
 Search Settings by name or by a related word, in English or Hebrew, and open the tab or section you need.
 
-Updated 2026-12-07
+Updated 2026-12-08
 
 **Settings** has a search box above its tabs. Type what you look for, for example logo, VAT or services.
 
@@ -7551,6 +7647,8 @@ A search finds a tab or a section by its title or by a related word. Words in En
 When nothing matches, the list shows every tab. Click one to open it.
 
 The address bar keeps the tab and the section, so you can save a link to a setting.
+
+With more than one brand, the search also lists each brand's tabs as **Brand name, Tab**. Picking one switches **Settings for** to the brand. See [Brands as full identities](https://open-ledger.dev/en/help/brands/).
 
 Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pricing/#setup)
 
@@ -7574,7 +7672,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
-- [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
+- [Brands as full identities](https://open-ledger.dev/en/help/brands/)
 - [From עוסק to company](https://open-ledger.dev/en/help/osek-to-company/)
 
 Source: https://open-ledger.dev/en/help/settings/
@@ -7644,7 +7742,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
-- [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
+- [Brands as full identities](https://open-ledger.dev/en/help/brands/)
 - [From עוסק to company](https://open-ledger.dev/en/help/osek-to-company/)
 - [Find a setting](https://open-ledger.dev/en/help/settings/)
 
@@ -7718,7 +7816,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Updates and backups](https://open-ledger.dev/en/help/updates-backups/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
-- [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
+- [Brands as full identities](https://open-ledger.dev/en/help/brands/)
 - [From עוסק to company](https://open-ledger.dev/en/help/osek-to-company/)
 - [Find a setting](https://open-ledger.dev/en/help/settings/)
 
@@ -7776,7 +7874,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
-- [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
+- [Brands as full identities](https://open-ledger.dev/en/help/brands/)
 - [From עוסק to company](https://open-ledger.dev/en/help/osek-to-company/)
 - [Find a setting](https://open-ledger.dev/en/help/settings/)
 
@@ -7857,7 +7955,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
-- [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
+- [Brands as full identities](https://open-ledger.dev/en/help/brands/)
 - [From עוסק to company](https://open-ledger.dev/en/help/osek-to-company/)
 - [Find a setting](https://open-ledger.dev/en/help/settings/)
 

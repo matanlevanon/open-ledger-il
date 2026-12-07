@@ -84,7 +84,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Updates and backups](https://open-ledger.dev/en/help/updates-backups/)
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
-- [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
+- [Brands as full identities](https://open-ledger.dev/en/help/brands/)
 - [From עוסק to company](https://open-ledger.dev/en/help/osek-to-company/)
 - [Find a setting](https://open-ledger.dev/en/help/settings/)
 

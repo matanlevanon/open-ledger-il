@@ -6,6 +6,15 @@
 
 ## Unreleased
 
+### Brands as full identities
+
+- A brand carries its own logo, contact block, owner's signature image, email sender, Reply-To, blind copies, message texts, payment details and payment links. A value a brand leaves empty uses the default brand's. Migration 5400 copies today's values to the default brand.
+- Payment methods belong to a brand. Migration 5401 puts every existing method on the default brand.
+- The design tables gain a brand. Migration 5402 moves today's design choices to the default brand.
+- With more than one brand, Settings opens on a level: Business entity, or one brand. A brand's empty field shows the default brand's value greyed.
+- A new brand can start from another brand and copy its values, payment methods, services, contract templates and designs. Any brand can become the default.
+- A brand's From address must use a domain the mail service has verified: the MAIL_FROM domain or one listed in the new MAIL_DOMAINS variable.
+
 ### Services by brand and a Settings search box
 
 - Each document line service and each work order service belongs to one brand. Migrations 5200 and 5201 put every existing service on the business's default brand.

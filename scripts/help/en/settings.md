@@ -1,7 +1,7 @@
 ---
 title: Find a setting
 description: Search Settings by name or by a related word, in English or Hebrew, and open the tab or section you need.
-updated: 2026-12-07
+updated: 2026-12-08
 published: true
 nav: Find a setting
 order: 20
@@ -16,3 +16,5 @@ A search finds a tab or a section by its title or by a related word. Words in En
 When nothing matches, the list shows every tab. Click one to open it.
 
 The address bar keeps the tab and the section, so you can save a link to a setting.
+
+With more than one brand, the search also lists each brand's tabs as **Brand name, Tab**. Picking one switches **Settings for** to the brand. See [Brands as full identities](/en/help/brands/).

@@ -2,7 +2,7 @@
 
 Search Settings by name or by a related word, in English or Hebrew, and open the tab or section you need.
 
-Updated 2026-12-07
+Updated 2026-12-08
 
 **Settings** has a search box above its tabs. Type what you look for, for example logo, VAT or services.
 
@@ -13,6 +13,8 @@ A search finds a tab or a section by its title or by a related word. Words in En
 When nothing matches, the list shows every tab. Click one to open it.
 
 The address bar keeps the tab and the section, so you can save a link to a setting.
+
+With more than one brand, the search also lists each brand's tabs as **Brand name, Tab**. Picking one switches **Settings for** to the brand. See [Brands as full identities](https://open-ledger.dev/en/help/brands/).
 
 Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pricing/#setup)
 
@@ -36,7 +38,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
-- [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
+- [Brands as full identities](https://open-ledger.dev/en/help/brands/)
 - [From עוסק to company](https://open-ledger.dev/en/help/osek-to-company/)
 
 Source: https://open-ledger.dev/en/help/settings/

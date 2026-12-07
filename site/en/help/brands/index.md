@@ -1,12 +1,50 @@
-# Brands on contracts, work orders and clients
+# Brands as full identities
 
-Print a contract or work order under one of your brands, give each client a home brand, keep services per brand, and split the client list by brand.
+Give each brand its own logo, sender, texts, payment details and methods, set Settings per brand, and print under the right brand.
 
-Updated 2026-12-07
+Updated 2026-12-08
 
-A brand is the name, tagline and contact details a document prints. You add brands in **Settings > Brands**. The tax ID and the legal name always come from the business.
+A brand is the face a client sees: its name, logo, contact details, signature image, email sender, message texts, payment details and payment methods. You add brands in **Settings > Brands**. The tax ID, the legal name and the numbering always come from the business. All brands share one tax entity and one series per document type.
 
 With one brand, nothing on this page shows up. The brand controls appear once a second brand is turned on.
+
+## What a brand carries
+
+Each brand has its own:
+
+- name, tagline, logo and contact block on documents, contracts and signing pages
+- signature image on documents and contracts
+- email sender name, From address, Reply-To and blind copies
+- message texts: a note in document emails, reminder emails, contract emails and WhatsApp messages
+- payment instructions, bank details, Stripe and PayPal links
+- payment methods, services and contract templates
+
+A value a brand leaves empty uses the default brand's value. When you update, the Ledger copies the values you set before to the default brand, so every document prints as before.
+
+## Settings by level
+
+With more than one active brand, **Settings** has a **Settings for** list next to the search box.
+
+- **Business entity** holds what the business has once: the legal name, tax ID, tax settings, numbering, users and the certifying signature.
+- Each brand holds **Profile**, **Email**, **Message texts**, **Payment methods**, **Services** and **Contract templates**.
+
+A brand field with no value shows the default brand's value in grey, with a line such as **Using Main Brand's value. Set your own.** Type a value to replace it. Clear the field and save to use the default brand's value again.
+
+The search box finds a brand's tabs too. Type the brand name and the tab, for example **Studio email**, and pick **Studio North, Email**.
+
+## Start a new brand from another
+
+When you add a brand, pick a brand under **Start from**. The Ledger copies the chosen brand's values, payment methods, services and contract templates to the new brand. The copies are new and independent. Change them after. **Empty** copies nothing.
+
+## Change the default brand
+
+In **Settings > Brands**, click **Set as default** on an active brand. The new default keeps every value it has and takes the old default's value where it has none, so no document prints an empty field. Contract templates with no brand stay with the old default.
+
+## The From address
+
+A brand's **From address** must use a domain the mail service has verified. The Ledger accepts the domain of the `MAIL_FROM` variable and any domain in the `MAIL_DOMAINS` variable, comma separated. Verify a new domain with the mail service first, then add it to `MAIL_DOMAINS`. A brand with no From address sends from `MAIL_FROM` with the brand's name.
+
+Replies go to the brand's **Reply-To**, then the brand's email, then the default brand's.
 
 ## Contracts and work orders
 

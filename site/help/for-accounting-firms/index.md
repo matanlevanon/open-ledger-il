@@ -82,7 +82,7 @@
 - [עדכונים וגיבויים](https://open-ledger.dev/help/updates-backups/)
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
-- [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
+- [מותגים כזהות מלאה](https://open-ledger.dev/help/brands/)
 - [מעוסק לחברה בע"מ](https://open-ledger.dev/help/osek-to-company/)
 - [איך מוצאים הגדרה](https://open-ledger.dev/help/settings/)
 
