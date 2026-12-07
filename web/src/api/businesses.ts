@@ -64,5 +64,47 @@ export interface BrandInput {
 }
 
 export const fetchBrands = () => apiGet<{ brands: Brand[] }>('/businesses/brands');
-export const createBrand = (input: BrandInput) => apiSend<{ brands: Brand[] }>('POST', '/businesses/brands', input);
+/** R56: `startFrom` copies that brand's values, payment methods, services, templates and designs. */
+export const createBrand = (input: BrandInput & { startFrom?: number | null }) =>
+  apiSend<{ brandId: number; brands: Brand[]; copied: { paymentMethods: number; services: number; templates: number; designs: number } | null }>(
+    'POST',
+    '/businesses/brands',
+    input,
+  );
+export const setDefaultBrand = (id: number) => apiSend<{ brands: Brand[] }>('POST', `/businesses/brands/${id}/default`);
+
+/** R56: the brand-level values a brand holds itself. Empty: it uses the default brand's. */
+export interface BrandValues {
+  signatureR2Key: string | null;
+  bankDetails: string | null;
+  paymentInstructions: string | null;
+  paymentMethodIds: number[];
+  paymentLinkStripe: string | null;
+  paymentLinkPaypal: string | null;
+  senderName: string | null;
+  senderEmail: string | null;
+  replyTo: string | null;
+  bccEmails: string | null;
+  textDocumentEmail: string | null;
+  textReminderEmail: string | null;
+  textContractEmail: string | null;
+  textWhatsapp: string | null;
+}
+export type BrandValueKey = keyof BrandValues;
+
+export interface BrandIdentity {
+  brandId: number;
+  isDefault: boolean;
+  /** The default brand's name, for "Using MTN's value". */
+  defaultName: string;
+  own: BrandValues;
+  /** The default brand's own values. Null for the default brand itself. */
+  fallback: BrandValues | null;
+  /** The domains a From address may use. */
+  senderDomains: string[];
+}
+
+export const fetchBrandIdentity = (id: number) => apiGet<BrandIdentity>(`/businesses/brands/${id}/identity`);
+export const saveBrandIdentity = (id: number, patch: Partial<Omit<BrandValues, 'signatureR2Key'>>) =>
+  apiSend<{ own: BrandValues }>('PUT', `/businesses/brands/${id}/identity`, patch);
 export const updateBrand = (id: number, input: BrandInput) => apiSend<{ brands: Brand[] }>('PATCH', `/businesses/brands/${id}`, input);

@@ -95,6 +95,8 @@ export interface Env {
   /** R26: the reset Worker's POST /run and its shared secret, for "Reset sandboxes now". */
   DEMO_RESET_URL?: string;
   DEMO_RESET_SECRET?: string;
+  /** R56: more domains, comma separated, the mail service has verified. A brand's From address may use them. */
+  MAIL_DOMAINS?: string;
   /** R26: the contact the demo's privacy notice names, for deletion requests. */
   DEMO_PRIVACY_CONTACT?: string;
   /** R26, set per request by the demo guard, never configured: the business the demo outbox files an email under. */

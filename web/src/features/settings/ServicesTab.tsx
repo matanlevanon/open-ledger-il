@@ -84,7 +84,8 @@ function toBody(f: FormState) {
 }
 
 /** R17 task 5: create, edit, reorder and archive services. Embedded in Settings and, standalone, at /services. */
-export function ServicesTab() {
+/** R56: `brandId` fixes the brand, for Settings opened on one brand. */
+export function ServicesTab({ brandId }: { brandId?: number | null } = {}) {
   const [services, setServices] = useState<Service[] | null>(null);
   const [forbidden, setForbidden] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -96,7 +97,8 @@ export function ServicesTab() {
   const t = useT();
   const brands = useBrands();
   const many = manyBrands(brands);
-  const [filter, setFilter] = useRememberedBrand('services', brands);
+  const [remembered, setFilter] = useRememberedBrand('services', brands);
+  const filter = brandId ?? remembered;
   const defId = defaultBrand(brands)?.id ?? null;
 
   const load = () =>
@@ -161,13 +163,15 @@ export function ServicesTab() {
     <div className="flex flex-col gap-4">
       <p className="text-sm text-muted">{t('settings.services.intro')}</p>
 
-      <BrandFilter
-        brands={brands}
-        value={filter === null ? '' : String(filter)}
-        onChange={(id) => setFilter(Number(id))}
-        label={t('settings.services.brandFilter')}
-        testId="services-brand-filter"
-      />
+      {brandId === undefined && (
+        <BrandFilter
+          brands={brands}
+          value={filter === null ? '' : String(filter)}
+          onChange={(id) => setFilter(Number(id))}
+          label={t('settings.services.brandFilter')}
+          testId="services-brand-filter"
+        />
+      )}
 
       {shown.length === 0 && !form && <p className="text-sm text-muted">{t('settings.services.empty')}</p>}
 

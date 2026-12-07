@@ -217,6 +217,11 @@ export function DocumentEditor({ type: fixedType }: { type?: string }) {
   // R24: the brand picker shows once the business has more than one active brand.
   const brands = useLoad(() => fetchBrands().then((b) => b.brands.filter((x) => x.active === 1)).catch(() => []), []);
   const existing = useLoad(async () => (editing ? docsApi.get(Number(id)) : null), [id]);
+  // R56: a document offers the payment methods of its own brand only. One brand: every method.
+  const defBrand = brands.data?.find((b) => b.is_default === 1)?.id ?? null;
+  const brandMethods = (brandId: number | null | undefined) =>
+    ofBrand(paymentMethods.data?.paymentMethods ?? [], (brands.data?.length ?? 0) > 1 ? (brandId ?? defBrand) : null, defBrand);
+  const [methodsNote, setMethodsNote] = useState<string | null>(null);
   const [state, setState] = useState<EditorState | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [needsReason, setNeedsReason] = useState(false);
@@ -287,7 +292,11 @@ export function DocumentEditor({ type: fixedType }: { type?: string }) {
     if (editing || !state || state.paymentMethodIds.length > 0 || methodsTouched.current) return;
     const c = state.clientId ? clients.data?.clients.find((x) => x.id === state.clientId) : null;
     const parse = (raw: string | null | undefined): number[] => (raw ? (JSON.parse(raw) as number[]) : []);
-    const fallback = parse(c?.payment_method_ids).length > 0 ? parse(c?.payment_method_ids) : parse(business.data?.business.payment_method_ids);
+    // R56: once the catalog is in, only the methods of the document's brand.
+    const mine = paymentMethods.data ? new Set(brandMethods(state.brandId).map((m) => m.id)) : null;
+    const fallback = (parse(c?.payment_method_ids).length > 0 ? parse(c?.payment_method_ids) : parse(business.data?.business.payment_method_ids)).filter(
+      (x) => !mine || mine.has(x),
+    );
     if (fallback.length > 0) setState((s) => (s ? { ...s, paymentMethodIds: fallback } : s));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state?.clientId, clients.data, business.data, state?.paymentMethodIds.length]);
@@ -303,7 +312,7 @@ export function DocumentEditor({ type: fixedType }: { type?: string }) {
     if (previous !== undefined && !changed) return;
     if ((editing && !changed) || methodsTouched.current) return;
     const c = state.clientId ? clients.data.clients.find((x) => x.id === state.clientId) : null;
-    const active = new Set(paymentMethods.data.paymentMethods.map((m) => m.id));
+    const active = new Set(brandMethods(state.brandId).map((m) => m.id));
     const defaults = (c?.default_payment_method_ids ? (JSON.parse(c.default_payment_method_ids) as number[]) : []).filter((x) => active.has(x));
     if (defaults.length > 0) {
       methodsFromDefaults.current = true;
@@ -497,7 +506,14 @@ export function DocumentEditor({ type: fixedType }: { type?: string }) {
                   aria-label={t('documents.editor.brandLabel')}
                   className={input}
                   value={state.brandId ?? brands.data!.find((b) => b.is_default === 1)?.id ?? ''}
-                  onChange={(e) => set({ brandId: Number(e.target.value) })}
+                  onChange={(e) => {
+                    // R56: a new brand drops the ticked payment methods of the old brand, with a note.
+                    const next = Number(e.target.value);
+                    const keep = new Set(brandMethods(next).map((m) => m.id));
+                    const cleared = state.paymentMethodIds.filter((x) => !keep.has(x)).length;
+                    set({ brandId: next, paymentMethodIds: state.paymentMethodIds.filter((x) => keep.has(x)) });
+                    setMethodsNote(cleared > 0 ? t('documents.editor.brandClearedMethods', { count: cleared }) : null);
+                  }}
                 >
                   {brands.data!.map((b) => (
                     <option key={b.id} value={b.id}>
@@ -505,6 +521,11 @@ export function DocumentEditor({ type: fixedType }: { type?: string }) {
                     </option>
                   ))}
                 </select>
+                {methodsNote && (
+                  <span role="status" className="mt-1 block text-xs text-muted" data-testid="brand-methods-note">
+                    {methodsNote}
+                  </span>
+                )}
               </label>
             )}
           </div>
@@ -776,11 +797,11 @@ export function DocumentEditor({ type: fixedType }: { type?: string }) {
           {['QT', 'PR', 'PF', '300', '332'].includes(type) && (
             <div className="mt-4">
               <span className={label}>{t('documents.editor.paymentMethodsLabel')}</span>
-              {(paymentMethods.data?.paymentMethods.length ?? 0) === 0 ? (
+              {brandMethods(state.brandId).length === 0 ? (
                 <p className="text-xs text-muted">{t('documents.editor.paymentMethodsEmpty')}</p>
               ) : (
                 <div className="mt-1 flex flex-wrap gap-3">
-                  {paymentMethods.data!.paymentMethods.map((m) => (
+                  {brandMethods(state.brandId).map((m) => (
                     <label key={m.id} className="flex items-center gap-1.5 text-sm">
                       <input
                         type="checkbox"

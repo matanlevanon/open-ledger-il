@@ -70,7 +70,17 @@ export const paymentMethodInput = z
   })
   .transform((v) => ({ ...v, details: v.type === 'bank_transfer' ? bankDetails.parse(v.details) : genericDetails.parse(v.details) }));
 
+const id = z.number().int().positive();
+
+/** R56: create asks where, as services do (R54). `allBrands` makes one copy per active brand. */
+export const paymentMethodCreateInput = z.object({
+  brandIds: z.array(id).min(1).max(50).optional(),
+  allBrands: z.boolean().optional(),
+});
+
 export const paymentMethodPatch = z.object({
+  /** R56: moves the method to another brand of the same business. */
+  brandId: id.optional(),
   displayName: z.string().trim().min(1).max(200).optional(),
   type: z.enum(PAYMENT_METHOD_TYPES).optional(),
   currency: currency.nullish(),

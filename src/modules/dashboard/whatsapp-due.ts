@@ -6,8 +6,7 @@ import { clientDisplayName } from '../clients/display';
 import { remindContract, whatsappUrl } from '../contracts/service';
 import { displayNumber } from '../documents/types';
 import { logReminder, type ReminderLogRow } from '../sending/reminder-log';
-import { paymentLinkSettings } from '../sending/settings';
-import { senderName } from '../sending/share-page';
+import { brandProfile } from '../businesses/brand-profile';
 import { reminderEmailText } from '../sending/templates';
 
 /**
@@ -91,11 +90,17 @@ export async function shareDue(env: Env, actor: AuditActor, businessId: number, 
     const res = await remindContract({ env, engine: { renderPdf: () => Promise.reject(new Error('No engine needed.')) }, mailer: null, notifier: { send: async () => true }, baseUrl }, actor, row.target_id, { channel: 'link' });
     waUrl = res.whatsappUrl;
   } else {
-    const doc = await first<{ type: string; number: number | null; due_date: string | null }>(db, 'SELECT type, number, due_date FROM documents WHERE id = ? AND business_id = ?', row.target_id, businessId);
+    const doc = await first<{ type: string; number: number | null; due_date: string | null; brand_id: number | null }>(
+      db,
+      'SELECT type, number, due_date, brand_id FROM documents WHERE id = ? AND business_id = ?',
+      row.target_id,
+      businessId,
+    );
     if (!doc) throw new NotFoundError('Document', row.target_id);
     const direction = doc.due_date && doc.due_date < today ? 'after' : 'before';
-    const sender = await senderName(db, businessId);
-    const text = reminderEmailText(clientDisplayName(client, 'en'), displayNumber(doc.type, doc.number), direction, await paymentLinkSettings(db, businessId), sender);
+    // R56: the reminder goes out under the document's brand, with its WhatsApp text.
+    const profile = await brandProfile(db, businessId, doc.brand_id ?? null);
+    const text = reminderEmailText(clientDisplayName(client, 'en'), displayNumber(doc.type, doc.number), direction, profile.paymentLinks, profile.senderName, profile.texts.whatsapp);
     waUrl = whatsappUrl(client.phone, text);
   }
 

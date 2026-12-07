@@ -1,29 +1,52 @@
 import { type AuditActor, auditStatement, actorBiz } from '../../core/audit';
-import { nowIso, stmt, transaction } from '../../core/db';
+import { all, first, nowIso, stmt, transaction } from '../../core/db';
 import { ConflictError, NotFoundError, ValidationError } from '../../core/errors';
+import { brandsForCreate } from '../services/service';
 import { getPaymentMethod, listPaymentMethods, type PaymentMethodRow } from './repo';
 import { bankDetails, genericDetails, type PaymentMethodInput, type PaymentMethodPatch } from './schemas';
 
 export { listPaymentMethods, getPaymentMethod, getPaymentMethods } from './repo';
 export type { PaymentMethodRow } from './repo';
 
-export async function createPaymentMethod(db: D1Database, actor: AuditActor, input: PaymentMethodInput): Promise<number> {
-  const results = await transaction(db, [
-    stmt(
-      db,
-      `INSERT INTO payment_methods (display_name, type, currency, details, active, sort_order, business_id)
-       VALUES (?, ?, ?, ?, ?, (SELECT COALESCE(MAX(sort_order), -1) + 1 FROM payment_methods WHERE business_id = ?), ?)`,
-      input.displayName,
-      input.type,
-      input.currency ?? null,
-      JSON.stringify(input.details),
-      input.active,
-      actorBiz(actor),
-      actorBiz(actor),
+/**
+ * R56: create asks where, as services do (R54). `allBrands` makes one copy per active brand,
+ * `brandIds` names the brands. One row per brand in one transaction. Returns the first id.
+ */
+export async function createPaymentMethod(
+  db: D1Database,
+  actor: AuditActor,
+  input: PaymentMethodInput,
+  choice: { brandIds?: number[] | undefined; allBrands?: boolean | undefined } = {},
+): Promise<number> {
+  const businessId = actorBiz(actor);
+  const brandIds = await brandsForCreate(db, businessId, choice);
+  const top = await first<{ id: number }>(db, 'SELECT COALESCE(MAX(id), 0) AS id FROM payment_methods');
+  const ids = brandIds.map((_, i) => (top?.id ?? 0) + 1 + i);
+  await transaction(db, [
+    ...brandIds.map((brandId, i) =>
+      stmt(
+        db,
+        `INSERT INTO payment_methods (id, display_name, type, currency, details, active, sort_order, business_id, brand_id)
+         VALUES (?, ?, ?, ?, ?, ?, (SELECT COALESCE(MAX(sort_order), -1) + 1 FROM payment_methods WHERE business_id = ?), ?, ?)`,
+        ids[i]!,
+        input.displayName,
+        input.type,
+        input.currency ?? null,
+        JSON.stringify(input.details),
+        input.active,
+        businessId,
+        businessId,
+        brandId,
+      ),
     ),
-    auditStatement(db, actor, 'payment_method.create', 'payment_method', null, { displayName: input.displayName, type: input.type }),
+    auditStatement(db, actor, 'payment_method.create', 'payment_method', ids.length === 1 ? ids[0]! : null, {
+      displayName: input.displayName,
+      type: input.type,
+      ids,
+      brandIds,
+    }),
   ]);
-  return results[0]!.meta.last_row_id;
+  return ids[0]!;
 }
 
 function coerceDetails(type: string, details: unknown): string {
@@ -35,15 +58,24 @@ export async function updatePaymentMethod(db: D1Database, actor: AuditActor, id:
   const existing = await getPaymentMethod(db, id, actorBiz(actor));
   const type = patch.type ?? existing.type;
   const details = patch.details !== undefined ? coerceDetails(type, patch.details) : patch.type !== undefined ? coerceDetails(type, JSON.parse(existing.details)) : existing.details;
+  let brandId = existing.brand_id;
+  if (patch.brandId !== undefined && patch.brandId !== existing.brand_id) {
+    // R56: a move. Only to an active brand of this business. Sent documents keep their own copy.
+    const b = await first<{ id: number; active: number }>(db, 'SELECT id, active FROM brands WHERE id = ? AND business_id = ?', patch.brandId, actorBiz(actor));
+    if (!b) throw new NotFoundError('Brand', patch.brandId);
+    if (b.active !== 1) throw new ValidationError('This brand is turned off. Choose an active brand.');
+    brandId = b.id;
+  }
   await transaction(db, [
     stmt(
       db,
-      'UPDATE payment_methods SET display_name = ?, type = ?, currency = ?, details = ?, active = ?, updated_at = ? WHERE id = ?',
+      'UPDATE payment_methods SET display_name = ?, type = ?, currency = ?, details = ?, active = ?, brand_id = ?, updated_at = ? WHERE id = ?',
       patch.displayName ?? existing.display_name,
       type,
       patch.currency !== undefined ? patch.currency : existing.currency,
       details,
       patch.active !== undefined ? (patch.active ? 1 : 0) : existing.active,
+      brandId,
       nowIso(),
       id,
     ),
@@ -59,9 +91,14 @@ export async function setActive(db: D1Database, actor: AuditActor, id: number, a
   ]);
 }
 
-/** Reassigns sort_order 0..n-1 in the order given. Every existing id must be present, once. */
+/**
+ * Reassigns sort_order 0..n-1 in the order given. Every existing id must be present, once: every
+ * method of the business, or (R56) every method of one brand, as the list a brand shows.
+ */
 export async function reorder(db: D1Database, actor: AuditActor, ids: number[]): Promise<void> {
-  const existing = await listPaymentMethods(db, actorBiz(actor));
+  const every = await listPaymentMethods(db, actorBiz(actor));
+  const brands = new Set(every.filter((r) => ids.includes(r.id)).map((r) => r.brand_id));
+  const existing = brands.size === 1 && ids.length !== every.length ? every.filter((r) => brands.has(r.brand_id)) : every;
   const existingIds = new Set(existing.map((r) => r.id));
   if (ids.length !== existing.length || !ids.every((id) => existingIds.has(id)) || new Set(ids).size !== ids.length) {
     throw new ValidationError('Send every payment method id exactly once.');
@@ -80,6 +117,33 @@ export function parseMethodIds(raw: string | null | undefined): number[] {
     return Array.isArray(parsed) ? parsed.filter((v): v is number => typeof v === 'number') : [];
   } catch {
     return [];
+  }
+}
+
+/**
+ * R56: the ids that belong to one brand, in the order given. A null brand is the default brand.
+ * Used to drop picks of another brand from a document's defaults and on a brand change.
+ */
+export async function methodIdsOfBrand(db: D1Database, ids: number[], businessId: number, brandId: number | null): Promise<number[]> {
+  if (ids.length === 0) return [];
+  const rows = await all<{ id: number }>(
+    db,
+    `SELECT id FROM payment_methods WHERE business_id = ? AND id IN (${ids.map(() => '?').join(',')})
+       AND brand_id = COALESCE(?, (SELECT id FROM brands WHERE business_id = ? AND is_default = 1))`,
+    businessId,
+    ...ids,
+    brandId,
+    businessId,
+  );
+  const mine = new Set(rows.map((r) => r.id));
+  return ids.filter((id) => mine.has(id));
+}
+
+/** R56: a document of one brand prints that brand's payment methods only. */
+export async function assertMethodIdsOfBrand(db: D1Database, ids: number[], businessId: number, brandId: number | null): Promise<void> {
+  const mine = await methodIdsOfBrand(db, ids, businessId, brandId);
+  if (mine.length !== new Set(ids).size) {
+    throw new ValidationError('A payment method belongs to another brand. Choose the payment methods of this document\'s brand.');
   }
 }
 

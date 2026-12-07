@@ -1,3 +1,4 @@
+import { brandProfile } from '../businesses/brand-profile';
 import { withDemoWatermark } from '../demo/watermark';
 import { first, run } from '../../core/db';
 import { ConfigError, ConsentRequiredError, ValidationError } from '../../core/errors';
@@ -69,7 +70,8 @@ export async function createWhatsAppLink(deps: WhatsAppLinkDeps, documentId: num
   const share = await shareDoc(db, doc.id);
 
   const client = await first<{ phone: string | null; client_copy_lang: string | null }>(db, 'SELECT phone, client_copy_lang FROM clients WHERE id = ?', doc.client_id);
-  const message = whatsappMessage(share, url, client?.client_copy_lang === 'bilingual');
+  const texts = (await brandProfile(db, businessId, doc.brand_id ?? null)).texts;
+  const message = whatsappMessage(share, url, client?.client_copy_lang === 'bilingual', texts.whatsapp);
   const phone = client?.phone ? client.phone.replace(/[^\d]/g, '') : null;
   const waUrl = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(message)}` : `https://wa.me/?text=${encodeURIComponent(message)}`;
 

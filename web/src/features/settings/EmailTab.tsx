@@ -10,7 +10,8 @@ import { RemindersSection } from './RemindersSection';
  * Settings > Email. Addresses copied on every document the Ledger emails, on top of each client's
  * own copy list. The send form shows both and lets you change them for one send.
  */
-export function EmailTab() {
+/** R56: `remindersOnly` under a brand: the copy list is the brand's own, the reminder timing is shared. */
+export function EmailTab({ remindersOnly = false }: { remindersOnly?: boolean } = {}) {
   const t = useT();
   const toast = useToast();
   const [cc, setCc] = useState<string | null>(null);
@@ -49,6 +50,15 @@ export function EmailTab() {
       setBusy(false);
     }
   };
+
+  if (remindersOnly) {
+    return reminders ? (
+      <div className="flex max-w-2xl flex-col gap-2">
+        <p className="text-sm text-muted">{t('settings.brand.remindersShared')}</p>
+        <RemindersSection payments={reminders.payments} contracts={reminders.contracts} />
+      </div>
+    ) : null;
+  }
 
   return (
     <div className="flex max-w-2xl flex-col gap-4">

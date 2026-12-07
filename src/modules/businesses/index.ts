@@ -13,9 +13,64 @@ import { allowedNewBusinessTypes } from '../legal-mode/business-type';
 import { switchToMurshe } from '../legal-mode/service';
 import { isValidIsraeliId } from '../ops/israeli-id';
 import { hasCompleteExport } from '../business-export/service';
-import { createBrand, createBusiness, listBrands, listMyBusinesses, markMovedOut, updateBrand } from './service';
+import {
+  type BrandValueKey,
+  allowedSenderDomains,
+  brandOwnValues,
+  brandProfile,
+  defaultBrandId,
+  updateBrandIdentity,
+} from './brand-profile';
+import { setDefaultBrand, startBrandFrom } from './brand-start';
+import { createBrand, createBusiness, getBrand, listBrands, listMyBusinesses, markMovedOut, updateBrand } from './service';
 
 export * from './service';
+
+function brandParam(c: Context<AppEnv>): number {
+  const id = Number(c.req.param('id'));
+  if (!Number.isSafeInteger(id) || id <= 0) throw new NotFoundError('Brand', c.req.param('id'));
+  return id;
+}
+
+/** R56: the domains a brand's From address may use: the Ledger sender's, and any in MAIL_DOMAINS. */
+function senderDomains(c: Context<AppEnv>): string[] {
+  return allowedSenderDomains(c.env.MAIL_FROM ?? '', c.env.MAIL_DOMAINS);
+}
+
+function parseIds(raw: string | null): number[] {
+  if (!raw) return [];
+  try {
+    const v = JSON.parse(raw) as unknown;
+    return Array.isArray(v) ? v.filter((n): n is number => Number.isSafeInteger(n)) : [];
+  } catch {
+    return [];
+  }
+}
+
+const startFromInput = z.object({ startFrom: z.number().int().positive().nullish() });
+
+const text = z.string().trim().max(4000).nullable().optional();
+/**
+ * R56: the brand-level values Settings writes, each optional. Empty text clears the value. The
+ * signature image has its own upload route.
+ */
+const identityInput = z
+  .object({
+    bankDetails: text,
+    paymentInstructions: text,
+    paymentMethodIds: z.array(z.number().int().positive()).max(50).optional(),
+    paymentLinkStripe: text,
+    paymentLinkPaypal: text,
+    senderName: text,
+    senderEmail: text,
+    replyTo: text,
+    bccEmails: text,
+    textDocumentEmail: text,
+    textReminderEmail: text,
+    textContractEmail: text,
+    textWhatsapp: text,
+  })
+  .strict() satisfies z.ZodType<Partial<Record<BrandValueKey, unknown>>>;
 
 async function body(c: Context<AppEnv>): Promise<unknown> {
   const text = await c.req.text();
@@ -114,9 +169,45 @@ export function createBusinessesModule(documentsOptions: DocumentsModuleOptions 
 
   r.get('/brands', requireFeature('income_documents'), async (c) => c.json({ brands: await listBrands(c.env.DB, businessIdOf(c)) }));
 
+  // R56: "Start from" copies another brand's values, payment methods, services, templates and designs.
   r.post('/brands', requireRole('owner'), async (c) => {
-    const id = await createBrand(c.env.DB, actorFrom(c), brandInput.parse(await body(c)));
-    return c.json({ brandId: id, brands: await listBrands(c.env.DB, businessIdOf(c)) }, 201);
+    const raw = await body(c);
+    const { startFrom } = startFromInput.parse(raw);
+    if (startFrom) await getBrand(c.env.DB, startFrom, businessIdOf(c));
+    const id = await createBrand(c.env.DB, actorFrom(c), brandInput.parse(raw));
+    const copied = startFrom ? await startBrandFrom(c.env.DB, actorFrom(c), id, startFrom) : null;
+    return c.json({ brandId: id, copied, brands: await listBrands(c.env.DB, businessIdOf(c)) }, 201);
+  });
+
+  // R56: a brand's own brand-level values, and the default brand's values a field shows greyed when empty.
+  r.get('/brands/:id/identity', requireRole('owner'), async (c) => {
+    const id = brandParam(c);
+    const businessId = businessIdOf(c);
+    const brand = await getBrand(c.env.DB, id, businessId);
+    const defId = await defaultBrandId(c.env.DB, businessId);
+    const own = await brandOwnValues(c.env.DB, businessId, id);
+    const fallback = defId !== null && defId !== id ? await brandOwnValues(c.env.DB, businessId, defId) : null;
+    const def = await brandProfile(c.env.DB, businessId, defId);
+    return c.json({
+      brandId: id,
+      isDefault: brand.is_default === 1,
+      defaultName: def.nameEn || def.nameHe,
+      own: { ...own, paymentMethodIds: parseIds(own.paymentMethodIds) },
+      fallback: fallback ? { ...fallback, paymentMethodIds: parseIds(fallback.paymentMethodIds) } : null,
+      senderDomains: senderDomains(c),
+    });
+  });
+
+  r.put('/brands/:id/identity', requireRole('owner'), async (c) => {
+    const id = brandParam(c);
+    const patch = identityInput.parse(await body(c));
+    await updateBrandIdentity(c.env.DB, actorFrom(c), id, patch, senderDomains(c));
+    return c.json({ own: await brandOwnValues(c.env.DB, businessIdOf(c), id) });
+  });
+
+  r.post('/brands/:id/default', requireRole('owner'), async (c) => {
+    await setDefaultBrand(c.env.DB, actorFrom(c), brandParam(c));
+    return c.json({ brands: await listBrands(c.env.DB, businessIdOf(c)) });
   });
 
   r.patch('/brands/:id', requireRole('owner'), async (c) => {

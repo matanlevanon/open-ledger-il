@@ -181,7 +181,7 @@ beforeAll(async () => {
   await ok(OWNER, 'GET', '/businesses');
   const sig = testPng(80, 30, 40);
   await env.FILES.put('signature/r25-owner.png', sig, { httpMetadata: { contentType: 'image/png' } });
-  await run(env.DB, "UPDATE businesses SET signature_r2_key = 'signature/r25-owner.png' WHERE id = 1");
+  await run(env.DB, "UPDATE brands SET signature_r2_key = 'signature/r25-owner.png' WHERE business_id = 1 AND is_default = 1");
   expect((await call(OWNER, 'POST', '/access/users', { email: ASSISTANT, role: 'assistant' })).status).toBe(201);
   expect((await call(OWNER, 'POST', '/access/users', { email: CPA, accessEndsOn: '2027-12-31', features: { contracts: true } })).status).toBe(201);
   expect((await call(OWNER, 'POST', '/access/users', { email: CPA_OFF, accessEndsOn: '2027-12-31' })).status).toBe(201);

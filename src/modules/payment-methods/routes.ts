@@ -7,7 +7,7 @@ import type { ModuleDef } from '../../core/module';
 import type { AppEnv } from '../../env';
 import type { PaymentMethodRow } from './repo';
 import { listPaymentMethods } from './repo';
-import { paymentMethodInput, paymentMethodPatch, reorderInput } from './schemas';
+import { paymentMethodCreateInput, paymentMethodInput, paymentMethodPatch, reorderInput } from './schemas';
 import { createPaymentMethod, reorder, setActive, updatePaymentMethod } from './service';
 
 /** `details` travels as a JSON string in the DB row; the API returns it parsed. */
@@ -43,13 +43,18 @@ export function createPaymentMethodsModule(): ModuleDef {
 
   r.get('/', requireFeature('income_documents'), async (c) => {
     const activeOnly = c.req.query('active') === '1';
-    const rows = await listPaymentMethods(c.env.DB, businessIdOf(c), activeOnly);
+    // R56: ?brand=<id> lists one brand's methods, for a document's picker and a brand's Settings.
+    const brand = Number(c.req.query('brand') ?? '');
+    const brandId = Number.isSafeInteger(brand) && brand > 0 ? brand : null;
+    const rows = await listPaymentMethods(c.env.DB, businessIdOf(c), activeOnly, brandId);
     return c.json({ paymentMethods: rows.map(toApi) });
   });
 
   r.post('/', requireRole('owner'), async (c) => {
-    const input = paymentMethodInput.parse(await body(c));
-    await createPaymentMethod(c.env.DB, actorFrom(c), input);
+    const raw = await body(c);
+    const input = paymentMethodInput.parse(raw);
+    const { brandIds, allBrands } = paymentMethodCreateInput.parse(raw);
+    await createPaymentMethod(c.env.DB, actorFrom(c), input, { brandIds, allBrands });
     return c.json({ paymentMethods: await listApi(c.env.DB, businessIdOf(c)) }, 201);
   });
 

@@ -72,6 +72,7 @@ export const documents = {
   'documents.editor.dateLabel': 'Date',
   'documents.editor.dueDateLabel': 'Due date',
   'documents.editor.brandLabel': 'Brand',
+  'documents.editor.brandClearedMethods': 'New brand. {count} payment methods of the old brand are cleared. Tick the methods of this brand below.',
   'documents.editor.clientCopyLabel': 'Client copy',
   'documents.editor.langEnglish': 'English',
   'documents.editor.langBilingual': 'Hebrew',

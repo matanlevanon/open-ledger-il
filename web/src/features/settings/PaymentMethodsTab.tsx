@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { BrandFilter, brandName, defaultBrand, manyBrands, useBrands, useRememberedBrand } from '../../components/brands';
 import { SelectField, TextField } from '../../components/fields';
 import { useToast } from '../../components/Toast';
 import { type PaymentMethod, paymentMethodsApi } from '../documents/api';
@@ -115,14 +116,24 @@ function toBody(f: FormState) {
   return { displayName: f.displayName, type: f.type, currency: f.currency || null, details };
 }
 
-export function PaymentMethodsTab() {
+/**
+ * R56: a business with more than one brand shows one brand's methods at a time. `brandId` fixes
+ * the brand (Settings opened on a brand). A new method asks "All brands" or "Only in" a brand.
+ */
+export function PaymentMethodsTab({ brandId }: { brandId?: number | null } = {}) {
   const [methods, setMethods] = useState<PaymentMethod[] | null>(null);
   const [forbidden, setForbidden] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState<FormState | null>(null);
   const [saving, setSaving] = useState(false);
+  const [choice, setChoice] = useState<{ mode: 'all' | 'one'; brandId: number } | null>(null);
   const toast = useToast();
   const t = useT();
+  const brands = useBrands();
+  const many = manyBrands(brands);
+  const [remembered, setFilter] = useRememberedBrand('payment-methods', brands);
+  const filter = brandId ?? remembered;
+  const defId = defaultBrand(brands)?.id ?? null;
 
   const load = () =>
     paymentMethodsApi
@@ -142,13 +153,22 @@ export function PaymentMethodsTab() {
   if (error) return <p className="text-sm text-danger">{error}</p>;
   if (!methods) return <p className="text-sm text-muted">{t('settings.loading')}</p>;
 
+  // R56: one brand's methods. A method with no brand counts as the default brand.
+  const shown = many && filter !== null ? methods.filter((m) => (m.brand_id ?? defId) === filter) : methods;
+
   const save = async () => {
     if (!form) return;
+    if (form.id === null && many && !choice) {
+      setChoice({ mode: 'one', brandId: filter ?? defId ?? brands[0]!.id });
+      return;
+    }
     setSaving(true);
     try {
-      const body = form.id === null ? await paymentMethodsApi.create(toBody(form)) : await paymentMethodsApi.update(form.id, toBody(form));
+      const where = choice ? (choice.mode === 'all' ? { allBrands: true } : { brandIds: [choice.brandId] }) : {};
+      const body = form.id === null ? await paymentMethodsApi.create({ ...toBody(form), ...where }) : await paymentMethodsApi.update(form.id, toBody(form));
       setMethods(body.paymentMethods);
       setForm(null);
+      setChoice(null);
     } catch (err) {
       toast.push(err instanceof Error ? err.message : t('settings.paymentMethods.saveErrorFallback'), 'danger');
     } finally {
@@ -161,11 +181,14 @@ export function PaymentMethodsTab() {
     setMethods(body.paymentMethods);
   };
 
+  // Moves within the shown brand's list. The server takes the whole order, so swap the two in it.
   const move = async (index: number, dir: -1 | 1) => {
-    const ids = methods.map((m) => m.id);
     const target = index + dir;
-    if (target < 0 || target >= ids.length) return;
-    [ids[index], ids[target]] = [ids[target]!, ids[index]!];
+    if (target < 0 || target >= shown.length) return;
+    const ids = methods.map((m) => m.id);
+    const a = ids.indexOf(shown[index]!.id);
+    const b = ids.indexOf(shown[target]!.id);
+    [ids[a], ids[b]] = [ids[b]!, ids[a]!];
     const body = await paymentMethodsApi.reorder(ids);
     setMethods(body.paymentMethods);
   };
@@ -174,10 +197,20 @@ export function PaymentMethodsTab() {
     <div className="flex flex-col gap-4">
       <p className="text-sm text-muted">{t('settings.paymentMethods.intro')}</p>
 
-      {methods.length === 0 && !form && <p className="text-sm text-muted">{t('settings.paymentMethods.empty')}</p>}
+      {brandId === undefined && (
+        <BrandFilter
+          brands={brands}
+          value={filter === null ? '' : String(filter)}
+          onChange={(id) => setFilter(Number(id))}
+          label={t('settings.paymentMethods.brandFilter')}
+          testId="payment-methods-brand-filter"
+        />
+      )}
+
+      {shown.length === 0 && !form && <p className="text-sm text-muted">{t('settings.paymentMethods.empty')}</p>}
 
       <ul className="flex flex-col gap-2">
-        {methods.map((m, i) => (
+        {shown.map((m, i) => (
           <li key={m.id} className="flex items-center justify-between gap-3 rounded-md border border-line px-3 py-2">
             <div className="text-sm">
               <span className={m.active === 0 ? 'text-muted' : ''}>{m.display_name}</span>
@@ -195,7 +228,7 @@ export function PaymentMethodsTab() {
                 type="button"
                 className="rounded-full border border-line px-2 py-1 hover:bg-surface"
                 onClick={() => move(i, 1)}
-                disabled={i === methods.length - 1}
+                disabled={i === shown.length - 1}
               >
                 {t('settings.paymentMethods.moveDownButton')}
               </button>
@@ -287,6 +320,33 @@ export function PaymentMethodsTab() {
           ) : (
             <TextField label={t('settings.paymentMethods.identifierLabel')} value={form.identifier} onChange={(e) => setForm({ ...form, identifier: e.target.value })} />
           )}
+          {choice && (
+            <fieldset className="flex flex-col gap-2 rounded-md border border-line p-3 text-sm" data-testid="payment-method-create-choice">
+              <legend className="px-1 font-medium">{t('settings.paymentMethods.createWhere')}</legend>
+              <label className="flex items-center gap-2">
+                <input type="radio" name="payment-method-brands" checked={choice.mode === 'all'} onChange={() => setChoice({ ...choice, mode: 'all' })} />
+                {t('settings.paymentMethods.createAllBrands')}
+              </label>
+              <label className="flex flex-wrap items-center gap-2">
+                <input type="radio" name="payment-method-brands" checked={choice.mode === 'one'} onChange={() => setChoice({ ...choice, mode: 'one' })} />
+                {t('settings.paymentMethods.createOnlyIn')}
+                <select
+                  aria-label={t('settings.paymentMethods.brandLabel')}
+                  className="rounded-md border border-line bg-surface px-2 py-1"
+                  value={choice.brandId}
+                  onChange={(e) => setChoice({ mode: 'one', brandId: Number(e.target.value) })}
+                >
+                  {brands
+                    .filter((b) => b.active === 1)
+                    .map((b) => (
+                      <option key={b.id} value={b.id}>
+                        {brandName(b, t('brands.sameAsBusiness'))}
+                      </option>
+                    ))}
+                </select>
+              </label>
+            </fieldset>
+          )}
           <div className="flex gap-2">
             <button
               type="button"
@@ -298,9 +358,16 @@ export function PaymentMethodsTab() {
               onClick={save}
               className="w-fit rounded-full bg-brand px-4 py-2 text-sm font-semibold text-brand-ink hover:opacity-90 disabled:opacity-60"
             >
-              {t('settings.paymentMethods.saveButton')}
+              {choice ? t('settings.paymentMethods.createButton') : t('settings.paymentMethods.saveButton')}
             </button>
-            <button type="button" className="w-fit rounded-full border border-line px-4 py-2 text-sm hover:bg-surface" onClick={() => setForm(null)}>
+            <button
+              type="button"
+              className="w-fit rounded-full border border-line px-4 py-2 text-sm hover:bg-surface"
+              onClick={() => {
+                setForm(null);
+                setChoice(null);
+              }}
+            >
               {t('settings.paymentMethods.cancelButton')}
             </button>
           </div>

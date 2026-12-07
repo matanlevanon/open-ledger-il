@@ -13,9 +13,11 @@ export interface OutboundEmail {
   /** Blind copies. Omitted from the provider call when empty. */
   bcc?: string[];
   subject: string;
-  /** R24: the display name in From, the brand or business. The address stays the configured sender. */
+  /** R24: the display name in From, the brand or business. */
   fromName?: string;
-  /** R48: the business's own email, so a reply reaches the business and not the Ledger's sender. */
+  /** R56: the brand's From address, on a domain the mail service has verified. Missing: the configured sender. */
+  fromAddress?: string;
+  /** R48, R56: the brand's Reply-To, so a reply reaches the brand and not the Ledger's sender. */
   replyTo?: string;
   html: string;
   text: string;
@@ -31,14 +33,16 @@ export interface Mailer {
 }
 
 
-/**
- * R48: the Reply-To of every email a business sends, its own email when set. The From address
- * stays the Ledger's sender with the business's name.
- */
-export async function businessReplyTo(db: D1Database, businessId: number): Promise<string | undefined> {
-  const row = await db.prepare('SELECT email FROM businesses WHERE id = ?').bind(businessId).first<{ email: string | null }>();
-  const email = row?.email?.trim();
-  return email && email.includes('@') ? email : undefined;
+/** R56: the configured sender with the brand's address and display name, when the brand has them. */
+export function fromLine(configured: string, email: Pick<OutboundEmail, 'fromName' | 'fromAddress'>): string {
+  const base = email.fromAddress ? withAddress(configured, email.fromAddress) : configured;
+  return email.fromName ? withDisplayName(base, email.fromName) : base;
+}
+
+/** "Name <address>" with the address replaced, the name kept. */
+export function withAddress(from: string, address: string): string {
+  const name = /^\s*(.*?)\s*</.exec(from)?.[1] ?? '';
+  return name ? `${name} <${address.trim()}>` : address.trim();
 }
 
 /** "Name <address>" with the name replaced, quotes and angle brackets dropped from the new name. */
@@ -69,7 +73,7 @@ export class ResendMailer implements Mailer {
       method: 'POST',
       headers: { Authorization: `Bearer ${this.apiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        from: email.fromName ? withDisplayName(this.from, email.fromName) : this.from,
+        from: fromLine(this.from, email),
         to: [email.to],
         ...(email.cc && email.cc.length > 0 ? { cc: email.cc } : {}),
         ...(email.bcc && email.bcc.length > 0 ? { bcc: email.bcc } : {}),

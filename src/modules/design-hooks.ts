@@ -40,8 +40,8 @@ export interface DesignSnapshot {
 }
 
 export interface DesignHooks {
-  /** The design a group renders with now, or null for today's look. `env` is the Worker env. */
-  loadRenderDesign(db: D1Database, files: R2Bucket, env: object, businessId: number, group: DesignGroup): Promise<RenderDesign | null>;
+  /** The design a group renders with now, or null for today's look. `env` is the Worker env. R56: per brand, null is the default brand. */
+  loadRenderDesign(db: D1Database, files: R2Bucket, env: object, businessId: number, group: DesignGroup, brandId: number | null): Promise<RenderDesign | null>;
   /** A stored snapshot made ready to render again, or null. */
   loadSnapshotDesign(db: D1Database, files: R2Bucket, businessId: number, snapshot: DesignSnapshot): Promise<RenderDesign | null>;
   /** CSS added after today's document CSS. */

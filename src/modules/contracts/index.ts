@@ -181,10 +181,11 @@ export function createContractsModule(options: ContractsOptions = {}): ModuleDef
     if (!Number.isInteger(clientId) || !Number.isInteger(templateId)) throw new ValidationError('Pick a client and a template.');
     const include = Number(c.req.query('includeTemplateId') ?? '');
     const businessId = businessIdOf(c);
+    const defaults = await newContractDefaults(c.env.DB, c.env, businessId, clientId, templateId, Number.isInteger(include) && include > 0 ? include : null);
     return c.json({
-      ...(await newContractDefaults(c.env.DB, c.env, businessId, clientId, templateId, Number.isInteger(include) && include > 0 ? include : null)),
+      ...defaults,
       linkDays: LINK_DAYS,
-      ownerSignature: c.get('user').role === 'owner' && (await ownerSignatureImage(c.env, businessId)) !== null,
+      ownerSignature: c.get('user').role === 'owner' && (await ownerSignatureImage(c.env, businessId, defaults.brandId)) !== null,
       emailReady: (options.mailerFor ?? defaultMailer)(c.env) !== null,
     });
   });
@@ -230,7 +231,7 @@ export function createContractsModule(options: ContractsOptions = {}): ModuleDef
       currentTemplateVersion: current.version.version,
       currentFields: current.fields,
       emailReady: (options.mailerFor ?? defaultMailer)(c.env) !== null,
-      ownerSignature: c.get('user').role === 'owner' && (await ownerSignatureImage(c.env, businessId)) !== null,
+      ownerSignature: c.get('user').role === 'owner' && (await ownerSignatureImage(c.env, businessId, detail.brandId ?? null)) !== null,
     });
   });
 

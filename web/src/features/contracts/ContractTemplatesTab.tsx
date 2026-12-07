@@ -340,7 +340,7 @@ function ServiceForm({ initial, onSave, onCancel, brands, listBrand, isNew }: Se
   );
 }
 
-function ServicesSection() {
+function ServicesSection({ brandId }: { brandId?: number | null | undefined }) {
   const t = useT();
   const { locale } = usePreferences();
   const { data, error, setData } = useLoad(() => contractsApi.services(true), []);
@@ -348,7 +348,8 @@ function ServicesSection() {
   const [saveError, setSaveError] = useState<string | null>(null);
   // R54: one brand's services, the brand remembered per user, as on Settings, Services.
   const brands = useBrands();
-  const [listBrand, setListBrand] = useRememberedBrand('wo-services', brands);
+  const [rememberedBrand, setListBrand] = useRememberedBrand('wo-services', brands);
+  const listBrand = brandId ?? rememberedBrand;
   const def = defaultBrand(brands)?.id ?? null;
   if (!data) return error ? <ErrorNote error={error} /> : <Loading />;
   const shown = ofBrand(data.services, listBrand, def);
@@ -370,15 +371,17 @@ function ServicesSection() {
         </button>
       </div>
       <p className="mt-1 text-sm text-muted">{t('contracts.services.intro')}</p>
-      <div className="mt-3">
-        <BrandFilter
-          brands={brands}
-          value={listBrand === null ? '' : String(listBrand)}
-          onChange={(id) => setListBrand(Number(id))}
-          label={t('contracts.services.brandFilter')}
-          testId="wo-services-brand-filter"
-        />
-      </div>
+      {brandId === undefined && (
+        <div className="mt-3">
+          <BrandFilter
+            brands={brands}
+            value={listBrand === null ? '' : String(listBrand)}
+            onChange={(id) => setListBrand(Number(id))}
+            label={t('contracts.services.brandFilter')}
+            testId="wo-services-brand-filter"
+          />
+        </div>
+      )}
       <ErrorNote error={saveError} />
       {editing === 'new' && <ServiceForm initial={blankService()} onSave={save('new')} onCancel={() => setEditing(null)} brands={brands} listBrand={listBrand} isNew />}
       <ul className="mt-3 flex flex-col gap-2">
@@ -405,7 +408,8 @@ function ServicesSection() {
 }
 
 /** R25, Screen E: Settings > Contract templates, per business. */
-export function ContractTemplatesTab() {
+/** R56: `brandId` shows one brand's templates, for Settings opened on one brand. */
+export function ContractTemplatesTab({ brandId }: { brandId?: number | null } = {}) {
   const t = useT();
   const { data, error, reload } = useLoad(() => contractsApi.templates(), []);
   const brands = useBrands();
@@ -445,7 +449,7 @@ export function ContractTemplatesTab() {
               </tr>
             </thead>
             <tbody>
-              {data.templates.map((tpl) => (
+              {(brandId ? ofBrand(data.templates, brandId, defaultBrand(brands)?.id ?? null) : data.templates).map((tpl) => (
                 <tr key={tpl.id} className={`border-b border-line ${tpl.active ? '' : 'opacity-60'}`}>
                   <td className="py-2">
                     <bdi>{tpl.name}</bdi> <span className="text-xs text-muted">· {t(`contracts.templates.kind.${tpl.kind}`)} · v{tpl.version}</span>{' '}
@@ -465,7 +469,7 @@ export function ContractTemplatesTab() {
           <p className="mt-2 text-xs text-muted">{t('contracts.templates.kinds')}</p>
         </>
       )}
-      <ServicesSection />
+      <ServicesSection brandId={brandId} />
     </div>
   );
 }

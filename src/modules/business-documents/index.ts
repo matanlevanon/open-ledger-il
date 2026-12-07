@@ -11,8 +11,8 @@ import type { AppEnv, Env } from '../../env';
 import { readerStatus } from '../ai';
 import { CEILING_ALERT_CRON } from '../ceiling/cron';
 import { slackNotifier } from '../ita/notify';
-import { type Mailer, ResendMailer, businessReplyTo } from '../sending/mailer';
-import { senderName } from '../sending/share-page';
+import { type Mailer, ResendMailer } from '../sending/mailer';
+import { brandProfile } from '../businesses/brand-profile';
 import { type BusinessDocumentReader, businessDocumentReaderFor } from './reader';
 import {
   alertExpiringDocuments,
@@ -166,13 +166,16 @@ export function createBusinessDocumentsModule(options: BusinessDocumentsOptions 
     const mailer = resolveMailer(c.env);
     const businessId = businessIdOf(c);
     const link = await createShareLink(c.env, actorFrom(c), businessId, idParam(c), { days: input.days, channel: 'email', sentTo: input.to, baseUrl: baseUrl(c) });
-    const sender = await senderName(c.env.DB, businessId);
+    // R56: business documents go out under the default brand.
+    const profile = await brandProfile(c.env.DB, businessId, null);
+    const sender = profile.senderName;
     const note = input.message ? `<p>${escapeHtml(input.message)}</p>` : '';
     await mailer.send({
       to: input.to,
       subject: `${sender} shared a document with you`,
       fromName: sender,
-      replyTo: await businessReplyTo(c.env.DB, businessId),
+      ...(profile.senderEmail ? { fromAddress: profile.senderEmail } : {}),
+      ...(profile.replyTo ? { replyTo: profile.replyTo } : {}),
       html: `<!doctype html><html><body style="font-family:sans-serif;line-height:1.5"><p>${escapeHtml(sender)} shared a document with you.</p>${note}<p><a href="${link.url}">Open the document</a></p><p>The link works until ${link.expiresAt.slice(0, 10)}.</p></body></html>`,
       text: `${sender} shared a document with you.\n${input.message ? `\n${input.message}\n` : ''}\nOpen it: ${link.url}\nThe link works until ${link.expiresAt.slice(0, 10)}.\n`,
     });

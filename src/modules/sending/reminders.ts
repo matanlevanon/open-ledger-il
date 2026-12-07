@@ -5,8 +5,9 @@ import { openDemands } from '../documents/balances';
 import { displayNumber } from '../documents/types';
 import { isConsentGranted } from './consent';
 import { logReminder, ruleFired } from './reminder-log';
-import { type Mailer, businessReplyTo } from './mailer';
-import { businessDisplayName, paymentLinkSettings, reminderSettings } from './settings';
+import { brandProfile } from '../businesses/brand-profile';
+import type { Mailer } from './mailer';
+import { reminderSettings } from './settings';
 import { forEachBusiness } from '../../core/business';
 import { reminderEmailHtml, reminderEmailText } from './templates';
 
@@ -52,8 +53,6 @@ export async function runReminders(deps: ReminderDeps): Promise<ReminderRunResul
   if (!settings.enabled) return { sent, skipped };
 
   const demands = (await openDemands(db, businessId)).filter((d) => d.due_date !== null && d.client_id !== null);
-  const links = await paymentLinkSettings(db, businessId);
-  const businessName = await businessDisplayName(db, businessId);
 
   for (const demand of demands) {
     const delta = daysUntil(today, demand.due_date!);
@@ -94,7 +93,11 @@ export async function runReminders(deps: ReminderDeps): Promise<ReminderRunResul
       skipped++;
       continue;
     }
-    const docRow = await first<{ type: string; number: number | null }>(db, 'SELECT type, number FROM documents WHERE id = ?', demand.id);
+    const docRow = await first<{ type: string; number: number | null; brand_id: number | null }>(db, 'SELECT type, number, brand_id FROM documents WHERE id = ?', demand.id);
+    // R56: a reminder goes out under its document's brand.
+    const profile = await brandProfile(db, businessId, docRow?.brand_id ?? null);
+    const links = profile.paymentLinks;
+    const sender = profile.senderName;
     const number = docRow ? displayNumber(docRow.type, docRow.number) : null;
     const logBase = { businessId, clientId: demand.client_id!, targetKind: 'document' as const, targetId: demand.id, rule };
     if (!client.email || !mailer) {
@@ -113,10 +116,11 @@ export async function runReminders(deps: ReminderDeps): Promise<ReminderRunResul
       const result = await mailer.send({
         to: client.email,
         subject: number ? `Reminder: ${number}` : 'Payment reminder',
-        fromName: businessName,
-        replyTo: await businessReplyTo(db, businessId),
-        html: reminderEmailHtml(clientName, number, direction, links, businessName),
-        text: reminderEmailText(clientName, number, direction, links, businessName),
+        fromName: sender,
+        ...(profile.senderEmail ? { fromAddress: profile.senderEmail } : {}),
+        ...(profile.replyTo ? { replyTo: profile.replyTo } : {}),
+        html: reminderEmailHtml(clientName, number, direction, links, sender, profile.texts.reminderEmail),
+        text: reminderEmailText(clientName, number, direction, links, sender, profile.texts.reminderEmail),
       });
       providerMessageId = result.id;
     } catch (err) {

@@ -314,7 +314,7 @@ export function previewRoutes(options: PreviewOptions = {}): Hono<AppEnv> {
       mode: 'pdf',
     });
     const images: Record<string, Uint8Array> = {};
-    const owner = row.owner_sign === 1 ? await ownerSignatureImage(c.env, row.business_id) : null;
+    const owner = row.owner_sign === 1 ? await ownerSignatureImage(c.env, row.business_id, row.brand_id ?? null) : null;
     for (const f of fields) {
       if (f.kind !== 'signature') continue;
       if (f.party === 'client') images[f.key] = signature;

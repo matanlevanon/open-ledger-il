@@ -5,7 +5,8 @@ import { ApiError, fetchSignatureMode, setSignatureMode } from './api';
 import { DigitalSignatureCard } from './DigitalSignatureCard';
 import { ImageUpload } from './ImageUpload';
 
-export function SignatureTab() {
+/** R56: `certifyingOnly` on "Business entity" with more than one brand: the image belongs to each brand. */
+export function SignatureTab({ certifyingOnly = false }: { certifyingOnly?: boolean } = {}) {
   const [mode, setMode] = useState<'secured' | 'none' | null>(null);
   const [forbidden, setForbidden] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -44,7 +45,11 @@ export function SignatureTab() {
   return (
     <div className="flex flex-col gap-6">
       <DigitalSignatureCard />
-      <ImageUpload path="/business/signature" title={t('settings.signature.imageTitle')} hint={t('settings.signature.imageHint')} />
+      {certifyingOnly ? (
+        <p className="text-sm text-muted">{t('settings.signature.imageMoved')}</p>
+      ) : (
+        <ImageUpload path="/business/signature" title={t('settings.signature.imageTitle')} hint={t('settings.signature.imageHint')} />
+      )}
       <div className="flex flex-col gap-3">
       <p className="text-sm text-muted">{t('settings.signature.description')}</p>
       <div className="flex flex-col gap-2">

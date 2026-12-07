@@ -1,5 +1,5 @@
 import { first, run } from '../../core/db';
-import { printedIdentity } from '../businesses/service';
+import { brandProfile } from '../businesses/brand-profile';
 import { ConfigError, ConflictError, DomainError, NotFoundError, ValidationError } from '../../core/errors';
 import { loadDocument } from '../../core/hashchain';
 import { assertCurrency } from '../../core/money';
@@ -54,12 +54,7 @@ interface BusinessRow {
   address_he: string | null;
   email: string | null;
   phone: string | null;
-  website: string | null;
-  bank_details: string | null;
-  payment_method_ids: string | null;
   tax_id: string | null;
-  logo_r2_key: string | null;
-  signature_r2_key: string | null;
 }
 
 interface SeriesRow {
@@ -107,9 +102,10 @@ async function fetchClient(db: D1Database, clientId: number | null): Promise<Ren
  * empty, so its documents print exactly what they printed before brands.
  */
 export async function fetchBusiness(db: D1Database, businessId: number, brandId: number | null, taxId: string | null, files: R2Bucket | null | undefined) {
-  const row = await first<BusinessRow>(db, 'SELECT * FROM businesses WHERE id = ?', businessId);
+  const row = await first<BusinessRow>(db, 'SELECT name_en, tax_id FROM businesses WHERE id = ?', businessId);
   if (!row) throw new ConfigError('Business profile is not set up.');
-  const identity = await printedIdentity(db, businessId, brandId);
+  // R56: every client-facing value comes from the brand.
+  const identity = await brandProfile(db, businessId, brandId);
   return {
     nameEn: identity.nameEn,
     nameHe: identity.nameHe,
@@ -120,11 +116,11 @@ export async function fetchBusiness(db: D1Database, businessId: number, brandId:
     email: identity.email,
     phone: identity.phone,
     website: identity.website,
-    bankDetails: row.bank_details,
+    bankDetails: identity.bankDetails,
     taxId: row.tax_id?.trim() || (businessId === 1 ? taxId : null),
     legalNameEn: row.name_en,
     logoDataUri: await imageDataUri(files, identity.logoR2Key),
-    signatureDataUri: await imageDataUri(files, row.signature_r2_key),
+    signatureDataUri: await imageDataUri(files, identity.signatureR2Key),
   };
 }
 
@@ -204,7 +200,7 @@ export async function loadRenderDocument(
   const isOriginal = !existingHashes.some((h) => h.variant === variant);
   const gate = await allocationGate(db, documentId);
 
-  const design = options.env && options.files ? await loadRenderDesign(db, options.files, options.env, businessId, groupForDocument(String(row.type), kind)) : null;
+  const design = options.env && options.files ? await loadRenderDesign(db, options.files, options.env, businessId, groupForDocument(String(row.type), kind), brandId) : null;
 
   const paymentRows = loaded.payments as unknown as { method_id: number | null }[];
   const paymentMethodIds = [...new Set(paymentRows.map((p) => p.method_id).filter((id): id is number => id !== null))];

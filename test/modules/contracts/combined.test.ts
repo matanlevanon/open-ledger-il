@@ -187,7 +187,7 @@ beforeAll(async () => {
   await run(env.DB, "UPDATE businesses SET name_en = 'Sample Business', name_he = 'עסק לדוגמה', tax_id = '123456782', address_en = 'Tel Aviv', email = 'hello@sample.example' WHERE id = 1");
   await ok(OWNER, 'GET', '/businesses');
   await env.FILES.put('signature/r25b-owner.png', testPng(80, 30, 40), { httpMetadata: { contentType: 'image/png' } });
-  await run(env.DB, "UPDATE businesses SET signature_r2_key = 'signature/r25b-owner.png' WHERE id = 1");
+  await run(env.DB, "UPDATE brands SET signature_r2_key = 'signature/r25b-owner.png' WHERE business_id = 1 AND is_default = 1");
   clientId = (await ok(OWNER, 'POST', '/clients', { nameEn: 'Acme Ltd', nameHe: 'אקמה בע"מ', companyId: '515555555', country: 'IL', addressEn: '1 Rothschild Blvd', email: 'office@acme.example' })).client.id;
   termsId = (await ok(OWNER, 'POST', '/contracts/templates', TERMS)).template.id;
   workOrderId = (await ok(OWNER, 'POST', '/contracts/templates', WORK_ORDER)).template.id;

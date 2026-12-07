@@ -189,6 +189,8 @@ export interface PaymentMethod {
   details: Record<string, string | null>;
   active: number;
   sort_order: number;
+  /** R56: the brand this method belongs to. */
+  brand_id?: number | null;
 }
 
 export interface DocLine {

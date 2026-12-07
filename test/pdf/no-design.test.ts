@@ -22,7 +22,7 @@ describe('R51 the basic Ledger', () => {
   });
 
   it('the design hooks give the standard look', async () => {
-    expect(await loadRenderDesign(env.DB, env.FILES, env, 1, 'tax')).toBeNull();
+    expect(await loadRenderDesign(env.DB, env.FILES, env, 1, 'tax', null)).toBeNull();
     expect(await loadSnapshotDesign(env.DB, env.FILES, 1, { id: 1, hash: 'h', spec: {} })).toBeNull();
     expect(documentDesignCss(someDesign)).toBe('');
     expect(contractDesignCss(someDesign)).toBe('');

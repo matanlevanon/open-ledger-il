@@ -1,3 +1,4 @@
+import { type BrandValueKey, brandProfile, updateBrandIdentity } from '../businesses/brand-profile';
 import { assertTaxIdFree, normalizeTaxId } from '../businesses/service';
 import type { AuditActor } from '../../core/audit';
 import { actorBiz, auditStatement } from '../../core/audit';
@@ -27,12 +28,29 @@ export interface BusinessProfileRow {
   updated_at: string;
 }
 
-/** R24: Settings > Business edits the current business. */
+/**
+ * R24: Settings > Business edits the current business. R56: the bank details, payment links and
+ * signature image belong to the default brand. The form keeps its shape and reads them from there.
+ */
 export async function getBusinessProfile(db: D1Database, businessId: number): Promise<BusinessProfileRow> {
   const row = await first<BusinessProfileRow>(db, 'SELECT * FROM businesses WHERE id = ?', businessId);
   if (!row) throw new NotFoundError('Business profile');
-  return row;
+  const brand = await brandProfile(db, businessId, null);
+  return {
+    ...row,
+    bank_details: brand.bankDetails,
+    signature_r2_key: brand.signatureR2Key,
+    payment_link_stripe: brand.paymentLinks.stripe,
+    payment_link_paypal: brand.paymentLinks.paypal,
+  };
 }
+
+/** R56: the form fields that write to the default brand, not the business row. */
+const BRAND_FIELDS: [string, BrandValueKey][] = [
+  ['bankDetails', 'bankDetails'],
+  ['paymentLinkStripe', 'paymentLinkStripe'],
+  ['paymentLinkPaypal', 'paymentLinkPaypal'],
+];
 
 const BUSINESS_COLUMNS: [string, string][] = [
   ['nameEn', 'name_en'],
@@ -45,9 +63,6 @@ const BUSINESS_COLUMNS: [string, string][] = [
   ['email', 'email'],
   ['phone', 'phone'],
   ['website', 'website'],
-  ['bankDetails', 'bank_details'],
-  ['paymentLinkStripe', 'payment_link_stripe'],
-  ['paymentLinkPaypal', 'payment_link_paypal'],
 ];
 
 export async function updateBusinessProfile(
@@ -72,6 +87,8 @@ export async function updateBusinessProfile(
       auditStatement(db, actor, 'ops.business_update', 'business', actorBiz(actor), { fields: set.map(([, col]) => col) }),
     ]);
   }
+  const brandPatch = Object.fromEntries(BRAND_FIELDS.filter(([key]) => patch[key] !== undefined).map(([key, k]) => [k, (patch[key] as string | null) ?? null]));
+  if (Object.keys(brandPatch).length > 0) await updateBrandIdentity(db, actor, null, brandPatch);
   return getBusinessProfile(db, actorBiz(actor));
 }
 
@@ -82,11 +99,9 @@ export async function setBusinessLogo(db: D1Database, actor: AuditActor, r2Key: 
   ]);
 }
 
-export async function setSignatureImage(db: D1Database, actor: AuditActor, r2Key: string | null): Promise<void> {
-  await transaction(db, [
-    stmt(db, 'UPDATE businesses SET signature_r2_key = ?, updated_at = ? WHERE id = ?', r2Key, nowIso(), actorBiz(actor)),
-    auditStatement(db, actor, 'ops.signature_image_update', 'business', actorBiz(actor), { key: r2Key }),
-  ]);
+/** R56: the signature image belongs to a brand. A null brand is the default brand. */
+export async function setSignatureImage(db: D1Database, actor: AuditActor, r2Key: string | null, brandId: number | null = null): Promise<void> {
+  await updateBrandIdentity(db, actor, brandId, { signatureR2Key: r2Key });
 }
 
 // ---------------------------------------------------------------------------

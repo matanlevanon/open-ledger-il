@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { type Brand, type BrandInput, createBrand, fetchBrands, updateBrand } from '../../api/businesses';
+import { type Brand, type BrandInput, createBrand, fetchBrands, setDefaultBrand, updateBrand } from '../../api/businesses';
 import { useToast } from '../../components/Toast';
 import { useT } from '../../i18n';
 import { btnPrimary, btnSecondary, input, label } from '../documents/ui';
@@ -7,8 +7,13 @@ import { btnPrimary, btnSecondary, input, label } from '../documents/ui';
 interface Props {
   /** Injected in tests. */
   load?: () => Promise<{ brands: Brand[] }>;
-  create?: (input: BrandInput) => Promise<{ brands: Brand[] }>;
+  create?: (input: BrandInput & { startFrom?: number | null }) => Promise<{ brands: Brand[] }>;
   update?: (id: number, input: BrandInput) => Promise<{ brands: Brand[] }>;
+  makeDefault?: (id: number) => Promise<{ brands: Brand[] }>;
+  /** R56: opens Settings on one brand. */
+  onOpen?: (brandId: number) => void;
+  /** R56: the brand list changed, so the level switcher can show or hide. */
+  onChanged?: (brands: Brand[]) => void;
 }
 
 type Form = Required<Omit<BrandInput, 'active'>>;
@@ -43,12 +48,18 @@ const FIELDS: [keyof Form, string, boolean][] = [
  * tagline and contact block a document prints. An empty field prints the business's own value.
  * The tax ID and legal name always come from the business. A brand is turned off, never deleted.
  */
-export function BrandsTab({ load = fetchBrands, create = createBrand, update = updateBrand }: Props) {
+export function BrandsTab({ load = fetchBrands, create = createBrand, update = updateBrand, makeDefault = setDefaultBrand, onOpen, onChanged }: Props) {
   const t = useT();
   const toast = useToast();
-  const [brands, setBrands] = useState<Brand[] | null>(null);
+  const [brands, setBrandsState] = useState<Brand[] | null>(null);
+  const setBrands = (next: Brand[]) => {
+    setBrandsState(next);
+    onChanged?.(next);
+  };
   const [editing, setEditing] = useState<number | 'new' | null>(null);
   const [form, setForm] = useState<Form>(EMPTY);
+  // R56: a new brand starts from a brand (copies its values, methods, services, templates, designs) or empty.
+  const [startFrom, setStartFrom] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -64,9 +75,18 @@ export function BrandsTab({ load = fetchBrands, create = createBrand, update = u
   const save = async () => {
     const body: BrandInput = Object.fromEntries(Object.entries(form).map(([k, v]) => [k, k.startsWith('name') ? (v ?? '').trim() : (v ?? '').trim() || null]));
     try {
-      const res = editing === 'new' ? await create(body) : await update(editing as number, body);
+      const res = editing === 'new' ? await create(startFrom ? { ...body, startFrom } : body) : await update(editing as number, body);
       setBrands(res.brands);
       setEditing(null);
+      toast.push(t('brands.saved'), 'success');
+    } catch (err) {
+      toast.push(err instanceof Error ? err.message : t('brands.saveError'), 'danger');
+    }
+  };
+
+  const setDefault = async (b: Brand) => {
+    try {
+      setBrands((await makeDefault(b.id)).brands);
       toast.push(t('brands.saved'), 'success');
     } catch (err) {
       toast.push(err instanceof Error ? err.message : t('brands.saveError'), 'danger');
@@ -91,9 +111,19 @@ export function BrandsTab({ load = fetchBrands, create = createBrand, update = u
             {b.is_default === 1 && <span className="rounded-full bg-surface px-2 text-xs font-semibold text-accent-2">{t('brands.default')}</span>}
             {b.active !== 1 && <span className="text-xs text-muted">{t('brands.off')}</span>}
             <span className="ms-auto flex gap-2">
+              {onOpen && b.active === 1 && brands.filter((x) => x.active === 1).length > 1 && (
+                <button type="button" className={btnSecondary} onClick={() => onOpen(b.id)}>
+                  {t('brands.openSettings')}
+                </button>
+              )}
               <button type="button" className={btnSecondary} onClick={() => { setEditing(b.id); setForm(toForm(b)); }}>
                 {t('brands.edit')}
               </button>
+              {b.is_default !== 1 && b.active === 1 && (
+                <button type="button" className={btnSecondary} onClick={() => void setDefault(b)}>
+                  {t('brands.setDefault')}
+                </button>
+              )}
               {b.is_default !== 1 && (
                 <button type="button" className={btnSecondary} onClick={() => void toggle(b)}>
                   {b.active === 1 ? t('brands.turnOff') : t('brands.turnOn')}
@@ -104,7 +134,7 @@ export function BrandsTab({ load = fetchBrands, create = createBrand, update = u
         ))}
       </ul>
       {editing === null ? (
-        <button type="button" className={`${btnPrimary} w-fit`} onClick={() => { setEditing('new'); setForm(EMPTY); }}>
+        <button type="button" className={`${btnPrimary} w-fit`} onClick={() => { setEditing('new'); setForm(EMPTY); setStartFrom(null); }}>
           {t('brands.add')}
         </button>
       ) : (
@@ -115,6 +145,27 @@ export function BrandsTab({ load = fetchBrands, create = createBrand, update = u
               <input className={`${input} mt-1`} dir={rtl ? 'rtl' : undefined} value={form[key] ?? ''} onChange={(e) => setForm({ ...form, [key]: e.target.value })} />
             </label>
           ))}
+          {editing === 'new' && (
+            <label className="block sm:col-span-2">
+              <span className={label}>{t('brands.startFrom')}</span>
+              <select
+                aria-label={t('brands.startFrom')}
+                className={`${input} mt-1`}
+                value={startFrom ?? ''}
+                onChange={(e) => setStartFrom(e.target.value ? Number(e.target.value) : null)}
+              >
+                <option value="">{t('brands.startEmpty')}</option>
+                {brands
+                  .filter((b) => b.active === 1)
+                  .map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {b.name_en || b.name_he || t('brands.sameAsBusiness')}
+                    </option>
+                  ))}
+              </select>
+              <span className="mt-1 block text-xs text-muted">{t('brands.startFromHint')}</span>
+            </label>
+          )}
           <p className="text-xs text-muted sm:col-span-2">{t('brands.emptyHint')}</p>
           <div className="flex gap-2 sm:col-span-2">
             <button type="button" className={btnPrimary} onClick={() => void save()}>

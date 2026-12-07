@@ -1,5 +1,6 @@
 import { printedIdentity } from '../businesses/service';
 import { readBusinessSetting, settingKey } from '../../core/business';
+import { brandProfile, setBrandValue } from '../businesses/brand-profile';
 import { run } from '../../core/db';
 import { ValidationError } from '../../core/errors';
 
@@ -67,13 +68,16 @@ export async function businessDisplayName(db: D1Database, businessId: number, br
   return identity.nameEn.trim() || identity.nameHe.trim() || 'The sender';
 }
 
-/** Addresses blind-copied (BCC) on every document email, comma separated. Empty when none. The key keeps its first name. */
-export async function ccSetting(db: D1Database, businessId: number): Promise<string> {
-  return (await setting(db, businessId, 'sending.cc_emails')) ?? '';
+/**
+ * Addresses blind-copied (BCC) on every document email of a brand, comma separated. Empty when
+ * none. R56: the list belongs to the brand. A null brand is the default brand.
+ */
+export async function ccSetting(db: D1Database, businessId: number, brandId: number | null = null): Promise<string> {
+  return (await brandProfile(db, businessId, brandId)).bcc.join(', ');
 }
 
-export async function setCcSetting(db: D1Database, businessId: number, value: string | null): Promise<void> {
-  await setSetting(db, businessId, 'sending.cc_emails', value ?? '');
+export async function setCcSetting(db: D1Database, businessId: number, value: string | null, brandId: number | null = null): Promise<void> {
+  await setBrandValue(db, businessId, brandId, 'bccEmails', value);
 }
 
 export interface PaymentLinkSettings {
@@ -81,18 +85,17 @@ export interface PaymentLinkSettings {
   paypal: string | null;
 }
 
-/** Optional static payment links (docs/../runs/R06-sending.md: "optional Stripe or PayPal link from settings"). */
-export async function paymentLinkSettings(db: D1Database, businessId: number): Promise<PaymentLinkSettings> {
-  const [stripe, paypal] = await Promise.all([
-    setting(db, businessId, 'sending.stripe_payment_link'),
-    setting(db, businessId, 'sending.paypal_payment_link'),
-  ]);
-  return { stripe, paypal };
+/**
+ * Optional static payment links (docs/../runs/R06-sending.md: "optional Stripe or PayPal link from
+ * settings"). R56: the links belong to the brand. A null brand is the default brand.
+ */
+export async function paymentLinkSettings(db: D1Database, businessId: number, brandId: number | null = null): Promise<PaymentLinkSettings> {
+  return (await brandProfile(db, businessId, brandId)).paymentLinks;
 }
 
-export async function setPaymentLinkSettings(db: D1Database, businessId: number, input: Partial<PaymentLinkSettings>): Promise<void> {
-  if (input.stripe !== undefined) await setSetting(db, businessId, 'sending.stripe_payment_link', input.stripe ?? '');
-  if (input.paypal !== undefined) await setSetting(db, businessId, 'sending.paypal_payment_link', input.paypal ?? '');
+export async function setPaymentLinkSettings(db: D1Database, businessId: number, input: Partial<PaymentLinkSettings>, brandId: number | null = null): Promise<void> {
+  if (input.stripe !== undefined) await setBrandValue(db, businessId, brandId, 'paymentLinkStripe', input.stripe);
+  if (input.paypal !== undefined) await setBrandValue(db, businessId, brandId, 'paymentLinkPaypal', input.paypal);
 }
 
 /** R28: automatic contract signing reminders. On by default, after 3 and 7 days, and 2 days before the link ends. */

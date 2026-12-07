@@ -9,6 +9,8 @@ import { NotFoundError, ValidationError } from '../../core/errors';
 import { setStartNumber } from '../../core/numbering';
 import type { AppEnv } from '../../env';
 import { continueFromManifest, startNumbersFromManifest } from '../import/ledger-move';
+import { brandOwnValues } from '../businesses/brand-profile';
+import { getBrand, setBrandLogo } from '../businesses/service';
 import { runGapCheck } from './checks';
 import { runBackup } from './backup';
 import { businessPatch, ceilingInput, issuingInput, signatureModeInput, startNumberInput, vatRateInput } from './schemas';
@@ -118,6 +120,45 @@ export function opsRoutes(): Hono<AppEnv> {
 
   r.delete('/business/signature', async (c) => {
     await setSignatureImage(c.env.DB, actorFrom(c), null);
+    return c.json({ signatureR2Key: null });
+  });
+
+  // R56: each brand's own logo and owner signature image. An empty one prints the default brand's.
+  const brandId = (c: Context<AppEnv>): number => {
+    const id = Number(c.req.param('id'));
+    if (!Number.isSafeInteger(id) || id <= 0) throw new NotFoundError('Brand', c.req.param('id'));
+    return id;
+  };
+
+  r.get('/brands/:id/logo', async (c) => serveImage(c, (await getBrand(c.env.DB, brandId(c), businessIdOf(c))).logo_r2_key, 'Logo'));
+
+  r.post('/brands/:id/logo', async (c) => {
+    const id = brandId(c);
+    await getBrand(c.env.DB, id, businessIdOf(c));
+    const key = await storeImage(c, 'logo');
+    await setBrandLogo(c.env.DB, actorFrom(c), id, key);
+    return c.json({ logoR2Key: key });
+  });
+
+  r.delete('/brands/:id/logo', async (c) => {
+    await setBrandLogo(c.env.DB, actorFrom(c), brandId(c), null);
+    return c.json({ logoR2Key: null });
+  });
+
+  r.get('/brands/:id/signature', async (c) => serveImage(c, (await brandOwnValues(c.env.DB, businessIdOf(c), brandId(c))).signatureR2Key, 'Signature'));
+
+  r.post('/brands/:id/signature', async (c) => {
+    const id = brandId(c);
+    await getBrand(c.env.DB, id, businessIdOf(c));
+    const key = await storeImage(c, 'signature');
+    await setSignatureImage(c.env.DB, actorFrom(c), key, id);
+    return c.json({ signatureR2Key: key });
+  });
+
+  r.delete('/brands/:id/signature', async (c) => {
+    const id = brandId(c);
+    await getBrand(c.env.DB, id, businessIdOf(c));
+    await setSignatureImage(c.env.DB, actorFrom(c), null, id);
     return c.json({ signatureR2Key: null });
   });
 

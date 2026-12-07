@@ -258,7 +258,7 @@ describe('payment instructions', () => {
   beforeEach(async () => {
     // Later than any date used by the tests above, since series numbering only moves forward.
     clock.today = '2026-10-20';
-    await env.DB.prepare('UPDATE business_profile SET payment_instructions = ? WHERE id = 1').bind('Pay by bank transfer within 14 days.').run();
+    await env.DB.prepare('UPDATE brands SET payment_instructions = ? WHERE business_id = 1 AND is_default = 1').bind('Pay by bank transfer within 14 days.').run();
   });
 
   it('prefills a new quote from the client field, falling back to the business default', async () => {

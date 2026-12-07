@@ -14,7 +14,8 @@ import type { Notifier } from '../ita/notify';
 import type { PdfEngine } from '../pdf/engine';
 import { resolveSigningIdentity } from '../pdf/signing';
 import { imageDataUri } from '../pdf/signature-image';
-import { type Mailer, businessReplyTo } from '../sending/mailer';
+import type { Mailer } from '../sending/mailer';
+import { brandProfile } from '../businesses/brand-profile';
 import { signSendToken, verifySendToken } from '../sending/tokens';
 import { signPdf } from '../signing';
 import { placeFields } from './fields-pdf';
@@ -599,8 +600,8 @@ export async function updateContractDraft(db: D1Database, env: Pick<Env, 'OWNER_
 // ---------------------------------------------------------------------------
 
 /** R50: the contracts group's design now, for a draft and its preview, and the snapshot a send stores. */
-async function contractDesignNow(env: Env, businessId: number): Promise<RenderDesign | null> {
-  return loadRenderDesign(env.DB, env.FILES, env, businessId, 'contracts');
+async function contractDesignNow(env: Env, businessId: number, brandId: number | null): Promise<RenderDesign | null> {
+  return loadRenderDesign(env.DB, env.FILES, env, businessId, 'contracts', brandId);
 }
 
 /** R50: the design a sent contract was sent with. The signing page and the signed PDF use the same look. */
@@ -616,10 +617,11 @@ async function identityFor(env: Env, businessId: number, brandId: number | null)
 }
 
 /** The owner's saved signature image (Settings > Signature), as bytes and a data URI. PNG or JPEG only. */
-export async function ownerSignatureImage(env: Env, businessId: number): Promise<{ bytes: Uint8Array; dataUri: string } | null> {
-  const row = await first<{ signature_r2_key: string | null }>(env.DB, 'SELECT signature_r2_key FROM businesses WHERE id = ?', businessId);
-  if (!row?.signature_r2_key) return null;
-  const object = await env.FILES.get(row.signature_r2_key);
+export async function ownerSignatureImage(env: Env, businessId: number, brandId: number | null): Promise<{ bytes: Uint8Array; dataUri: string } | null> {
+  // R56: the signature image belongs to the brand.
+  const key = (await brandProfile(env.DB, businessId, brandId)).signatureR2Key;
+  if (!key) return null;
+  const object = await env.FILES.get(key);
   if (!object) return null;
   const type = object.httpMetadata?.contentType ?? '';
   if (type !== 'image/png' && type !== 'image/jpeg') return null;
@@ -638,7 +640,7 @@ export async function previewHtml(env: Env, actor: AuditActor, input: ContractIn
   const { version, included, fields } = await contractParts(env.DB, businessId, { templateId: input.templateId, includedId: input.includeTemplateId });
   const brandId = await contractBrand(env.DB, businessId, input.brandId, main, client);
   const values = await draftValues(env.DB, env, businessId, client, fields, input.values, brandId);
-  const owner = input.ownerSign ? await ownerSignatureImage(env, businessId) : null;
+  const owner = input.ownerSign ? await ownerSignatureImage(env, businessId, brandId) : null;
   return renderContract({
     title: input.title?.trim() || version.name,
     kind: version.kind,
@@ -651,7 +653,7 @@ export async function previewHtml(env: Env, actor: AuditActor, input: ContractIn
     identity: await identityFor(env, businessId, brandId),
     mode: 'preview',
     signatureImages: owner ? { owner: owner.dataUri } : {},
-    design: await contractDesignNow(env, businessId),
+    design: await contractDesignNow(env, businessId, brandId),
   }).html;
 }
 
@@ -700,17 +702,28 @@ export function whatsappUrl(phone: string | null, message: string): string {
 
 /** R53: the name a contract goes out under, its brand over its business. */
 async function senderLabel(db: D1Database, businessId: number, brandId: number | null): Promise<string> {
-  const identity = await printedIdentity(db, businessId, brandId);
-  return identity.nameEn.trim() || identity.nameHe.trim() || 'Your supplier';
+  return (await brandProfile(db, businessId, brandId)).senderName;
 }
 
-function inviteEmail(sender: string, title: string, url: string, expiresAt: string, reminder: boolean) {
+/** R56: the brand's From address and Reply-To on every contract email. */
+async function brandMail(db: D1Database, businessId: number, brandId: number | null): Promise<{ fromAddress?: string; replyTo?: string }> {
+  const p = await brandProfile(db, businessId, brandId);
+  return { ...(p.senderEmail ? { fromAddress: p.senderEmail } : {}), ...(p.replyTo ? { replyTo: p.replyTo } : {}) };
+}
+
+function inviteEmail(sender: string, title: string, url: string, expiresAt: string, reminder: boolean, note: string | null = null) {
   const lead = reminder ? `A reminder: ${sender} sent you ${title} to sign.` : `${sender} sent you ${title} to sign.`;
+  // R56: the brand's contract email text, when it has one, sits under the link.
+  const noteHtml = note ? `<p>${escapeHtml(note)}</p>` : '';
   return {
     subject: reminder ? `Reminder: ${title} is waiting for your signature` : `${sender} sent you ${title} to sign`,
-    html: `<!doctype html><html><body style="font-family:sans-serif;line-height:1.5"><p>${escapeHtml(lead)}</p><p><a href="${escapeHtml(url)}">Open and sign</a></p><p>The link works until ${escapeHtml(expiresAt.slice(0, 10))}.</p></body></html>`,
-    text: `${lead}\n\nOpen and sign: ${url}\nThe link works until ${expiresAt.slice(0, 10)}.\n`,
+    html: `<!doctype html><html><body style="font-family:sans-serif;line-height:1.5"><p>${escapeHtml(lead)}</p><p><a href="${escapeHtml(url)}">Open and sign</a></p><p>The link works until ${escapeHtml(expiresAt.slice(0, 10))}.</p>${noteHtml}</body></html>`,
+    text: `${lead}\n\nOpen and sign: ${url}\nThe link works until ${expiresAt.slice(0, 10)}.\n${note ? `\n${note}\n` : ''}`,
   };
+}
+
+async function contractText(db: D1Database, businessId: number, brandId: number | null): Promise<string | null> {
+  return (await brandProfile(db, businessId, brandId)).texts.contractEmail;
 }
 
 export interface SendResult {
@@ -745,13 +758,13 @@ export async function sendContract(deps: ContractDeps, actor: AuditActor & { nam
   let ownerImage: Uint8Array | null = null;
   if (ownerSigns) {
     if (actor.role !== 'owner') throw new ForbiddenError('Only the owner signs for the business.');
-    const image = await ownerSignatureImage(env, businessId);
+    const image = await ownerSignatureImage(env, businessId, row.brand_id ?? null);
     if (!image) throw new ValidationError('Upload your signature as PNG or JPG in Settings > Signature, or send without signing.');
     ownerImage = image.bytes;
     for (const f of fields) if (f.kind === 'signed_date' && f.party === 'owner') values[f.key] = today;
   }
 
-  const design = await contractDesignNow(env, businessId);
+  const design = await contractDesignNow(env, businessId, row.brand_id ?? null);
   const rendered = renderContract({
     title: row.title,
     kind: row.kind,
@@ -803,8 +816,8 @@ export async function sendContract(deps: ContractDeps, actor: AuditActor & { nam
   const sender = await senderLabel(db, businessId, row.brand_id ?? null);
   let emailed = false;
   if (opts.channel === 'email' && deps.mailer) {
-    const mail = inviteEmail(sender, row.title, url, expiresAt, false);
-    await deps.mailer.send({ to: row.signer_email, fromName: sender, replyTo: await businessReplyTo(db, businessId), ...mail });
+    const mail = inviteEmail(sender, row.title, url, expiresAt, false, await contractText(db, businessId, row.brand_id ?? null));
+    await deps.mailer.send({ to: row.signer_email, fromName: sender, ...(await brandMail(db, businessId, row.brand_id ?? null)), ...mail });
     emailed = true;
   }
   return {
@@ -836,8 +849,8 @@ export async function remindContract(deps: ContractDeps, actor: AuditActor, id: 
     await deps.mailer.send({
       to: row.signer_email,
       fromName: sender,
-      replyTo: await businessReplyTo(env.DB, businessId),
-      ...inviteEmail(sender, row.title, url, row.expires_at, true),
+      ...(await brandMail(env.DB, businessId, row.brand_id ?? null)),
+      ...inviteEmail(sender, row.title, url, row.expires_at, true, await contractText(env.DB, businessId, row.brand_id ?? null)),
     });
     emailed = true;
   }
@@ -951,7 +964,7 @@ export async function requestCode(deps: ContractDeps, row: ContractRow, req: Pub
   await deps.mailer!.send({
     to: row.signer_email,
     fromName: sender,
-    replyTo: await businessReplyTo(deps.env.DB, row.business_id),
+    ...(await brandMail(deps.env.DB, row.business_id, row.brand_id ?? null)),
     subject: `Your code to sign ${row.title}`,
     html: `<!doctype html><html><body style="font-family:sans-serif;line-height:1.5"><p>Your code to sign ${escapeHtml(row.title)} from ${escapeHtml(sender)}:</p><p style="font-size:24px;font-weight:700;letter-spacing:4px">${code}</p><p>It works for ${minutes} minutes.</p></body></html>`,
     text: `Your code to sign ${row.title} from ${sender}: ${code}\nIt works for ${minutes} minutes.\n`,
@@ -1091,7 +1104,7 @@ export async function signContract(deps: ContractDeps, row: ContractRow, req: Pu
     },
   });
   const images: Record<string, Uint8Array> = {};
-  const owner = row.owner_signed_at ? await ownerSignatureImage(env, row.business_id) : null;
+  const owner = row.owner_signed_at ? await ownerSignatureImage(env, row.business_id, row.brand_id ?? null) : null;
   for (const f of fields) {
     if (f.kind !== 'signature') continue;
     if (f.party === 'client') images[f.key] = signature;
@@ -1146,7 +1159,7 @@ export async function signContract(deps: ContractDeps, row: ContractRow, req: Pu
       await deps.mailer.send({
         to,
         fromName: sender,
-        replyTo: await businessReplyTo(db, row.business_id),
+        ...(await brandMail(db, row.business_id, row.brand_id ?? null)),
         subject: `Signed: ${row.title}`,
         html: `<!doctype html><html><body style="font-family:sans-serif;line-height:1.5"><p>${escapeHtml(row.title)} is signed. The signed PDF is attached.</p></body></html>`,
         text: `${row.title} is signed. The signed PDF is attached.\n`,
@@ -1194,7 +1207,7 @@ export async function viewHtml(env: Env, row: ContractRow, signUrl: string, lang
     design: await contractDesignOf(env, row),
   }).html;
   const prefix = FIELD_LINK_PREFIX.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
-  const owner = row.owner_sign === 1 ? await ownerSignatureImage(env, row.business_id) : null;
+  const owner = row.owner_sign === 1 ? await ownerSignatureImage(env, row.business_id, row.brand_id ?? null) : null;
   const label = lang === 'he' ? 'לחתימה' : 'Sign';
   const jump = `try{parent.document.getElementById('signature').scrollIntoView({behavior:'smooth',block:'center'});return false}catch(e){return true}`;
   for (const f of fields) {

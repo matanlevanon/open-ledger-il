@@ -14,9 +14,12 @@ export interface ProSettingsTab {
   label: MessageKey;
   /** The built-in tab it follows. */
   after: string;
-  Component: ComponentType;
+  /** R56: a brand-level tab gets the brand Settings is open on. */
+  Component: ComponentType<{ brandId?: number | null }>;
   /** Shown only when this says so. Missing: always shown. */
   visible?: (me: Me) => boolean;
+  /** R56: 'brand' shows the tab under each brand when the business has more than one. Missing: the entity. */
+  level?: 'entity' | 'brand';
 }
 
 /** Places in the shared screens where a licensed build adds a piece. */

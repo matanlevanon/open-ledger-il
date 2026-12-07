@@ -22,6 +22,8 @@ export interface SettingsSearchEntry {
   titleHe?: string;
   /** Words in English and Hebrew that find this entry. */
   keywords: string[];
+  /** R56: the brand the entry opens Settings on. Missing: the entity, or the brand open now. */
+  brand?: number;
 }
 
 const tab = (key: string, heading: MessageKey, keywords: string[]): SettingsSearchEntry => ({ tab: key, heading, keywords });

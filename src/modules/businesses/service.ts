@@ -4,6 +4,7 @@ import { seriesIdFor } from '../../core/business';
 import { all, first, nowIso, stmt, transaction } from '../../core/db';
 import { ConflictError, ForbiddenError, NotFoundError } from '../../core/errors';
 import { type EntityType, allowedNewBusinessTypes } from '../legal-mode/business-type';
+import { brandProfile } from './brand-profile';
 
 /**
  * R24 Phase B: more than one business in one Ledger, and the brands each business prints.
@@ -278,34 +279,24 @@ export interface PrintedIdentity {
   addressHe: string | null;
 }
 
-const pick = (brand: string | null | undefined, business: string | null | undefined): string | null =>
-  brand !== null && brand !== undefined && brand.trim() !== '' ? brand : (business ?? null);
-
 /**
- * The identity printed for a document: its brand over its business. A null brand is the
- * business's default brand. The tax ID, legal name and legal type always come from the business.
+ * The identity printed for a document: its brand, then the default brand, then the business.
+ * A null brand is the default brand. The tax ID, legal name and legal type always come from the
+ * business. R56: a view of `brandProfile`, the one place brand values resolve.
  */
 export async function printedIdentity(db: D1Database, businessId: number, brandId: number | null): Promise<PrintedIdentity> {
-  const business = await first<Record<string, string | null>>(
-    db,
-    'SELECT name_en, name_he, tagline_en, tagline_he, logo_r2_key, email, phone, website, address_en, address_he FROM businesses WHERE id = ?',
-    businessId,
-  );
-  const brand =
-    brandId === null
-      ? await first<Record<string, string | null>>(db, 'SELECT * FROM brands WHERE business_id = ? AND is_default = 1', businessId)
-      : await first<Record<string, string | null>>(db, 'SELECT * FROM brands WHERE id = ? AND business_id = ?', brandId, businessId);
+  const p = await brandProfile(db, businessId, brandId);
   return {
-    nameEn: pick(brand?.name_en, business?.name_en) ?? '',
-    nameHe: pick(brand?.name_he, business?.name_he) ?? '',
-    taglineEn: pick(brand?.tagline_en, business?.tagline_en),
-    taglineHe: pick(brand?.tagline_he, business?.tagline_he),
-    logoR2Key: pick(brand?.logo_r2_key, business?.logo_r2_key),
-    email: pick(brand?.email, business?.email),
-    phone: pick(brand?.phone, business?.phone),
-    website: pick(brand?.website, business?.website),
-    addressEn: pick(brand?.address_en, business?.address_en),
-    addressHe: pick(brand?.address_he, business?.address_he),
+    nameEn: p.nameEn,
+    nameHe: p.nameHe,
+    taglineEn: p.taglineEn,
+    taglineHe: p.taglineHe,
+    logoR2Key: p.logoR2Key,
+    email: p.email,
+    phone: p.phone,
+    website: p.website,
+    addressEn: p.addressEn,
+    addressHe: p.addressHe,
   };
 }
 

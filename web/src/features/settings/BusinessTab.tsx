@@ -49,9 +49,14 @@ interface BusinessTabProps {
   setup?: boolean;
   /** R24: the business type the form describes. A company's tax ID is its ח.פ. Default: read from the Worker. */
   entityType?: EntityType;
+  /**
+   * R56: Settings on "Business entity" with more than one brand. Shows the legal details only:
+   * the tagline, contact block, payment details and logo belong to each brand.
+   */
+  legalOnly?: boolean;
 }
 
-export function BusinessTab({ onSaved, setup = false, entityType }: BusinessTabProps = {}) {
+export function BusinessTab({ onSaved, setup = false, entityType, legalOnly = false }: BusinessTabProps = {}) {
   const [form, setForm] = useState<FormState | null>(null);
   const [storedType, setStoredType] = useState<EntityType>('osek_patur');
   const [forbidden, setForbidden] = useState(false);
@@ -131,17 +136,22 @@ export function BusinessTab({ onSaved, setup = false, entityType }: BusinessTabP
           onChange={set('taxId')}
           hint={t(isCompany ? 'settings.business.companyNumberHint' : 'settings.business.taxIdHint')}
         />
-        <TextField label={t('settings.business.taglineEnLabel')} value={form.taglineEn} onChange={set('taglineEn')} />
-        <TextField label={t('settings.business.taglineHeLabel')} dir="rtl" value={form.taglineHe} onChange={set('taglineHe')} />
+        {!legalOnly && <TextField label={t('settings.business.taglineEnLabel')} value={form.taglineEn} onChange={set('taglineEn')} />}
+        {!legalOnly && <TextField label={t('settings.business.taglineHeLabel')} dir="rtl" value={form.taglineHe} onChange={set('taglineHe')} />}
         <TextareaField label={t('settings.business.addressEnLabel')} required value={form.addressEn} onChange={set('addressEn')} rows={2} />
         <TextareaField label={t('settings.business.addressHeLabel')} dir="rtl" value={form.addressHe} onChange={set('addressHe')} rows={2} />
-        <TextField label={t('settings.business.emailLabel')} type="email" value={form.email} onChange={set('email')} />
-        <TextField label={t('settings.business.phoneLabel')} value={form.phone} onChange={set('phone')} />
-        <TextField label={t('settings.business.websiteLabel')} value={form.website} onChange={set('website')} />
-        <TextField label={t('settings.business.paymentLinkStripeLabel')} value={form.paymentLinkStripe} onChange={set('paymentLinkStripe')} />
-        <TextField label={t('settings.business.paymentLinkPaypalLabel')} value={form.paymentLinkPaypal} onChange={set('paymentLinkPaypal')} />
+        {!legalOnly && (
+          <>
+            <TextField label={t('settings.business.emailLabel')} type="email" value={form.email} onChange={set('email')} />
+            <TextField label={t('settings.business.phoneLabel')} value={form.phone} onChange={set('phone')} />
+            <TextField label={t('settings.business.websiteLabel')} value={form.website} onChange={set('website')} />
+            <TextField label={t('settings.business.paymentLinkStripeLabel')} value={form.paymentLinkStripe} onChange={set('paymentLinkStripe')} />
+            <TextField label={t('settings.business.paymentLinkPaypalLabel')} value={form.paymentLinkPaypal} onChange={set('paymentLinkPaypal')} />
+          </>
+        )}
       </div>
-      {!setup && (
+      {legalOnly && <p className="text-sm text-muted">{t('settings.business.legalOnlyNote')}</p>}
+      {!setup && !legalOnly && (
         <>
       <TextareaField
         label={t('settings.business.bankDetailsLabel')}
@@ -167,7 +177,7 @@ export function BusinessTab({ onSaved, setup = false, entityType }: BusinessTabP
       >
         {saving ? t('settings.business.savingButton') : t('settings.business.saveButton')}
       </button>
-      {!setup && <ImageUpload path="/business/logo" title={t('settings.business.logoTitle')} hint={t('settings.business.logoHint')} />}
+      {!setup && !legalOnly && <ImageUpload path="/business/logo" title={t('settings.business.logoTitle')} hint={t('settings.business.logoHint')} />}
     </div>
   );
 }

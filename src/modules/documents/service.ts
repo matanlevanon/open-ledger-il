@@ -1,5 +1,6 @@
 import { type AuditActor, auditStatement } from '../../core/audit';
 import { assertBusinessReady } from '../ops/settings-service';
+import { brandProfile } from '../businesses/brand-profile';
 import { type AuthUser, hasFeature } from '../../core/auth';
 import { legalModeOn, thresholdOn, vatRateOn } from '../../core/config';
 import { all, first, nowIso, run, stmt, transaction } from '../../core/db';
@@ -7,7 +8,7 @@ import { ConflictError, ForbiddenError, NotFoundError } from '../../core/errors'
 import { assertIssuing } from '../../core/issuing';
 import { finalizeDocument } from '../../core/numbering';
 import { type Currency, HOME_CURRENCY, assertCurrency, convert, divRound, normalizeRate, percentOf } from '../../core/money';
-import { assertMethodIdsExist, getPaymentMethod, legacyMethodBucket, parseMethodIds } from '../payment-methods';
+import { assertMethodIdsExist, assertMethodIdsOfBrand, getPaymentMethod, legacyMethodBucket, methodIdsOfBrand, parseMethodIds } from '../payment-methods';
 import { type AllocationCheckClient, type AllocationRequester, needsAllocation } from './allocation';
 import { demandBalance } from './balances';
 import type { CeilingGuard } from './ceiling';
@@ -420,10 +421,9 @@ function allocationClientOf(client: ClientRow | null): AllocationCheckClient | n
   return { foreignResident: client.foreign_resident === 1, vatNumber: client.vat_number, companyId: client.company_id };
 }
 
-/** Business-level default payment instructions (R16 task 7), the fallback when a client has none of its own. */
-async function defaultPaymentInstructions(db: D1Database, businessId: number): Promise<string | null> {
-  const row = await first<{ payment_instructions: string | null }>(db, 'SELECT payment_instructions FROM businesses WHERE id = ?', businessId);
-  return row?.payment_instructions ?? null;
+/** R16 task 7, R56: the brand's default payment instructions, the fallback when a client has none of its own. */
+async function defaultPaymentInstructions(db: D1Database, businessId: number, brandId: number | null): Promise<string | null> {
+  return (await brandProfile(db, businessId, brandId)).paymentInstructions;
 }
 
 /**
@@ -438,10 +438,9 @@ export async function clientDefaultMethodIds(db: D1Database, raw: string | null 
   return ids.filter((id) => ok.has(id));
 }
 
-/** Business-level default payment methods (R17 task 2), the fallback when a client has none of its own. */
-async function defaultPaymentMethodIds(db: D1Database, businessId: number): Promise<number[]> {
-  const row = await first<{ payment_method_ids: string | null }>(db, 'SELECT payment_method_ids FROM businesses WHERE id = ?', businessId);
-  return parseMethodIds(row?.payment_method_ids);
+/** R17 task 2, R56: the brand's default payment methods, the fallback when a client has none of its own. */
+async function defaultPaymentMethodIds(db: D1Database, businessId: number, brandId: number | null): Promise<number[]> {
+  return (await brandProfile(db, businessId, brandId)).paymentMethodIds;
 }
 
 async function insertDraft(ctx: Ctx, s: DraftState, event: { kind: string; details?: unknown }): Promise<number> {
@@ -623,25 +622,29 @@ export async function createDraft(ctx: Ctx, input: DraftInput): Promise<number> 
   const client = input.clientId ? await loadClient(db, input.clientId, bizOf(ctx)) : null;
   if (input.brandId != null) await assertBrand(db, input.brandId, bizOf(ctx));
   const date = input.date ?? ctx.services.today();
+  // R56: the defaults below come from the draft's brand: the one picked, else the client's home brand.
+  const draftBrand = input.brandId !== undefined ? input.brandId : await clientHomeBrand(db, client?.brand_id ?? null, bizOf(ctx));
   // A new quote or payment request prefills from the client's own payment instructions, falling
   // back to the business default, unless the caller already sent its own text (R16 task 7).
   const paymentInstructions =
     input.paymentInstructions !== undefined && input.paymentInstructions !== null
       ? input.paymentInstructions
-      : (client?.payment_instructions ?? (await defaultPaymentInstructions(db, bizOf(ctx))));
+      : (client?.payment_instructions ?? (await defaultPaymentInstructions(db, bizOf(ctx), draftBrand)));
   // Same prefill rule as paymentInstructions (R16 task 7): a caller-sent selection wins;
   // otherwise the client's default methods set on the client form (R28), then the client's
   // last-used methods, falling back to the business default (R17 task 2).
   const clientDefaults = await clientDefaultMethodIds(db, client?.default_payment_method_ids, bizOf(ctx));
   const clientMethodIds = parseMethodIds(client?.payment_method_ids);
+  // R56: a caller's picks must belong to the draft's brand. The defaults keep only that brand's.
+  if (input.paymentMethodIds.length > 0) await assertMethodIdsOfBrand(db, input.paymentMethodIds, bizOf(ctx), draftBrand);
+  const ofBrand = (ids: number[]) => methodIdsOfBrand(db, ids, bizOf(ctx), draftBrand);
+  const clientPicks = (await ofBrand(clientDefaults)).length > 0 ? await ofBrand(clientDefaults) : await ofBrand(clientMethodIds);
   const paymentMethodIds =
     input.paymentMethodIds.length > 0
       ? input.paymentMethodIds
-      : clientDefaults.length > 0
-        ? clientDefaults
-        : clientMethodIds.length > 0
-          ? clientMethodIds
-          : await defaultPaymentMethodIds(db, bizOf(ctx));
+      : clientPicks.length > 0
+        ? clientPicks
+        : await ofBrand(await defaultPaymentMethodIds(db, bizOf(ctx), draftBrand));
   return insertDraft(
     ctx,
     {
@@ -667,7 +670,7 @@ export async function createDraft(ctx: Ctx, input: DraftInput): Promise<number> 
       backdateReason: null,
       creditReason: null,
       // R53: no brand sent, the client's home brand (when it is still turned on), else the default.
-      brandId: input.brandId !== undefined ? input.brandId : await clientHomeBrand(db, client?.brand_id ?? null, bizOf(ctx)),
+      brandId: draftBrand,
     },
     { kind: 'created' },
   );
@@ -706,8 +709,13 @@ export async function updateDraft(ctx: Ctx, id: number, patch: DraftPatch): Prom
   if (patch.latestRate !== undefined) s.latestRate = patch.latestRate;
   if (patch.brandId !== undefined) {
     if (patch.brandId !== null) await assertBrand(db, patch.brandId, bizOf(ctx));
+    // R56: a brand change drops the payment methods of the old brand. The editor shows a note.
+    if (patch.brandId !== s.brandId && patch.paymentMethodIds === undefined) {
+      s.paymentMethodIds = await methodIdsOfBrand(db, s.paymentMethodIds, bizOf(ctx), patch.brandId);
+    }
     s.brandId = patch.brandId;
   }
+  if (patch.paymentMethodIds !== undefined) await assertMethodIdsOfBrand(db, s.paymentMethodIds, bizOf(ctx), s.brandId ?? null);
   await saveDraft(ctx, id, s);
 }
 

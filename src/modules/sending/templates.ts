@@ -56,7 +56,8 @@ export function reminderEmailHtml(
   displayNumber: string | null,
   direction: 'before' | 'after',
   links: PaymentLinkSettings,
-  businessName: string,
+  sender: string,
+  note: string | null = null,
 ): string {
   const name = escapeHtml(clientName);
   const number = displayNumber ? escapeHtml(displayNumber) : 'your payment request';
@@ -67,8 +68,8 @@ export function reminderEmailHtml(
   return `<!doctype html><html><body style="font-family:sans-serif;line-height:1.5">
 <p>Hello ${name},</p>
 <p>${line}</p>
-${paymentLinksHtml(links)}
-<p>Thank you,<br>${escapeHtml(businessName)}</p>
+${note ? `<p>${escapeHtml(note)}</p>\n` : ''}${paymentLinksHtml(links)}
+<p>Thank you,<br>${escapeHtml(sender)}</p>
 </body></html>`;
 }
 
@@ -77,9 +78,10 @@ export function reminderEmailText(
   displayNumber: string | null,
   direction: 'before' | 'after',
   links: PaymentLinkSettings,
-  businessName: string,
+  sender: string,
+  note: string | null = null,
 ): string {
   const number = displayNumber ?? 'your payment request';
   const line = direction === 'before' ? `This is a reminder that ${number} is due soon.` : `This is a reminder that ${number} is now overdue.`;
-  return `Hello ${clientName},\n\n${line}\n${paymentLinksText(links)}\nThank you,\n${businessName}\n`;
+  return `Hello ${clientName},\n\n${line}\n${note ? `\n${note}\n` : ''}${paymentLinksText(links)}\nThank you,\n${sender}\n`;
 }

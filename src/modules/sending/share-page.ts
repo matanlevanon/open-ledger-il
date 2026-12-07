@@ -3,6 +3,7 @@ import { NotFoundError, UnauthorizedError } from '../../core/errors';
 import type { Env } from '../../env';
 import { clientDisplayName } from '../clients/display';
 import { getDoc } from '../documents/repo';
+import { brandProfile } from '../businesses/brand-profile';
 import { businessOfDocument, printedIdentity } from '../businesses/service';
 import { displayNumber } from '../documents/types';
 import { allocationGate } from '../ita';
@@ -80,11 +81,9 @@ function money(minor: number, currency: string): string {
   }
 }
 
-/** The business name as printed on documents (Settings > Business). */
-/** R24: the name a document goes out under, its brand over its business. */
+/** R24, R56: the name a document goes out under, the brand's sender name, else its printed name. */
 export async function senderName(db: D1Database, businessId: number, brandId: number | null = null): Promise<string> {
-  const identity = await printedIdentity(db, businessId, brandId);
-  return identity.nameEn.trim() || identity.nameHe.trim() || 'Your supplier';
+  return (await brandProfile(db, businessId, brandId)).senderName;
 }
 
 export interface ShareDoc {
@@ -166,7 +165,9 @@ ${d.clientName ? `<p>To: ${esc(d.clientName)}</p>` : ''}
 }
 
 /** The WhatsApp message: a greeting, what the document is, who it is from and the short link. */
-export function whatsappMessage(d: ShareDoc, url: string, hebrew: boolean): string {
-  if (hebrew) return `שלום${d.clientName ? ` ${d.clientName}` : ''}, מצורף ${d.titleHe.trim()} מ-${d.sender}:\n${url}`;
-  return `Hello${d.clientName ? ` ${d.clientName}` : ''}, here is your ${d.title} from ${d.sender}:\n${url}`;
+export function whatsappMessage(d: ShareDoc, url: string, hebrew: boolean, note: string | null = null): string {
+  // R56: the brand's WhatsApp text, when it has one, follows the link.
+  const tail = note ? `\n\n${note}` : '';
+  if (hebrew) return `שלום${d.clientName ? ` ${d.clientName}` : ''}, מצורף ${d.titleHe.trim()} מ-${d.sender}:\n${url}${tail}`;
+  return `Hello${d.clientName ? ` ${d.clientName}` : ''}, here is your ${d.title} from ${d.sender}:\n${url}${tail}`;
 }

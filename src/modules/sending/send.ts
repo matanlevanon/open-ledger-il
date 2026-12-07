@@ -8,8 +8,8 @@ import { displayNumber } from '../documents/types';
 import { BrowserRenderingPdfEngine, type PdfEngine, assertSigningForSend, pdfForSend, resolveSigningIdentity } from '../pdf';
 import { finalCc, splitCc } from './cc';
 import { isConsentGranted } from './consent';
-import { type Mailer, businessReplyTo } from './mailer';
-import { businessDisplayName, ccSetting, paymentLinkSettings } from './settings';
+import type { Mailer } from './mailer';
+import { brandProfile } from '../businesses/brand-profile';
 import { documentEmailHtml, documentEmailText } from './templates';
 
 function engineFor(env: Env): PdfEngine {
@@ -57,7 +57,8 @@ export async function sendDefaults(db: D1Database, documentId: number, businessI
     doc.client_id === null ? null : await first<{ email: string | null; cc_emails: string | null }>(db, 'SELECT email, cc_emails FROM clients WHERE id = ?', doc.client_id);
   const to = client?.email ?? null;
   const cc = finalCc(to ?? '', splitCc(client?.cc_emails));
-  const bcc = finalCc(to ?? '', splitCc(await ccSetting(db, businessId))).filter((a) => !cc.some((c) => c.toLowerCase() === a.toLowerCase()));
+  const profile = await brandProfile(db, businessId, doc.brand_id ?? null);
+  const bcc = finalCc(to ?? '', profile.bcc).filter((a) => !cc.some((c) => c.toLowerCase() === a.toLowerCase()));
   return { to, cc, bcc };
 }
 
@@ -117,9 +118,11 @@ export async function sendDocumentEmail(deps: SendDeps, input: SendEmailInput): 
   );
   const to = input.to ?? client?.email ?? null;
   if (!to) throw new ValidationError('This client has no email address on file. Provide one.');
-  // CC: the client's copy list. BCC: the account list in Settings > Email, so the client never sees it.
+  // R56: the email goes out under the document's brand: its sender, BCC list, links and text.
+  const profile = await brandProfile(db, businessId, doc.brand_id ?? null);
+  // CC: the client's copy list. BCC: the brand's list in Settings > Email, so the client never sees it.
   const cc = input.cc != null ? finalCc(to, input.cc) : finalCc(to, splitCc(client?.cc_emails));
-  const bcc = (input.bcc != null ? finalCc(to, input.bcc) : finalCc(to, splitCc(await ccSetting(db, businessId)))).filter(
+  const bcc = (input.bcc != null ? finalCc(to, input.bcc) : finalCc(to, profile.bcc)).filter(
     (a) => !cc.some((c) => c.toLowerCase() === a.toLowerCase()),
   );
 
@@ -129,11 +132,11 @@ export async function sendDocumentEmail(deps: SendDeps, input: SendEmailInput): 
   const clientPdf = await pdfForSend(db, files, engine, doc.id, 'client', options, signing);
   await pdfForSend(db, files, engine, doc.id, 'filed', options, signing);
 
-  const links = (await isDemand(db, doc.type)) ? await paymentLinkSettings(db, businessId) : { stripe: null, paypal: null };
+  const links = (await isDemand(db, doc.type)) ? profile.paymentLinks : { stripe: null, paypal: null };
+  const sender = profile.senderName;
+  const note = input.message ?? profile.texts.documentEmail;
   const number = displayNumber(doc.type, doc.number);
   const clientName = client ? clientDisplayName(client, 'en') : '';
-  // R24: the email goes out under the document's brand, over its business.
-  const businessName = await businessDisplayName(db, businessId, doc.brand_id);
 
   let messageId: string | null = null;
   let status: 'sent' | 'failed' = 'sent';
@@ -143,11 +146,12 @@ export async function sendDocumentEmail(deps: SendDeps, input: SendEmailInput): 
       to,
       cc,
       bcc,
-      subject: number ? `${number} from ${businessName}` : `Your document from ${businessName}`,
-      fromName: businessName,
-      replyTo: await businessReplyTo(db, businessId),
-      html: documentEmailHtml(clientName, number, links, input.message ?? null, businessName),
-      text: documentEmailText(clientName, number, links, input.message ?? null, businessName),
+      subject: number ? `${number} from ${sender}` : `Your document from ${sender}`,
+      fromName: sender,
+      ...(profile.senderEmail ? { fromAddress: profile.senderEmail } : {}),
+      ...(profile.replyTo ? { replyTo: profile.replyTo } : {}),
+      html: documentEmailHtml(clientName, number, links, note, sender),
+      text: documentEmailText(clientName, number, links, note, sender),
       attachments: [{ filename: `${number ?? doc.id}.pdf`, content: clientPdf.bytes, contentType: 'application/pdf' }],
     });
     messageId = sent.id;

@@ -68,6 +68,7 @@ export const documents: Record<keyof typeof en, string> = {
   'documents.editor.dateLabel': 'תאריך',
   'documents.editor.dueDateLabel': 'תאריך פירעון',
   'documents.editor.brandLabel': 'מותג',
+  'documents.editor.brandClearedMethods': 'מותג חדש. {count} אמצעי תשלום של המותג הקודם הוסרו. סמנו למטה את אמצעי התשלום של המותג הזה.',
   'documents.editor.clientCopyLabel': 'עותק ללקוח',
   'documents.editor.langEnglish': 'אנגלית',
   'documents.editor.langBilingual': 'עברית',
