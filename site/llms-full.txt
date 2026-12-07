@@ -622,6 +622,7 @@ Source: https://open-ledger.dev/guides/
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)פתרונות למקומות שבהם נתקעים: אזהרות Windows, הטוקן של Cloudflare, Zero Trust, מפתחות שנדחים, כניסה, הורדות ומייל.
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)ניהול הספרים של כל הלקוחות בלדג'ר אחד. מה משתנה במהדורת המשרד, מי ניגש למה, מפתחות חתימה, מעבר לקוח, תקופת שמירה ועלויות.
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)גופנים, צבעים, כותרת ורקע משלכם במסמכים ובחוזים. מה נשאר קבוע, ייצוא וייבוא, ומה קורה כשהתוסף כבוי.
+- [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)הדפסת הסכם או הזמנת עבודה תחת אחד המותגים שלכם, מותג בית לכל לקוח, ופיצול רשימת הלקוחות לפי מותג.
 
 Source: https://open-ledger.dev/help/
 
@@ -635,6 +636,13 @@ Source: https://open-ledger.dev/help/
 יומן השינויים נכתב באנגלית.
 
 ## Unreleased
+
+### Brands on contracts, work orders and clients
+
+- Contract templates and contracts carry a brand. It sets the business fields, logo, PDF, email sender, signing page, signed PDF and the pro forma made from a signed contract. A contract with no brand prints exactly as before.
+- Each client has a home brand, filled on update from the brand most of its items use. New documents, contracts and work orders start with it.
+- The Clients page and the documents list filter by brand. A business with one brand sees no change.
+- Help: a new Brands page in English and Hebrew.
 
 ### The firm edition moves to licensed builds
 
@@ -1630,6 +1638,7 @@ Step-by-step instructions, in the order you need them. Start at the top if this 
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)Fixes for the places people get stuck: Windows warnings, the Cloudflare token, Zero Trust, keys the installer refuses, sign-in, downloads and email.
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)Run your clients' books in one Ledger. What the firm edition changes, who reaches what, signing keys, moving a client out, retention and the costs.
 - [Document design](https://open-ledger.dev/en/help/document-design/)Your own fonts, colours, header and background on quotes, invoices, receipts and contracts. What stays fixed, export and import, turning it off.
+- [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)Print a contract or work order under one of your brands, give each client a home brand, and split the client list by brand.
 
 Source: https://open-ledger.dev/en/help/
 
@@ -1641,6 +1650,13 @@ Source: https://open-ledger.dev/en/help/
 Every release, newest first. The current version is 1.8.1.
 
 ## Unreleased
+
+### Brands on contracts, work orders and clients
+
+- Contract templates and contracts carry a brand. It sets the business fields, logo, PDF, email sender, signing page, signed PDF and the pro forma made from a signed contract. A contract with no brand prints exactly as before.
+- Each client has a home brand, filled on update from the brand most of its items use. New documents, contracts and work orders start with it.
+- The Clients page and the documents list filter by brand. A business with one brand sees no change.
+- Help: a new Brands page in English and Hebrew.
 
 ### The firm edition moves to licensed builds
 
@@ -4149,6 +4165,7 @@ Source: https://open-ledger.dev/en/guides/unified-file/
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
+- [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
 
 Source: https://open-ledger.dev/help/api/
 
@@ -4209,8 +4226,81 @@ Source: https://open-ledger.dev/help/api/
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
+- [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
 
 Source: https://open-ledger.dev/help/before-you-start/
+
+
+---
+
+# מותגים בהסכמים, בהזמנות עבודה ובלקוחות
+
+הדפסת הסכם או הזמנת עבודה תחת אחד המותגים שלכם, מותג בית לכל לקוח, ופיצול רשימת הלקוחות לפי מותג.
+
+עודכן 2026-12-07
+
+מותג הוא השם, הסלוגן ופרטי הקשר שמסמך מדפיס. מוסיפים מותגים ב**הגדרות > מותגים**. מספר העוסק והשם המשפטי באים תמיד מהעסק.
+
+כשיש מותג אחד, שום דבר מהעמוד הזה לא מופיע. הפקדים של המותג מופיעים כשמותג שני פעיל.
+
+## הסכמים והזמנות עבודה
+
+הסכם או הזמנת עבודה מודפסים תחת מותג אחד. המותג קובע:
+
+- את שם העסק, הלוגו ופרטי הקשר בעמוד וב-PDF
+- את שם השולח במייל ששולח אותו
+- את עמוד החתימה שהלקוח רואה, ואת ה-PDF החתום
+- את שדות העסק בתבנית ובתנאים הכלליים
+- את המותג של חשבון העסקה שנוצר מהסכם חתום
+
+כדי לקבוע מותג לתבנית, פותחים **הגדרות > תבניות הסכם**, עורכים את התבנית ובוחרים **המותג של ההסכמים מתבנית זו**. שינוי המותג לא יוצר גרסה חדשה של התבנית.
+
+הסכם חדש מקבל מותג לפי הסדר הזה:
+
+1. המותג של התבנית, אם יש לה.
+2. אחרת, מותג הבית של הלקוח.
+3. אחרת, מותג ברירת המחדל.
+
+אפשר לשנות את המותג בהסכם כל עוד הוא טיוטה. אחרי השליחה המותג קבוע. אי אפשר לבחור מותג כבוי. אם תבנית או לקוח מצביעים על מותג כבוי, ההסכם יוצא במותג ברירת המחדל.
+
+## לקוחות לפי מותג
+
+לכל לקוח יש מותג בית. קובעים אותו בטופס הלקוח תחת **מותג הבית**. מסמכים, הסכמים והזמנות עבודה חדשים ללקוח מתחילים בו. אפשר עדיין לשנות את המותג בטיוטה.
+
+בעדכון, הלדג'ר נותן לכל לקוח את המותג שרוב המסמכים וההסכמים שלו משתמשים בו. תיקו, או לקוח בלי פריטים, נשארים במותג ברירת המחדל.
+
+בראש **לקוחות** בוחרים מותג כדי לראות רק את הלקוחות שלו. **הכל** מציג את כולם. הלדג'ר זוכר את הבחירה. לקוח בלי מותג בית נספר במותג ברירת המחדל. ליד כל לקוח מופיעה תווית מותג קטנה, ברשימה ובעמוד שלו.
+
+גם ברשימת המסמכים יש מסנן **מותג**. בעמוד לקוח, הלשוניות של המסמכים, ההסכמים והחוזרים מציגות את המותג של כל פריט.
+
+## עוד לא
+
+דוח ההכנסות לא מסנן לפי מותג.
+
+עדיין תקועים? [כתבו לנו מעמוד המחירים.](https://open-ledger.dev/pricing/#setup)
+
+## עוד עזרה
+
+- [לפני ההתקנה: מה צריך להכין](https://open-ledger.dev/help/before-you-start/)
+- [התקנת Open Ledger IL צעד אחר צעד](https://open-ledger.dev/help/install/)
+- [יצירת ה-API token ב-Cloudflare](https://open-ledger.dev/help/cloudflare-token/)
+- [כניסה ראשונה והגדרות](https://open-ledger.dev/help/first-sign-in/)
+- [גישה לרואה חשבון או לעוזר](https://open-ledger.dev/help/users/)
+- [חיבור לרשות המסים למספרי הקצאה](https://open-ledger.dev/help/tax-authority/)
+- [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
+- [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
+- [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
+- [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)
+- [שליחת מסמכים במייל, בלי ספאם](https://open-ledger.dev/help/email/)
+- [חיבור Claude או אפליקציית AI אחרת (MCP)](https://open-ledger.dev/help/connect-claude/)
+- [API לאפליקציות אחרות](https://open-ledger.dev/help/api/)
+- [הוספה או החלפה של מפתח אחרי ההתקנה](https://open-ledger.dev/help/keys-later/)
+- [עדכונים וגיבויים](https://open-ledger.dev/help/updates-backups/)
+- [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
+- [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
+- [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
+
+Source: https://open-ledger.dev/help/brands/
 
 
 ---
@@ -4291,6 +4381,7 @@ Source: https://open-ledger.dev/help/before-you-start/
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
+- [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
 
 Source: https://open-ledger.dev/help/cloudflare-token/
 
@@ -4384,6 +4475,7 @@ Cloudflare לא מציג סוד שוב, אז יוצרים טוקן חדש. הי�
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
+- [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
 
 Source: https://open-ledger.dev/help/connect-claude/
 
@@ -4504,6 +4596,7 @@ Source: https://open-ledger.dev/help/connect-claude/
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
+- [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
 
 Source: https://open-ledger.dev/help/digital-signature/
 
@@ -4596,6 +4689,7 @@ Source: https://open-ledger.dev/help/digital-signature/
 - [עדכונים וגיבויים](https://open-ledger.dev/help/updates-backups/)
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
+- [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
 
 Source: https://open-ledger.dev/help/document-design/
 
@@ -4654,6 +4748,7 @@ Source: https://open-ledger.dev/help/document-design/
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
+- [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
 
 Source: https://open-ledger.dev/help/email/
 
@@ -4894,6 +4989,7 @@ Source: https://open-ledger.dev/help/email/
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
+- [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
 
 Source: https://open-ledger.dev/help/expenses/
 
@@ -4963,6 +5059,7 @@ Source: https://open-ledger.dev/help/expenses/
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
+- [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
 
 Source: https://open-ledger.dev/help/first-invoice/
 
@@ -5035,6 +5132,7 @@ Source: https://open-ledger.dev/help/first-invoice/
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
+- [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
 
 Source: https://open-ledger.dev/help/first-sign-in/
 
@@ -5125,6 +5223,7 @@ Source: https://open-ledger.dev/help/first-sign-in/
 - [עדכונים וגיבויים](https://open-ledger.dev/help/updates-backups/)
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
+- [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
 
 Source: https://open-ledger.dev/help/for-accounting-firms/
 
@@ -5261,6 +5360,7 @@ Source: https://open-ledger.dev/help/for-accounting-firms/
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
+- [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
 
 Source: https://open-ledger.dev/help/install/
 
@@ -5325,6 +5425,7 @@ Source: https://open-ledger.dev/help/install/
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
+- [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
 
 Source: https://open-ledger.dev/help/keys-later/
 
@@ -5386,6 +5487,7 @@ Source: https://open-ledger.dev/help/keys-later/
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
+- [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
 
 Source: https://open-ledger.dev/help/payment-providers/
 
@@ -5454,6 +5556,7 @@ Source: https://open-ledger.dev/help/payment-providers/
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
+- [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
 
 Source: https://open-ledger.dev/help/tax-authority/
 
@@ -5525,6 +5628,7 @@ Source: https://open-ledger.dev/help/tax-authority/
 - [עדכונים וגיבויים](https://open-ledger.dev/help/updates-backups/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
+- [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
 
 Source: https://open-ledger.dev/help/troubleshooting/
 
@@ -5580,6 +5684,7 @@ Source: https://open-ledger.dev/help/troubleshooting/
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
+- [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
 
 Source: https://open-ledger.dev/help/updates-backups/
 
@@ -5658,6 +5763,7 @@ Source: https://open-ledger.dev/help/updates-backups/
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
 - [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
 - [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
+- [מותגים בהסכמים, בהזמנות עבודה ובלקוחות](https://open-ledger.dev/help/brands/)
 
 Source: https://open-ledger.dev/help/users/
 
@@ -5783,6 +5889,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
+- [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
 
 Source: https://open-ledger.dev/en/help/api/
 
@@ -5843,8 +5950,81 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
+- [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
 
 Source: https://open-ledger.dev/en/help/before-you-start/
+
+
+---
+
+# Brands on contracts, work orders and clients
+
+Print a contract or work order under one of your brands, give each client a home brand, and split the client list by brand.
+
+Updated 2026-12-07
+
+A brand is the name, tagline and contact details a document prints. You add brands in **Settings > Brands**. The tax ID and the legal name always come from the business.
+
+With one brand, nothing on this page shows up. The brand controls appear once a second brand is turned on.
+
+## Contracts and work orders
+
+A contract or work order prints under one brand. The brand sets:
+
+- the business name, logo and contact details on the page and in the PDF
+- the sender name on the email that sends it
+- the signing page your client sees, and the signed PDF
+- the business fields in the template and in the Standard Terms
+- the brand of the pro forma you create from a signed contract
+
+To set the brand of a template, open **Settings > Contract templates**, edit the template and pick **Brand for its contracts**. Changing the brand does not make a new template version.
+
+A new contract takes its brand in this order:
+
+1. The template's brand, if the template has one.
+2. Otherwise the client's home brand.
+3. Otherwise the default brand.
+
+You can change the brand on the contract while it is a draft. Once you send it, the brand is fixed. A brand that is turned off cannot be picked. If a template or client points to a brand that is turned off, the contract uses the default brand.
+
+## Clients by brand
+
+Each client has a home brand. Set it on the client form under **Home brand**. New documents, contracts and work orders for the client start with it. You can still change the brand on a draft.
+
+When you update, the Ledger gives each client the brand most of its documents and contracts use. A tie, or a client with no items, stays on the default brand.
+
+At the top of **Clients**, pick a brand to see only its clients. **All** shows everyone. The Ledger remembers your choice. Clients with no home brand count as the default brand. Each client shows a small brand label in the list and on its page.
+
+The documents list has a **Brand** filter too. The documents, contracts and recurring tabs on a client page show each item's brand.
+
+## Not yet
+
+The income report does not filter by brand.
+
+Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pricing/#setup)
+
+## More help
+
+- [Before you install: what you need](https://open-ledger.dev/en/help/before-you-start/)
+- [Install Open Ledger IL step by step](https://open-ledger.dev/en/help/install/)
+- [Create the Cloudflare API token](https://open-ledger.dev/en/help/cloudflare-token/)
+- [First sign-in and setup](https://open-ledger.dev/en/help/first-sign-in/)
+- [Give your accountant or assistant access](https://open-ledger.dev/en/help/users/)
+- [Connect to the Tax Authority for allocation numbers](https://open-ledger.dev/en/help/tax-authority/)
+- [From quote to receipt: your first documents](https://open-ledger.dev/en/help/first-invoice/)
+- [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
+- [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
+- [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
+- [Send documents by email, and keep them out of spam](https://open-ledger.dev/en/help/email/)
+- [Connect Claude or another AI app (MCP)](https://open-ledger.dev/en/help/connect-claude/)
+- [API for other apps](https://open-ledger.dev/en/help/api/)
+- [Add or change a key after the install](https://open-ledger.dev/en/help/keys-later/)
+- [Updates and backups](https://open-ledger.dev/en/help/updates-backups/)
+- [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
+- [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
+- [Document design](https://open-ledger.dev/en/help/document-design/)
+
+Source: https://open-ledger.dev/en/help/brands/
 
 
 ---
@@ -5925,6 +6105,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
+- [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
 
 Source: https://open-ledger.dev/en/help/cloudflare-token/
 
@@ -6018,6 +6199,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
+- [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
 
 Source: https://open-ledger.dev/en/help/connect-claude/
 
@@ -6138,6 +6320,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
+- [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
 
 Source: https://open-ledger.dev/en/help/digital-signature/
 
@@ -6230,6 +6413,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Updates and backups](https://open-ledger.dev/en/help/updates-backups/)
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
+- [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
 
 Source: https://open-ledger.dev/en/help/document-design/
 
@@ -6288,6 +6472,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
+- [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
 
 Source: https://open-ledger.dev/en/help/email/
 
@@ -6528,6 +6713,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
+- [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
 
 Source: https://open-ledger.dev/en/help/expenses/
 
@@ -6597,6 +6783,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
+- [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
 
 Source: https://open-ledger.dev/en/help/first-invoice/
 
@@ -6669,6 +6856,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
+- [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
 
 Source: https://open-ledger.dev/en/help/first-sign-in/
 
@@ -6759,6 +6947,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Updates and backups](https://open-ledger.dev/en/help/updates-backups/)
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
+- [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
 
 Source: https://open-ledger.dev/en/help/for-accounting-firms/
 
@@ -6895,6 +7084,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
+- [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
 
 Source: https://open-ledger.dev/en/help/install/
 
@@ -6959,6 +7149,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
+- [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
 
 Source: https://open-ledger.dev/en/help/keys-later/
 
@@ -7020,6 +7211,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
+- [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
 
 Source: https://open-ledger.dev/en/help/payment-providers/
 
@@ -7088,6 +7280,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
+- [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
 
 Source: https://open-ledger.dev/en/help/tax-authority/
 
@@ -7159,6 +7352,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Updates and backups](https://open-ledger.dev/en/help/updates-backups/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
+- [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
 
 Source: https://open-ledger.dev/en/help/troubleshooting/
 
@@ -7214,6 +7408,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
+- [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
 
 Source: https://open-ledger.dev/en/help/updates-backups/
 
@@ -7292,5 +7487,6 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
+- [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
 
 Source: https://open-ledger.dev/en/help/users/

@@ -63,5 +63,6 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Updates and backups](https://open-ledger.dev/en/help/updates-backups/)
 - [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
 - [Document design](https://open-ledger.dev/en/help/document-design/)
+- [Brands on contracts, work orders and clients](https://open-ledger.dev/en/help/brands/)
 
 Source: https://open-ledger.dev/en/help/troubleshooting/

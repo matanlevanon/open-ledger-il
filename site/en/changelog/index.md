@@ -4,6 +4,13 @@ Every release, newest first. The current version is 1.8.1.
 
 ## Unreleased
 
+### Brands on contracts, work orders and clients
+
+- Contract templates and contracts carry a brand. It sets the business fields, logo, PDF, email sender, signing page, signed PDF and the pro forma made from a signed contract. A contract with no brand prints exactly as before.
+- Each client has a home brand, filled on update from the brand most of its items use. New documents, contracts and work orders start with it.
+- The Clients page and the documents list filter by brand. A business with one brand sees no change.
+- Help: a new Brands page in English and Hebrew.
+
 ### The firm edition moves to licensed builds
 
 - The firm edition (the firm team, the Clients page, any business type for any client) ships in licensed builds only, with a firm licence from MTN. This repository always runs as one person or company.
