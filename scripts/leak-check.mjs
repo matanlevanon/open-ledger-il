@@ -11,6 +11,8 @@
 //   exact:<text>           R51: a case-sensitive substring to refuse outright (a private code name)
 //   path:<glob>            R51: a file path that must not exist here (paid code lives only in the
 //                          private repo), * and ** globs allowed
+//   code:<text>            R52: a case-sensitive substring refused in code (.ts .tsx .js .mjs .cjs
+//                          .toml), outside comments. For a variable only paid code may read.
 // The script hashes candidate strings (words, word pairs and triples, dotted or dashed compound
 // tokens, and their prefixes) and compares. Binary files (PDF, PNG, fonts) are checked through
 // their printable strings, which covers PDF info and XMP metadata and PNG text chunks.
@@ -37,6 +39,7 @@ function loadDenylist() {
   const allowedIn = [];
   const exact = [];
   const paths = [];
+  const code = [];
   for (const raw of readFileSync(DENYLIST, 'utf8').split(/\r?\n/)) {
     const line = raw.trim();
     if (!line || line.startsWith('#')) continue;
@@ -47,6 +50,8 @@ function loadDenylist() {
       fragments.push(line.slice('fragment:'.length).toLowerCase());
     } else if (line.startsWith('exact:')) {
       exact.push(line.slice('exact:'.length));
+    } else if (line.startsWith('code:')) {
+      code.push(line.slice('code:'.length).trim());
     } else if (line.startsWith('path:')) {
       const glob = line.slice('path:'.length).trim();
       paths.push({ glob, re: globToRegExp(glob) });
@@ -59,7 +64,7 @@ function loadDenylist() {
       allowedIn.push({ files: new Set(files), globs: files.filter((f) => f.includes('*')).map(globToRegExp), text: rest.slice(sep + 1).toLowerCase() });
     }
   }
-  return { hashes, lengths: [...new Set(hashes.values())].sort((a, b) => a - b), fragments, allowed, allowedIn, exact, paths };
+  return { hashes, lengths: [...new Set(hashes.values())].sort((a, b) => a - b), fragments, allowed, allowedIn, exact, paths, code };
 }
 
 /** A path pattern from the repo root: ** matches any run of folders, * anything but a slash. */
@@ -71,7 +76,41 @@ function globToRegExp(glob) {
   return new RegExp(`^${body}$`);
 }
 
-const { hashes, lengths, fragments, allowed, allowedIn, exact, paths } = loadDenylist();
+const { hashes, lengths, fragments, allowed, allowedIn, exact, paths, code } = loadDenylist();
+
+const CODE_FILE = /\.(ts|tsx|js|mjs|cjs|toml)$/i;
+
+/**
+ * R52: the code lines of a source file, comments blanked out: block comments, // comments, and in
+ * TOML # comments. Strings stay, so a quoted name still counts. Line numbers are kept.
+ */
+function codeLines(text, file) {
+  const toml = /\.toml$/i.test(file);
+  let inBlock = false;
+  return text.split('\n').map((raw) => {
+    let line = raw;
+    if (toml) return line.replace(/#.*$/, '');
+    let out = '';
+    for (let i = 0; i < line.length; i++) {
+      if (inBlock) {
+        if (line.startsWith('*/', i)) {
+          inBlock = false;
+          i++;
+        }
+        continue;
+      }
+      if (line.startsWith('/*', i)) {
+        inBlock = true;
+        i++;
+        continue;
+      }
+      // A // after a colon is a URL (https://), not a comment.
+      if (line.startsWith('//', i) && line[i - 1] !== ':') break;
+      out += line[i];
+    }
+    return out;
+  });
+}
 
 /** True when an allow-in rule covers this file, by exact path or by glob. */
 function allowedFor(rule, file) {
@@ -189,6 +228,12 @@ for (const file of files) {
   checkText(rel, binary ? printableStrings(bytes) : bytes.toString('utf8'), findings, binary);
   // A file name can leak too.
   checkText(`${rel} (file name)`, rel, findings);
+  // R52: names only paid code may read, outside comments.
+  if (code.length && CODE_FILE.test(file) && !binary) {
+    codeLines(bytes.toString('utf8'), file).forEach((line, i) => {
+      for (const name of code) if (line.includes(name)) findings.push({ file: rel, line: i + 1, rule: `private read "${name}"` });
+    });
+  }
   // R51: paid code has no place here, whatever it holds.
   for (const p of paths) if (p.re.test(rel)) findings.push({ file: rel, line: 0, rule: `private path "${p.glob}"` });
 }

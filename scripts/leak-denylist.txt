@@ -89,3 +89,12 @@ exact:varAddonSource
 exact:brokerAddonSource
 exact:ADDON_SIGNING
 exact:ADDONS =
+# R52: the firm edition (the firm team, the Clients page, turning the edition on) is paid code too.
+# Open Ledger keeps the walls between businesses and an edition hook that always answers single.
+path:src/modules/firm/**
+path:web/src/features/firm/**
+path:**/firm-team.ts
+path:**/FirmTeamTab.tsx
+exact:FirmTeamTab
+exact:firm-team.ts
+code:LEDGER_EDITION
