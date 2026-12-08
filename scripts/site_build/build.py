@@ -406,7 +406,8 @@ def document(page, main, scripts=''):
 def analytics_body(page):
     """Cloudflare Web Analytics when cfBeaconToken is set. GA4 when ga4Id is set, with IP
     anonymised, no Google signals and no ad personalisation, and two events: setup_request on a
-    sent setup form (the form script fires it) and demo_click on every demo button."""
+    sent setup form (the form script fires it), and demo_click, setup_click and code_click on the
+    demo, setup and code buttons, each with page_path and a placement (hero, header, mid, final, pricing)."""
     a = CONFIG['analytics']
     out = ''
     token = str(a.get('cfBeaconToken') or '').strip()
@@ -425,8 +426,10 @@ def analytics_body(page):
                 "gtag('js', new Date());\n"
                 f"gtag('config', '{ga}', {{ anonymize_ip: true, allow_google_signals: false, allow_ad_personalization_signals: false }});\n"
                 "document.addEventListener('click', function (e) {\n"
-                "  var a = e.target.closest && e.target.closest('[data-demo]');\n"
-                "  if (a) gtag('event', 'demo_click', { page_path: location.pathname });\n"
+                "  var a = e.target.closest && e.target.closest('[data-demo],[data-setup],[data-code]');\n"
+                "  if (!a) return;\n"
+                "  var name = a.hasAttribute('data-demo') ? 'demo_click' : a.hasAttribute('data-setup') ? 'setup_click' : 'code_click';\n"
+                "  gtag('event', name, { page_path: location.pathname, placement: a.getAttribute('data-placement') || 'other' });\n"
                 '});\n</script>\n')
     return out
 
@@ -920,6 +923,20 @@ def home_showcase(lang):
   </section>'''
 
 
+def home_mid_cta(lang):
+    """R63: a slim band after the showcase with the setup and demo calls to action and the price line."""
+    c = HOME[lang]
+    return f'''  <section class="mid-cta" aria-label="{E(c['price_line_label'])}">
+    <div class="wrap">
+      <div class="cta">
+        <a class="btn btn-accent btn-lg" href="{path_of(lang, 'pricing')}#options" data-setup data-placement="mid">{E(c['mid_setup'])}</a>
+        <a class="btn btn-primary btn-lg btn-demo" {demo_attrs('mid')}>{E(c['demo'])}</a>
+      </div>
+      {price_line(lang)}
+    </div>
+  </section>'''
+
+
 def checked(items):
     return '<ul class="rules">' + ''.join(f'<li><b>{E(h)}</b><span>{E(p)}</span></li>' for h, p in items) + '</ul>'
 
@@ -983,7 +1000,7 @@ def base_page(lang, key, slug=None, **extra):
 
 def build_home(lang):
     page = base_page(lang, 'home')
-    main = '\n'.join([home_hero(lang), home_phones(lang), home_own(lang), home_caps(lang), home_showcase(lang), home_ai(lang),
+    main = '\n'.join([home_hero(lang), home_phones(lang), home_own(lang), home_caps(lang), home_showcase(lang), home_mid_cta(lang), home_ai(lang),
                       home_compliance(lang), home_pricing(lang), key_facts(lang), home_final(lang)])
     return page, main, ''
 

@@ -80,7 +80,7 @@ HOME = {
 
         final_h='Take control of your business accounting.',
         final_p='Open the demo now, or pick how you want to start.',
-        final_demo='Try the demo', final_start='Get started',
+        final_demo='Try the demo', final_start='See pricing and setup', mid_setup='See pricing and setup',
     ),
     'he': dict(
         badge='רשומה ברשות המסים',
@@ -157,7 +157,7 @@ HOME = {
 
         final_h='קחו שליטה על ניהול החשבונות של העסק.',
         final_p='פתחו את ההדגמה עכשיו, או בחרו איך להתחיל.',
-        final_demo='נסו את ההדגמה', final_start='איך מתחילים',
+        final_demo='נסו את ההדגמה', final_start='למחירים ולאפשרויות ההתקנה', mid_setup='למחירים ולאפשרויות ההתקנה',
     ),
 }
 

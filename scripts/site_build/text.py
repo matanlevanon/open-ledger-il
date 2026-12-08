@@ -499,7 +499,7 @@ OPTIONS_EN = r'''  <section id="options">
             <li>No license fee, no usage limits</li>
             <li>Step-by-step setup guide</li>
           </ul>
-          <a class="btn btn-ghost" href="__DEPLOY__">Read the setup guide</a>
+          <a class="btn btn-ghost" href="__DEPLOY__" data-code data-placement="pricing">Read the setup guide</a>
 __CODE__        </div>
 <!--SHOP-->
         <div class="plan plan-main">
@@ -512,7 +512,7 @@ __CODE__        </div>
             <li>Free updates: run the installer again and it updates your Ledger</li>
             <li>One licence key for one business</li>
           </ul>
-          <a class="btn btn-primary" href="__SHOP__/buy" target="_blank" rel="noopener">Buy and install</a>
+          <a class="btn btn-primary" href="__SHOP__/buy" target="_blank" rel="noopener" data-setup data-placement="pricing">Buy and install</a>
         </div>
 <!--/SHOP-->
         <div class="plan">
@@ -525,7 +525,7 @@ __CODE__        </div>
             <li>Handed over working, with full control to you</li>
             <li>No subscription. A mid-tier plan of paid invoicing software costs about ₪350 to ₪900 a year, before VAT</li>
           </ul>
-          <a class="btn btn-ghost" href="#setup-form">Book a call</a>
+          <a class="btn btn-ghost" href="#setup-form" data-setup data-placement="pricing">Book a call</a>
         </div>
       </div>
       <form class="setup-form" id="setup-form" novalidate>
@@ -581,7 +581,7 @@ OPTIONS_HE = r'''  <section id="options">
             <li>בלי דמי רישיון ובלי מגבלת שימוש</li>
             <li>מדריך התקנה שלב אחר שלב</li>
           </ul>
-          <a class="btn btn-ghost" href="__DEPLOY__">למדריך ההתקנה</a>
+          <a class="btn btn-ghost" href="__DEPLOY__" data-code data-placement="pricing">למדריך ההתקנה</a>
 __CODE__        </div>
 <!--SHOP-->
         <div class="plan plan-main">
@@ -594,7 +594,7 @@ __CODE__        </div>
             <li>עדכונים בחינם: מריצים שוב את תוכנת ההתקנה והיא מעדכנת את הלדג'ר</li>
             <li>מפתח רישיון אחד לעסק אחד</li>
           </ul>
-          <a class="btn btn-primary" href="__SHOP__/buy?lang=he" target="_blank" rel="noopener">לרכישה והתקנה</a>
+          <a class="btn btn-primary" href="__SHOP__/buy?lang=he" target="_blank" rel="noopener" data-setup data-placement="pricing">לרכישה והתקנה</a>
         </div>
 <!--/SHOP-->
         <div class="plan">
@@ -607,7 +607,7 @@ __CODE__        </div>
             <li>נמסרת לך פועלת, עם שליטה מלאה בידיך</li>
             <li>בלי מנוי. תוכנית אמצעית בתוכנת חשבוניות בתשלום עולה בערך ₪350 עד ₪900 בשנה, לפני מע"מ</li>
           </ul>
-          <a class="btn btn-ghost" href="#setup-form">לתיאום שיחה</a>
+          <a class="btn btn-ghost" href="#setup-form" data-setup data-placement="pricing">לתיאום שיחה</a>
         </div>
       </div>
       <form class="setup-form" id="setup-form" novalidate>

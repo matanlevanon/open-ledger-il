@@ -92,6 +92,10 @@ Real screens from the current version.
 
 **Reports** The reports your accountant asks for, ready to export.
 
+[See pricing and setup](https://open-ledger.dev/en/pricing/#options) [Try the live demo](https://demo.open-ledger.dev)
+
+Install it yourself ₪199 **₪99** · Set up for you ₪999 **₪699** · Free from source
+
 AI and automation
 
 ## Claude does the typing. You decide.
@@ -172,6 +176,6 @@ One payment, no subscription. The code is free for your own business.
 
 Open the demo now, or pick how you want to start.
 
-[Get started](https://open-ledger.dev/en/pricing/#options) [Try the demo](https://demo.open-ledger.dev)
+[See pricing and setup](https://open-ledger.dev/en/pricing/#options) [Try the demo](https://demo.open-ledger.dev)
 
 Source: https://open-ledger.dev/en/

@@ -92,6 +92,10 @@ Open Ledger היא תוכנה שבבעלותך, לא שירות בשכירות.
 
 **דוחות** הדוחות שרואה החשבון מבקש, מוכנים לייצוא.
 
+[למחירים ולאפשרויות ההתקנה](https://open-ledger.dev/pricing/#options) [נסו את ההדגמה](https://demo.open-ledger.dev)
+
+התקנה עצמית ₪199 **₪99** · הקמה עבורך ₪999 **₪699** · חינם מקוד המקור
+
 AI ואוטומציה
 
 ## Claude מקליד. את ההחלטה מקבלים אתם.
@@ -172,6 +176,6 @@ AI ואוטומציה
 
 פתחו את ההדגמה עכשיו, או בחרו איך להתחיל.
 
-[איך מתחילים](https://open-ledger.dev/pricing/#options) [נסו את ההדגמה](https://demo.open-ledger.dev)
+[למחירים ולאפשרויות ההתקנה](https://open-ledger.dev/pricing/#options) [נסו את ההדגמה](https://demo.open-ledger.dev)
 
 Source: https://open-ledger.dev/

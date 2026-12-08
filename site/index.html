@@ -242,6 +242,10 @@ footer { border-top: 1px solid var(--border-soft); padding: 34px 0 46px; color: 
 .price-line { font-size: 14px; color: var(--text-dim); margin: 0 0 8px; }
 .price-line b { color: var(--text); font-weight: 600; }
 .price-line .was { color: var(--text-mute); margin-inline-end: 2px; }
+.mid-cta { padding: 44px 0 40px; background: var(--surface); text-align: center; }
+.mid-cta .cta { margin-bottom: 14px; }
+.mid-cta .price-line { margin: 0; }
+@media (max-width: 640px) { .mid-cta .cta { flex-direction: column; align-items: stretch; } .mid-cta .btn { width: 100%; } }
 .code-link { display: inline-block; margin-top: 12px; font-size: 14px; font-weight: 600; color: var(--accent-ink); text-align: center; }
 @media (max-width: 640px) { .hero-cta { flex-direction: column; align-items: stretch; } .hero-cta .btn { width: 100%; } }
 @media (max-width: 640px) { .btn-demo { width: 100%; } .cta-links { flex-direction: column; } .cta-links .btn { width: 100%; } }
@@ -574,6 +578,15 @@ section[id] { scroll-margin-top: 72px; }
       </div>
     </div>
   </section>
+  <section class="mid-cta" aria-label="אפשרויות ההתקנה והמחירים">
+    <div class="wrap">
+      <div class="cta">
+        <a class="btn btn-accent btn-lg" href="/pricing/#options" data-setup data-placement="mid">למחירים ולאפשרויות ההתקנה</a>
+        <a class="btn btn-primary btn-lg btn-demo" href="https://demo.open-ledger.dev" target="_blank" rel="noopener" data-demo data-placement="mid">נסו את ההדגמה</a>
+      </div>
+      <p class="price-line" aria-label="אפשרויות ההתקנה והמחירים">התקנה עצמית <s class="was">₪199</s> <b>₪99</b> · הקמה עבורך <s class="was">₪999</s> <b>₪699</b> · חינם מקוד המקור</p>
+    </div>
+  </section>
   <section id="ai">
     <div class="wrap">
       <div class="sec-head">
@@ -608,7 +621,7 @@ section[id] { scroll-margin-top: 72px; }
             <li>בלי דמי רישיון ובלי מגבלת שימוש</li>
             <li>מדריך התקנה שלב אחר שלב</li>
           </ul>
-          <a class="btn btn-ghost" href="https://github.com/matanlevanon/open-ledger-il/blob/main/docs/deploy.md" target="_blank" rel="noopener">למדריך ההתקנה</a>
+          <a class="btn btn-ghost" href="https://github.com/matanlevanon/open-ledger-il/blob/main/docs/deploy.md" data-code data-placement="pricing" target="_blank" rel="noopener">למדריך ההתקנה</a>
         </div>
         <div class="plan plan-main">
           <div class="promo">גרסת השקה: 50% הנחה לזמן מוגבל</div>
@@ -620,7 +633,7 @@ section[id] { scroll-margin-top: 72px; }
             <li>עדכונים בחינם: מריצים שוב את תוכנת ההתקנה והיא מעדכנת את הלדג'ר</li>
             <li>מפתח רישיון אחד לעסק אחד</li>
           </ul>
-          <a class="btn btn-primary" href="https://get.open-ledger.dev/buy?lang=he" target="_blank" rel="noopener">לרכישה והתקנה</a>
+          <a class="btn btn-primary" href="https://get.open-ledger.dev/buy?lang=he" target="_blank" rel="noopener" data-setup data-placement="pricing">לרכישה והתקנה</a>
         </div>
         <div class="plan">
           <div class="promo">גרסת השקה: 30% הנחה לזמן מוגבל</div>
@@ -632,7 +645,7 @@ section[id] { scroll-margin-top: 72px; }
             <li>נמסרת לך פועלת, עם שליטה מלאה בידיך</li>
             <li>בלי מנוי. תוכנית אמצעית בתוכנת חשבוניות בתשלום עולה בערך ₪350 עד ₪900 בשנה, לפני מע"מ</li>
           </ul>
-          <a class="btn btn-ghost" href="#setup-form">לתיאום שיחה</a>
+          <a class="btn btn-ghost" href="#setup-form" data-setup data-placement="pricing">לתיאום שיחה</a>
         </div>
       </div>
       <form class="setup-form" id="setup-form" novalidate>
@@ -684,7 +697,7 @@ section[id] { scroll-margin-top: 72px; }
       <h2>קחו שליטה על ניהול החשבונות של העסק.</h2>
       <p>פתחו את ההדגמה עכשיו, או בחרו איך להתחיל.</p>
       <div class="cta">
-        <a class="btn btn-accent btn-lg" href="/pricing/#options" data-setup data-placement="final">איך מתחילים</a>
+        <a class="btn btn-accent btn-lg" href="/pricing/#options" data-setup data-placement="final">למחירים ולאפשרויות ההתקנה</a>
         <a class="btn btn-inverse btn-lg" href="https://demo.open-ledger.dev" target="_blank" rel="noopener" data-demo data-placement="final">נסו את ההדגמה</a>
       </div>
     </div>
