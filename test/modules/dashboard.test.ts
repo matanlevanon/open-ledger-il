@@ -193,7 +193,16 @@ describe('dashboard: read endpoint', () => {
 
 describe('dashboard: R61 figures and attention', () => {
   interface R61Body {
-    figures?: { month: string; incomeIlsMinor: number; expensesIlsMinor: number; netIlsMinor: number; outstandingIlsMinor: number };
+    figures?: {
+      month: string;
+      incomeIlsMinor: number;
+      expensesIlsMinor: number;
+      netIlsMinor: number;
+      lastMonthIncomeIlsMinor: number;
+      expensesCount: number;
+      dueThisMonthIlsMinor: number;
+      dueThisMonthCount: number;
+    };
     attention?: { overdueDocuments: number; expensesToReview: number };
     business?: { nameEn: string; nameHe: string | null };
   }
@@ -207,14 +216,41 @@ describe('dashboard: R61 figures and attention', () => {
     expect(typeof body.business?.nameEn).toBe('string');
   });
 
-  it('an overdue payment request adds to outstanding and to the overdue count', async () => {
+  it('an overdue payment request from an earlier month stays out of due this month', async () => {
     const before = await full();
     const id = await makeDraft({ seriesId: 'PR', totalMinor: 70000 });
     await run(db(), `UPDATE documents SET due_date = '2020-01-01' WHERE id = ?`, id);
     await finalizeDocument(db(), id, { actor: OWNER_ACTOR });
     const after = await full();
-    expect(after.figures!.outstandingIlsMinor).toBe(before.figures!.outstandingIlsMinor + 70000);
+    expect(after.figures!.dueThisMonthIlsMinor).toBe(before.figures!.dueThisMonthIlsMinor);
+    expect(after.figures!.dueThisMonthCount).toBe(before.figures!.dueThisMonthCount);
     expect(after.attention!.overdueDocuments).toBe(before.attention!.overdueDocuments + 1);
+  });
+
+  it('a payment request due later this month counts in due this month', async () => {
+    const before = await full();
+    const id = await makeDraft({ seriesId: 'PR', totalMinor: 45000 });
+    await run(db(), `UPDATE documents SET due_date = '2026-10-28' WHERE id = ?`, id);
+    await finalizeDocument(db(), id, { actor: OWNER_ACTOR });
+    const after = await full();
+    expect(after.figures!.dueThisMonthIlsMinor).toBe(before.figures!.dueThisMonthIlsMinor + 45000);
+    expect(after.figures!.dueThisMonthCount).toBe(before.figures!.dueThisMonthCount + 1);
+  });
+
+  it('a payment request with no due date counts by its issue date', async () => {
+    const before = await full();
+    const id = await makeDraft({ seriesId: 'PR', totalMinor: 12000 });
+    await run(db(), `UPDATE documents SET due_date = NULL WHERE id = ?`, id);
+    await finalizeDocument(db(), id, { actor: OWNER_ACTOR });
+    const after = await full();
+    expect(after.figures!.dueThisMonthIlsMinor).toBe(before.figures!.dueThisMonthIlsMinor + 12000);
+  });
+
+  it('carries last month income and this month expense count', async () => {
+    const body = await full();
+    expect(body.figures!.lastMonthIncomeIlsMinor).toEqual(expect.any(Number));
+    expect(body.figures!.expensesCount).toEqual(expect.any(Number));
+    expect(body.figures).not.toHaveProperty('outstandingIlsMinor');
   });
 
   it('a call that names its cards leaves the figures out', async () => {

@@ -21,11 +21,16 @@ const card = (id: string) => document.querySelector<HTMLElement>(`[data-card="${
 describe('DashboardPage', () => {
   beforeEach(() => localStorage.clear());
 
-  it('offers the four quick-action tiles', () => {
+  it('offers the four quick actions as one compact row, not a card', () => {
     renderPage();
+    const row = screen.getByTestId('quick-actions');
     for (const label of ['New quote', 'New payment request', 'Record payment', 'Upload expense']) {
-      expect(screen.getByRole('link', { name: label })).toBeInTheDocument();
+      const link = within(row).getByRole('link', { name: label });
+      expect(link.className).toContain('h-8');
+      expect(link.querySelector('svg')).not.toBeNull();
     }
+    expect(row.className).toContain('overflow-x-auto');
+    expect(document.querySelector('[data-card="quickActions"]')).toBeNull();
   });
 
   it('lists overdue requests and open pro formas with client, amount and age', async () => {
@@ -138,6 +143,7 @@ describe('DashboardPage', () => {
     const order = [...document.querySelectorAll('[data-card]')].map((el) => el.getAttribute('data-card'));
     expect(order).toEqual(['aging', 'cashFlow']);
     expect(screen.queryByText('Overdue and open')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('quick-actions')).not.toBeInTheDocument();
   });
 
   it('refetches only the card whose period changes', async () => {
@@ -173,8 +179,45 @@ describe('DashboardPage, R61 header, figures and attention', () => {
     expect(within(tiles).getByText('Revenue this month')).toBeInTheDocument();
     expect(within(tiles).getByText('Expenses this month')).toBeInTheDocument();
     expect(within(tiles).getByText('Net income')).toBeInTheDocument();
-    expect(within(tiles).getByText('Outstanding')).toBeInTheDocument();
+    expect(within(tiles).getByText('Due this month')).toBeInTheDocument();
     expect(screen.getByTestId('figure-net')).toHaveTextContent('14,330.00');
+  });
+
+  it('writes a second line under each figure', async () => {
+    renderPage();
+    await screen.findByTestId('figure-tiles');
+    // 18,450 against 16,470 last month is 12% up.
+    expect(screen.getByTestId('revenue-change')).toHaveTextContent('▲ 12%');
+    expect(screen.getByTestId('revenue-change').className).toContain('text-success');
+    expect(screen.getByTestId('figure-income')).toHaveTextContent('vs August');
+    expect(screen.getByTestId('figure-expenses')).toHaveTextContent('9 expenses');
+    expect(screen.getByTestId('figure-net')).toHaveTextContent('Before tax');
+    expect(screen.getByTestId('figure-due')).toHaveTextContent('3 open documents');
+  });
+
+  it('shows a fall in red, no change line without last month, and nothing due', async () => {
+    const d = data();
+    d.figures = { ...d.figures!, lastMonthIncomeIlsMinor: 2_000_000, expensesCount: 1, dueThisMonthCount: 0, dueThisMonthIlsMinor: 0 };
+    const { unmount } = renderPage(() => Promise.resolve(d));
+    await screen.findByTestId('figure-tiles');
+    expect(screen.getByTestId('revenue-change')).toHaveTextContent('▼ 8%');
+    expect(screen.getByTestId('revenue-change').className).toContain('text-danger');
+    expect(screen.getByTestId('figure-expenses')).toHaveTextContent('1 expense');
+    expect(screen.getByTestId('figure-due')).toHaveTextContent('Nothing due this month');
+    unmount();
+    const e = data();
+    e.figures = { ...e.figures!, lastMonthIncomeIlsMinor: 0 };
+    renderPage(() => Promise.resolve(e));
+    await screen.findByTestId('figure-tiles');
+    expect(screen.queryByTestId('revenue-change')).not.toBeInTheDocument();
+  });
+
+  it('puts the teal bar on Due this month only', async () => {
+    renderPage();
+    await screen.findByTestId('figure-tiles');
+    const bars = screen.getAllByTestId('figure-accent');
+    expect(bars).toHaveLength(1);
+    expect(within(screen.getByTestId('figure-due')).getByTestId('figure-accent').className).toContain('start-0');
   });
 
   it('gathers overdue documents, expenses to review and expiring documents in one card, each with a chip and a link', async () => {
@@ -189,10 +232,22 @@ describe('DashboardPage, R61 header, figures and attention', () => {
     expect(within(attention).getAllByText('Open')).toHaveLength(2);
   });
 
-  it('says nothing needs the user when every count is zero', async () => {
+  it('shrinks to one line with a check when nothing needs the user', async () => {
     const d = data();
     d.attention = { overdueDocuments: 0, expensesToReview: 0 };
     renderPage(() => Promise.resolve(d));
-    expect(await screen.findByText('Nothing needs you right now.')).toBeInTheDocument();
+    expect(await screen.findByText('Nothing needs your attention')).toBeInTheDocument();
+    const attention = screen.getByTestId('attention-card');
+    expect(attention).toHaveAttribute('data-empty', 'true');
+    expect(attention.className).toContain('py-2.5');
+    expect(within(attention).queryByRole('heading')).not.toBeInTheDocument();
+    expect(attention.querySelector('svg')).not.toBeNull();
+  });
+
+  it('writes one expense in the singular', async () => {
+    const d = data();
+    d.attention = { overdueDocuments: 0, expensesToReview: 1 };
+    renderPage(() => Promise.resolve(d));
+    expect(await screen.findByText('1 expense waits for review')).toBeInTheDocument();
   });
 });

@@ -51,26 +51,61 @@ import { showDate } from '../../lib/dates';
  * the layout and every visible card. Changing one card's period refetches that card alone.
  */
 
+type TileIcon = 'quote' | 'request' | 'payment' | 'upload' | 'import';
+
 interface Tile {
   label: MessageKey;
   to: string;
+  icon: TileIcon;
 }
 
 const TILES: Tile[] = [
-  { label: 'dashboard.tileNewQuote', to: '/income/quotes/new' },
-  { label: 'dashboard.tileNewPaymentRequest', to: '/income/payment-requests/new' },
-  { label: 'dashboard.tileRecordPayment', to: '/income/documents/new?type=400' },
-  { label: 'dashboard.tileUploadExpense', to: '/expenses' },
+  { label: 'dashboard.tileNewQuote', to: '/income/quotes/new', icon: 'quote' },
+  { label: 'dashboard.tileNewPaymentRequest', to: '/income/payment-requests/new', icon: 'request' },
+  { label: 'dashboard.tileRecordPayment', to: '/income/documents/new?type=400', icon: 'payment' },
+  { label: 'dashboard.tileUploadExpense', to: '/expenses', icon: 'upload' },
 ];
 
 /** With issuing off, the tiles that start a document give way to import. */
 const TILES_NO_ISSUING: Tile[] = [
-  { label: 'dashboard.tileUploadExpense', to: '/expenses' },
-  { label: 'dashboard.tileImportDocuments', to: '/import' },
+  { label: 'dashboard.tileUploadExpense', to: '/expenses', icon: 'upload' },
+  { label: 'dashboard.tileImportDocuments', to: '/import', icon: 'import' },
 ];
 
-/** R61: quick actions share one neutral style. No colour per action. */
-const TILE_CLASS = 'rounded-card border border-line bg-canvas p-4 text-sm font-semibold text-ink hover:border-accent-2 hover:bg-surface';
+/** R63: quick actions are small secondary buttons, 32px tall, sized to their label. */
+const ACTION_CLASS =
+  'inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-control border border-line bg-canvas px-3 text-sm font-medium text-ink hover:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-2';
+
+const ICON_PATHS: Record<TileIcon, string> = {
+  quote: 'M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h3',
+  request: 'M7 3h7l4 4v14H7zM14 3v4h4M12 10v7M9.5 14.5 12 17l2.5-2.5',
+  payment: 'M3 6h18v13H3zM3 10h18M7 15h4',
+  upload: 'M12 16V4M7 9l5-5 5 5M4 16v4h16v-4',
+  import: 'M12 4v12M7 11l5 5 5-5M4 16v4h16v-4',
+};
+
+function ActionIcon({ icon }: { icon: TileIcon }) {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-muted">
+      <path d={ICON_PATHS[icon]} />
+    </svg>
+  );
+}
+
+/** R63: one compact row under the figures. On a phone it scrolls sideways on one line. */
+export function QuickActionsRow({ issuing }: { issuing: boolean }) {
+  const t = useT();
+  return (
+    <nav aria-label={t('dash.card.quickActions')} data-testid="quick-actions" className="-mx-1 mt-4 flex gap-2 overflow-x-auto px-1 pb-1">
+      {(issuing ? TILES : TILES_NO_ISSUING).map((tile) => (
+        <Link key={tile.label} to={tile.to} className={ACTION_CLASS}>
+          <ActionIcon icon={tile.icon} />
+          {t(tile.label)}
+        </Link>
+      ))}
+    </nav>
+  );
+}
 
 export const CARD_TITLES: Record<DashboardCard, MessageKey> = {
   quickActions: 'dash.card.quickActions',
@@ -508,23 +543,70 @@ function longDate(day: string, locale: string): string {
   return new Intl.DateTimeFormat(locale === 'he' ? 'he-IL' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${day}T12:00:00Z`));
 }
 
-/** R61: four figures for this month. Amounts in ILS with tabular numerals. */
+/** R63: last month's name, for "vs September". `month` is this month, YYYY-MM. */
+function previousMonthName(month: string, locale: string): string {
+  const [y, m] = month.split('-').map(Number) as [number, number];
+  return new Intl.DateTimeFormat(locale === 'he' ? 'he-IL' : 'en-GB', { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(y, m - 2, 1)));
+}
+
+/** R63: revenue against last month, as a whole percent. Null when last month had no revenue. */
+export function revenueChange(current: number, last: number): number | null {
+  if (last <= 0) return null;
+  return Math.round(((current - last) / last) * 100);
+}
+
+/** R61, R63: four figures for this month, each with a line under it. Amounts in ILS with tabular numerals. */
 export function FigureTiles({ figures }: { figures: NonNullable<DashboardData['figures']> }) {
   const t = useT();
-  const tiles: { key: string; label: MessageKey; value: number; tone?: string }[] = [
-    { key: 'income', label: 'dashboard.fig.income', value: figures.incomeIlsMinor },
-    { key: 'expenses', label: 'dashboard.fig.expenses', value: figures.expensesIlsMinor },
-    { key: 'net', label: 'dashboard.fig.net', value: figures.netIlsMinor, tone: figures.netIlsMinor < 0 ? 'text-danger' : undefined },
-    { key: 'outstanding', label: 'dashboard.fig.outstanding', value: figures.outstandingIlsMinor },
+  const { locale } = usePreferences();
+  const change = revenueChange(figures.incomeIlsMinor, figures.lastMonthIncomeIlsMinor);
+  const count = (n: number, one: MessageKey, many: MessageKey) => t(n === 1 ? one : many, { count: String(n) });
+  const tiles: { key: string; label: MessageKey; value: number; tone?: string; accent?: boolean; sub: ReactNode }[] = [
+    {
+      key: 'income',
+      label: 'dashboard.fig.income',
+      value: figures.incomeIlsMinor,
+      sub:
+        change === null ? null : (
+          <>
+            <span dir="ltr" data-testid="revenue-change" className={`font-semibold ${change < 0 ? 'text-danger' : 'text-success'}`}>
+              {change < 0 ? '▼' : '▲'} {Math.abs(change)}%
+            </span>{' '}
+            {t('dashboard.fig.vsMonth', { month: previousMonthName(figures.month, locale) })}
+          </>
+        ),
+    },
+    {
+      key: 'expenses',
+      label: 'dashboard.fig.expenses',
+      value: figures.expensesIlsMinor,
+      sub: count(figures.expensesCount, 'dashboard.fig.expensesCount.one', 'dashboard.fig.expensesCount'),
+    },
+    {
+      key: 'net',
+      label: 'dashboard.fig.net',
+      value: figures.netIlsMinor,
+      tone: figures.netIlsMinor < 0 ? 'text-danger' : undefined,
+      sub: t('dashboard.fig.beforeTax'),
+    },
+    {
+      key: 'due',
+      label: 'dashboard.fig.dueThisMonth',
+      value: figures.dueThisMonthIlsMinor,
+      accent: true,
+      sub: figures.dueThisMonthCount === 0 ? t('dashboard.fig.nothingDue') : count(figures.dueThisMonthCount, 'dashboard.fig.dueCount.one', 'dashboard.fig.dueCount'),
+    },
   ];
   return (
     <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4" data-testid="figure-tiles">
       {tiles.map((tile) => (
-        <div key={tile.key} data-testid={`figure-${tile.key}`} className="rounded-card border border-line bg-canvas p-4 md:p-5">
+        <div key={tile.key} data-testid={`figure-${tile.key}`} className="relative overflow-hidden rounded-card border border-line bg-canvas p-4 md:p-5">
+          {tile.accent && <span aria-hidden="true" data-testid="figure-accent" className="absolute inset-y-0 start-0 w-1 bg-accent" />}
           <p className="text-xs font-medium text-muted">{t(tile.label)}</p>
           <p dir="ltr" className={`figure mt-1 whitespace-nowrap text-start text-lg font-semibold rtl:text-end sm:text-2xl ${tile.tone ?? 'text-ink'}`}>
             {formatMoney(tile.value, 'ILS')}
           </p>
+          {tile.sub && <p className="mt-1 text-xs text-muted">{tile.sub}</p>}
         </div>
       ))}
     </div>
@@ -556,7 +638,7 @@ export function AttentionCard({ data }: { data: DashboardData }) {
   }
   const review = data.attention?.expensesToReview ?? 0;
   if (review > 0) {
-    rows.push({ key: 'expenses', tone: 'brand', chip: t('dashboard.attention.chipReview'), text: t('dashboard.attention.expenses', { count: String(review) }), to: '/expenses', linkLabel: t('dashboard.attention.open') });
+    rows.push({ key: 'expenses', tone: 'brand', chip: t('dashboard.attention.chipReview'), text: t(review === 1 ? 'dashboard.attention.expenses.one' : 'dashboard.attention.expenses', { count: String(review) }), to: '/expenses', linkLabel: t('dashboard.attention.open') });
   }
   for (const d of data.expiringDocuments ?? []) {
     rows.push({
@@ -569,26 +651,34 @@ export function AttentionCard({ data }: { data: DashboardData }) {
       linkLabel: t('dashboard.documentRenew'),
     });
   }
+  // R63: with nothing to do, one thin row and no heading block.
+  if (rows.length === 0) {
+    return (
+      <section aria-label={t('dashboard.attention.title')} data-testid="attention-card" data-empty="true" className="mt-4 flex items-center gap-2 rounded-card border border-line bg-canvas px-4 py-2.5 text-sm text-ink">
+        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" className="shrink-0 text-success" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="10" cy="10" r="8" />
+          <path d="m6.5 10.2 2.3 2.3 4.7-4.8" />
+        </svg>
+        {t('dashboard.attention.none')}
+      </section>
+    );
+  }
   return (
-    <section aria-labelledby="attention-title" data-testid="attention-card" className="mt-6 rounded-card border border-line bg-canvas p-5 md:p-6">
+    <section aria-labelledby="attention-title" data-testid="attention-card" className="mt-4 rounded-card border border-line bg-canvas p-5 md:p-6">
       <h2 id="attention-title" className="font-heading text-base font-semibold text-ink">
         {t('dashboard.attention.title')}
       </h2>
-      {rows.length === 0 ? (
-        <p className="mt-2 text-sm text-muted">{t('dashboard.attention.none')}</p>
-      ) : (
-        <ul className="mt-3 divide-y divide-line">
-          {rows.map((r) => (
-            <li key={r.key} data-testid={r.testId} className="flex flex-wrap items-center gap-3 py-2.5 text-sm text-ink">
-              <StatusChip tone={r.tone}>{r.chip}</StatusChip>
-              <span className="min-w-0 flex-1">{r.text}</span>
-              <Link to={r.to} className="font-semibold text-accent-2 hover:underline">
-                {r.linkLabel}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
+      <ul className="mt-3 divide-y divide-line">
+        {rows.map((r) => (
+          <li key={r.key} data-testid={r.testId} className="flex flex-wrap items-center gap-3 py-2.5 text-sm text-ink">
+            <StatusChip tone={r.tone}>{r.chip}</StatusChip>
+            <span className="min-w-0 flex-1">{r.text}</span>
+            <Link to={r.to} className="font-semibold text-accent-2 hover:underline">
+              {r.linkLabel}
+            </Link>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
@@ -652,19 +742,8 @@ export function DashboardPage({ loadDashboard = fetchDashboard, today = todayIsr
   function renderCard(card: DashboardCard): ReactNode {
     const title = t(CARD_TITLES[card]);
     const common = { id: card, title, wide: WIDE.includes(card), reportTo: linkFor(card) };
-    if (card === 'quickActions') {
-      return (
-        <Card {...common} reportTo={undefined}>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {(issuing ? TILES : TILES_NO_ISSUING).map((tile) => (
-              <Link key={tile.label} to={tile.to} className={TILE_CLASS}>
-                {t(tile.label)}
-              </Link>
-            ))}
-          </div>
-        </Card>
-      );
-    }
+    // R63: quick actions render as a row under the figures, not as a card in the grid.
+    if (card === 'quickActions') return null;
     if (!data) return null;
     const c = data.cards;
     switch (card) {
@@ -842,6 +921,7 @@ export function DashboardPage({ loadDashboard = fetchDashboard, today = todayIsr
       {!financyView && (
         <>
       {data?.figures && <FigureTiles figures={data.figures} />}
+      {visible.includes('quickActions') && <QuickActionsRow issuing={issuing} />}
       {data && <AttentionCard data={data} />}
 
       {data?.whatsappDue && data.whatsappDue.length > 0 && <WhatsAppDue items={data.whatsappDue} />}

@@ -10,7 +10,11 @@ import { expensesByCategoryFixture } from './reports';
  */
 export const fixtures: Record<string, () => unknown> = {
   '/me': () => meFixture,
-  '/dashboard': () => dashboardFixture,
+  // R63: localStorage 'mock-attention' = 'none' shows the dashboard with nothing in Attention required.
+  '/dashboard': () =>
+    typeof localStorage !== 'undefined' && localStorage.getItem('mock-attention') === 'none'
+      ? { ...dashboardFixture, attention: { overdueDocuments: 0, expensesToReview: 0 }, expiringDocuments: [] }
+      : dashboardFixture,
   '/documents': documentsFixture,
   '/reports/r/expenses-by-category': expensesByCategoryFixture,
 };

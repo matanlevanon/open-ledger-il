@@ -38,7 +38,9 @@ import {
   PROFORMA_TYPES,
   agingSummary,
   cashFlowByMonth,
+  EXPENSE_ROWS_SQL,
   demandIlsResolver,
+  expenseParams,
   expensesByCategory,
   incomeByClient,
   incomeByMonth,
@@ -62,8 +64,8 @@ export const INCOME_TYPES = ['400', '405', '305', '320', '330'];
 /** Card ids in their default order. Quick actions is static and has no data. */
 export const DASHBOARD_CARDS = [
   'quickActions',
-  'overdue',
   'cashFlow',
+  'overdue',
   'profitLoss',
   'incomeByMonth',
   'topClients',
@@ -141,8 +143,23 @@ export interface DashboardFigures {
   incomeIlsMinor: number;
   expensesIlsMinor: number;
   netIlsMinor: number;
-  /** Every open payment request and proforma, due or not. */
-  outstandingIlsMinor: number;
+  /** R63: last month's income, for the change line under Revenue. */
+  lastMonthIncomeIlsMinor: number;
+  /** R63: counted expenses this month, for the line under Expenses. */
+  expensesCount: number;
+  /**
+   * R63: open payment requests and pro formas due this calendar month, in ILS at the demand's
+   * frozen rate or today's rate. No due date counts by the issue date. Earlier months stay out.
+   */
+  dueThisMonthIlsMinor: number;
+  dueThisMonthCount: number;
+}
+
+/** R63: the open demands whose due date (or issue date) falls in `month` (YYYY-MM). */
+export function dueInMonth(items: OpenItem[], month: string): OpenItem[] {
+  return items.filter(
+    (i) => (PAYMENT_REQUEST_TYPES.includes(i.type) || PROFORMA_TYPES.includes(i.type)) && (i.dueDate ?? i.date).slice(0, 7) === month,
+  );
 }
 
 /** ILS figure for a row: the stored ILS conversion, or the amount itself when it is already ILS. */
@@ -310,20 +327,27 @@ export async function buildDashboard(db: D1Database, today: string, businessId: 
   let business: DashboardData['business'];
   if (full) {
     const from = monthStart(today, 0);
-    const [months, toReview, biz] = await Promise.all([
+    const lastFrom = monthStart(today, 1);
+    const [months, lastMonths, expenseCount, toReview, biz] = await Promise.all([
       profitLossByMonth(db, from, today, businessId),
+      profitLossByMonth(db, lastFrom, lastFrom.slice(0, 7) + '-31', businessId),
+      first<{ n: number }>(db, `SELECT COUNT(*) AS n FROM (${EXPENSE_ROWS_SQL})`, ...expenseParams(businessId, from, today)),
       first<{ n: number }>(db, "SELECT COUNT(*) AS n FROM expenses WHERE business_id = ? AND status = 'new'", businessId),
       first<{ name_en: string; name_he: string | null }>(db, 'SELECT name_en, name_he FROM businesses WHERE id = ?', businessId),
     ]);
     if (biz) business = { nameEn: biz.name_en, nameHe: biz.name_he };
     const income = months.reduce((s, m) => s + m.incomeIlsMinor, 0);
     const expenses = months.reduce((s, m) => s + m.expensesIlsMinor, 0);
+    const due = dueInMonth(items, from.slice(0, 7));
     figures = {
       month: from.slice(0, 7),
       incomeIlsMinor: income,
       expensesIlsMinor: expenses,
       netIlsMinor: income - expenses,
-      outstandingIlsMinor: agingSummary(items).reduce((s, b) => s + b.ilsMinor, 0),
+      lastMonthIncomeIlsMinor: lastMonths.reduce((s, m) => s + m.incomeIlsMinor, 0),
+      expensesCount: expenseCount?.n ?? 0,
+      dueThisMonthIlsMinor: due.reduce((s, i) => s + (i.ilsMinor ?? 0), 0),
+      dueThisMonthCount: due.length,
     };
     attention = {
       overdueDocuments: items.filter((i) => i.daysOverdue > 0).length,

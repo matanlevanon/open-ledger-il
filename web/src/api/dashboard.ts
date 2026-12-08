@@ -156,7 +156,17 @@ export interface DashboardData {
   /** Present when the call named no cards: the stored layout that picked them. */
   layout?: LayoutEntry[];
   /** R61: the four figure tiles, this calendar month in ILS. Full load only, absent on an older Worker. */
-  figures?: { month: string; incomeIlsMinor: number; expensesIlsMinor: number; netIlsMinor: number; outstandingIlsMinor: number };
+  /** R61, R63: the four figure tiles. Due this month counts open demands due in this calendar month. */
+  figures?: {
+    month: string;
+    incomeIlsMinor: number;
+    expensesIlsMinor: number;
+    netIlsMinor: number;
+    lastMonthIncomeIlsMinor: number;
+    expensesCount: number;
+    dueThisMonthIlsMinor: number;
+    dueThisMonthCount: number;
+  };
   /** R61: counts for the "Attention required" card. Full load only. */
   attention?: { overdueDocuments: number; expensesToReview: number };
   /** R61: the business the dashboard belongs to, for the header. Full load only. */
@@ -165,8 +175,8 @@ export interface DashboardData {
 
 export const DASHBOARD_CARDS = [
   'quickActions',
-  'overdue',
   'cashFlow',
+  'overdue',
   'profitLoss',
   'incomeByMonth',
   'topClients',
