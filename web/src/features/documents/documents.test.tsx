@@ -187,6 +187,8 @@ describe('income screens', () => {
     }
     expect(screen.getByText('400-0003')).toBeInTheDocument();
     expect(screen.getByText('Finalized as PR-0012')).toBeInTheDocument();
+    // S02: the summary uses the same date format as the rest of the page.
+    expect(screen.getByText(/Dated 06\/10\/2026/)).toBeInTheDocument();
     // LED-04: Send by email leads, the WhatsApp link follows, the copies and print sit under More.
     const more = screen.getByRole('button', { name: 'View client copy' }).closest('details')!;
     expect(within(more).getByText('More')).toBeInTheDocument();

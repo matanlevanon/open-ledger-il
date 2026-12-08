@@ -580,8 +580,9 @@ function Summary({ view }: { view: DocView }) {
   return (
     <div className="space-y-2 text-sm md:space-y-3">
       <p>
-        {t('documents.page.datedOn', { date: d.date })}
-        {d.due_date && t('documents.page.dueSuffix', { dueDate: d.due_date })}
+        {/* S02: one date format on the page, the same as the timeline. */}
+        {t('documents.page.datedOn', { date: showDate(d.date) })}
+        {d.due_date && t('documents.page.dueSuffix', { dueDate: showDate(d.due_date) })}
       </p>
       {view.lines.length > 0 && (
         // Phones: one compact row per line, so the Send step is close to the top.
@@ -675,7 +676,7 @@ function PaymentsTable({ view }: { view: DocView }) {
                   </span>
                 )}
               </td>
-              <td className="ltr-nums px-2 py-1 tabular-nums">{p.paid_on}</td>
+              <td className="ltr-nums px-2 py-1 tabular-nums">{showDate(p.paid_on)}</td>
               <td className="px-2 py-1">{p.reference}</td>
               <td className="ltr-nums px-2 py-1 text-end tabular-nums">{money(p.amount_minor, d.currency)}</td>
               <td className="ltr-nums px-2 py-1 text-end tabular-nums">
