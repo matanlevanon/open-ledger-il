@@ -38,3 +38,6 @@ brag-output/
 
 # Claude Code instructions stay local, never on GitHub
 CLAUDE.md
+
+# Playwright screenshots from build runs, kept local
+logs/
