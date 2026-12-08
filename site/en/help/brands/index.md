@@ -36,6 +36,18 @@ The search box finds a brand's tabs too. Type the brand name and the tab, for ex
 
 When you add a brand, pick a brand under **Start from**. The Ledger copies the chosen brand's values, payment methods, services and contract templates to the new brand. The copies are new and independent. Change them after. **Empty** copies nothing.
 
+## Copy from another brand
+
+Use this to bring items from one brand into a brand you already have.
+
+On **Payment methods**, **Services**, the work order services and **Contract templates**, pick a brand in the filter, then click **Copy from another brand**. Pick the brand to copy from. The list shows its items, all ticked. An item with the same name already in this brand starts unticked and says **Already here**. Use **Select all** or **Clear**, then **Copy**. The copies are new and independent. Nothing at the other brand changes. A template copy starts at version 1 with the other template's current text.
+
+With the Document design add-on, the same button sits under the designs of a brand.
+
+**Profile**, **Email** and **Message texts** have the button too. It fills the form with the other brand's values for you to check. Nothing saves until you click Save. On **Profile** the names stay, and the logo and signature image come over when you save.
+
+A business with one brand does not see the button.
+
 ## Change the default brand
 
 In **Settings > Brands**, click **Set as default** on an active brand. The new default keeps every value it has and takes the old default's value where it has none, so no document prints an empty field. Contract templates with no brand stay with the old default.
@@ -65,6 +77,10 @@ A new contract takes its brand in this order:
 3. Otherwise the default brand.
 
 You can change the brand on the contract while it is a draft. Once you send it, the brand is fixed. A brand that is turned off cannot be picked. If a template or client points to a brand that is turned off, the contract uses the default brand.
+
+## Duplicate a contract template
+
+In **Settings > Contract templates**, click **Duplicate** beside **Edit**. The copy keeps the name with "(copy)" at the end, and has the same kind, brand, text and fields, at version 1. It opens in the editor, ready to change. Contracts already sent from the original stay as they were.
 
 ## Clients by brand
 

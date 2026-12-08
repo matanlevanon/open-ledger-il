@@ -639,6 +639,12 @@ Source: https://open-ledger.dev/help/
 
 ## Unreleased
 
+### Copy between brands, and Duplicate a template
+
+- Payment methods, services, work order services, contract templates and designs each have "Copy from another brand". Pick a brand, tick its items, Copy. An item with the same name already here starts unticked. Nothing at the other brand changes.
+- Profile, Email and Message texts fill their form from another brand for review. Nothing saves until Save. On Profile the logo and signature come over on Save, and the names stay.
+- A contract template has Duplicate beside Edit. The copy keeps the name with "(copy)" at the end, at version 1 and opens in the editor. Contracts sent from the original stay as they were.
+
 ### Client groups fold into brands, one brand filter for clients
 
 - Migration 5500 moves each client group to the active brand of the same name. Case and spaces are ignored, and "Open Ledger" finds "Open Ledger IL". The counts per group stay in client_group_brand_log.
@@ -1679,6 +1685,12 @@ Source: https://open-ledger.dev/en/help/
 Every release, newest first. The current version is 1.8.1.
 
 ## Unreleased
+
+### Copy between brands, and Duplicate a template
+
+- Payment methods, services, work order services, contract templates and designs each have "Copy from another brand". Pick a brand, tick its items, Copy. An item with the same name already here starts unticked. Nothing at the other brand changes.
+- Profile, Email and Message texts fill their form from another brand for review. Nothing saves until Save. On Profile the logo and signature come over on Save, and the names stay.
+- A contract template has Duplicate beside Edit. The copy keeps the name with "(copy)" at the end, at version 1 and opens in the editor. Contracts sent from the original stay as they were.
 
 ### Client groups fold into brands, one brand filter for clients
 
@@ -4329,6 +4341,18 @@ Source: https://open-ledger.dev/help/before-you-start/
 
 כשמוסיפים מותג, בוחרים מותג תחת **להתחיל מ**. הלדג'ר מעתיק למותג החדש את הערכים, אמצעי התשלום, השירותים ותבניות ההסכם של אותו מותג. ההעתקים חדשים ועצמאיים. משנים אותם אחר כך. **ריק** לא מעתיק כלום.
 
+## העתקה ממותג אחר
+
+כך מביאים פריטים ממותג אחד למותג שכבר קיים.
+
+ב**אמצעי תשלום**, ב**שירותים**, בשירותי הזמנות העבודה וב**תבניות הסכם**, בוחרים מותג בסינון ולוחצים **העתקה ממותג אחר**. בוחרים את המותג שממנו מעתיקים. הרשימה מציגה את הפריטים שלו, כולם מסומנים. פריט עם אותו שם שכבר קיים במותג הזה מתחיל לא מסומן, וליד כתוב **כבר קיים כאן**. משתמשים ב**בחירת הכל** או ב**ניקוי**, ואז **העתקה**. ההעתקים חדשים ועצמאיים. שום דבר לא משתנה במותג האחר. העתק של תבנית מתחיל בגרסה 1, עם הנוסח הנוכחי של התבנית המקורית.
+
+עם התוסף עיצוב מסמכים, אותו כפתור מופיע גם מתחת לעיצובים של מותג.
+
+גם ב**פרופיל**, ב**אימייל** וב**נוסחי הודעות** יש את הכפתור. הוא ממלא את הטופס בערכים של המותג האחר, כדי שתבדקו אותם. שום דבר לא נשמר עד שלוחצים על שמירה. ב**פרופיל** השמות נשארים, והלוגו ותמונת החתימה עוברים בשמירה.
+
+עסק עם מותג אחד לא רואה את הכפתור.
+
 ## החלפת מותג ברירת המחדל
 
 ב**הגדרות > מותגים**, לוחצים **הגדר כברירת מחדל** על מותג פעיל. ברירת המחדל החדשה שומרת כל ערך שיש לה, ולוקחת את הערך של ברירת המחדל הקודמת במקום שאין לה, כך שאף מסמך לא מודפס עם שדה ריק. תבניות הסכם בלי מותג נשארות עם ברירת המחדל הקודמת.
@@ -4358,6 +4382,10 @@ Source: https://open-ledger.dev/help/before-you-start/
 3. אחרת, מותג ברירת המחדל.
 
 אפשר לשנות את המותג בהסכם כל עוד הוא טיוטה. אחרי השליחה המותג קבוע. אי אפשר לבחור מותג כבוי. אם תבנית או לקוח מצביעים על מותג כבוי, ההסכם יוצא במותג ברירת המחדל.
+
+## שכפול תבנית הסכם
+
+ב**הגדרות > תבניות הסכם**, לוחצים **שכפול** ליד **עריכה**. ההעתק נקרא בשם המקורי ובסופו "(copy)", עם אותו סוג, מותג, נוסח ושדות, בגרסה 1. הוא נפתח בעורך, מוכן לשינוי. הסכמים שכבר נשלחו מהתבנית המקורית נשארים כמו שהיו.
 
 ## לקוחות לפי מותג
 
@@ -6275,6 +6303,18 @@ The search box finds a brand's tabs too. Type the brand name and the tab, for ex
 
 When you add a brand, pick a brand under **Start from**. The Ledger copies the chosen brand's values, payment methods, services and contract templates to the new brand. The copies are new and independent. Change them after. **Empty** copies nothing.
 
+## Copy from another brand
+
+Use this to bring items from one brand into a brand you already have.
+
+On **Payment methods**, **Services**, the work order services and **Contract templates**, pick a brand in the filter, then click **Copy from another brand**. Pick the brand to copy from. The list shows its items, all ticked. An item with the same name already in this brand starts unticked and says **Already here**. Use **Select all** or **Clear**, then **Copy**. The copies are new and independent. Nothing at the other brand changes. A template copy starts at version 1 with the other template's current text.
+
+With the Document design add-on, the same button sits under the designs of a brand.
+
+**Profile**, **Email** and **Message texts** have the button too. It fills the form with the other brand's values for you to check. Nothing saves until you click Save. On **Profile** the names stay, and the logo and signature image come over when you save.
+
+A business with one brand does not see the button.
+
 ## Change the default brand
 
 In **Settings > Brands**, click **Set as default** on an active brand. The new default keeps every value it has and takes the old default's value where it has none, so no document prints an empty field. Contract templates with no brand stay with the old default.
@@ -6304,6 +6344,10 @@ A new contract takes its brand in this order:
 3. Otherwise the default brand.
 
 You can change the brand on the contract while it is a draft. Once you send it, the brand is fixed. A brand that is turned off cannot be picked. If a template or client points to a brand that is turned off, the contract uses the default brand.
+
+## Duplicate a contract template
+
+In **Settings > Contract templates**, click **Duplicate** beside **Edit**. The copy keeps the name with "(copy)" at the end, and has the same kind, brand, text and fields, at version 1. It opens in the editor, ready to change. Contracts already sent from the original stay as they were.
 
 ## Clients by brand
 
