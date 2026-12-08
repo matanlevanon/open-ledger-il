@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { currentMonth } from './api';
 import { ExpensesListPage } from './ExpensesListPage';
 
 const EXPENSES = [
@@ -45,7 +46,10 @@ describe('ExpensesListPage', () => {
     );
   });
 
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    sessionStorage.clear();
+  });
 
   it('lists expenses awaiting review by default', async () => {
     render(
@@ -113,5 +117,33 @@ describe('ExpensesListPage', () => {
     );
     expect(await screen.findByText('UNREAD-1')).toBeInTheDocument();
     expect(screen.getAllByText('Not read')).toHaveLength(1);
+  });
+
+  it('opens the Import month on the current month in Israel time', () => {
+    // 23:30 UTC on 31 Dec is already 1 Jan in Israel.
+    expect(currentMonth(new Date('2026-12-31T23:30:00Z'))).toBe('2027-01');
+    expect(currentMonth(new Date('2026-12-08T10:00:00Z'))).toBe('2026-12');
+    render(
+      <MemoryRouter>
+        <ExpensesListPage />
+      </MemoryRouter>,
+    );
+    expect(screen.getByLabelText('Month to import')).toHaveValue(currentMonth());
+  });
+
+  it('keeps a picked month for the session', () => {
+    const { unmount } = render(
+      <MemoryRouter>
+        <ExpensesListPage />
+      </MemoryRouter>,
+    );
+    fireEvent.change(screen.getByLabelText('Month to import'), { target: { value: '2026-09' } });
+    unmount();
+    render(
+      <MemoryRouter>
+        <ExpensesListPage />
+      </MemoryRouter>,
+    );
+    expect(screen.getByLabelText('Month to import')).toHaveValue('2026-09');
   });
 });

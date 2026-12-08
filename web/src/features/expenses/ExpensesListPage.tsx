@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { GuideTip } from '../../components/GuideTip';
 import { type MessageKey, useT } from '../../i18n';
-import { type Expense, type ExpenseStatus, type ImportSummary, importMonth, lastMonth, listExpenses, uploadExpense } from './api';
+import { type Expense, type ExpenseStatus, type ImportSummary, importMonth, listExpenses, storeMonth, storedMonth, uploadExpense } from './api';
 import { ImportSummaryView } from './ImportSummaryView';
 import { STATUS_LABEL_KEYS, formatMinor } from './format';
 
@@ -32,7 +32,7 @@ export function ExpensesListPage() {
   const [uploading, setUploading] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
-  const [month, setMonth] = useState(lastMonth());
+  const [month, setMonth] = useState(() => storedMonth());
   const [importing, setImporting] = useState(false);
   const [summary, setSummary] = useState<ImportSummary | null>(null);
 
@@ -111,7 +111,10 @@ export function ExpensesListPage() {
             id="import-month"
             type="month"
             value={month}
-            onChange={(e) => setMonth(e.target.value)}
+            onChange={(e) => {
+              setMonth(e.target.value);
+              storeMonth(e.target.value);
+            }}
             className="ltr-nums rounded-md border border-line bg-surface px-2 py-1.5 text-sm"
           />
           <button

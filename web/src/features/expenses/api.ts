@@ -261,8 +261,32 @@ export async function importMonth(yearMonth: string): Promise<ImportSummary> {
   return (await send<{ summary: ImportSummary }>('/import/month', 'POST', { yearMonth })).summary;
 }
 
-/** Last calendar month as YYYY-MM, the Import month default. */
-export function lastMonth(now: Date = new Date()): string {
-  const d = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+/** The current calendar month in Israel time as YYYY-MM, the Import month default. */
+export function currentMonth(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(now).slice(0, 7);
+}
+
+const MONTH_KEY = 'mtn-ledger-expenses-month';
+
+/**
+ * The Import month the owner picked stays picked while they move around the app. It lives in
+ * sessionStorage, per browser tab, so a new session opens on the current month again.
+ */
+export function storedMonth(now: Date = new Date()): string {
+  try {
+    const v = sessionStorage.getItem(MONTH_KEY);
+    if (v && /^\d{4}-\d{2}$/.test(v)) return v;
+  } catch {
+    // Storage blocked. Fall back to the current month.
+  }
+  return currentMonth(now);
+}
+
+export function storeMonth(month: string): void {
+  try {
+    if (/^\d{4}-\d{2}$/.test(month)) sessionStorage.setItem(MONTH_KEY, month);
+    else sessionStorage.removeItem(MONTH_KEY);
+  } catch {
+    // Storage blocked. The pick lasts for this page only.
+  }
 }
