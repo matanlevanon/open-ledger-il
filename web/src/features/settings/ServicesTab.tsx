@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { CopyFromBrand } from '../../components/CopyFromBrand';
 import { BrandFilter, BrandSelect, brandName, defaultBrand, manyBrands, useBrands, useRememberedBrand } from '../../components/brands';
 import { SelectField, TextField } from '../../components/fields';
 import { useToast } from '../../components/Toast';
@@ -162,6 +163,7 @@ export function ServicesTab({ brandId }: { brandId?: number | null } = {}) {
   return (
     <div className="flex flex-col gap-4">
       <p className="text-sm text-muted">{t('settings.services.intro')}</p>
+      {many && filter !== null && <CopyFromBrand brandId={filter} kind="services" onCopied={() => void load()} />}
 
       {brandId === undefined && (
         <BrandFilter

@@ -107,4 +107,18 @@ export interface BrandIdentity {
 export const fetchBrandIdentity = (id: number) => apiGet<BrandIdentity>(`/businesses/brands/${id}/identity`);
 export const saveBrandIdentity = (id: number, patch: Partial<Omit<BrandValues, 'signatureR2Key'>>) =>
   apiSend<{ own: BrandValues }>('PUT', `/businesses/brands/${id}/identity`, patch);
-export const updateBrand = (id: number, input: BrandInput) => apiSend<{ brands: Brand[] }>('PATCH', `/businesses/brands/${id}`, input);
+/** R57: `imagesFrom` brings that brand's logo and signature image along with the save. */
+export const updateBrand = (id: number, input: BrandInput & { imagesFrom?: number | null }) => apiSend<{ brands: Brand[] }>('PATCH', `/businesses/brands/${id}`, input);
+
+/** R57: the lists "Copy from another brand" works on. */
+export type CopyKind = 'paymentMethods' | 'services' | 'workOrderServices' | 'templates' | 'designs';
+export interface CopyItem {
+  id: number;
+  name: string;
+  /** This brand already has an item of this name. It starts unticked. */
+  alreadyHere: boolean;
+}
+export const fetchCopySource = (id: number, sourceBrandId: number, kind: CopyKind) =>
+  apiGet<{ items: CopyItem[] }>(`/businesses/brands/${id}/copy-from?source=${sourceBrandId}&kind=${kind}`);
+export const copyFromBrand = (id: number, sourceBrandId: number, kind: CopyKind, ids: number[]) =>
+  apiSend<{ copied: { kind: CopyKind; ids: number[] } }>('POST', `/businesses/brands/${id}/copy-from`, { sourceBrandId, kind, ids });

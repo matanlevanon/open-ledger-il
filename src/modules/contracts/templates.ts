@@ -322,6 +322,37 @@ export async function createTemplate(db: D1Database, actor: AuditActor, input: T
 }
 
 /**
+ * R57 task 2: Duplicate. A new template named "<name> (copy)", with the same kind, brand, English
+ * and Hebrew text and fields as the current version, at version 1. The original and its sent
+ * contracts are untouched.
+ */
+export async function duplicateTemplate(db: D1Database, actor: AuditActor, id: number): Promise<TemplateView> {
+  const businessId = actorBiz(actor);
+  const t = await getLedgerTemplate(db, businessId, id);
+  const v = await templateVersion(db, businessId, id);
+  const suffix = ' (copy)';
+  const name = `${t.name.slice(0, 200 - suffix.length)}${suffix}`;
+  const res = await transaction(db, [
+    stmt(db, 'INSERT INTO contract_templates (business_id, name, kind, current_version, active, brand_id) VALUES (?, ?, ?, 1, 1, ?)', businessId, name, t.kind, t.brand_id ?? null),
+    stmt(
+      db,
+      `INSERT INTO contract_template_versions (template_id, business_id, version, name, kind, body_en, body_he, fields_json, created_by)
+       VALUES ((SELECT MAX(id) FROM contract_templates WHERE business_id = ?), ?, 1, ?, ?, ?, ?, ?, ?)`,
+      businessId,
+      businessId,
+      name,
+      t.kind,
+      v.body_en,
+      v.body_he,
+      v.fields_json,
+      actor.userId,
+    ),
+    auditStatement(db, actor, 'contract_template.duplicate', 'contract_template', id, { name, from: id, version: t.current_version }),
+  ]);
+  return templateView(db, businessId, Number(res[0]!.meta.last_row_id));
+}
+
+/**
  * Saves a template. The current version changes in place while no sent contract uses it. Once a
  * sent contract uses it, the edit writes the next version and that contract keeps its own.
  */

@@ -49,7 +49,7 @@ import {
   voidContract,
   type ContractDeps,
 } from './service';
-import { createService, createTemplate, listServices, listTemplates, templateVersion, templateView, updateService, updateTemplate } from './templates';
+import { createService, createTemplate, duplicateTemplate, listServices, listTemplates, templateVersion, templateView, updateService, updateTemplate } from './templates';
 import { contractInput, LINK_DAYS, serviceCreateInput, serviceUpdateInput, templateInput, type FieldDef } from './types';
 
 export * from './service';
@@ -155,6 +155,8 @@ export function createContractsModule(options: ContractsOptions = {}): ModuleDef
   r.get('/templates', requireRole('owner', 'assistant'), async (c) => c.json({ templates: await listTemplates(c.env.DB, businessIdOf(c)) }));
   r.get('/templates/:id', requireRole('owner', 'assistant'), async (c) => c.json({ template: await templateView(c.env.DB, businessIdOf(c), idParam(c)) }));
   r.post('/templates', requireRole('owner'), async (c) => c.json({ template: await createTemplate(c.env.DB, actorFrom(c), templateInput.parse(await jsonBody(c))) }, 201));
+  // R57: Duplicate makes "<name> (copy)" at version 1.
+  r.post('/templates/:id/duplicate', requireRole('owner'), async (c) => c.json({ template: await duplicateTemplate(c.env.DB, actorFrom(c), idParam(c)) }, 201));
   r.put('/templates/:id', requireRole('owner'), async (c) => c.json({ template: await updateTemplate(c.env.DB, actorFrom(c), idParam(c), templateInput.parse(await jsonBody(c))) }));
 
   // Services for the scope picker.

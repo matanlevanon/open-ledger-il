@@ -251,6 +251,8 @@ export const contractsApi = {
   templates: () => apiGet<{ templates: Template[] }>('/contracts/templates'),
   createTemplate: (input: TemplateInput) => apiSend<{ template: Template }>('POST', '/contracts/templates', input),
   updateTemplate: (id: number, input: TemplateInput) => apiSend<{ template: Template }>('PUT', `/contracts/templates/${id}`, input),
+  /** R57: "<name> (copy)" at version 1, with the same kind, brand, text and fields. */
+  duplicateTemplate: (id: number) => apiSend<{ template: Template }>('POST', `/contracts/templates/${id}/duplicate`),
   services: (all = false) => apiGet<{ services: Service[] }>(`/contracts/services${all ? '?all=1' : ''}`),
   createService: (input: ServiceInput) => apiSend<{ services: Service[] }>('POST', '/contracts/services', input),
   updateService: (id: number, input: ServiceInput) => apiSend<{ services: Service[] }>('PUT', `/contracts/services/${id}`, input),

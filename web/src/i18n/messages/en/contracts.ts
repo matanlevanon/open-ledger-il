@@ -129,6 +129,8 @@ export const contracts = {
   'contracts.templates.col.fields': 'Fields',
   'contracts.templates.col.used': 'Used',
   'contracts.templates.edit': 'Edit',
+  'contracts.templates.duplicate': 'Duplicate',
+  'contracts.templates.duplicateLabel': 'Duplicate {name}',
   'contracts.templates.kinds': 'Fields: from the client, from the business, typed by you at send, typed by the client at signing, signature, date of signing.',
   'contracts.templates.kind': 'Kind',
   'contracts.templates.brand': 'Brand for its contracts',

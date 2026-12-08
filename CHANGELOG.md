@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Copy between brands, and Duplicate a template
+- Payment methods, services, work order services, contract templates and designs each have
+  "Copy from another brand". Pick a brand, tick its items, Copy. An item with the same name
+  already here starts unticked. Nothing at the other brand changes.
+- Profile, Email and Message texts fill their form from another brand for review. Nothing saves
+  until Save. On Profile the logo and signature come over on Save, and the names stay.
+- A contract template has Duplicate beside Edit. The copy is "<name> (copy)" at version 1 and
+  opens in the editor. Contracts sent from the original stay as they were.
+
 ### Client groups fold into brands, one brand filter for clients
 - Migration 5500 moves each client group to the active brand of the same name. Case and spaces
   are ignored, and "Open Ledger" finds "Open Ledger IL". The counts per group stay in

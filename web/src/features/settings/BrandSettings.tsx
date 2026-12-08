@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { type Brand, type BrandIdentity, type BrandInput, type BrandValueKey, fetchBrandIdentity, fetchBrands, saveBrandIdentity, updateBrand } from '../../api/businesses';
+import { CopyFillFrom } from '../../components/CopyFromBrand';
 import { useToast } from '../../components/Toast';
 import { type MessageKey, useT } from '../../i18n';
 import { btnPrimary, input, label } from '../documents/ui';
@@ -65,7 +66,7 @@ function useIdentity(brandId: number) {
 }
 
 /** One form over some brand-level values: load, edit with fallbacks, save. */
-function ValuesForm({ brandId, fields, title, intro }: { brandId: number; fields: ValueField[]; title: MessageKey; intro: MessageKey }) {
+function ValuesForm({ brandId, fields, title, intro, fill }: { brandId: number; fields: ValueField[]; title: MessageKey; intro: MessageKey; fill?: boolean }) {
   const t = useT();
   const toast = useToast();
   const { data, setData, error } = useIdentity(brandId);
@@ -92,10 +93,27 @@ function ValuesForm({ brandId, fields, title, intro }: { brandId: number; fields
     }
   };
 
+  // R57: fill the form from another brand. A value the source leaves empty keeps this brand's. Nothing is saved.
+  const fillFrom = async (sourceId: number) => {
+    try {
+      const source = await fetchBrandIdentity(sourceId);
+      const next = { ...form };
+      for (const [k] of fields) {
+        const v = source.own[k];
+        if (typeof v === 'string' && v.trim() !== '') next[k] = v;
+      }
+      setForm(next);
+      toast.push(t('brands.copy.filled'), 'success');
+    } catch (err) {
+      toast.push(err instanceof Error ? err.message : t('brands.copy.error'), 'danger');
+    }
+  };
+
   return (
     <section className="flex max-w-2xl flex-col gap-3" data-settings-section={title}>
       <h2 className="text-lg font-semibold text-ink">{t(title)}</h2>
       <p className="text-sm text-muted">{t(intro)}</p>
+      {fill && <CopyFillFrom brandId={brandId} onPick={(id) => void fillFrom(id)} testId={`copy-fill-${title}`} />}
       {fields.map(([key, labelKey, opts]) => (
         <FallbackField
           key={key}
@@ -135,7 +153,11 @@ export function BrandProfileTab({ brandId }: { brandId: number }) {
   const toast = useToast();
   const [brands, setBrands] = useState<Brand[] | null>(null);
   const [form, setForm] = useState<Record<string, string>>({});
+  // R57: the brand the form was filled from. Save brings its logo and signature image along.
+  const [imagesFrom, setImagesFrom] = useState<number | null>(null);
+  const [saved, setSaved] = useState(0);
   useEffect(() => {
+    setImagesFrom(null);
     fetchBrands()
       .then((b) => {
         setBrands(b.brands);
@@ -152,15 +174,39 @@ export function BrandProfileTab({ brandId }: { brandId: number }) {
   const save = async () => {
     const body = Object.fromEntries(PROFILE_FIELDS.map(([k]) => [k, k.startsWith('name') ? (form[k] ?? '').trim() : (form[k] ?? '').trim() || null])) as BrandInput;
     try {
-      setBrands((await updateBrand(brandId, body)).brands);
+      setBrands((await updateBrand(brandId, { ...body, ...(imagesFrom ? { imagesFrom } : {}) })).brands);
+      setImagesFrom(null);
+      setSaved(saved + 1);
       toast.push(t('brands.saved'), 'success');
     } catch (err) {
       toast.push(err instanceof Error ? err.message : t('brands.saveError'), 'danger');
     }
   };
 
+  // R57: fill from another brand, names excepted. Its logo and signature image come along on Save.
+  const fillFrom = (sourceId: number) => {
+    const source = brands.find((b) => b.id === sourceId);
+    if (!source) return;
+    const next = { ...form };
+    for (const [key, col] of PROFILE_FIELDS) {
+      if (key.startsWith('name')) continue;
+      const v = source[col];
+      if (typeof v === 'string' && v.trim() !== '') next[key] = v;
+    }
+    setForm(next);
+    setImagesFrom(sourceId);
+    toast.push(t('brands.copy.filled'), 'success');
+  };
+  const imagesSource = imagesFrom ? brands.find((b) => b.id === imagesFrom) : null;
+
   return (
     <div className="flex max-w-2xl flex-col gap-4">
+      <CopyFillFrom brandId={brandId} onPick={fillFrom} testId="copy-fill-profile" />
+      {imagesSource && (
+        <p className="text-sm text-muted" data-testid="copy-fill-images">
+          {t('brands.copy.imagesOnSave', { name: imagesSource.name_en || imagesSource.name_he })}
+        </p>
+      )}
       <section className="grid grid-cols-1 gap-3 sm:grid-cols-2" data-settings-section="profile">
         {PROFILE_FIELDS.map(([key, col, labelKey, rtl]) => (
           <FallbackField
@@ -178,8 +224,8 @@ export function BrandProfileTab({ brandId }: { brandId: number }) {
           {t('brands.save')}
         </button>
       </section>
-      <ImageUpload path={`/brands/${brandId}/logo`} title={t('settings.business.logoTitle')} hint={t('settings.brand.logoHint', { name: defaultName })} />
-      <ImageUpload path={`/brands/${brandId}/signature`} title={t('settings.signature.imageTitle')} hint={t('settings.brand.signatureHint', { name: defaultName })} />
+      <ImageUpload key={`logo-${saved}`} path={`/brands/${brandId}/logo`} title={t('settings.business.logoTitle')} hint={t('settings.brand.logoHint', { name: defaultName })} />
+      <ImageUpload key={`signature-${saved}`} path={`/brands/${brandId}/signature`} title={t('settings.signature.imageTitle')} hint={t('settings.brand.signatureHint', { name: defaultName })} />
     </div>
   );
 }
@@ -191,6 +237,7 @@ export function BrandEmailTab({ brandId }: { brandId: number }) {
       brandId={brandId}
       title="settings.brand.emailTitle"
       intro="settings.brand.emailIntro"
+      fill
       fields={[
         ['senderName', 'settings.brand.senderName'],
         ['senderEmail', 'settings.brand.senderEmail', { dir: 'ltr', hint: 'settings.brand.senderEmailHint' }],
@@ -208,6 +255,7 @@ export function BrandTextsTab({ brandId }: { brandId: number }) {
       brandId={brandId}
       title="settings.brand.textsTitle"
       intro="settings.brand.textsIntro"
+      fill
       fields={[
         ['textDocumentEmail', 'settings.brand.textDocumentEmail', { multiline: true }],
         ['textReminderEmail', 'settings.brand.textReminderEmail', { multiline: true }],

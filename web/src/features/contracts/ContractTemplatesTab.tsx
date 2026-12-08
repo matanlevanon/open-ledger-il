@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { BackLink } from '../../components/BackLink';
 import type { Brand } from '../../api/businesses';
+import { CopyFromBrand } from '../../components/CopyFromBrand';
 import { BrandChip, BrandFilter, BrandSelect, brandName, defaultBrand, manyBrands, ofBrand, useBrands, useRememberedBrand } from '../../components/brands';
 import { usePreferences } from '../../app/preferences';
 import { useT } from '../../i18n';
@@ -382,6 +383,11 @@ function ServicesSection({ brandId }: { brandId?: number | null | undefined }) {
           />
         </div>
       )}
+      {listBrand !== null && (
+        <div className="mt-3">
+          <CopyFromBrand brandId={listBrand} kind="workOrderServices" onCopied={() => void contractsApi.services(true).then(setData)} />
+        </div>
+      )}
       <ErrorNote error={saveError} />
       {editing === 'new' && <ServiceForm initial={blankService()} onSave={save('new')} onCancel={() => setEditing(null)} brands={brands} listBrand={listBrand} isNew />}
       <ul className="mt-3 flex flex-col gap-2">
@@ -411,10 +417,11 @@ function ServicesSection({ brandId }: { brandId?: number | null | undefined }) {
 /** R56: `brandId` shows one brand's templates, for Settings opened on one brand. */
 export function ContractTemplatesTab({ brandId }: { brandId?: number | null } = {}) {
   const t = useT();
-  const { data, error, reload } = useLoad(() => contractsApi.templates(), []);
+  const { data, error, reload, setData } = useLoad(() => contractsApi.templates(), []);
   const brands = useBrands();
   const [editing, setEditing] = useState<number | 'new' | null>(null);
   const [note, setNote] = useState<string | null>(null);
+  const [dupError, setDupError] = useState<string | null>(null);
   if (!data) return error ? <ErrorNote error={error} /> : <Loading />;
   const done = () => {
     setEditing(null);
@@ -422,6 +429,18 @@ export function ContractTemplatesTab({ brandId }: { brandId?: number | null } = 
     reload();
   };
   const current = typeof editing === 'number' ? (data.templates.find((x) => x.id === editing) ?? null) : null;
+  // R57: Duplicate makes "<name> (copy)" and opens it in the editor.
+  const duplicate = async (id: number) => {
+    setDupError(null);
+    try {
+      const { template } = await contractsApi.duplicateTemplate(id);
+      setData(await contractsApi.templates());
+      setNote(null);
+      setEditing(template.id);
+    } catch (e) {
+      setDupError(errorText(e, t));
+    }
+  };
   return (
     <div>
       {editing !== null ? (
@@ -434,6 +453,12 @@ export function ContractTemplatesTab({ brandId }: { brandId?: number | null } = 
               {t('contracts.templates.new')}
             </button>
           </div>
+          {brandId ? (
+            <div className="mt-3">
+              <CopyFromBrand brandId={brandId} kind="templates" onCopied={reload} />
+            </div>
+          ) : null}
+          <ErrorNote error={dupError} />
           {note && (
             <p role="status" className="mt-2 text-sm text-muted">
               {note}
@@ -458,9 +483,14 @@ export function ContractTemplatesTab({ brandId }: { brandId?: number | null } = 
                   <td className="py-2 ltr-nums">{tpl.fieldCount}</td>
                   <td className="py-2 ltr-nums">{tpl.usedCount}</td>
                   <td className="py-2 text-end">
-                    <button type="button" className={btnSecondary} onClick={() => setEditing(tpl.id)}>
-                      {t('contracts.templates.edit')}
-                    </button>
+                    <span className="inline-flex gap-2">
+                      <button type="button" className={btnSecondary} onClick={() => setEditing(tpl.id)}>
+                        {t('contracts.templates.edit')}
+                      </button>
+                      <button type="button" className={btnSecondary} aria-label={t('contracts.templates.duplicateLabel', { name: tpl.name })} onClick={() => void duplicate(tpl.id)}>
+                        {t('contracts.templates.duplicate')}
+                      </button>
+                    </span>
                   </td>
                 </tr>
               ))}

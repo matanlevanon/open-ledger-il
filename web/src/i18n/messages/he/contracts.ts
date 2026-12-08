@@ -130,6 +130,8 @@ export const contracts: Record<keyof typeof en, string> = {
   'contracts.templates.col.fields': 'שדות',
   'contracts.templates.col.used': 'בשימוש',
   'contracts.templates.edit': 'עריכה',
+  'contracts.templates.duplicate': 'שכפול',
+  'contracts.templates.duplicateLabel': 'שכפול {name}',
   'contracts.templates.kinds': 'שדות: מהלקוח, מהעסק, מוקלד על ידיכם בשליחה, מוקלד על ידי הלקוח בחתימה, חתימה, תאריך חתימה.',
   'contracts.templates.kind': 'סוג',
   'contracts.templates.brand': 'המותג של ההסכמים מתבנית זו',
