@@ -8,6 +8,7 @@
 - A document page marks its own list in the sidebar, for example Pro formas for a pro forma.
 - The Send step leads with Send by email, then Get WhatsApp link. The copies and Mark sent by print sit under More.
 - The Overdue tile turns red only above zero, and a zero tile shows its currency.
+- An empty document list offers its New button. An empty expense list offers Upload an expense.
 
 ### Every Add has a Delete
 - Services, payment methods, work order services, contract templates, draft contracts, brands,

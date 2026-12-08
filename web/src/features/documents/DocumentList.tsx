@@ -1,6 +1,6 @@
 import type { Brand } from '../../api/businesses';
 import { BrandChip, brandName, manyBrands, useBrands } from '../../components/brands';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { useIssuing } from '../../app/issuing';
 import { Link, useNavigate } from 'react-router-dom';
 import { usePreferences } from '../../app/preferences';
@@ -101,7 +101,25 @@ export function DocumentListPage({ title, types, newPath, newLabel, hasUnpaid = 
         ))}
       </div>
       <ErrorNote error={error} />
-      {!data ? !error && <Loading /> : <Rows items={data.items} brands={brands} />}
+      {!data ? (
+        !error && <Loading />
+      ) : (
+        <Rows
+          items={data.items}
+          brands={brands}
+          empty={
+            // LED-07: the empty list offers the page's own action.
+            issuing ? (
+              <div className="py-6 text-center">
+                <p className="text-muted">{t('documents.list.noDocuments')}</p>
+                <Link to={newPath} className={`${btnPrimary} mt-4 inline-block`}>
+                  {newLabel}
+                </Link>
+              </div>
+            ) : undefined
+          }
+        />
+      )}
       {tab === 'all' && importedKindsFor(types).length > 0 && (
         <div className="mt-6">
           <ImportedDocuments kinds={importedKindsFor(types)} />
@@ -147,7 +165,18 @@ type DocSortKey = 'status' | 'date' | 'number' | 'client' | 'amount' | 'open';
  * The documents table. Every column header sorts. `defaultSort` orders the rows before any click
  * (a client's documents open newest first); without it the rows keep the server's order.
  */
-function Rows({ items, defaultSort = null, brands = [] }: { items: DocListItem[]; defaultSort?: SortState<DocSortKey> | null; brands?: Brand[] }) {
+function Rows({
+  items,
+  defaultSort = null,
+  brands = [],
+  empty,
+}: {
+  items: DocListItem[];
+  defaultSort?: SortState<DocSortKey> | null;
+  brands?: Brand[];
+  /** Shown instead of the plain line when the list is empty. */
+  empty?: ReactNode;
+}) {
   const t = useT();
   const { locale } = usePreferences();
   const { sort, toggle, apply } = useSort<DocSortKey>(defaultSort, ['date', 'amount', 'open']);
@@ -162,7 +191,7 @@ function Rows({ items, defaultSort = null, brands = [] }: { items: DocListItem[]
   const head = (column: DocSortKey, key: MessageKey, align: 'start' | 'end' = 'start') => (
     <SortHeader label={t(key)} column={column} sort={sort} onSort={toggle} align={align} />
   );
-  if (items.length === 0) return <p className="py-6 text-center text-muted">{t('documents.list.noDocuments')}</p>;
+  if (items.length === 0) return empty ? <>{empty}</> : <p className="py-6 text-center text-muted">{t('documents.list.noDocuments')}</p>;
   return (
     <div className="overflow-x-auto rounded-card border border-line">
       <table className="w-full min-w-[860px] text-sm">

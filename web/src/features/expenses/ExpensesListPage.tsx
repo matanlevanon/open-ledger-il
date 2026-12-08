@@ -169,7 +169,18 @@ export function ExpensesListPage() {
         {loading ? (
           <p className="p-6 text-sm text-muted">{t('expenses.loading')}</p>
         ) : expenses.length === 0 ? (
-          <p className="p-10 text-center text-sm text-muted">{t('expenses.list.empty')}</p>
+          // LED-07: the empty list offers the page's own action, the upload.
+          <div className="p-10 text-center">
+            <p className="text-sm text-muted">{t('expenses.list.empty')}</p>
+            <button
+              type="button"
+              disabled={uploading}
+              onClick={() => fileInput.current?.click()}
+              className="mt-4 rounded-full bg-brand px-4 py-2 text-sm font-semibold text-brand-ink hover:opacity-90 disabled:opacity-60"
+            >
+              {t('expenses.list.emptyUpload')}
+            </button>
+          </div>
         ) : (
           <table className="w-full text-start text-sm">
             <thead className="bg-band text-xs uppercase tracking-wide text-muted">

@@ -99,6 +99,15 @@ describe('income screens', () => {
     expect(screen.queryByRole('tab', { name: 'Unpaid' })).toBeNull();
   });
 
+  it('an empty list offers the New button of its page (LED-07)', async () => {
+    routes['GET /api/documents'] = () => ({ items: [], summary: { overdue: {}, due_soon: {}, open: {} } });
+    renderAt('/income/payment-requests');
+    expect(await screen.findByText('No documents here.')).toBeInTheDocument();
+    const links = screen.getAllByRole('link', { name: 'New payment request' });
+    expect(links.length).toBe(2);
+    for (const l of links) expect(l).toHaveAttribute('href', '/income/payment-requests/new');
+  });
+
   it('lists payment requests with Unpaid, Draft and All tabs and a summary strip', async () => {
     routes['GET /api/documents'] = () => ({
       items: [doc({ overdue: true })],

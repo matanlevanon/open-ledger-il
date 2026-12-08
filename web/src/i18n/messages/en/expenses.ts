@@ -31,6 +31,7 @@ export const expenses = {
   'expenses.list.uploadUnread': 'Saved, but not read automatically ({count}). Open the expense to see why in its note, and type the details.',
   'expenses.list.uploadErrorReason': 'Upload failed: {reason}',
   'expenses.list.empty': 'No expenses here yet.',
+  'expenses.list.emptyUpload': 'Upload an expense',
   'expenses.list.colDate': 'Date',
   'expenses.list.colSupplier': 'Supplier',
   'expenses.list.colDocument': 'Document',

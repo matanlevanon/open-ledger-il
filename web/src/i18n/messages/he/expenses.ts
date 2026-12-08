@@ -26,6 +26,7 @@ export const expenses: Record<keyof typeof en, string> = {
   'expenses.list.uploadUnread': 'נשמר, אבל לא נקרא אוטומטית ({count}). פתח את ההוצאה כדי לראות בהערה למה, והקלד את הפרטים.',
   'expenses.list.uploadErrorReason': 'ההעלאה נכשלה: {reason}',
   'expenses.list.empty': 'אין עדיין הוצאות כאן.',
+  'expenses.list.emptyUpload': 'העלה הוצאה חדשה',
   'expenses.list.colDate': 'תאריך',
   'expenses.list.colSupplier': 'ספק',
   'expenses.list.colDocument': 'מסמך',

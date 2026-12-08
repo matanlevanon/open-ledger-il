@@ -66,6 +66,8 @@ describe('ExpensesListPage', () => {
       </MemoryRouter>,
     );
     await waitFor(() => expect(screen.getByText('No expenses here yet.')).toBeInTheDocument());
+    // LED-07: the empty state offers the upload.
+    expect(screen.getByRole('button', { name: 'Upload an expense' })).toBeInTheDocument();
   });
 
   it('imports a month and shows the summary with each skip linked to its expense', async () => {
