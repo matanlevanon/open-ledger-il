@@ -4,7 +4,9 @@ Registered with the Israel Tax Authority
 
 Invoices, receipts, expenses, contracts and reports for Israeli businesses. Source-available, and it runs on your own Cloudflare account.
 
-[Try the live demo](https://demo.open-ledger.dev) [Explore the features](https://open-ledger.dev/en/features/)
+[See setup options](https://open-ledger.dev/en/pricing/#options) [Try the live demo](https://demo.open-ledger.dev) [Read the deploy guide](https://open-ledger.dev/en/help/before-you-start/)
+
+Install it yourself ₪199 **₪99** · Set up for you ₪999 **₪699** · Free from source
 
 No install. Sample data, opens in seconds.
 

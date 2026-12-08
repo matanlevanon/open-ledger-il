@@ -4,7 +4,9 @@
 
 חשבוניות, קבלות, הוצאות, חוזים ודוחות לעסקים בישראל. קוד מקור גלוי, והמערכת רצה בחשבון Cloudflare שלך.
 
-[נסו את ההדגמה החיה](https://demo.open-ledger.dev) [לכל היכולות](https://open-ledger.dev/features/)
+[לאפשרויות ההתקנה](https://open-ledger.dev/pricing/#options) [נסו את ההדגמה](https://demo.open-ledger.dev) [למדריך ההתקנה](https://open-ledger.dev/help/before-you-start/)
+
+התקנה עצמית ₪199 **₪99** · הקמה עבורך ₪999 **₪699** · חינם מקוד המקור
 
 בלי התקנה. נתוני דוגמה, נפתח תוך שניות.
 
@@ -381,7 +383,7 @@ Source: https://open-ledger.dev/features/
 - בלי דמי רישיון ובלי מגבלת שימוש
 - מדריך התקנה שלב אחר שלב
 
-[למדריך ההתקנה](https://github.com/matanlevanon/open-ledger-il/blob/main/docs/deploy.md)
+[למדריך ההתקנה](https://github.com/matanlevanon/open-ledger-il/blob/main/docs/deploy.md) [לקוד](https://github.com/matanlevanon/open-ledger-il)
 
 גרסת השקה: 50% הנחה לזמן מוגבל
 
@@ -1159,7 +1161,9 @@ Registered with the Israel Tax Authority
 
 Invoices, receipts, expenses, contracts and reports for Israeli businesses. Source-available, and it runs on your own Cloudflare account.
 
-[Try the live demo](https://demo.open-ledger.dev) [Explore the features](https://open-ledger.dev/en/features/)
+[See setup options](https://open-ledger.dev/en/pricing/#options) [Try the live demo](https://demo.open-ledger.dev) [Read the deploy guide](https://open-ledger.dev/en/help/before-you-start/)
+
+Install it yourself ₪199 **₪99** · Set up for you ₪999 **₪699** · Free from source
 
 No install. Sample data, opens in seconds.
 
@@ -1536,7 +1540,7 @@ Free
 - No license fee, no usage limits
 - Step-by-step setup guide
 
-[Read the setup guide](https://github.com/matanlevanon/open-ledger-il/blob/main/docs/deploy.md)
+[Read the setup guide](https://github.com/matanlevanon/open-ledger-il/blob/main/docs/deploy.md) [Get the code](https://github.com/matanlevanon/open-ledger-il)
 
 Launch release: 50% off for a limited time
 

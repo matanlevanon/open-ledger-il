@@ -11,7 +11,7 @@
 - בלי דמי רישיון ובלי מגבלת שימוש
 - מדריך התקנה שלב אחר שלב
 
-[למדריך ההתקנה](https://github.com/matanlevanon/open-ledger-il/blob/main/docs/deploy.md)
+[למדריך ההתקנה](https://github.com/matanlevanon/open-ledger-il/blob/main/docs/deploy.md) [לקוד](https://github.com/matanlevanon/open-ledger-il)
 
 גרסת השקה: 50% הנחה לזמן מוגבל
 

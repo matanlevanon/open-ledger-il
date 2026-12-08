@@ -11,7 +11,7 @@ Free
 - No license fee, no usage limits
 - Step-by-step setup guide
 
-[Read the setup guide](https://github.com/matanlevanon/open-ledger-il/blob/main/docs/deploy.md)
+[Read the setup guide](https://github.com/matanlevanon/open-ledger-il/blob/main/docs/deploy.md) [Get the code](https://github.com/matanlevanon/open-ledger-il)
 
 Launch release: 50% off for a limited time
 

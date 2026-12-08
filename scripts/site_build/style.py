@@ -213,6 +213,13 @@ footer { border-top: 1px solid var(--border-soft); padding: 34px 0 46px; color: 
 .btn-lg { min-height: 48px; padding: 0 28px; font-size: 16px; border-radius: 8px; }
 .cta-demo { margin-bottom: 10px; }
 .demo-note { font-size: 14px; color: var(--text-mute); margin: 0 0 22px; }
+/* R63: the hero buttons and the price line under them. On a phone the buttons stack full width, setup first. */
+.hero-cta { align-items: center; margin-bottom: 14px; }
+.price-line { font-size: 14px; color: var(--text-dim); margin: 0 0 8px; }
+.price-line b { color: var(--text); font-weight: 600; }
+.price-line .was { color: var(--text-mute); margin-inline-end: 2px; }
+.code-link { display: inline-block; margin-top: 12px; font-size: 14px; font-weight: 600; color: var(--accent-ink); text-align: center; }
+@media (max-width: 640px) { .hero-cta { flex-direction: column; align-items: stretch; } .hero-cta .btn { width: 100%; } }
 @media (max-width: 640px) { .btn-demo { width: 100%; } .cta-links { flex-direction: column; } .cta-links .btn { width: 100%; } }
 .setup-form { max-width: 860px; margin: 24px auto 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; display: grid; gap: 14px; grid-template-columns: 1fr 1fr; scroll-margin-top: 84px; }
 .setup-form h3 { grid-column: 1 / -1; margin: 0; }

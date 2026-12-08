@@ -500,7 +500,7 @@ OPTIONS_EN = r'''  <section id="options">
             <li>Step-by-step setup guide</li>
           </ul>
           <a class="btn btn-ghost" href="__DEPLOY__">Read the setup guide</a>
-        </div>
+__CODE__        </div>
 <!--SHOP-->
         <div class="plan plan-main">
           <div class="promo">Launch release: 50% off for a limited time</div>
@@ -582,7 +582,7 @@ OPTIONS_HE = r'''  <section id="options">
             <li>מדריך התקנה שלב אחר שלב</li>
           </ul>
           <a class="btn btn-ghost" href="__DEPLOY__">למדריך ההתקנה</a>
-        </div>
+__CODE__        </div>
 <!--SHOP-->
         <div class="plan plan-main">
           <div class="promo">גרסת השקה: 50% הנחה לזמן מוגבל</div>

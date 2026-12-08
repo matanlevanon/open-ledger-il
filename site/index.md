@@ -4,7 +4,9 @@
 
 חשבוניות, קבלות, הוצאות, חוזים ודוחות לעסקים בישראל. קוד מקור גלוי, והמערכת רצה בחשבון Cloudflare שלך.
 
-[נסו את ההדגמה החיה](https://demo.open-ledger.dev) [לכל היכולות](https://open-ledger.dev/features/)
+[לאפשרויות ההתקנה](https://open-ledger.dev/pricing/#options) [נסו את ההדגמה](https://demo.open-ledger.dev) [למדריך ההתקנה](https://open-ledger.dev/help/before-you-start/)
+
+התקנה עצמית ₪199 **₪99** · הקמה עבורך ₪999 **₪699** · חינם מקוד המקור
 
 בלי התקנה. נתוני דוגמה, נפתח תוך שניות.
 

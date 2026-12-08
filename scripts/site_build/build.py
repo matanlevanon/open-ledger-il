@@ -631,9 +631,14 @@ def turnstile_widget():
             'if(!f||!("IntersectionObserver" in window)){go();return;}f.addEventListener("focusin",go,{once:true});new IntersectionObserver(function(e,o){if(e.some(function(x){return x.isIntersecting;})){go();o.disconnect();}},{rootMargin:"300px"}).observe(f);})();</script>')
 
 
-def section_options(lang):
-    """The pricing cards and the setup form. Before the shop is live the installer card is left out."""
-    html_ = (OPTIONS_EN if lang == 'en' else OPTIONS_HE).replace('__SHOP__', SHOP_URL).replace('__DEPLOY__', DEPLOY).replace('__CONTACT__', CONTACT_ENDPOINT)
+def section_options(lang, code_link=False):
+    """The pricing cards and the setup form. Before the shop is live the installer card is left out.
+    R63: on the pricing page the free card also carries a Get the code text link to the repo."""
+    code = ''
+    if code_link:
+        label = 'Get the code' if lang == 'en' else 'לקוד'
+        code = f'          <a class="code-link" href="{REPO}" target="_blank" rel="noopener" data-code data-placement="pricing">{E(label)}</a>\n'
+    html_ = (OPTIONS_EN if lang == 'en' else OPTIONS_HE).replace('__CODE__', code).replace('__SHOP__', SHOP_URL).replace('__DEPLOY__', DEPLOY).replace('__CONTACT__', CONTACT_ENDPOINT)
     html_ = html_.replace('__TURNSTILE__', turnstile_widget())
     if SHOP_LIVE:
         return re.sub(r'<!--/?(SHOP|H)-->\n?', '', html_)
@@ -811,6 +816,24 @@ def cards(items, cls='cards'):
     return f'      <div class="{cls}">\n{body}\n      </div>'
 
 
+def price_line(lang):
+    """R63: the three setup options and their prices from site.config.json, one line under the calls
+    to action. A regular price above the current one shows struck through. No installer price before
+    the shop is live."""
+    c = HOME[lang]
+
+    def amount(now, was):
+        old = f'<s class="was">₪{was:,}</s> ' if was > now else ''
+        return f'{old}<b>₪{now:,}</b>'
+
+    parts = []
+    if SHOP_LIVE:
+        parts.append(f'{E(c["price_installer"])} {amount(PRICES["installer"], PRICES["installerRegular"])}')
+    parts.append(f'{E(c["price_setup"])} {amount(PRICES["setup"], PRICES["setupRegular"])}')
+    parts.append(E(c['price_free']))
+    return f'<p class="price-line" aria-label="{E(c["price_line_label"])}">{" · ".join(parts)}</p>'
+
+
 def home_hero(lang):
     c = HOME[lang]
     return f'''  <div class="wrap">
@@ -818,10 +841,12 @@ def home_hero(lang):
       <div class="badge"><span class="dot" aria-hidden="true"></span>{E(c['badge'])}</div>
       <h1>{E(c['h1'])}</h1>
       <p class="lead">{E(c['lead'])}</p>
-      <div class="cta">
-        <a class="btn btn-primary btn-lg btn-demo" {demo_attrs()}>{E(c['demo'])}</a>
-        <a class="btn btn-ghost btn-lg" href="{path_of(lang, 'features')}">{E(c['explore'])}</a>
+      <div class="cta hero-cta">
+        <a class="btn btn-accent btn-lg" href="{path_of(lang, 'pricing')}#options" data-setup data-placement="hero">{E(c['setup'])}</a>
+        <a class="btn btn-primary btn-lg btn-demo" {demo_attrs('hero')}>{E(c['demo'])}</a>
+        <a class="btn btn-ghost" href="{path_of(lang, 'helpitem', 'before-you-start')}" data-code data-placement="hero">{E(c['guide'])}</a>
       </div>
+      {price_line(lang)}
       <p class="demo-note">{E(c['demo_note'])}</p>
       <div class="hero-shot">
         {browser(img(shot(lang, 'dashboard.png'), c['shot_alt'], lazy=False, priority=True))}
@@ -1009,7 +1034,7 @@ def section_pricing_faq(lang):
 
 def build_pricing(lang):
     page = base_page(lang, 'pricing')
-    main = '\n'.join(x for x in [page_intro(page), section_options(lang), section_compare(lang), key_facts(lang), section_how(lang), section_pricing_faq(lang)] if x)
+    main = '\n'.join(x for x in [page_intro(page), section_options(lang, code_link=True), section_compare(lang), key_facts(lang), section_how(lang), section_pricing_faq(lang)] if x)
     return page, main, COPY_SCRIPT.replace('__COPIED__', E(TEXT[lang]['copied']))
 
 
