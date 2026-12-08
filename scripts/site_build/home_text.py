@@ -12,7 +12,7 @@ HOME = {
         setup='See setup options', demo='Try the live demo', guide='Read the deploy guide',
         price_installer='Install it yourself', price_setup='Set up for you', price_free='Free from source',
         price_line_label='Setup options and prices',
-        demo_note='No install. Sample data, opens in seconds.',
+        demo_note='Demo with no install. Sample data, opens in seconds.',
         shot_alt='The Open Ledger dashboard: month figures, what needs attention, quick actions and open documents',
         shot_cap='Every screenshot on this page shows an invented demo business.',
 
@@ -89,7 +89,7 @@ HOME = {
         setup='לאפשרויות ההתקנה', demo='נסו את ההדגמה', guide='למדריך ההתקנה',
         price_installer='התקנה עצמית', price_setup='הקמה עבורך', price_free='חינם מקוד המקור',
         price_line_label='אפשרויות ההתקנה והמחירים',
-        demo_note='בלי התקנה. נתוני דוגמה, נפתח תוך שניות.',
+        demo_note='הדגמה בלי התקנה. נתוני דוגמה, נפתח תוך שניות.',
         shot_alt='לוח הבקרה של Open Ledger: נתוני החודש, מה דורש טיפול, פעולות מהירות ומסמכים פתוחים',
         shot_cap='כל צילומי המסך בעמוד הזה מציגים עסק דוגמה בדוי.',
 

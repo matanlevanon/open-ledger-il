@@ -819,24 +819,6 @@ def cards(items, cls='cards'):
     return f'      <div class="{cls}">\n{body}\n      </div>'
 
 
-def price_line(lang):
-    """R63: the three setup options and their prices from site.config.json, one line under the calls
-    to action. A regular price above the current one shows struck through. No installer price before
-    the shop is live."""
-    c = HOME[lang]
-
-    def amount(now, was):
-        old = f'<s class="was">₪{was:,}</s> ' if was > now else ''
-        return f'{old}<b>₪{now:,}</b>'
-
-    parts = []
-    if SHOP_LIVE:
-        parts.append(f'{E(c["price_installer"])} {amount(PRICES["installer"], PRICES["installerRegular"])}')
-    parts.append(f'{E(c["price_setup"])} {amount(PRICES["setup"], PRICES["setupRegular"])}')
-    parts.append(E(c['price_free']))
-    return f'<p class="price-line" aria-label="{E(c["price_line_label"])}">{" · ".join(parts)}</p>'
-
-
 def home_hero(lang):
     c = HOME[lang]
     h1 = E(c['h1'])
@@ -853,7 +835,6 @@ def home_hero(lang):
         <a class="btn btn-primary btn-lg btn-demo" {demo_attrs('hero')}>{E(c['demo'])}</a>
         <a class="btn btn-ghost" href="{path_of(lang, 'helpitem', 'before-you-start')}" data-code data-placement="hero">{E(c['guide'])}</a>
       </div>
-      {price_line(lang)}
       <p class="demo-note">{E(c['demo_note'])}</p>
       <div class="hero-shot">
         {browser(img(shot(lang, 'dashboard.png'), c['shot_alt'], lazy=False, priority=True))}
@@ -924,7 +905,7 @@ def home_showcase(lang):
 
 
 def home_mid_cta(lang):
-    """R63: a slim band after the showcase with the setup and demo calls to action and the price line."""
+    """R63: a slim band after the showcase with the setup and demo calls to action."""
     c = HOME[lang]
     return f'''  <section class="mid-cta" aria-label="{E(c['price_line_label'])}">
     <div class="wrap">
@@ -932,7 +913,6 @@ def home_mid_cta(lang):
         <a class="btn btn-accent btn-lg" href="{path_of(lang, 'pricing')}#options" data-setup data-placement="mid">{E(c['mid_setup'])}</a>
         <a class="btn btn-primary btn-lg btn-demo" {demo_attrs('mid')}>{E(c['demo'])}</a>
       </div>
-      {price_line(lang)}
     </div>
   </section>'''
 

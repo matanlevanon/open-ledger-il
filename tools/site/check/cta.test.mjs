@@ -43,15 +43,11 @@ for (const lang of ['en', 'he']) {
     assert.match(a[2].href, /\/help\/before-you-start\/$/);
   });
 
-  test(`${lang}: a price line from the config sits under the hero buttons`, () => {
-    const line = HOME[lang].match(/<p class="price-line"[^>]*>([\s\S]*?)<\/p>/);
-    assert.ok(line, 'no price line');
-    const p = CONFIG.prices;
-    const fmt = (n) => `₪${n.toLocaleString('en-US')}`;
-    assert.ok(line[1].includes(fmt(p.setup)));
-    if (p.setupRegular > p.setup) assert.ok(line[1].includes(`<s class="was">${fmt(p.setupRegular)}</s>`));
-    if (CONFIG.shopLive) assert.ok(line[1].includes(fmt(p.installer)));
-    else assert.ok(!line[1].includes(fmt(p.installer)));
+  test(`${lang}: no price line on the home page, and the demo note names the demo`, () => {
+    assert.doesNotMatch(HOME[lang], /class="price-line"/);
+    const note = HOME[lang].match(/<p class="demo-note">([^<]*)<\/p>/);
+    assert.ok(note, 'no demo note');
+    assert.match(note[1], lang === 'he' ? /^הדגמה / : /^Demo /);
   });
 
   test(`${lang}: every setup call to action outside the pricing cards is btn-accent and opens the pricing options`, () => {
