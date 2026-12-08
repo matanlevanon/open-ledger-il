@@ -2,7 +2,9 @@
 
 Every release, newest first. The current version is 1.8.1.
 
-## Unreleased
+## 1.8.1 (2026-11-12, updated 2026-12-09)
+
+Approved by the Israel Tax Authority in December 2026. Nothing in the core of the program changed since the filing, so this update keeps the version number 1.8.1.
 
 ### The Open Ledger look
 
@@ -136,8 +138,6 @@ Every release, newest first. The current version is 1.8.1.
 - A webhook at `/v1/hooks/wise/<id>` hears about money in. Each call is checked against Wise's RSA signature. The Ledger creates the webhook in Wise when the token allows it, and shows the address to add by hand when it does not. Money in pulls the last week at once. A daily sync covers the rest.
 - A deposit that arrived net of a bank fee matches a payment request for the amount the payer sent. A conversion between two of the business's own balances is not counted as income or an expense.
 - Migration `4600_wise_connection.sql`.
-
-## 1.8.1 (2026-11-12)
 
 ### Accounting firms
 

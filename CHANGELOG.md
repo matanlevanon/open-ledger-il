@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 1.8.1 (2026-11-12, updated 2026-12-09)
+
+Approved by the Israel Tax Authority in December 2026. Nothing in the core of the program changed
+since the filing, so this update keeps the version number 1.8.1.
 
 ### The Open Ledger look
 
@@ -175,8 +178,6 @@
   sent. A conversion between two of the business's own balances is not counted as income or an
   expense.
 - Migration `4600_wise_connection.sql`.
-
-## 1.8.1 (2026-11-12)
 
 ### Accounting firms
 - The firm edition, `LEDGER_EDITION=firm`: many client businesses in one Ledger, any business type
