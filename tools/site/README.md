@@ -79,8 +79,9 @@ no file: leave it empty.
 
 - `cfBeaconToken`: the token of a Cloudflare Web Analytics site. The pages load the beacon.
 - `ga4Id`: a GA4 measurement id (`G-...`). The pages load GA4 with IP anonymised, no Google
-  signals and no ad personalisation, and send two events: `setup_request` when the setup form
-  is sent, and `demo_click` on every demo button.
+  signals and no ad personalisation, and send these events: `setup_request` when the setup form
+  is sent, and `demo_click`, `setup_click` and `code_click` on the demo, setup and code buttons.
+  Each click event carries `page_path` and a `placement`: hero, header, mid, final or pricing.
 
 The Worker's Content-Security-Policy allows each analytics host only when its id is set. Rebuild
 and deploy after you set one.

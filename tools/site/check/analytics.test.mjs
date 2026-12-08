@@ -31,7 +31,7 @@ test('the committed site sends nothing: no analytics host on any page', () => {
   }
 });
 
-test('with ids set, Cloudflare Web Analytics and GA4 load, with IP anonymised and both events', { skip: !PY && 'no Python' }, () => {
+test('with ids set, Cloudflare Web Analytics and GA4 load, with IP anonymised and the click events', { skip: !PY && 'no Python' }, () => {
   const { dir, r, read } = build({ ...CONFIG, analytics: { cfBeaconToken: '0123456789abcdef0123456789abcdef', ga4Id: 'G-TEST12345' } });
   try {
     assert.equal(r.status, 0, r.stderr);
@@ -39,8 +39,12 @@ test('with ids set, Cloudflare Web Analytics and GA4 load, with IP anonymised an
     assert.match(home, /static\.cloudflareinsights\.com\/beacon\.min\.js" data-cf-beacon='\{"token": "0123456789abcdef0123456789abcdef"\}'/);
     assert.match(home, /googletagmanager\.com\/gtag\/js\?id=G-TEST12345/);
     assert.match(home, /anonymize_ip: true, allow_google_signals: false, allow_ad_personalization_signals: false/);
-    assert.match(home, /gtag\('event', 'demo_click'/);
-    assert.match(home, /data-demo/);
+    // R63: one click handler names the event from the button: demo_click, setup_click or code_click, with a placement.
+    for (const ev of ['demo_click', 'setup_click', 'code_click']) assert.match(home, new RegExp(`'${ev}'`));
+    assert.match(home, /gtag\('event', name, \{ page_path: location\.pathname, placement: a\.getAttribute\('data-placement'\)/);
+    assert.match(home, /data-demo data-placement="hero"/);
+    assert.match(home, /data-setup data-placement="hero"/);
+    assert.match(home, /data-code data-placement="hero"/);
     assert.match(read('pricing/index.html'), /window\.gtag\('event', 'setup_request'\)/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
