@@ -4,6 +4,18 @@ Every release, newest first. The current version is 1.8.1.
 
 ## Unreleased
 
+### Screens easier to read and use
+
+- On a phone, pinch zoom reaches 200%. No text sits under 12 px.
+- The income report shows the document number under Number and adds a Type column.
+- A document page marks its own list in the sidebar, for example Pro formas for a pro forma.
+- The Send step leads with Send by email, then Get WhatsApp link. The copies and Mark sent by print sit under More.
+- The Overdue tile turns red only above zero, and a zero tile shows its currency.
+- An empty document list offers its New button. An empty expense list offers Upload an expense.
+- The business switcher holds its place while it loads, so the top bar does not jump.
+- One name per document type: Payment request and Pro forma in Create new and Quick, Pro formas in the sidebar. In Hebrew, דרישות תשלום and חשבונות עסקה.
+- The document page shows every date as DD/MM/YYYY.
+
 ### Every Add has a Delete
 
 - Services, payment methods, work order services, contract templates, draft contracts, brands, clients, your own expense categories, suppliers and recurring schedules each have Delete. Delete asks first and names the item. Children go with it, and the audit log keeps its content.
