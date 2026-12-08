@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { type Brand, type BrandInput, createBrand, fetchBrands, setDefaultBrand, updateBrand } from '../../api/businesses';
+import { type Brand, type BrandInput, createBrand, deleteBrand, fetchBrands, setDefaultBrand, updateBrand } from '../../api/businesses';
+import { DeleteButton } from '../../components/DeleteButton';
 import { useToast } from '../../components/Toast';
 import { useT } from '../../i18n';
 import { btnPrimary, btnSecondary, input, label } from '../documents/ui';
@@ -11,6 +12,7 @@ interface Props {
   create?: (input: BrandInput & { startFrom?: number | null }) => Promise<{ brands: Brand[] }>;
   update?: (id: number, input: BrandInput) => Promise<{ brands: Brand[] }>;
   makeDefault?: (id: number) => Promise<{ brands: Brand[] }>;
+  remove?: (id: number) => Promise<{ brands: Brand[] }>;
   /** R56: opens Settings on one brand. */
   onOpen?: (brandId: number) => void;
   /** R56: the brand list changed, so the level switcher can show or hide. */
@@ -47,9 +49,10 @@ const FIELDS: [keyof Form, string, boolean][] = [
 /**
  * R24 Phase B (R23 task 4): Settings > Brands for the current business. A brand is the name,
  * tagline and contact block a document prints. An empty field prints the business's own value.
- * The tax ID and legal name always come from the business. A brand is turned off, never deleted.
+ * The tax ID and legal name always come from the business. R57: an unused brand deletes. The default
+ * brand and a brand in use are turned off instead.
  */
-export function BrandsTab({ load = fetchBrands, create = createBrand, update = updateBrand, makeDefault = setDefaultBrand, onOpen, onChanged }: Props) {
+export function BrandsTab({ load = fetchBrands, create = createBrand, update = updateBrand, makeDefault = setDefaultBrand, remove = deleteBrand, onOpen, onChanged }: Props) {
   const t = useT();
   const toast = useToast();
   const [brands, setBrandsState] = useState<Brand[] | null>(null);
@@ -136,6 +139,18 @@ export function BrandsTab({ load = fetchBrands, create = createBrand, update = u
                 <button type="button" className={btnSecondary} onClick={() => void toggle(b)}>
                   {b.active === 1 ? t('brands.turnOff') : t('brands.turnOn')}
                 </button>
+              )}
+              {b.is_default !== 1 && (
+                <DeleteButton
+                  name={b.name_en || b.name_he || t('brands.sameAsBusiness')}
+                  className={`${btnSecondary} text-danger`}
+                  onDelete={async () => {
+                    const next = (await remove(b.id)).brands;
+                    setBrands(next);
+                    onChanged?.(next);
+                  }}
+                  onSwitchOff={b.active === 1 ? () => toggle(b) : undefined}
+                />
               )}
             </span>
           </li>

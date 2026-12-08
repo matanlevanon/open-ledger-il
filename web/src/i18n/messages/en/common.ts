@@ -117,4 +117,11 @@ export const common = {
   'help.guide.upload': 'Upload a PDF or a photo. The Ledger reads it with your Gemini or Anthropic key, and you check it.',
   'help.guide.backups': 'A full backup runs every quarter, to R2 and to Google Drive, with a restore test.',
   'help.guide.updates': 'Updating means running the new installer. It keeps your data and keys.',
+  'delete.button': 'Delete',
+  'delete.label': 'Delete {name}',
+  'delete.confirm': 'Delete {name}? This cannot be undone.',
+  'delete.done': '{name} deleted.',
+  'delete.switchOff': 'Switch off instead',
+  'delete.switchedOff': '{name} switched off.',
+  'delete.error': 'The delete failed.',
 };

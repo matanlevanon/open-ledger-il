@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { apiGet } from '../../api/client';
+import { DeleteButton } from '../../components/DeleteButton';
 import { useToast } from '../../components/Toast';
 import { useT } from '../../i18n';
 import { apiSend } from '../documents/api';
@@ -24,6 +25,8 @@ export const categoriesApi = {
   change: async (key: string, input: { nameEn?: string | null; nameHe?: string | null; hidden?: boolean; sortOrder?: number | null }) =>
     (await apiSend<{ categories: BusinessCategory[] }>('PUT', `/expenses/business-categories/${encodeURIComponent(key)}`, input)).categories,
   add: async (nameEn: string) => (await apiSend<{ categories: BusinessCategory[] }>('POST', '/expenses/business-categories', { nameEn })).categories,
+  /** R57: a category the business added and no expense uses. A built-in one is hidden instead. */
+  remove: async (key: string) => (await apiSend<{ categories: BusinessCategory[] }>('DELETE', `/expenses/business-categories/${encodeURIComponent(key)}`)).categories,
 };
 
 export function ExpenseCategoriesSection({ api = categoriesApi }: { api?: typeof categoriesApi }) {
@@ -83,6 +86,14 @@ export function ExpenseCategoriesSection({ api = categoriesApi }: { api?: typeof
             <button type="button" className="text-xs text-accent-2" onClick={() => void act(() => api.change(c.key, { hidden: !c.hidden }))}>
               {c.hidden ? t('settings.expenses.categoryShow') : t('settings.expenses.categoryHide')}
             </button>
+            {c.own === 1 && (
+              <DeleteButton
+                name={c.name_en}
+                className="text-xs text-danger hover:underline"
+                onDelete={async () => setList(await api.remove(c.key))}
+                onSwitchOff={c.hidden ? undefined : () => act(() => api.change(c.key, { hidden: true }))}
+              />
+            )}
           </li>
         ))}
       </ul>

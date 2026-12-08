@@ -1,6 +1,7 @@
 import { type AuditActor, actorBiz, auditStatement } from '../../core/audit';
 import { all, first, nowIso, stmt, transaction } from '../../core/db';
 import { DomainError, NotFoundError, ValidationError } from '../../core/errors';
+import { deleteOrRefuse, ref } from '../../core/deletion';
 
 /**
  * R48 task 6: the expense categories of one business. Defaults minus hidden, plus its own, its
@@ -133,5 +134,33 @@ export async function addBusinessCategory(db: D1Database, actor: AuditActor, inp
     ),
     auditStatement(db, actor, 'category.business_create', 'expense_category', key, { nameEn }),
   ]);
+  return businessCategories(db, businessId, true);
+}
+
+/**
+ * R57: Delete a category the business added, when no expense and no supplier default uses it. A
+ * built-in category is hidden instead, and so is one in use.
+ */
+export async function deleteBusinessCategory(db: D1Database, actor: AuditActor, key: string): Promise<BusinessCategory[]> {
+  const businessId = actorBiz(actor);
+  const category = (await businessCategories(db, businessId, true)).find((c) => c.key === key);
+  if (!category) throw new NotFoundError('Category', key);
+  const own = await first<{ own: number }>(db, 'SELECT own FROM business_expense_categories WHERE business_id = ? AND category_key = ?', businessId, key);
+  if (own?.own !== 1) throw new DomainError('category_builtin', 'A built-in category never deletes. Hide it instead.', 409);
+  await deleteOrRefuse(db, {
+    actor,
+    action: 'category.business_delete',
+    entity: 'expense_category',
+    id: category.id,
+    content: category,
+    refs: [
+      ref('expense/expenses', 'SELECT COUNT(*) AS n FROM expenses WHERE category_id = ?', category.id),
+      ref('supplier default/supplier defaults', 'SELECT COUNT(*) AS n FROM suppliers WHERE default_category_id = ?', category.id),
+    ],
+    deletes: [
+      stmt(db, 'DELETE FROM business_expense_categories WHERE business_id = ? AND category_key = ?', businessId, key),
+      stmt(db, 'DELETE FROM expense_categories WHERE id = ? AND key = ?', category.id, key),
+    ],
+  });
   return businessCategories(db, businessId, true);
 }

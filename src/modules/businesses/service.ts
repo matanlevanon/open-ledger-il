@@ -2,6 +2,7 @@ import { type AuditActor, actorBiz, auditStatement } from '../../core/audit';
 import type { AuthUser } from '../../core/auth';
 import { seriesIdFor } from '../../core/business';
 import { all, first, nowIso, stmt, transaction } from '../../core/db';
+import { deleteOrRefuse, ref } from '../../core/deletion';
 import { ConflictError, ForbiddenError, NotFoundError } from '../../core/errors';
 import { type EntityType, allowedNewBusinessTypes } from '../legal-mode/business-type';
 import { brandProfile } from './brand-profile';
@@ -312,4 +313,37 @@ export async function businessOfClient(db: D1Database, clientId: number): Promis
   const row = await first<{ business_id: number }>(db, 'SELECT business_id FROM clients WHERE id = ?', clientId);
   if (!row) throw new NotFoundError('Client', clientId);
   return row.business_id;
+}
+
+/**
+ * R57: Delete a brand nothing uses. The default brand never deletes. A brand with documents,
+ * contracts, clients, services, payment methods, templates or designs is turned off instead.
+ */
+export async function deleteBrand(db: D1Database, actor: AuditActor, id: number): Promise<void> {
+  const businessId = actorBiz(actor);
+  const row = await getBrand(db, id, businessId);
+  if (row.is_default === 1) throw new ConflictError('brand_in_use', 'The default brand never deletes. Make another brand the default first.');
+  const count = (label: string, table: string) => ref(label, `SELECT COUNT(*) AS n FROM ${table} WHERE brand_id = ?`, id);
+  await deleteOrRefuse(db, {
+    actor,
+    action: 'brand.delete',
+    entity: 'brand',
+    id,
+    content: row,
+    refs: [
+      count('document/documents', 'documents'),
+      count('contract/contracts', 'contracts'),
+      count('client/clients', 'clients'),
+      count('service/services', 'items'),
+      count('work order service/work order services', 'contract_services'),
+      count('contract template/contract templates', 'contract_templates'),
+      count('payment method/payment methods', 'payment_methods'),
+      count('design/designs', 'document_designs'),
+      count('client group move/client group moves', 'client_group_brand_log'),
+    ],
+    deletes: [
+      stmt(db, 'DELETE FROM document_design_brand_groups WHERE brand_id = ?', id),
+      stmt(db, 'DELETE FROM brands WHERE id = ? AND business_id = ?', id, businessId),
+    ],
+  });
 }

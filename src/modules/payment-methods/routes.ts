@@ -8,7 +8,7 @@ import type { AppEnv } from '../../env';
 import type { PaymentMethodRow } from './repo';
 import { listPaymentMethods } from './repo';
 import { paymentMethodCreateInput, paymentMethodInput, paymentMethodPatch, reorderInput } from './schemas';
-import { createPaymentMethod, reorder, setActive, updatePaymentMethod } from './service';
+import { createPaymentMethod, deletePaymentMethod, reorder, setActive, updatePaymentMethod } from './service';
 
 /** `details` travels as a JSON string in the DB row; the API returns it parsed. */
 function toApi(row: PaymentMethodRow) {
@@ -72,6 +72,11 @@ export function createPaymentMethodsModule(): ModuleDef {
 
   r.post('/:id/deactivate', requireRole('owner'), async (c) => {
     await setActive(c.env.DB, actorFrom(c), num(c), false);
+    return c.json({ paymentMethods: await listApi(c.env.DB, businessIdOf(c)) });
+  });
+
+  r.delete('/:id', requireRole('owner'), async (c) => {
+    await deletePaymentMethod(c.env.DB, actorFrom(c), num(c));
     return c.json({ paymentMethods: await listApi(c.env.DB, businessIdOf(c)) });
   });
 

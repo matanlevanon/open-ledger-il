@@ -1,4 +1,5 @@
 import { BrandChip, useBrands } from '../../components/brands';
+import { DeleteButton } from '../../components/DeleteButton';
 import { useEffect, useRef, useState } from 'react';
 import { useIssuing } from '../../app/issuing';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -502,6 +503,12 @@ export function RecurringPage() {
                           >
                             {s.active ? t('recurring.pause') : t('recurring.resume')}
                           </button>
+                          <DeleteButton
+                            name={s.name || `${s.template_type_name_en} ${s.template_number ?? ''}`.trim()}
+                            className={`${btnSecondary} ms-2 text-danger`}
+                            onDelete={async () => setState(await apiSend<RecurringState>('DELETE', `/recurring/${s.id}`))}
+                            onSwitchOff={s.active ? () => act(() => apiSend<RecurringState>('PATCH', `/recurring/${s.id}`, { active: false })) : undefined}
+                          />
                         </td>
                       </tr>
                     ))}

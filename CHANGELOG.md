@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Every Add has a Delete
+- Services, payment methods, work order services, contract templates, draft contracts, brands,
+  clients, your own expense categories, suppliers and recurring schedules each have Delete.
+  Delete asks first and names the item. Children go with it, and the audit log keeps its content.
+- When a record uses the item, Delete refuses and says how many, for example "Used on 3 work
+  orders". The screen offers Switch off instead.
+- Kept by law, never deleted: final documents and their numbers, allocation records, the audit
+  log, sent and signed contracts, filed expenses and the hash chain. Drafts delete.
+- Migration 5600 changes the delete triggers to refuse only those cases.
+
 ### Copy between brands, and Duplicate a template
 - Payment methods, services, work order services, contract templates and designs each have
   "Copy from another brand". Pick a brand, tick its items, Copy. An item with the same name

@@ -18,6 +18,7 @@ import {
   alertExpiringDocuments,
   checkExtraction,
   confirmBusinessDocument,
+  deleteBusinessDocument,
   createShareLink,
   listActiveLinks,
   listBusinessDocuments,
@@ -145,6 +146,11 @@ export function createBusinessDocumentsModule(options: BusinessDocumentsOptions 
   r.post('/:id/confirm', requireRole('owner'), async (c) => {
     const input = confirmInput.parse(await jsonBody(c));
     return c.json({ document: await confirmBusinessDocument(c.env.DB, actorFrom(c), businessIdOf(c), idParam(c), input) });
+  });
+
+  r.delete('/:id', requireRole('owner'), async (c) => {
+    await deleteBusinessDocument(c.env, actorFrom(c), businessIdOf(c), idParam(c));
+    return c.json({ deleted: true });
   });
 
   r.get('/:id/file', requireFeature('business_documents'), async (c) => {

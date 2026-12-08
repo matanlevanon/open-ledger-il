@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { BackLink } from '../../components/BackLink';
 import type { Brand } from '../../api/businesses';
 import { CopyFromBrand } from '../../components/CopyFromBrand';
+import { DeleteButton } from '../../components/DeleteButton';
 import { BrandChip, BrandFilter, BrandSelect, brandName, defaultBrand, manyBrands, ofBrand, useBrands, useRememberedBrand } from '../../components/brands';
 import { usePreferences } from '../../app/preferences';
 import { useT } from '../../i18n';
@@ -402,9 +403,16 @@ function ServicesSection({ brandId }: { brandId?: number | null | undefined }) {
                 <bdi className="font-semibold">{locale === 'he' ? s.nameHe || s.nameEn : s.nameEn || s.nameHe}</bdi> · {locale === 'he' ? s.modelLabelHe : s.modelLabelEn} ·{' '}
                 {t('contracts.services.itemCount', { n: s.items.filter((i) => i.active).length })}
               </span>
-              <button type="button" className={btnSecondary} onClick={() => setEditing(s.id)}>
-                {t('contracts.templates.edit')}
-              </button>
+              <span className="inline-flex flex-wrap items-center gap-2">
+                <button type="button" className={btnSecondary} onClick={() => setEditing(s.id)}>
+                  {t('contracts.templates.edit')}
+                </button>
+                <DeleteButton
+                  name={s.nameEn || s.nameHe}
+                  onDelete={async () => setData(await contractsApi.removeService(s.id))}
+                  onSwitchOff={s.active ? async () => setData(await contractsApi.updateService(s.id, { ...toInput(s), active: false })) : undefined}
+                />
+              </span>
             </li>
           ),
         )}
@@ -490,6 +498,19 @@ export function ContractTemplatesTab({ brandId }: { brandId?: number | null } = 
                       <button type="button" className={btnSecondary} aria-label={t('contracts.templates.duplicateLabel', { name: tpl.name })} onClick={() => void duplicate(tpl.id)}>
                         {t('contracts.templates.duplicate')}
                       </button>
+                      <DeleteButton
+                        name={tpl.name}
+                        onDelete={() => contractsApi.removeTemplate(tpl.id)}
+                        onDone={reload}
+                        onSwitchOff={
+                          tpl.active
+                            ? async () => {
+                                await contractsApi.updateTemplate(tpl.id, { name: tpl.name, kind: tpl.kind, bodyEn: tpl.bodyEn, bodyHe: tpl.bodyHe, fields: tpl.fields, active: false, brandId: tpl.brandId ?? null });
+                                reload();
+                              }
+                            : undefined
+                        }
+                      />
                     </span>
                   </td>
                 </tr>

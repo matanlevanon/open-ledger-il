@@ -1,5 +1,6 @@
 import { type AuditActor, auditAs } from '../../core/audit';
-import { all, first, run } from '../../core/db';
+import { all, first, run, stmt } from '../../core/db';
+import { deleteOrRefuse, ref } from '../../core/deletion';
 import { NotFoundError, ValidationError } from '../../core/errors';
 import { issuingEnabled } from '../../core/issuing';
 import { type Ctx, deleteDraft, duplicateDocument, finalize, updateDraft, bizOf } from '../documents/service';
@@ -417,4 +418,24 @@ export async function skipMissedRuns(db: D1Database, today: string, businessId: 
     await run(db, `UPDATE recurring_schedules SET next_run_date = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?`, next, s.id);
   }
   return behind.length;
+}
+
+/**
+ * R57: Delete a schedule that made no document yet, with its skipped or pending runs. A schedule
+ * that made documents is paused instead, so each copy still shows where it came from. The template
+ * document stays: it is the user's own document.
+ */
+export async function deleteSchedule(ctx: Ctx, id: number): Promise<void> {
+  const { db, actor } = ctx;
+  const row = await first<ScheduleRow>(db, 'SELECT * FROM recurring_schedules WHERE id = ? AND business_id = ?', id, bizOf(ctx));
+  if (!row) throw new NotFoundError('Recurring schedule', id);
+  await deleteOrRefuse(db, {
+    actor,
+    action: 'recurring.delete',
+    entity: 'recurring_schedule',
+    id,
+    content: row,
+    refs: [ref('document/documents', 'SELECT COUNT(*) AS n FROM recurring_runs WHERE schedule_id = ? AND document_id IS NOT NULL', id)],
+    deletes: [stmt(db, 'DELETE FROM recurring_runs WHERE schedule_id = ?', id), stmt(db, 'DELETE FROM recurring_schedules WHERE id = ? AND business_id = ?', id, bizOf(ctx))],
+  });
 }

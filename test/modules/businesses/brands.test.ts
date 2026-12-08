@@ -32,12 +32,12 @@ describe('brands on documents', () => {
     expect(html).toContain('Sample Business, ');
   });
 
-  it('a brand of another business is refused, and a brand is never deleted (raw SQL)', async () => {
+  it('a brand of another business is refused, and the default brand is never deleted (raw SQL, R57)', async () => {
     await run(env.DB, "INSERT OR IGNORE INTO businesses (id, name_en, name_he, entity_type) VALUES (3, 'Other', 'אחר', 'company')");
     const { lastRowId: other } = await run(db(), "INSERT INTO brands (business_id, name_en) VALUES (3, 'Other Brand')");
     const id = await makeDraft({ seriesId: await makeSeries() });
     expect(await sqlError('UPDATE documents SET brand_id = ? WHERE id = ?', other, id)).toContain('business_mismatch');
-    expect(await sqlError('DELETE FROM brands WHERE id = ?', other)).toContain('brand_in_use');
+    expect(await sqlError('DELETE FROM brands WHERE business_id = 1 AND is_default = 1')).toContain('brand_in_use');
     expect((await first<{ n: number }>(db(), 'SELECT COUNT(*) AS n FROM brands WHERE business_id = 1 AND is_default = 1'))?.n).toBe(1);
   });
 });

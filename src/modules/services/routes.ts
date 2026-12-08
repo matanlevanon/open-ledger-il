@@ -7,7 +7,7 @@ import type { ModuleDef } from '../../core/module';
 import type { AppEnv } from '../../env';
 import { listServices } from './repo';
 import { reorderInput, serviceCreateInput, servicePatch } from './schemas';
-import { createService, reorder, setActive, updateService } from './service';
+import { createService, deleteService, reorder, setActive, updateService } from './service';
 
 function num(c: Context<AppEnv>): number {
   const v = Number(c.req.param('id'));
@@ -59,6 +59,11 @@ export function createServicesModule(): ModuleDef {
 
   r.post('/:id/archive', requireRole('owner'), async (c) => {
     await setActive(c.env.DB, actorFrom(c), num(c), false);
+    return c.json({ services: await listServices(c.env.DB, businessIdOf(c)) });
+  });
+
+  r.delete('/:id', requireRole('owner'), async (c) => {
+    await deleteService(c.env.DB, actorFrom(c), num(c));
     return c.json({ services: await listServices(c.env.DB, businessIdOf(c)) });
   });
 

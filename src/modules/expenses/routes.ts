@@ -8,7 +8,7 @@ import { NotFoundError, ValidationError } from '../../core/errors';
 import type { AppEnv } from '../../env';
 import { todayIsrael } from '../../core/db';
 import * as driveImport from './drive-import';
-import { addBusinessCategory, businessCategories, changeBusinessCategory } from './categories';
+import { addBusinessCategory, businessCategories, changeBusinessCategory, deleteBusinessCategory } from './categories';
 import { readFile } from './files';
 import * as service from './service';
 import { registerInboxSettingsRoutes } from './inbox-routes';
@@ -84,6 +84,11 @@ export function createExpensesRoutes(resolveDeps: (env: AppEnv['Bindings']) => D
     return c.json({ supplier }, 201);
   });
 
+  app.delete('/suppliers/:id', requireRole('owner'), async (c) => {
+    await service.deleteSupplier(c.env.DB, idParam(c.req.param('id')), actorFrom(c));
+    return c.json({ deleted: true });
+  });
+
   app.patch('/suppliers/:id', requireRole('owner', 'assistant'), async (c) => {
     const input = SupplierInputSchema.partial().parse(await c.req.json());
     const supplier = await service.updateSupplier(c.env.DB, idParam(c.req.param('id')), input, actorFrom(c));
@@ -102,6 +107,10 @@ export function createExpensesRoutes(resolveDeps: (env: AppEnv['Bindings']) => D
     return c.json({ categories: await changeBusinessCategory(c.env.DB, actorFrom(c), c.req.param('key'), input) });
   });
 
+  app.delete('/business-categories/:key', requireRole('owner'), async (c) => {
+    return c.json({ categories: await deleteBusinessCategory(c.env.DB, actorFrom(c), c.req.param('key')) });
+  });
+
   app.post('/business-categories', requireRole('owner'), async (c) => {
     const input = BusinessCategoryAdd.parse(await c.req.json().catch(() => ({})));
     return c.json({ categories: await addBusinessCategory(c.env.DB, actorFrom(c), input) }, 201);
@@ -112,6 +121,11 @@ export function createExpensesRoutes(resolveDeps: (env: AppEnv['Bindings']) => D
     const input = CategoryInputSchema.parse(await c.req.json());
     const category = await service.createCategory(c.env.DB, input, actorFrom(c));
     return c.json({ category }, 201);
+  });
+
+  app.delete('/categories/:id', requireLedgerAdmin(), async (c) => {
+    await service.deleteCategory(c.env.DB, idParam(c.req.param('id')), actorFrom(c));
+    return c.json({ deleted: true });
   });
 
   app.patch('/categories/:id', requireLedgerAdmin(), async (c) => {

@@ -35,6 +35,7 @@ import { showDate } from '../../lib/dates';
 import { ClientRecurring } from './Recurring';
 import { BrandVisibility, useClientBrandVisibility } from '../../components/BrandVisibility';
 import { BrandChip, BrandSelect, manyBrands, useBrands } from '../../components/brands';
+import { DeleteButton } from '../../components/DeleteButton';
 
 function todayDate(): string {
   return new Date().toISOString().slice(0, 10);
@@ -495,6 +496,7 @@ export function ClientPage() {
   const newDocRef = useRef<HTMLDivElement>(null);
   // R29: on the demo a sample client is read-only. A client the visitor created edits as usual.
   const readOnly = useDemoReadOnly(data?.client);
+  const navigate = useNavigate();
 
   useEffect(() => {
     if (!newDocOpen) return;
@@ -579,6 +581,13 @@ export function ClientPage() {
               </span>
               {c.active === 1 ? t('clients.page.active') : t('clients.page.notActive')}
             </button>
+            <DeleteButton
+              name={c.name_en || c.name_he || ''}
+              className={`${btnSecondary} text-danger`}
+              onDelete={() => clientsApi.remove(c.id)}
+              onDone={() => navigate('/clients')}
+              onSwitchOff={c.active === 1 ? () => act(() => clientsApi.deactivate(c.id)) : undefined}
+            />
             </>
             )}
           </>

@@ -2,6 +2,7 @@ import { type AuditActor, actorBiz, auditStatement, systemActorFor } from '../..
 import type { Role } from '../../core/auth';
 import { all, first, nowIso, stmt, todayIsrael, transaction } from '../../core/db';
 import { ConflictError, ForbiddenError, NotFoundError, UnauthorizedError, ValidationError } from '../../core/errors';
+import { deleteOrRefuse } from '../../core/deletion';
 import { HOME_CURRENCY, isCurrency } from '../../core/money';
 import type { Env } from '../../env';
 import { printedIdentity } from '../businesses/service';
@@ -1378,4 +1379,27 @@ export async function contractsCron(db: D1Database, businessId: number, notifier
     alerted.push(line.id);
   }
   return { expired: ended.map((r) => r.id), alerted };
+}
+
+/**
+ * R57: Delete a draft contract or work order, with its events. Once sent it never deletes: void it
+ * instead. The triggers refuse a sent one too.
+ */
+export async function deleteDraftContract(db: D1Database, actor: AuditActor, id: number): Promise<void> {
+  const businessId = actorBiz(actor);
+  const row = await getContract(db, businessId, id);
+  if (row.status !== 'draft') throw new ConflictError('contract_fixed', 'A sent contract never deletes. Void it instead.');
+  await deleteOrRefuse(db, {
+    actor,
+    action: 'contract.delete',
+    entity: 'contract',
+    id,
+    content: row,
+    refs: [],
+    deletes: [
+      stmt(db, 'DELETE FROM contract_codes WHERE contract_id = ?', id),
+      stmt(db, 'DELETE FROM contract_events WHERE contract_id = ? AND business_id = ?', id, businessId),
+      stmt(db, "DELETE FROM contracts WHERE id = ? AND business_id = ? AND status = 'draft'", id, businessId),
+    ],
+  });
 }

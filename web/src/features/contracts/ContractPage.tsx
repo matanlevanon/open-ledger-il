@@ -4,6 +4,7 @@ import { fetchMe } from '../../api/client';
 import { DemoReadOnlyNote, useDemoReadOnly } from '../../app/demo';
 import { usePreferences } from '../../app/preferences';
 import { BrandChip, useBrands } from '../../components/brands';
+import { DeleteButton } from '../../components/DeleteButton';
 import { useT } from '../../i18n';
 import { btnDanger, btnPrimary, btnSecondary, Card, ErrorNote, errorText, input, label, Loading, PageTitle, useLoad } from '../documents/ui';
 import { contractsApi, type ContractOverview, type ExternalRecord } from './api';
@@ -226,6 +227,9 @@ export function ContractPage() {
         <Link className={btnPrimary} to={`/contracts/${c.id}/edit`}>
           {t('contracts.edit')}
         </Link>
+      )}
+      {c.status === 'draft' && canAct && (
+        <DeleteButton name={c.title} className={btnDanger} onDelete={() => contractsApi.remove(c.id)} onDone={() => navigate(contractParent(c.clientId))} />
       )}
       {c.status === 'signed' && c.kind === 'work_order' && canAct && !c.linkedDocumentId && !external && (
         <button

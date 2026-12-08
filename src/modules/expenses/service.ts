@@ -4,6 +4,7 @@ import { readBusinessSetting, settingKey } from '../../core/business';
 import { auditAs, auditStatement, actorBiz } from '../../core/audit';
 import { all, first, nowIso, run, stmt, transaction } from '../../core/db';
 import { ConflictError, NotFoundError, ValidationError } from '../../core/errors';
+import { deleteOrRefuse, ref } from '../../core/deletion';
 import { type Currency, assertCurrency, formatMinor, parseMajor } from '../../core/money';
 import type { Env } from '../../env';
 import { ProviderBusyError } from '../ai';
@@ -842,4 +843,41 @@ export async function updateExpenseCategoryAndNotes(
 
 export function formatAmount(minor: number, currency: string): string {
   return formatMinor(minor, assertCurrency(currency));
+}
+
+/** R57: Delete a supplier no expense points at. One with expenses stays, since they name it. */
+export async function deleteSupplier(db: D1Database, id: number, actor: AuditActor): Promise<void> {
+  const existing = await first<SupplierRow>(db, 'SELECT * FROM suppliers WHERE id = ? AND business_id = ?', id, actorBiz(actor));
+  if (!existing) throw new NotFoundError('Supplier', id);
+  await deleteOrRefuse(db, {
+    actor,
+    action: 'supplier.delete',
+    entity: 'supplier',
+    id,
+    content: existing,
+    refs: [ref('expense/expenses', 'SELECT COUNT(*) AS n FROM expenses WHERE supplier_id = ?', id)],
+    deletes: [stmt(db, 'DELETE FROM suppliers WHERE id = ? AND business_id = ?', id, actorBiz(actor))],
+  });
+}
+
+/**
+ * R57: the Ledger admin deletes a catalog category no expense, business and supplier uses, in any
+ * business. One in use is switched off instead.
+ */
+export async function deleteCategory(db: D1Database, id: number, actor: AuditActor): Promise<void> {
+  const existing = await first<CategoryRow>(db, 'SELECT * FROM expense_categories WHERE id = ?', id);
+  if (!existing) throw new NotFoundError('Category', id);
+  await deleteOrRefuse(db, {
+    actor,
+    action: 'category.delete',
+    entity: 'expense_category',
+    id,
+    content: existing,
+    refs: [
+      ref('expense/expenses', 'SELECT COUNT(*) AS n FROM expenses WHERE category_id = ?', id),
+      ref('business setting/business settings', 'SELECT COUNT(*) AS n FROM business_expense_categories WHERE category_key = ?', existing.key),
+      ref('supplier default/supplier defaults', 'SELECT COUNT(*) AS n FROM suppliers WHERE default_category_id = ?', id),
+    ],
+    deletes: [stmt(db, 'DELETE FROM expense_categories WHERE id = ?', id)],
+  });
 }

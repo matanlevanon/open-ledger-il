@@ -1,4 +1,5 @@
 import { type AuditActor, auditStatement, actorBiz } from '../../core/audit';
+import { deleteOrRefuse, ref } from '../../core/deletion';
 import { all, first, nowIso, stmt, transaction } from '../../core/db';
 import { NotFoundError, ValidationError } from '../../core/errors';
 import { getService, listServices } from './repo';
@@ -132,4 +133,21 @@ export async function reorder(db: D1Database, actor: AuditActor, ids: number[]):
     ...ids.map((id, i) => stmt(db, 'UPDATE items SET sort_order = ?, updated_at = ? WHERE id = ?', i, nowIso(), id)),
     auditStatement(db, actor, 'service.reorder', 'service', null, { ids }),
   ]);
+}
+
+/** R57: Delete a service no document points at. A service on a document is switched off instead. */
+export async function deleteService(db: D1Database, actor: AuditActor, id: number): Promise<void> {
+  const row = await getService(db, id, actorBiz(actor));
+  await deleteOrRefuse(db, {
+    actor,
+    action: 'service.delete',
+    entity: 'service',
+    id,
+    content: row,
+    refs: [
+      ref('document/documents', 'SELECT COUNT(DISTINCT document_id) AS n FROM document_lines WHERE item_id = ?', id),
+      ref('imported document/imported documents', 'SELECT COUNT(*) AS n FROM external_documents WHERE item_id = ?', id),
+    ],
+    deletes: [stmt(db, 'DELETE FROM items WHERE id = ? AND business_id = ?', id, actorBiz(actor))],
+  });
 }

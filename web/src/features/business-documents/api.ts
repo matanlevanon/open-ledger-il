@@ -107,6 +107,8 @@ export const emailDocument = (id: number, days: number, to: string) =>
 
 export const fetchLinks = () => apiGet<{ links: ShareLink[] }>('/business-documents/links');
 export const revokeLink = (id: number) => apiSend<{ links: ShareLink[] }>('POST', `/business-documents/links/${id}/revoke`);
+/** R57: a document never shared and not replacing an earlier one. Otherwise 409 and it stays. */
+export const deleteDocument = (id: number) => apiSend<{ deleted: true }>('DELETE', `/business-documents/${id}`);
 
 export const fileUrl = (id: number, download = false) => `/api/business-documents/${id}/file${download ? '?download=1' : ''}`;
 

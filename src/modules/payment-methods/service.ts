@@ -1,4 +1,5 @@
 import { type AuditActor, auditStatement, actorBiz } from '../../core/audit';
+import { deleteOrRefuse, ref } from '../../core/deletion';
 import { all, first, nowIso, stmt, transaction } from '../../core/db';
 import { ConflictError, NotFoundError, ValidationError } from '../../core/errors';
 import { brandsForCreate } from '../services/service';
@@ -159,4 +160,39 @@ export async function assertMethodIdsExist(db: D1Database, ids: number[], busine
 export function legacyMethodBucket(row: Pick<PaymentMethodRow, 'type'>): 'bank_transfer' | 'card' | 'cheque' | 'cash' | 'other' {
   if (row.type === 'bank_transfer' || row.type === 'card' || row.type === 'cheque' || row.type === 'cash') return row.type;
   return 'other';
+}
+
+/**
+ * R57: Delete a payment method no document or payment points at. One on a document is switched off
+ * instead. Brand and client defaults drop the id.
+ */
+export async function deletePaymentMethod(db: D1Database, actor: AuditActor, id: number): Promise<void> {
+  const businessId = actorBiz(actor);
+  const row = await getPaymentMethod(db, id, businessId);
+  const drop = (table: string, col: string, scope = 'business_id') =>
+    stmt(
+      db,
+      `UPDATE ${table} SET ${col} = (SELECT json_group_array(value) FROM json_each(${table}.${col}) WHERE value <> ?)
+       WHERE ${scope} = ? AND json_valid(${col}) AND EXISTS (SELECT 1 FROM json_each(${table}.${col}) WHERE value = ?)`,
+      id,
+      businessId,
+      id,
+    );
+  await deleteOrRefuse(db, {
+    actor,
+    action: 'payment_method.delete',
+    entity: 'payment_method',
+    id,
+    content: row,
+    refs: [
+      ref('document/documents', 'SELECT COUNT(*) AS n FROM documents d WHERE json_valid(d.payment_method_ids) AND EXISTS (SELECT 1 FROM json_each(d.payment_method_ids) WHERE value = ?)', id),
+      ref('payment/payments', 'SELECT COUNT(*) AS n FROM payments WHERE method_id = ?', id),
+    ],
+    deletes: [
+      drop('businesses', 'payment_method_ids', 'id'),
+      drop('brands', 'payment_method_ids'),
+      drop('clients', 'payment_method_ids'),
+      drop('clients', 'default_payment_method_ids'),
+      stmt(db, 'DELETE FROM payment_methods WHERE id = ? AND business_id = ?', id, businessId)],
+  });
 }

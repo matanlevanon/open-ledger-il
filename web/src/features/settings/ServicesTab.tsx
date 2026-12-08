@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { CopyFromBrand } from '../../components/CopyFromBrand';
+import { DeleteButton } from '../../components/DeleteButton';
 import { BrandFilter, BrandSelect, brandName, defaultBrand, manyBrands, useBrands, useRememberedBrand } from '../../components/brands';
 import { SelectField, TextField } from '../../components/fields';
 import { useToast } from '../../components/Toast';
@@ -205,6 +206,12 @@ export function ServicesTab({ brandId }: { brandId?: number | null } = {}) {
               <button type="button" className="rounded-full border border-line px-2 py-1 hover:bg-surface" onClick={() => void toggleActive(s)}>
                 {s.active === 1 ? t('settings.services.archiveButton') : t('settings.services.activateButton')}
               </button>
+              <DeleteButton
+                name={s.name_en}
+                className="rounded-full border border-danger px-2 py-1 text-danger hover:bg-surface"
+                onDelete={async () => setServices((await servicesApi.remove(s.id)).services)}
+                onSwitchOff={s.active === 1 ? async () => setServices((await servicesApi.archive(s.id)).services) : undefined}
+              />
             </div>
           </li>
         ))}

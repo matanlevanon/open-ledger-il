@@ -22,6 +22,7 @@ import {
   moveGroupToBrand,
   removeContact,
   setActive,
+  deleteClient,
   updateClient,
   updateContact,
 } from './service';
@@ -109,6 +110,11 @@ export function createClientsModule(options: ClientsModuleOptions = {}): ModuleD
     const id = num(c, 'id');
     await setActive(c.env.DB, actorFrom(c), id, false);
     return c.json(await clientDetail(c.env.DB, id, businessIdOf(c)));
+  });
+
+  r.delete('/:id', requireRole('owner'), async (c) => {
+    await deleteClient(c.env.DB, actorFrom(c), num(c, 'id'));
+    return c.json({ deleted: true });
   });
 
   r.post('/:id/contacts', requireRole('owner', 'assistant'), async (c) => {

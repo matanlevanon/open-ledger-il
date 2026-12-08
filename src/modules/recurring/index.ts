@@ -12,7 +12,7 @@ import { type DocumentsModuleOptions, buildDocumentsServices } from '../document
 import type { Ctx } from '../documents/service';
 import { ResendMailer, sendDocumentEmail } from '../sending';
 import { slackNotifier } from '../ita/notify';
-import { FREQUENCIES, SERVICE_PERIODS, type PendingNotifier, type SendFn, approveRun, createSchedule, listRuns, listSchedules, runDue, skipRun, updateSchedule } from './service';
+import { FREQUENCIES, SERVICE_PERIODS, type PendingNotifier, type SendFn, approveRun, createSchedule, deleteSchedule, listRuns, listSchedules, runDue, skipRun, updateSchedule } from './service';
 
 /**
  * Posts to Slack (SLACK_WEBHOOK_URL) when a recurring copy waits for approval: what it is, for whom,
@@ -149,6 +149,11 @@ export function createRecurringModule(options: RecurringModuleOptions = {}): Mod
 
   r.patch('/:id', requireFeature('issue_documents'), async (c) => {
     await updateSchedule(ctx(c), idParam(c), patchInput.parse(await body(c)));
+    return c.json(await state(c));
+  });
+
+  r.delete('/:id', requireFeature('issue_documents'), async (c) => {
+    await deleteSchedule(ctx(c), idParam(c));
     return c.json(await state(c));
   });
 

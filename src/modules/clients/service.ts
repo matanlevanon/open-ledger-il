@@ -1,6 +1,7 @@
 import { type AuditActor, actorBiz, auditStatement } from '../../core/audit';
 import { all, first, nowIso, stmt, transaction, type SqlValue } from '../../core/db';
 import { ConflictError, NotFoundError, ValidationError } from '../../core/errors';
+import { deleteOrRefuse, ref } from '../../core/deletion';
 import { clientBalances, openDemands } from '../documents/balances';
 import { uploadService } from '../import';
 import { manualConsentDetail, manualConsentStatement } from '../sending/consent';
@@ -399,4 +400,35 @@ export async function copyClientToBusiness(db: D1Database, actor: AuditActor, id
     );
   }
   return copyId;
+}
+
+/**
+ * R57: Delete a client with no documents, contracts or messages, with its contacts, consents and
+ * history. A client with records is switched off instead, since those records name the client.
+ */
+export async function deleteClient(db: D1Database, actor: AuditActor, id: number): Promise<void> {
+  const businessId = actorBiz(actor);
+  const row = await getClient(db, id, businessId);
+  const contacts = await all(db, 'SELECT * FROM client_contacts WHERE client_id = ?', id);
+  const consents = await all(db, 'SELECT * FROM client_consents WHERE client_id = ?', id);
+  await deleteOrRefuse(db, {
+    actor,
+    action: 'client.delete',
+    entity: 'client',
+    id,
+    content: { client: row, contacts, consents },
+    refs: [
+      ref('document/documents', 'SELECT COUNT(*) AS n FROM documents WHERE client_id = ?', id),
+      ref('contract/contracts', 'SELECT COUNT(*) AS n FROM contracts WHERE client_id = ?', id),
+      ref('imported document/imported documents', 'SELECT COUNT(*) AS n FROM external_documents WHERE client_id = ?', id),
+      ref('sent message/sent messages', 'SELECT COUNT(*) AS n FROM send_log WHERE client_id = ?', id),
+      ref('reminder/reminders', 'SELECT COUNT(*) AS n FROM reminder_log WHERE client_id = ?', id),
+    ],
+    deletes: [
+      stmt(db, 'DELETE FROM client_contacts WHERE client_id = ?', id),
+      stmt(db, 'DELETE FROM client_consents WHERE client_id = ?', id),
+      stmt(db, 'DELETE FROM history WHERE client_id = ?', id),
+      stmt(db, 'DELETE FROM clients WHERE id = ? AND business_id = ?', id, businessId),
+    ],
+  });
 }

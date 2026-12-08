@@ -231,7 +231,7 @@ describe('templates', () => {
     const row = await first<{ template_version: number }>(env.DB, 'SELECT template_version FROM contracts WHERE id = ?', id);
     expect(row!.template_version).toBe(1);
     expect(await sqlError("UPDATE contract_template_versions SET body_en = 'changed' WHERE template_id = ? AND version = 1", t.id)).toContain('contract_fixed');
-    expect(await sqlError('DELETE FROM contract_template_versions WHERE template_id = ?', t.id)).toContain('append_only');
+    expect(await sqlError('DELETE FROM contract_template_versions WHERE template_id = ?', t.id)).toContain('in_use'); // R57: refused while a contract uses it
   });
 
   it('only the owner manages templates and services', async () => {

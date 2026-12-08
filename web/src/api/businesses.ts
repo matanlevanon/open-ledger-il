@@ -73,6 +73,9 @@ export const createBrand = (input: BrandInput & { startFrom?: number | null }) =
   );
 export const setDefaultBrand = (id: number) => apiSend<{ brands: Brand[] }>('POST', `/businesses/brands/${id}/default`);
 
+/** R57: an unused brand that is not the default. A brand in use answers 409: turn it off instead. */
+export const deleteBrand = (id: number) => apiSend<{ brands: Brand[] }>('DELETE', `/businesses/brands/${id}`);
+
 /** R56: the brand-level values a brand holds itself. Empty: it uses the default brand's. */
 export interface BrandValues {
   signatureR2Key: string | null;

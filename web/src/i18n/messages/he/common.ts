@@ -115,4 +115,11 @@ export const common: Record<keyof typeof en, string> = {
   'help.guide.upload': 'מעלים PDF או צילום. הלדג\'ר קורא אותו עם מפתח Gemini או Anthropic, ואתם בודקים.',
   'help.guide.backups': 'גיבוי מלא רץ כל רבעון, ל-R2 ולגוגל דרייב, עם בדיקת שחזור.',
   'help.guide.updates': 'עדכון הוא הרצה של תוכנת ההתקנה החדשה. הנתונים והמפתחות נשארים.',
+  'delete.button': 'מחיקה',
+  'delete.label': 'מחיקת {name}',
+  'delete.confirm': 'למחוק את {name}? אי אפשר לבטל את זה.',
+  'delete.done': '{name} נמחק.',
+  'delete.switchOff': 'כיבוי במקום',
+  'delete.switchedOff': '{name} כובה.',
+  'delete.error': 'המחיקה נכשלה.',
 };

@@ -18,6 +18,7 @@ describe('R48 expense categories of this business', () => {
         return LIST.map((c) => (c.key === key ? { ...c, hidden: 1 } : c));
       }),
       add: vi.fn(async (nameEn: string) => [...LIST, { id: 3, key: 'b2:x', name_en: nameEn, name_he: null, sort_order: 3, hidden: 0, own: 1 }]),
+      remove: vi.fn(async () => LIST),
     };
     render(
       <PreferencesProvider persist={() => undefined}>

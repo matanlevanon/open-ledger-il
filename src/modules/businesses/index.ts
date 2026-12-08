@@ -23,7 +23,7 @@ import {
 } from './brand-profile';
 import { COPY_KINDS, copyBrandImages, copyFromBrand, listCopySource } from './brand-copy';
 import { setDefaultBrand, startBrandFrom } from './brand-start';
-import { createBrand, createBusiness, getBrand, listBrands, listMyBusinesses, markMovedOut, updateBrand } from './service';
+import { createBrand, createBusiness, deleteBrand, getBrand, listBrands, listMyBusinesses, markMovedOut, updateBrand } from './service';
 
 export * from './service';
 
@@ -213,6 +213,11 @@ export function createBusinessesModule(documentsOptions: DocumentsModuleOptions 
     const patch = identityInput.parse(await body(c));
     await updateBrandIdentity(c.env.DB, actorFrom(c), id, patch, senderDomains(c));
     return c.json({ own: await brandOwnValues(c.env.DB, businessIdOf(c), id) });
+  });
+
+  r.delete('/brands/:id', requireRole('owner'), async (c) => {
+    await deleteBrand(c.env.DB, actorFrom(c), brandParam(c));
+    return c.json({ brands: await listBrands(c.env.DB, businessIdOf(c)) });
   });
 
   r.post('/brands/:id/default', requireRole('owner'), async (c) => {

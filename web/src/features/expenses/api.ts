@@ -148,6 +148,11 @@ export async function createSupplier(input: { name: string; taxId?: string | nul
   return (await send<{ supplier: Supplier }>('/suppliers', 'POST', input)).supplier;
 }
 
+/** R57: a supplier no expense names. One with expenses answers 409 and stays. */
+export async function deleteSupplier(id: number): Promise<void> {
+  await send<{ deleted: boolean }>(`/suppliers/${id}`, 'DELETE');
+}
+
 export async function listCategories(all = false): Promise<Category[]> {
   return (await apiGet<{ categories: Category[] }>(`/expenses/categories${all ? '?all=1' : ''}`)).categories;
 }
@@ -158,6 +163,11 @@ export async function createCategory(input: { key: string; nameEn: string }): Pr
 
 export async function setCategoryActive(id: number, active: boolean): Promise<Category> {
   return (await send<{ category: Category }>(`/categories/${id}`, 'PATCH', { active })).category;
+}
+
+/** R57: a catalog category nothing uses. One in use answers 409: switch it off instead. */
+export async function deleteCategory(id: number): Promise<void> {
+  await send<{ deleted: boolean }>(`/categories/${id}`, 'DELETE');
 }
 
 // R20: Drive import. One summary shape for the Import month button and the run history.

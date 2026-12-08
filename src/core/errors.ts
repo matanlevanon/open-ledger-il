@@ -104,7 +104,7 @@ const TRIGGER_CODES: Record<string, () => DomainError> = {
   // R24 Phase B, migrations/2425 and 2430: data of one business never crosses to another.
   business_mismatch: () => new DomainError('business_mismatch', 'This belongs to another business.', 409),
   business_locked: () => new DomainError('business_locked', 'A business is never deleted.', 409),
-  brand_in_use: () => new DomainError('brand_in_use', 'A brand is never deleted. Turn it off instead.', 409),
+  brand_in_use: () => new DomainError('brand_in_use', 'This brand is the default or something uses it. Turn it off instead.', 409),
   // R25, migrations/2500_contracts.sql: a sent contract keeps its values, a signed one never changes.
   contract_fixed: () => new DomainError('contract_fixed', 'A sent contract keeps its values and a signed contract never changes.', 409),
   business_document_fixed: () => new DomainError('business_document_fixed', 'A business document never changes once confirmed. Upload a new one instead.', 409),
@@ -114,6 +114,8 @@ const TRIGGER_CODES: Record<string, () => DomainError> = {
   // R48, migrations/4505_business_status.sql: a moved-out business is read-only.
   business_moved_out: () => new DomainError('business_moved_out', 'This business moved to its own Ledger. Its books here are read-only.', 409),
   last_ledger_admin: () => new DomainError('last_ledger_admin', 'A Ledger keeps at least one admin. Make another admin first.', 409),
+  // R57, migrations/5600: a delete of an item something uses. Last, so brand_in_use matches first.
+  in_use: () => new DomainError('in_use', 'Something uses this item. Switch it off instead.', 409),
 };
 
 /** Maps a D1 trigger error to a typed domain error. Returns the input when no code matches. */

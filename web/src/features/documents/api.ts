@@ -342,6 +342,8 @@ export const clientsApi = {
   update: (id: number, body: Record<string, unknown>) => announceClients(apiSend<ClientDetail>('PATCH', `/clients/${id}`, body)),
   activate: (id: number) => announceClients(apiSend<ClientDetail>('POST', `/clients/${id}/activate`)),
   deactivate: (id: number) => announceClients(apiSend<ClientDetail>('POST', `/clients/${id}/deactivate`)),
+  /** R57: a client with no documents, contracts or messages. Otherwise 409: switch off instead. */
+  remove: (id: number) => apiSend<{ deleted: true }>('DELETE', `/clients/${id}`),
   addContact: (id: number, body: Record<string, unknown>) => apiSend<ClientDetail>('POST', `/clients/${id}/contacts`, body),
   removeContact: (id: number, contactId: number) => apiSend<ClientDetail>('DELETE', `/clients/${id}/contacts/${contactId}`),
   ledger: (id: number, from?: string, to?: string) => apiGet<Ledger>(`/clients/${id}/ledger${qs({ from, to })}`),
@@ -401,6 +403,7 @@ export const paymentMethodsApi = {
   update: (id: number, body: Record<string, unknown>) => apiSend<{ paymentMethods: PaymentMethod[] }>('PATCH', `/payment-methods/${id}`, body),
   activate: (id: number) => apiSend<{ paymentMethods: PaymentMethod[] }>('POST', `/payment-methods/${id}/activate`),
   deactivate: (id: number) => apiSend<{ paymentMethods: PaymentMethod[] }>('POST', `/payment-methods/${id}/deactivate`),
+  remove: (id: number) => apiSend<{ paymentMethods: PaymentMethod[] }>('DELETE', `/payment-methods/${id}`),
   reorder: (ids: number[]) => apiSend<{ paymentMethods: PaymentMethod[] }>('PUT', '/payment-methods/reorder', { ids }),
 };
 
@@ -417,6 +420,7 @@ export const servicesApi = {
   update: (id: number, body: Record<string, unknown>) => apiSend<{ services: Service[] }>('PATCH', `/services/${id}`, body),
   activate: (id: number) => apiSend<{ services: Service[] }>('POST', `/services/${id}/activate`),
   archive: (id: number) => apiSend<{ services: Service[] }>('POST', `/services/${id}/archive`),
+  remove: (id: number) => apiSend<{ services: Service[] }>('DELETE', `/services/${id}`),
   reorder: (ids: number[]) => apiSend<{ services: Service[] }>('PUT', '/services/reorder', { ids }),
 };
 

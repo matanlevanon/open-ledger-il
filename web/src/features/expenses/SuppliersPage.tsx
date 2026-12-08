@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useT } from '../../i18n';
-import { type Supplier, createSupplier, listSuppliers } from './api';
+import { DeleteButton } from '../../components/DeleteButton';
+import { type Supplier, createSupplier, deleteSupplier, listSuppliers } from './api';
 
 export function SuppliersPage() {
   const t = useT();
@@ -63,7 +64,8 @@ export function SuppliersPage() {
         {suppliers.map((s) => (
           <li key={s.id} className="flex items-center justify-between px-4 py-3 text-sm">
             <span className="text-ink">{s.name}</span>
-            <span className="ltr-nums text-muted">{s.tax_id ?? t('expenses.common.dash')}</span>
+            <span className="ms-auto me-3 ltr-nums text-muted">{s.tax_id ?? t('expenses.common.dash')}</span>
+            <DeleteButton name={s.name} onDelete={() => deleteSupplier(s.id)} onDone={() => void load()} />
           </li>
         ))}
         {suppliers.length === 0 && <li className="px-4 py-6 text-center text-sm text-muted">{t('expenses.suppliers.empty')}</li>}

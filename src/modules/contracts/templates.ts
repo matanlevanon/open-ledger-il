@@ -1,6 +1,7 @@
 import { type AuditActor, actorBiz, auditStatement, systemActorFor } from '../../core/audit';
 import { settingKey } from '../../core/business';
 import { all, first, nowIso, stmt, transaction } from '../../core/db';
+import { deleteOrRefuse, ref } from '../../core/deletion';
 import { NotFoundError, ValidationError } from '../../core/errors';
 import { type SectionDef, sectionProblem, sectionsIn, tokensIn } from './markdown';
 import { seedFor } from './seed';
@@ -606,4 +607,54 @@ async function writeItems(db: D1Database, actor: AuditActor, serviceId: number, 
   for (const e of existing) if (!keep.has(e.id)) statements.push(stmt(db, 'UPDATE contract_service_items SET active = 0 WHERE id = ?', e.id));
   statements.push(auditStatement(db, actor, action, 'contract_service', serviceId, { items: input.items.length }));
   await transaction(db, statements);
+}
+
+/**
+ * R57: Delete a template no contract was made from, with its versions. A template behind a contract,
+ * draft or sent, is switched off instead. The triggers refuse the same case.
+ */
+export async function deleteTemplate(db: D1Database, actor: AuditActor, id: number): Promise<void> {
+  const businessId = actorBiz(actor);
+  const row = await getTemplate(db, businessId, id);
+  const versions = await all(db, 'SELECT * FROM contract_template_versions WHERE template_id = ? AND business_id = ? ORDER BY version', id, businessId);
+  await deleteOrRefuse(db, {
+    actor,
+    action: 'contract_template.delete',
+    entity: 'contract_template',
+    id,
+    content: { template: row, versions },
+    refs: [ref('contract/contracts', 'SELECT COUNT(*) AS n FROM contracts WHERE template_id = ? OR included_template_id = ?', id, id)],
+    deletes: [
+      stmt(db, 'DELETE FROM contract_template_versions WHERE template_id = ? AND business_id = ?', id, businessId),
+      stmt(db, 'DELETE FROM contract_templates WHERE id = ? AND business_id = ?', id, businessId),
+    ],
+  });
+}
+
+/** R57: Delete a work order service no work order uses, with its items. One in use is switched off instead. */
+export async function deleteService(db: D1Database, actor: AuditActor, id: number): Promise<ServiceView[]> {
+  const businessId = actorBiz(actor);
+  const row = await first<ServiceRow>(db, 'SELECT * FROM contract_services WHERE id = ? AND business_id = ?', id, businessId);
+  if (!row) throw new NotFoundError('Service', id);
+  const items = await all(db, 'SELECT * FROM contract_service_items WHERE service_id = ? AND business_id = ?', id, businessId);
+  await deleteOrRefuse(db, {
+    actor,
+    action: 'contract_service.delete',
+    entity: 'contract_service',
+    id,
+    content: { service: row, items },
+    refs: [
+      ref(
+        'work order/work orders',
+        "SELECT COUNT(*) AS n FROM contracts c WHERE c.business_id = ? AND json_valid(c.field_values_json) AND EXISTS (SELECT 1 FROM json_tree(c.field_values_json) j WHERE j.key = 'serviceId' AND j.value = ?)",
+        businessId,
+        id,
+      ),
+    ],
+    deletes: [
+      stmt(db, 'DELETE FROM contract_service_items WHERE service_id = ? AND business_id = ?', id, businessId),
+      stmt(db, 'DELETE FROM contract_services WHERE id = ? AND business_id = ?', id, businessId),
+    ],
+  });
+  return listServices(db, businessId);
 }

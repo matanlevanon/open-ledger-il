@@ -253,6 +253,11 @@ export const contractsApi = {
   updateTemplate: (id: number, input: TemplateInput) => apiSend<{ template: Template }>('PUT', `/contracts/templates/${id}`, input),
   /** R57: "<name> (copy)" at version 1, with the same kind, brand, text and fields. */
   duplicateTemplate: (id: number) => apiSend<{ template: Template }>('POST', `/contracts/templates/${id}/duplicate`),
+  /** R57: refused with 409 in_use when a contract was made from it. */
+  removeTemplate: (id: number) => apiSend<{ deleted: true }>('DELETE', `/contracts/templates/${id}`),
+  removeService: (id: number) => apiSend<{ services: Service[] }>('DELETE', `/contracts/services/${id}`),
+  /** R57: a draft only. A sent contract is voided instead. */
+  remove: (id: number) => apiSend<{ deleted: true }>('DELETE', `/contracts/${id}`),
   services: (all = false) => apiGet<{ services: Service[] }>(`/contracts/services${all ? '?all=1' : ''}`),
   createService: (input: ServiceInput) => apiSend<{ services: Service[] }>('POST', '/contracts/services', input),
   updateService: (id: number, input: ServiceInput) => apiSend<{ services: Service[] }>('PUT', `/contracts/services/${id}`, input),

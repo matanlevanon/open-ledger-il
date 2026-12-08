@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useT } from '../../i18n';
-import { type Category, createCategory, listCategories, setCategoryActive } from './api';
+import { DeleteButton } from '../../components/DeleteButton';
+import { type Category, createCategory, deleteCategory, listCategories, setCategoryActive } from './api';
 
 function slugify(name: string): string {
   return name
@@ -72,6 +73,7 @@ export function CategoriesPage() {
             <button type="button" onClick={() => toggle(c)} className="text-xs text-brand hover:underline">
               {c.active ? t('expenses.categories.deactivate') : t('expenses.categories.activate')}
             </button>
+            <DeleteButton name={c.name_en} onDelete={() => deleteCategory(c.id)} onDone={() => void load()} onSwitchOff={c.active ? () => setCategoryActive(c.id, false).then(load) : undefined} />
           </li>
         ))}
       </ul>

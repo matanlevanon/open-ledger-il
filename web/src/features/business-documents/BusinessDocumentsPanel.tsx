@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { usePreferences } from '../../app/preferences';
+import { DeleteButton } from '../../components/DeleteButton';
 import { useToast } from '../../components/Toast';
 import { type MessageKey, useT } from '../../i18n';
 import { btnPrimary, btnSecondary, input, label } from '../documents/ui';
@@ -9,6 +10,7 @@ import {
   type DocumentsList,
   type ShareLink,
   confirmDocument,
+  deleteDocument,
   emailDocument,
   fetchDocuments,
   fetchLinks,
@@ -28,6 +30,8 @@ export interface BusinessDocumentsApi {
   email: typeof emailDocument;
   links: typeof fetchLinks;
   revoke: typeof revokeLink;
+  /** R57. Optional so older test doubles still fit. */
+  remove?: typeof deleteDocument;
 }
 
 const DEFAULT_API: BusinessDocumentsApi = {
@@ -38,6 +42,7 @@ const DEFAULT_API: BusinessDocumentsApi = {
   email: emailDocument,
   links: fetchLinks,
   revoke: revokeLink,
+  remove: deleteDocument,
 };
 
 interface Props {
@@ -128,6 +133,9 @@ export function BusinessDocumentsPanel({ api = DEFAULT_API, onUseDetails }: Prop
                       <button type="button" className={btnSecondary} onClick={() => setSharing(sharing === d.id ? null : d.id)}>
                         {t('bdocs.share')}
                       </button>
+                    )}
+                    {data.canManage && api.remove && !d.confirmedAt && (
+                      <DeleteButton name={`${typeName(d)} ${d.fileName}`} className={`${btnSecondary} text-danger`} onDelete={() => api.remove!(d.id)} onDone={() => void reload()} />
                     )}
                   </span>
                 </div>

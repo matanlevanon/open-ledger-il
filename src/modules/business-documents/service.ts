@@ -1,6 +1,7 @@
 import { type AuditActor, auditStatement, systemActorFor } from '../../core/audit';
 import { all, first, nowIso, stmt, transaction } from '../../core/db';
-import { NotFoundError, UnauthorizedError, ValidationError } from '../../core/errors';
+import { DomainError, NotFoundError, UnauthorizedError, ValidationError } from '../../core/errors';
+import { deleteOrRefuse, ref } from '../../core/deletion';
 import type { Env } from '../../env';
 import { isValidIsraeliId } from '../ops/israeli-id';
 import { signSendToken, verifySendToken } from '../sending/tokens';
@@ -439,4 +440,28 @@ export async function alertExpiringDocuments(
     alerted.push(d.id);
   }
   return alerted;
+}
+
+/**
+ * R57: Delete a business document never shared and never replacing an earlier one, with its file.
+ * A shared or replacing document stays, since a link or the chain of versions points at it.
+ */
+export async function deleteBusinessDocument(env: Env, actor: AuditActor, businessId: number, id: number): Promise<void> {
+  const row = await getBusinessDocument(env.DB, businessId, id);
+  // A confirmed document is the business's record of those dates. It stays. A new upload replaces it.
+  if (row.confirmed_at) throw new DomainError('document_confirmed', 'A confirmed document is kept. Upload a new one to replace it.', 409);
+  await deleteOrRefuse(env.DB, {
+    actor,
+    action: 'business_document.delete',
+    entity: 'business_document',
+    id,
+    content: { ...row, extracted_json: undefined },
+    refs: [
+      ref('share link/share links', 'SELECT COUNT(*) AS n FROM business_document_links WHERE document_id = ?', id),
+      ref('earlier version it replaced/earlier versions it replaced', 'SELECT COUNT(*) AS n FROM business_documents WHERE replaced_by = ?', id),
+    ],
+    deletes: [stmt(env.DB, 'DELETE FROM business_documents WHERE id = ? AND business_id = ?', id, businessId)],
+  });
+  const shared = await first<{ n: number }>(env.DB, 'SELECT COUNT(*) AS n FROM business_documents WHERE r2_key = ?', row.r2_key);
+  if (!shared?.n) await env.FILES.delete(row.r2_key);
 }

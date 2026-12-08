@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { CopyFromBrand } from '../../components/CopyFromBrand';
+import { DeleteButton } from '../../components/DeleteButton';
 import { BrandFilter, brandName, defaultBrand, manyBrands, useBrands, useRememberedBrand } from '../../components/brands';
 import { SelectField, TextField } from '../../components/fields';
 import { useToast } from '../../components/Toast';
@@ -240,6 +241,12 @@ export function PaymentMethodsTab({ brandId }: { brandId?: number | null } = {})
               <button type="button" className="rounded-full border border-line px-2 py-1 hover:bg-surface" onClick={() => void toggleActive(m)}>
                 {m.active === 1 ? t('settings.paymentMethods.deactivateButton') : t('settings.paymentMethods.activateButton')}
               </button>
+              <DeleteButton
+                name={m.display_name}
+                className="rounded-full border border-danger px-2 py-1 text-danger hover:bg-surface"
+                onDelete={async () => setMethods((await paymentMethodsApi.remove(m.id)).paymentMethods)}
+                onSwitchOff={m.active === 1 ? async () => setMethods((await paymentMethodsApi.deactivate(m.id)).paymentMethods) : undefined}
+              />
             </div>
           </li>
         ))}

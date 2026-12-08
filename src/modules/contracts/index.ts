@@ -47,9 +47,10 @@ import {
   updateContractDraft,
   viewHtml,
   voidContract,
+  deleteDraftContract,
   type ContractDeps,
 } from './service';
-import { createService, createTemplate, duplicateTemplate, listServices, listTemplates, templateVersion, templateView, updateService, updateTemplate } from './templates';
+import { createService, createTemplate, deleteService, deleteTemplate, duplicateTemplate, listServices, listTemplates, templateVersion, templateView, updateService, updateTemplate } from './templates';
 import { contractInput, LINK_DAYS, serviceCreateInput, serviceUpdateInput, templateInput, type FieldDef } from './types';
 
 export * from './service';
@@ -157,6 +158,10 @@ export function createContractsModule(options: ContractsOptions = {}): ModuleDef
   r.post('/templates', requireRole('owner'), async (c) => c.json({ template: await createTemplate(c.env.DB, actorFrom(c), templateInput.parse(await jsonBody(c))) }, 201));
   // R57: Duplicate makes "<name> (copy)" at version 1.
   r.post('/templates/:id/duplicate', requireRole('owner'), async (c) => c.json({ template: await duplicateTemplate(c.env.DB, actorFrom(c), idParam(c)) }, 201));
+  r.delete('/templates/:id', requireRole('owner'), async (c) => {
+    await deleteTemplate(c.env.DB, actorFrom(c), idParam(c));
+    return c.json({ deleted: true });
+  });
   r.put('/templates/:id', requireRole('owner'), async (c) => c.json({ template: await updateTemplate(c.env.DB, actorFrom(c), idParam(c), templateInput.parse(await jsonBody(c))) }));
 
   // Services for the scope picker.
@@ -170,6 +175,7 @@ export function createContractsModule(options: ContractsOptions = {}): ModuleDef
     const { brandIds, allBrands, ...input } = serviceCreateInput.parse(await jsonBody(c));
     return c.json({ services: await createService(c.env.DB, actorFrom(c), input, { brandIds, allBrands }) }, 201);
   });
+  r.delete('/services/:id', requireRole('owner'), async (c) => c.json({ services: await deleteService(c.env.DB, actorFrom(c), idParam(c)) }));
   r.put('/services/:id', requireRole('owner'), async (c) => c.json({ services: await updateService(c.env.DB, actorFrom(c), idParam(c), serviceUpdateInput.parse(await jsonBody(c))) }));
 
   // Contracts.
@@ -252,6 +258,11 @@ export function createContractsModule(options: ContractsOptions = {}): ModuleDef
   r.post('/:id/remind', requireRole('owner', 'assistant'), async (c) => {
     const input = sendInput.parse(await jsonBody(c));
     return c.json(await remindContract(depsFor(c, options, false), actorFrom(c), idParam(c), input));
+  });
+
+  r.delete('/:id', requireRole('owner', 'assistant'), async (c) => {
+    await deleteDraftContract(c.env.DB, actorFrom(c), idParam(c));
+    return c.json({ deleted: true });
   });
 
   r.post('/:id/void', requireRole('owner', 'assistant'), async (c) => {
