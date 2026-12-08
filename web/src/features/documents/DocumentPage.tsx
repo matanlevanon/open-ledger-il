@@ -1,6 +1,6 @@
 import { announceDemoSend, DemoReadOnlyNote, openDemoPdf, previewDemoSend, useDemoLocked } from '../../app/demo';
 import { BackLink, documentParent } from '../../components/BackLink';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { useIssuing } from '../../app/issuing';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ApiError } from '../../api/client';
@@ -12,6 +12,7 @@ import { ChequeBankFields } from './ChequeBankFields';
 import { DocTypeExplainer } from './DocTypeExplainer';
 import { Card, ErrorNote, Loading, PageTitle, StatusChip, btn, btnDanger, btnPrimary, btnSecondary, errorText, input, label, useLoad } from './ui';
 import { showDate, showDateTime } from '../../lib/dates';
+import { documentListPath, setActiveNavPath } from '../../layout/activeNav';
 
 // R18 task 10: 300 is the one proforma type now (merged with PF's behaviour); PF is disabled for
 // new documents, so it offers no "convert to" button of its own any more (an already-finalized
@@ -96,6 +97,13 @@ export function DocumentPage() {
   // R29: on the demo a visitor's own drafts edit, and the sample documents are read-only.
   const demoLocked = useDemoLocked();
   const live = issuing && !demoLocked;
+  // LED-03: the sidebar marks the list of this document's type, not Invoices and receipts for all.
+  const docType = data?.document.type;
+  useEffect(() => {
+    if (!docType) return;
+    setActiveNavPath(documentListPath(docType));
+    return () => setActiveNavPath(null);
+  }, [docType]);
 
   if (!data) return <>{error ? <ErrorNote error={error} /> : <Loading />}</>;
   const d = data.document;

@@ -1,9 +1,10 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { type DemoInfo, DemoProvider } from '../app/demo';
 import { PreferencesProvider } from '../app/preferences';
 import { Sidebar } from './Sidebar';
+import { documentListPath, setActiveNavPath } from './activeNav';
 
 const CLIENTS = [
   { id: 1, name_en: 'Zeta Corp', name_he: null, active: 1 },
@@ -202,5 +203,24 @@ describe('Sidebar: app name in the demo', () => {
     renderWith(null);
     expect(screen.getAllByRole('link')[0]).toHaveTextContent('Open Ledger IL');
     expect(document.title).toBe('Open Ledger IL');
+  });
+});
+
+/** LED-03: a document page marks the list of its own type, since every document opens under /income/documents. */
+describe('Sidebar: document pages', () => {
+  afterEach(() => act(() => setActiveNavPath(null)));
+
+  it('marks Proformas, not Invoices and receipts, while a pro forma is open', async () => {
+    render(
+      <MemoryRouter initialEntries={['/income/documents/12']}>
+        <PreferencesProvider persist={() => undefined}>
+          <Sidebar role="owner" features={['clients', 'income_documents']} email="owner@example.com" />
+        </PreferencesProvider>
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('link', { name: 'Invoices and receipts' })).toHaveAttribute('aria-current', 'page');
+    act(() => setActiveNavPath(documentListPath('300')));
+    expect(screen.getByRole('link', { name: 'Proformas' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Invoices and receipts' })).not.toHaveAttribute('aria-current');
   });
 });

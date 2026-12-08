@@ -5,6 +5,7 @@
 ### Screens easier to read and use
 - On a phone, pinch zoom reaches 200%. No text sits under 12 px.
 - The income report shows the document number under Number and adds a Type column.
+- A document page marks its own list in the sidebar, for example Pro formas for a pro forma.
 
 ### Every Add has a Delete
 - Services, payment methods, work order services, contract templates, draft contracts, brands,

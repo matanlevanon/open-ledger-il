@@ -8,7 +8,8 @@ import { useBrands } from '../components/brands';
 import { CLIENTS_CHANGED, type Client, type DocType, clientsApi, docsApi } from '../features/documents/api';
 import { clientName, newDocumentPath, offeredDocumentTypes } from '../features/documents/format';
 import { useT } from '../i18n';
-import { CREATE_NEW_LABEL_KEYS, NAV, canSee } from './nav';
+import { useActiveNavPath } from './activeNav';
+import { CREATE_NEW_LABEL_KEYS, NAV, type NavItem, canSee } from './nav';
 
 interface SidebarProps {
   role: Role | undefined;
@@ -124,8 +125,12 @@ function NavSection({ section, role, features, onNavigate }: NavSectionProps) {
       return !was;
     });
   };
+  // A page such as a document can name its own menu item (LED-03). Otherwise the path decides.
+  const override = useActiveNavPath();
+  const ownsOverride = override !== null && children.some((c) => c.path === override);
+  const isCurrent = (c: NavItem) => (override !== null ? c.path === override : location.pathname === c.path || location.pathname.startsWith(`${c.path}/`));
   // A closed section still shows which page inside it is open.
-  const current = open ? undefined : children.find((c) => location.pathname === c.path || location.pathname.startsWith(`${c.path}/`));
+  const current = open ? undefined : children.find(isCurrent);
   return (
     <>
       <button
@@ -141,9 +146,20 @@ function NavSection({ section, role, features, onNavigate }: NavSectionProps) {
         <ul className="ms-3 flex flex-col gap-1 border-s border-line ps-2">
           {(open ? children : [current!]).map((child) => (
             <li key={child.path}>
-              <NavLink to={child.path} className={itemClass} onClick={onNavigate}>
-                {t(child.label)}
-              </NavLink>
+              {override !== null ? (
+                <Link
+                  to={child.path}
+                  className={itemClass({ isActive: ownsOverride && child.path === override })}
+                  aria-current={ownsOverride && child.path === override ? 'page' : undefined}
+                  onClick={onNavigate}
+                >
+                  {t(child.label)}
+                </Link>
+              ) : (
+                <NavLink to={child.path} className={itemClass} onClick={onNavigate}>
+                  {t(child.label)}
+                </NavLink>
+              )}
             </li>
           ))}
         </ul>
