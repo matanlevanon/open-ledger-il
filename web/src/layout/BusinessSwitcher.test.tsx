@@ -31,6 +31,15 @@ function wrap(ui: React.ReactNode) {
 }
 
 describe('R48 business switcher', () => {
+  it('holds its width while the list loads, then shows the switcher (LED-08)', async () => {
+    let resolve: (v: BusinessList) => void = () => {};
+    wrap(<BusinessSwitcher load={() => new Promise<BusinessList>((r) => (resolve = r))} onSwitch={vi.fn()} />);
+    expect(screen.getByTestId('business-switcher-placeholder')).toBeInTheDocument();
+    resolve(list(2));
+    expect(await screen.findByRole('button', { name: 'Business' })).toBeInTheDocument();
+    expect(screen.queryByTestId('business-switcher-placeholder')).toBeNull();
+  });
+
   it('up to 8 businesses: no search, the order as served', async () => {
     wrap(<BusinessSwitcher load={async () => list(8)} onSwitch={vi.fn()} />);
     fireEvent.click(await screen.findByRole('button', { name: 'Business' }));

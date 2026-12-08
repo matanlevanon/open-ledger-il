@@ -27,15 +27,19 @@ export function BusinessSwitcher({ load = fetchBusinesses, onSwitch = switchBusi
   const { locale } = usePreferences();
   const navigate = useNavigate();
   const [data, setData] = useState<BusinessList | null>(null);
+  // LED-08: until the list loads, an empty box holds the switcher's width so the top bar does not shift.
+  const [loading, setLoading] = useState(!(MOCK_MODE && load === fetchBusinesses));
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (MOCK_MODE && load === fetchBusinesses) return;
+    setLoading(true);
     load()
       .then(setData)
-      .catch(() => setData(null));
+      .catch(() => setData(null))
+      .finally(() => setLoading(false));
   }, [load]);
 
   useEffect(() => {
@@ -47,7 +51,7 @@ export function BusinessSwitcher({ load = fetchBusinesses, onSwitch = switchBusi
     return () => document.removeEventListener('mousedown', close);
   }, [open]);
 
-  if (!data) return null;
+  if (!data) return loading ? <div aria-hidden="true" className="h-8 w-32" data-testid="business-switcher-placeholder" /> : null;
   const canAdd = data.addableTypes.length > 0;
   if (data.businesses.length < 2 && !canAdd) return null;
   const name = (b: BusinessList['businesses'][number]) => (locale === 'he' ? b.nameHe || b.nameEn : b.nameEn || b.nameHe) || `#${b.id}`;
@@ -73,7 +77,7 @@ export function BusinessSwitcher({ load = fetchBusinesses, onSwitch = switchBusi
         aria-expanded={open}
         aria-label={t('businesses.switcher.label')}
         onClick={() => setOpen((v) => !v)}
-        className="flex max-w-[11rem] items-center gap-1 rounded-md px-2 py-1 text-sm font-semibold text-ink hover:bg-canvas focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-2"
+        className="flex min-w-[8rem] max-w-[11rem] items-center gap-1 rounded-md px-2 py-1 text-sm font-semibold text-ink hover:bg-canvas focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-2"
       >
         <span className="truncate" data-testid="current-business">
           {current ? name(current) : t('businesses.switcher.label')}
