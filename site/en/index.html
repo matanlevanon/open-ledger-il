@@ -134,9 +134,14 @@ h3 { color: var(--text); }
   .fgroup li { font-size: 12.5px; line-height: 1.4; margin: 4px 0; padding-inline-start: 16px; }
 }
 /* Phones, right under the main screenshot. */
-.phones { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; align-items: start; max-width: 1000px; margin: 0 auto; }
-@media (max-width: 900px) { .phones { grid-template-columns: repeat(2, 1fr); gap: 20px 14px; } }
-.phone { margin: 0; }
+/* R63: the phone strip. A centred row on desktop. On a phone one line that scrolls sideways and snaps to each phone. */
+.phones { display: flex; justify-content: center; align-items: flex-start; gap: 28px; max-width: 1000px; margin: 0 auto; }
+.phone { margin: 0; flex: 0 1 220px; min-width: 0; }
+@media (max-width: 900px) {
+  .phones { justify-content: flex-start; overflow-x: auto; scroll-snap-type: x mandatory; gap: 16px; margin: 0 -22px; padding: 4px 22px 14px; scrollbar-width: none; }
+  .phones::-webkit-scrollbar { display: none; }
+  .phone { flex: 0 0 58%; scroll-snap-align: center; }
+}
 .phone .frame { background: #0b1727; border-radius: 30px; padding: 8px; box-shadow: var(--shadow); }
 .phone img { width: 100%; height: auto; border-radius: 23px; }
 .phone figcaption { padding: 14px 4px 0; text-align: center; font-size: 13.5px; color: var(--text-mute); line-height: 1.45; }
@@ -433,6 +438,33 @@ section[id] { scroll-margin-top: 72px; }
       <p class="shot-cap">Every screenshot on this page shows an invented demo business.</p>
     </div>
   </div>
+  <section id="phones" class="phones-band">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">On your phone</div>
+        <h2>The whole app on your phone</h2>
+        <p>Snap a receipt, issue a document and see what is open.</p>
+      </div>
+      <div class="phones">
+        <figure class="phone">
+          <div class="frame"><picture><source type="image/webp" srcset="/assets/screenshots/phone-quick.74334e22.webp"><img src="/assets/screenshots/phone-quick.91eebf45.png" alt="The Quick page with camera and gallery buttons and document shortcuts" width="585" height="1266" loading="lazy" decoding="async"></picture></div>
+          <figcaption><b>Quick</b>Take a photo, pick from the gallery or start a document.</figcaption>
+        </figure>
+        <figure class="phone">
+          <div class="frame"><picture><source type="image/webp" srcset="/assets/screenshots/phone-expense.f02fd62b.webp"><img src="/assets/screenshots/phone-expense.eba11ed3.png" alt="Expense review with the fields Claude filled in" width="585" height="1266" loading="lazy" decoding="async"></picture></div>
+          <figcaption><b>Review and file</b>Claude fills in the fields. You check them and file.</figcaption>
+        </figure>
+        <figure class="phone">
+          <div class="frame"><picture><source type="image/webp" srcset="/assets/screenshots/phone-activity.09a4c60f.webp"><img src="/assets/screenshots/phone-activity.8020ef71.png" alt="Recent activity with documents and expenses" width="585" height="1266" loading="lazy" decoding="async"></picture></div>
+          <figcaption><b>Recent activity</b>The latest documents and expenses, with amount and status.</figcaption>
+        </figure>
+        <figure class="phone">
+          <div class="frame"><picture><source type="image/webp" srcset="/assets/screenshots/phone-dashboard.00dacb44.webp"><img src="/assets/screenshots/phone-dashboard.30e8e1f3.png" alt="The dashboard on a phone with the month figures and quick actions" width="585" height="1266" loading="lazy" decoding="async"></picture></div>
+          <figcaption><b>Dashboard</b>This month&#x27;s figures, what is due and quick actions.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
   <section id="your-data">
     <div class="wrap">
       <div class="sec-head">
@@ -514,7 +546,6 @@ section[id] { scroll-margin-top: 72px; }
         <figure><div class="browser"><div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i></div><picture><source type="image/webp" srcset="/assets/screenshots/clients.69606ee6.webp"><img src="/assets/screenshots/clients.f045266c.png" alt="Clients. Every client, with contact details and open balances." width="1440" height="960" loading="lazy" decoding="async"></picture></div><figcaption><b>Clients</b>Every client, with contact details and open balances.</figcaption></figure>
         <figure><div class="browser"><div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i></div><picture><source type="image/webp" srcset="/assets/screenshots/expense-review.0518ba26.webp"><img src="/assets/screenshots/expense-review.6138a557.png" alt="Expense review. Check what was read from the receipt, then file it." width="1440" height="960" loading="lazy" decoding="async"></picture></div><figcaption><b>Expense review</b>Check what was read from the receipt, then file it.</figcaption></figure>
         <figure><div class="browser"><div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i></div><picture><source type="image/webp" srcset="/assets/screenshots/reports.1968e681.webp"><img src="/assets/screenshots/reports.08741ef1.png" alt="Reports. The reports your accountant asks for, ready to export." width="1440" height="960" loading="lazy" decoding="async"></picture></div><figcaption><b>Reports</b>The reports your accountant asks for, ready to export.</figcaption></figure>
-        <figure><div class="phone-panel"><picture><source type="image/webp" srcset="/assets/screenshots/phone-quick.74334e22.webp"><img src="/assets/screenshots/phone-quick.91eebf45.png" alt="On your phone. Quick actions and open documents, one tap away." width="585" height="1266" loading="lazy" decoding="async"></picture></div><figcaption><b>On your phone</b>Quick actions and open documents, one tap away.</figcaption></figure>
       </div>
     </div>
   </section>

@@ -830,6 +830,24 @@ def home_hero(lang):
   </div>'''
 
 
+def home_phones(lang):
+    """R63: the phone strip right after the hero. A centred row on desktop, a sideways scroll with snap on a phone."""
+    c = HOME[lang]
+    phones = '\n'.join(
+        f'''        <figure class="phone">
+          <div class="frame">{img(shot(lang, name), alt)}</div>
+          <figcaption><b>{E(h)}</b>{E(p)}</figcaption>
+        </figure>''' for name, alt, h, p in c['phones'])
+    return f'''  <section id="phones" class="phones-band">
+    <div class="wrap">
+{sec_head(c['mob_eyebrow'], c['mob_h'], c['mob_p'])}
+      <div class="phones">
+{phones}
+      </div>
+    </div>
+  </section>'''
+
+
 def home_own(lang):
     c = HOME[lang]
     return f'''  <section id="your-data">
@@ -935,7 +953,7 @@ def base_page(lang, key, slug=None, **extra):
 
 def build_home(lang):
     page = base_page(lang, 'home')
-    main = '\n'.join([home_hero(lang), home_own(lang), home_caps(lang), home_showcase(lang), home_ai(lang),
+    main = '\n'.join([home_hero(lang), home_phones(lang), home_own(lang), home_caps(lang), home_showcase(lang), home_ai(lang),
                       home_compliance(lang), home_pricing(lang), key_facts(lang), home_final(lang)])
     return page, main, ''
 

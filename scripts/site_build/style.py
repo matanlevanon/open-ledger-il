@@ -110,9 +110,14 @@ h3 { color: var(--text); }
   .fgroup li { font-size: 12.5px; line-height: 1.4; margin: 4px 0; padding-inline-start: 16px; }
 }
 /* Phones, right under the main screenshot. */
-.phones { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; align-items: start; max-width: 1000px; margin: 0 auto; }
-@media (max-width: 900px) { .phones { grid-template-columns: repeat(2, 1fr); gap: 20px 14px; } }
-.phone { margin: 0; }
+/* R63: the phone strip. A centred row on desktop. On a phone one line that scrolls sideways and snaps to each phone. */
+.phones { display: flex; justify-content: center; align-items: flex-start; gap: 28px; max-width: 1000px; margin: 0 auto; }
+.phone { margin: 0; flex: 0 1 220px; min-width: 0; }
+@media (max-width: 900px) {
+  .phones { justify-content: flex-start; overflow-x: auto; scroll-snap-type: x mandatory; gap: 16px; margin: 0 -22px; padding: 4px 22px 14px; scrollbar-width: none; }
+  .phones::-webkit-scrollbar { display: none; }
+  .phone { flex: 0 0 58%; scroll-snap-align: center; }
+}
 .phone .frame { background: #0b1727; border-radius: 30px; padding: 8px; box-shadow: var(--shadow); }
 .phone img { width: 100%; height: auto; border-radius: 23px; }
 .phone figcaption { padding: 14px 4px 0; text-align: center; font-size: 13.5px; color: var(--text-mute); line-height: 1.45; }

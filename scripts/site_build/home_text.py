@@ -14,6 +14,15 @@ HOME = {
         shot_alt='The Open Ledger dashboard: month figures, what needs attention, quick actions and open documents',
         shot_cap='Every screenshot on this page shows an invented demo business.',
 
+        mob_eyebrow='On your phone', mob_h='The whole app on your phone',
+        mob_p='Snap a receipt, issue a document and see what is open.',
+        phones=[
+            ('phone-quick.png', 'The Quick page with camera and gallery buttons and document shortcuts', 'Quick', 'Take a photo, pick from the gallery or start a document.'),
+            ('phone-expense.png', 'Expense review with the fields Claude filled in', 'Review and file', 'Claude fills in the fields. You check them and file.'),
+            ('phone-activity.png', 'Recent activity with documents and expenses', 'Recent activity', 'The latest documents and expenses, with amount and status.'),
+            ('phone-dashboard.png', 'The dashboard on a phone with the month figures and quick actions', 'Dashboard', "This month's figures, what is due and quick actions."),
+        ],
+
         own_eyebrow='Ownership', own_h='Your books belong to you.',
         own_p='Open Ledger is software you own, not a service you rent.',
         own=[
@@ -42,7 +51,6 @@ HOME = {
             ('clients.png', 'Clients', 'Every client, with contact details and open balances.'),
             ('expense-review.png', 'Expense review', 'Check what was read from the receipt, then file it.'),
             ('reports.png', 'Reports', 'The reports your accountant asks for, ready to export.'),
-            ('phone-quick.png', 'On your phone', 'Quick actions and open documents, one tap away.'),
         ],
 
         ai_eyebrow='AI and automation', ai_h='Claude does the typing. You decide.',
@@ -81,6 +89,15 @@ HOME = {
         shot_alt='לוח הבקרה של Open Ledger: נתוני החודש, מה דורש טיפול, פעולות מהירות ומסמכים פתוחים',
         shot_cap='כל צילומי המסך בעמוד הזה מציגים עסק דוגמה בדוי.',
 
+        mob_eyebrow='בטלפון', mob_h='כל האפליקציה בטלפון',
+        mob_p='מצלמים קבלה, מפיקים מסמך ורואים מה פתוח.',
+        phones=[
+            ('phone-quick.png', 'המסך המהיר עם כפתורי מצלמה וגלריה וקיצורי מסמכים', 'מהיר', 'מצלמים, בוחרים מהגלריה או פותחים מסמך חדש.'),
+            ('phone-expense.png', 'בדיקת הוצאה עם השדות ש-Claude מילא', 'בדיקה ותיוק', 'Claude ממלא את השדות. אתם בודקים ומתייקים.'),
+            ('phone-activity.png', 'פעילות אחרונה עם מסמכים והוצאות', 'פעילות אחרונה', 'המסמכים וההוצאות האחרונים, עם סכום וסטטוס.'),
+            ('phone-dashboard.png', 'לוח הבקרה בטלפון עם נתוני החודש ופעולות מהירות', 'לוח בקרה', 'נתוני החודש, מה לתשלום ופעולות מהירות.'),
+        ],
+
         own_eyebrow='בעלות', own_h='הספרים שלך שייכים לך.',
         own_p='Open Ledger היא תוכנה שבבעלותך, לא שירות בשכירות.',
         own=[
@@ -109,7 +126,6 @@ HOME = {
             ('clients.png', 'לקוחות', 'כל הלקוחות, עם פרטי קשר ויתרות פתוחות.'),
             ('expense-review.png', 'בדיקת הוצאה', 'בודקים מה נקרא מהקבלה, ומתייקים.'),
             ('reports.png', 'דוחות', 'הדוחות שרואה החשבון מבקש, מוכנים לייצוא.'),
-            ('phone-quick.png', 'בטלפון', 'פעולות מהירות ומסמכים פתוחים, בנגיעה אחת.'),
         ],
 
         ai_eyebrow='AI ואוטומציה', ai_h='Claude מקליד. את ההחלטה מקבלים אתם.',

@@ -134,9 +134,14 @@ h3 { color: var(--text); }
   .fgroup li { font-size: 12.5px; line-height: 1.4; margin: 4px 0; padding-inline-start: 16px; }
 }
 /* Phones, right under the main screenshot. */
-.phones { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; align-items: start; max-width: 1000px; margin: 0 auto; }
-@media (max-width: 900px) { .phones { grid-template-columns: repeat(2, 1fr); gap: 20px 14px; } }
-.phone { margin: 0; }
+/* R63: the phone strip. A centred row on desktop. On a phone one line that scrolls sideways and snaps to each phone. */
+.phones { display: flex; justify-content: center; align-items: flex-start; gap: 28px; max-width: 1000px; margin: 0 auto; }
+.phone { margin: 0; flex: 0 1 220px; min-width: 0; }
+@media (max-width: 900px) {
+  .phones { justify-content: flex-start; overflow-x: auto; scroll-snap-type: x mandatory; gap: 16px; margin: 0 -22px; padding: 4px 22px 14px; scrollbar-width: none; }
+  .phones::-webkit-scrollbar { display: none; }
+  .phone { flex: 0 0 58%; scroll-snap-align: center; }
+}
 .phone .frame { background: #0b1727; border-radius: 30px; padding: 8px; box-shadow: var(--shadow); }
 .phone img { width: 100%; height: auto; border-radius: 23px; }
 .phone figcaption { padding: 14px 4px 0; text-align: center; font-size: 13.5px; color: var(--text-mute); line-height: 1.45; }
@@ -433,6 +438,33 @@ section[id] { scroll-margin-top: 72px; }
       <p class="shot-cap">כל צילומי המסך בעמוד הזה מציגים עסק דוגמה בדוי.</p>
     </div>
   </div>
+  <section id="phones" class="phones-band">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">בטלפון</div>
+        <h2>כל האפליקציה בטלפון</h2>
+        <p>מצלמים קבלה, מפיקים מסמך ורואים מה פתוח.</p>
+      </div>
+      <div class="phones">
+        <figure class="phone">
+          <div class="frame"><picture><source type="image/webp" srcset="/assets/screenshots/phone-quick-he.36937754.webp"><img src="/assets/screenshots/phone-quick-he.13f06f20.png" alt="המסך המהיר עם כפתורי מצלמה וגלריה וקיצורי מסמכים" width="585" height="1266" loading="lazy" decoding="async"></picture></div>
+          <figcaption><b>מהיר</b>מצלמים, בוחרים מהגלריה או פותחים מסמך חדש.</figcaption>
+        </figure>
+        <figure class="phone">
+          <div class="frame"><picture><source type="image/webp" srcset="/assets/screenshots/phone-expense-he.499d9f43.webp"><img src="/assets/screenshots/phone-expense-he.8d60aa0f.png" alt="בדיקת הוצאה עם השדות ש-Claude מילא" width="585" height="1266" loading="lazy" decoding="async"></picture></div>
+          <figcaption><b>בדיקה ותיוק</b>Claude ממלא את השדות. אתם בודקים ומתייקים.</figcaption>
+        </figure>
+        <figure class="phone">
+          <div class="frame"><picture><source type="image/webp" srcset="/assets/screenshots/phone-activity-he.3e33228b.webp"><img src="/assets/screenshots/phone-activity-he.f89aec56.png" alt="פעילות אחרונה עם מסמכים והוצאות" width="585" height="1266" loading="lazy" decoding="async"></picture></div>
+          <figcaption><b>פעילות אחרונה</b>המסמכים וההוצאות האחרונים, עם סכום וסטטוס.</figcaption>
+        </figure>
+        <figure class="phone">
+          <div class="frame"><picture><source type="image/webp" srcset="/assets/screenshots/phone-dashboard-he.4462e12d.webp"><img src="/assets/screenshots/phone-dashboard-he.938652ac.png" alt="לוח הבקרה בטלפון עם נתוני החודש ופעולות מהירות" width="585" height="1266" loading="lazy" decoding="async"></picture></div>
+          <figcaption><b>לוח בקרה</b>נתוני החודש, מה לתשלום ופעולות מהירות.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
   <section id="your-data">
     <div class="wrap">
       <div class="sec-head">
@@ -514,7 +546,6 @@ section[id] { scroll-margin-top: 72px; }
         <figure><div class="browser"><div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i></div><picture><source type="image/webp" srcset="/assets/screenshots/clients-he.2bc32711.webp"><img src="/assets/screenshots/clients-he.67028fdd.png" alt="לקוחות. כל הלקוחות, עם פרטי קשר ויתרות פתוחות." width="1440" height="960" loading="lazy" decoding="async"></picture></div><figcaption><b>לקוחות</b>כל הלקוחות, עם פרטי קשר ויתרות פתוחות.</figcaption></figure>
         <figure><div class="browser"><div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i></div><picture><source type="image/webp" srcset="/assets/screenshots/expense-review-he.2c92d77d.webp"><img src="/assets/screenshots/expense-review-he.2e1ad8cf.png" alt="בדיקת הוצאה. בודקים מה נקרא מהקבלה, ומתייקים." width="1440" height="960" loading="lazy" decoding="async"></picture></div><figcaption><b>בדיקת הוצאה</b>בודקים מה נקרא מהקבלה, ומתייקים.</figcaption></figure>
         <figure><div class="browser"><div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i></div><picture><source type="image/webp" srcset="/assets/screenshots/reports-he.21fc6a99.webp"><img src="/assets/screenshots/reports-he.a13d2986.png" alt="דוחות. הדוחות שרואה החשבון מבקש, מוכנים לייצוא." width="1440" height="960" loading="lazy" decoding="async"></picture></div><figcaption><b>דוחות</b>הדוחות שרואה החשבון מבקש, מוכנים לייצוא.</figcaption></figure>
-        <figure><div class="phone-panel"><picture><source type="image/webp" srcset="/assets/screenshots/phone-quick-he.36937754.webp"><img src="/assets/screenshots/phone-quick-he.13f06f20.png" alt="בטלפון. פעולות מהירות ומסמכים פתוחים, בנגיעה אחת." width="585" height="1266" loading="lazy" decoding="async"></picture></div><figcaption><b>בטלפון</b>פעולות מהירות ומסמכים פתוחים, בנגיעה אחת.</figcaption></figure>
       </div>
     </div>
   </section>

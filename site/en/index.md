@@ -10,6 +10,20 @@ No install. Sample data, opens in seconds.
 
 Every screenshot on this page shows an invented demo business.
 
+On your phone
+
+## The whole app on your phone
+
+Snap a receipt, issue a document and see what is open.
+
+**Quick** Take a photo, pick from the gallery or start a document.
+
+**Review and file** Claude fills in the fields. You check them and file.
+
+**Recent activity** The latest documents and expenses, with amount and status.
+
+**Dashboard** This month's figures, what is due and quick actions.
+
 Ownership
 
 ## Your books belong to you.
@@ -75,8 +89,6 @@ Real screens from the current version.
 **Expense review** Check what was read from the receipt, then file it.
 
 **Reports** The reports your accountant asks for, ready to export.
-
-**On your phone** Quick actions and open documents, one tap away.
 
 AI and automation
 
