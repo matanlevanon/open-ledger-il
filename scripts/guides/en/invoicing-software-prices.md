@@ -41,7 +41,7 @@ All prices below are before VAT, checked on each vendor's pricing page on 23 Oct
 | Invoice4U | Pink | ₪252, billed yearly | 50 a month | Listed, price not published |
 | Rivhit, חשבונית אונליין | Basic | ₪288, billed yearly | 50 a month | ₪199 a month |
 | Open Ledger IL | Free from source | ₪0 | No document limit | Included |
-| Open Ledger IL | Connected installer | ₪99, once | No document limit | Included |
+| Open Ledger IL | Connected installer | {{price_installer}}, once | No document limit | Included |
 
 Monthly billing costs more than yearly billing at every vendor that offers both. Morning's Basic plan shows a yearly price only.
 
@@ -64,7 +64,7 @@ The yearly price repeats. Five years at today's prices, before VAT:
 - Morning Basic: ₪1,740. Morning Best: ₪2,700.
 - iCount Express: ₪1,380.
 - EZcount Givol or Invoice4U Pink: ₪1,260.
-- Open Ledger IL with the connected installer: ₪99, once.
+- Open Ledger IL with the connected installer: {{price_installer}}, once.
 
 Open Ledger IL runs on Cloudflare's free plans. A business that outgrows them moves to Workers Paid, from $5 a month, paid to Cloudflare. That is optional, and most small businesses do not need it.
 
@@ -91,8 +91,8 @@ Switching does not mean starting over. The move takes four steps, and the old so
 3. **Continue the numbering.** Set the starting number of each document series to the next number after your last document in the old software, so the series has no gap and no repeat.
 4. **Keep the old books.** Before you close the old account, download its unified file (מבנה אחיד) and the PDFs, and keep them. The law asks you to keep books for 7 years, including the years before the move.
 
-Expenses start fresh in the Ledger: forward receipts by email or upload them, and each one is read for you. Reading past documents and expenses needs a Gemini or Anthropic API key. Without one, you type the fields by hand. With the ₪699 setup, we do the move with you.
+Expenses start fresh in the Ledger: forward receipts by email or upload them, and each one is read for you. Reading past documents and expenses needs a Gemini or Anthropic API key. Without one, you type the fields by hand. With the {{price_setup}} setup, we do the move with you.
 
 ## How Open Ledger IL compares
 
-Open Ledger IL is registered with the Israel Tax Authority as software for a computerized accounting system. It issues every document type, asks for allocation numbers, and produces the unified file. Run it free from source, install it yourself with the ₪99 connected installer, or have it set up for you for ₪699, once. See the [pricing page](/en/pricing/).
+Open Ledger IL is registered with the Israel Tax Authority as software for a computerized accounting system. It issues every document type, asks for allocation numbers, and produces the unified file. Run it free from source, install it yourself with the {{price_installer}} connected installer, or have it set up for you for {{price_setup}}, once. See the [pricing page](/en/pricing/).

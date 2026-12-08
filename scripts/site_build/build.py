@@ -11,7 +11,7 @@ import hashlib, html, json, os, re, shutil, sys
 from . import md, to_md
 from .config import (CLONE, CONFIG, DEMO_URL, DEPLOY, ITA_REG, ITA_REGISTRY, OUT, REPO, ROOT,
                      SETUP, SHOP_LIVE, SHOP_URL, SITE_URL, CONTACT_ENDPOINT, FINANCY_URL, LICENSE, VERSION,
-                    TURNSTILE_SITE_KEY)
+                    TURNSTILE_SITE_KEY, PRICES, with_prices)
 
 md.SPONSORED.append(FINANCY_URL)
 from .pages_text import NAV, PAGES, UI
@@ -607,7 +607,7 @@ def turnstile_widget():
 
 
 def section_options(lang):
-    """The pricing cards and the setup form. Before the shop is live the ₪99 card is left out."""
+    """The pricing cards and the setup form. Before the shop is live the installer card is left out."""
     html_ = (OPTIONS_EN if lang == 'en' else OPTIONS_HE).replace('__SHOP__', SHOP_URL).replace('__DEPLOY__', DEPLOY).replace('__CONTACT__', CONTACT_ENDPOINT)
     html_ = html_.replace('__TURNSTILE__', turnstile_widget())
     if SHOP_LIVE:
@@ -631,7 +631,7 @@ def section_how(lang):
     steps = step_list(c['steps'])
     installer = ''
     if SHOP_LIVE:
-        # The ₪99 path comes first, the from-source steps follow under their own heading.
+        # The installer path comes first, the from-source steps follow under their own heading.
         help_link = path_of(lang, 'helpitem', 'before-you-start')
         installer = f'''      <h3 class="path-h">{E(pr['how_installer_h'])}</h3>
       <ol class="steps">
@@ -788,7 +788,7 @@ def build_features(lang):
 
 
 def section_compare(lang):
-    """The three options in one table. Only when the shop is live, since the middle column is the ₪99 installer."""
+    """The three options in one table. Only when the shop is live, since the middle column is the paid installer."""
     if not SHOP_LIVE:
         return ''
     pr = PRICING[lang]
@@ -980,8 +980,8 @@ def key_facts(lang):
     u = UI[lang]
     facts = list(u['facts'])
     if SHOP_LIVE:
-        # The ₪99 installer reads before the ₪699 setup, as on the pricing cards.
-        at = next((i for i, f in enumerate(facts) if '₪699' in f), len(facts))
+        # The installer reads before the setup service, as on the pricing cards.
+        at = next((i for i, f in enumerate(facts) if '₪__P_SETUP__' in f), len(facts))
         facts.insert(at, u['fact_shop'])
     items = ''.join(f'<li>{E(f)}</li>' for f in facts)
     return f'''  <section class="plain" id="key-facts">
@@ -1023,6 +1023,8 @@ def token_values(lang, rates):
         'vat_rate': f'{r["vat_rate"]["value"]}%', 'vat_rate_from': day(r['vat_rate']['from']),
         'allocation_threshold': money(r['allocation_threshold']), 'allocation_threshold_from': day(r['allocation_threshold']['from']),
         'workers_paid_price': money(r['workers_paid_price']),
+        # Open Ledger's own prices come from site.config.json, like every page.
+        'price_installer': f"₪{PRICES['installer']:,}", 'price_setup': f"₪{PRICES['setup']:,}",
     }
 
 
@@ -1182,11 +1184,11 @@ def jsonld(page):
     if page['key'] in ('home', 'pricing'):
         offers = [
             {'@type': 'Offer', 'name': 'Free from source' if lang == 'en' else 'חינם מקוד המקור', 'price': '0', 'priceCurrency': 'ILS'},
-            {'@type': 'Offer', 'name': 'Set up for you' if lang == 'en' else 'הקמה עבורך', 'price': '699', 'priceCurrency': 'ILS'},
+            {'@type': 'Offer', 'name': 'Set up for you' if lang == 'en' else 'הקמה עבורך', 'price': str(PRICES['setup']), 'priceCurrency': 'ILS'},
         ]
         if SHOP_LIVE:
             offers.insert(1, {'@type': 'Offer', 'name': 'Install it yourself, connected' if lang == 'en' else 'התקנה עצמית, מחוברת',
-                              'price': '99', 'priceCurrency': 'ILS', 'url': SHOP_URL + '/buy'})
+                              'price': str(PRICES['installer']), 'priceCurrency': 'ILS', 'url': SHOP_URL + '/buy'})
         blocks.append({
             '@context': 'https://schema.org', '@type': 'SoftwareApplication', 'name': 'Open Ledger IL',
             'alternateName': 'חשבונאות פתוחה', 'url': absolute(path_of(lang, 'home')), 'description': page['desc'],
@@ -1238,10 +1240,10 @@ def check_meta(pages):
     problems = []
     seen = {}
     for p in pages:
-        if len(p['title']) >= 60:
-            problems.append(f'{p["path"]}: title is {len(p["title"])} characters, keep it under 60')
-        if len(p['desc']) >= 155:
-            problems.append(f'{p["path"]}: description is {len(p["desc"])} characters, keep it under 155')
+        if len(with_prices(p["title"])) >= 60:
+            problems.append(f'{p["path"]}: title is {len(with_prices(p["title"]))} characters, keep it under 60')
+        if len(with_prices(p["desc"])) >= 155:
+            problems.append(f'{p["path"]}: description is {len(with_prices(p["desc"]))} characters, keep it under 155')
         if p['title'] in seen:
             problems.append(f'{p["path"]}: the same title as {seen[p["title"]]}')
         seen[p['title']] = p['path']
@@ -1298,7 +1300,7 @@ def check_links(rendered):
 def write(rel, text, written):
     path = OUT / rel.lstrip('/')
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(text, encoding='utf-8', newline='\n')
+    path.write_text(with_prices(text), encoding='utf-8', newline='\n')
     written.add(path.resolve())
 
 
@@ -1444,7 +1446,7 @@ def main():
 
     og = [dict(file=f'og/{p["lang"]}-{p["og"]}.png', title=p['h1'] or tagline(p['lang']),
                kicker=p['desc'], lang=p['lang']) for p in pages]
-    (REPORTS / 'og-pages.json').write_text(json.dumps(og, ensure_ascii=False, indent=1), encoding='utf-8')
+    (REPORTS / 'og-pages.json').write_text(with_prices(json.dumps(og, ensure_ascii=False, indent=1)), encoding='utf-8')
     report = [dict(file=g['file'], path=g['path'], words=g['words'], todo=g['todo'], published=g['published']) for g in guides]
     (REPORTS / 'guides.json').write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding='utf-8')
     for g in guides:

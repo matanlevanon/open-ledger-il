@@ -204,7 +204,7 @@ footer { border-top: 1px solid var(--border-soft); padding: 34px 0 46px; color: 
 .setup-form .status { grid-column: 1 / -1; margin: 0; font-size: 14px; color: var(--text-dim); }
 @media (max-width: 640px) { .setup-form { grid-template-columns: 1fr; } }
 section[id] { scroll-margin-top: 64px; }
-/* Phones: shorter sections and cards, and on the pricing cards the paid ₪99 plan comes first. */
+/* Phones: shorter sections and cards, and on the pricing cards the paid installer plan comes first. */
 @media (max-width: 640px) {
   .wrap { padding: 0 16px; }
   section { padding: 44px 0; }

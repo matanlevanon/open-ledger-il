@@ -16,5 +16,11 @@
   },
   "searchVerification": {
     "googleFile": "googleacc359f8514c5442.html"
+  },
+  "prices": {
+    "installer": 99,
+    "installerRegular": 199,
+    "setup": 699,
+    "setupRegular": 999
   }
 }

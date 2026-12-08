@@ -31,8 +31,8 @@ SITE_URL = CONFIG['siteUrl']
 REPO_URL = CONFIG['repoUrl']
 DEMO_URL = CONFIG['demoUrl']
 SHOP_URL = CONFIG['shopUrl']
-# The ₪99 card shows only when the shop is live. Set shopLive once the shop's buy page works,
-# and uncomment the ₪99 paragraph in README.md.
+# The installer card shows only when the shop is live. Set shopLive once the shop's buy page works,
+# and uncomment the installer paragraph in README.md.
 SHOP_LIVE = CONFIG['shopLive']
 CONTACT_ENDPOINT = CONFIG['contactEndpoint']
 # Cloudflare Turnstile site key for the setup form. Empty: no widget, and the form sends no token.
@@ -50,3 +50,24 @@ ITA_REG = 'https://www.gov.il/he/service/registration-software-designed-managing
 CLONE = f'git clone {REPO_URL}.git'
 # The version shown on the site comes from package.json, so a release bump updates it.
 VERSION = json.loads((ROOT / 'package.json').read_text(encoding='utf-8'))['version']
+
+# R62: every price on the site comes from site.config.json "prices", in shekels, paid once.
+# Text modules write __P_INSTALLER__, __P_INSTALLER_WAS__, __P_SETUP__ and __P_SETUP_WAS__, and
+# with_prices() fills them where a page or an OG card is written.
+_P = CONFIG.get('prices') or {}
+for _k in ('installer', 'installerRegular', 'setup', 'setupRegular'):
+    if not isinstance(_P.get(_k), int):
+        raise SystemExit(f'site.config.json: prices.{_k} must be a whole number of shekels.')
+PRICE_TOKENS = {
+    '__P_INSTALLER_WAS__': f"{_P['installerRegular']:,}",
+    '__P_INSTALLER__': f"{_P['installer']:,}",
+    '__P_SETUP_WAS__': f"{_P['setupRegular']:,}",
+    '__P_SETUP__': f"{_P['setup']:,}",
+}
+PRICES = _P
+
+
+def with_prices(text):
+    for token, value in PRICE_TOKENS.items():
+        text = text.replace(token, value)
+    return text
