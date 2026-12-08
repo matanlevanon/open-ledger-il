@@ -10,7 +10,7 @@ import { type DocEvent, type DocView, type PaymentMethod, docsApi, paymentMethod
 import { METHOD_LABEL_KEYS, clientName, formatMilli, formatMinor, money, parseMinor, todayLocal, currencyTag } from './format';
 import { ChequeBankFields } from './ChequeBankFields';
 import { DocTypeExplainer } from './DocTypeExplainer';
-import { Card, ErrorNote, Loading, PageTitle, StatusChip, btn, btnDanger, btnPrimary, btnSecondary, errorText, input, label, useLoad } from './ui';
+import { Card, ErrorNote, Loading, PageTitle, StatusChip, btnDanger, btnPrimary, btnSecondary, errorText, input, label, useLoad } from './ui';
 import { showDate, showDateTime } from '../../lib/dates';
 import { documentListPath, setActiveNavPath } from '../../layout/activeNav';
 
@@ -445,41 +445,44 @@ export function DocumentPage() {
               </div>
             )}
             {isFinal && (
-              <div className="mt-3 flex flex-wrap gap-2">
-                <button type="button" className={btnSecondary} disabled={busy} onClick={() => void viewCopy('client')}>
-                  {t('documents.page.viewClientCopy')}
-                </button>
-                <button type="button" className={btnSecondary} disabled={busy} onClick={() => void downloadCopy('client')}>
-                  {t('documents.page.downloadClientCopy')}
-                </button>
-                <button type="button" className={btnSecondary} disabled={busy} onClick={() => void viewCopy('filed')}>
-                  {t('documents.page.viewFiledCopy')}
-                </button>
-                <button type="button" className={btnSecondary} disabled={busy} onClick={() => void downloadCopy('filed')}>
-                  {t('documents.page.downloadFiledCopy')}
-                </button>
+              // LED-04: one primary (Send by email), one secondary (WhatsApp link), the rest under More.
+              <div className="mt-3 flex flex-wrap items-start gap-2">
                 {!demoLocked && (
                   <>
                     <button type="button" className={sentEvents.length === 0 ? btnPrimary : btnSecondary} disabled={busy} onClick={() => void openSendForm()}>
                       {t('documents.page.sendByEmail')}
                     </button>
-                    <button
-                      type="button"
-                      className={sentEvents.length === 0 ? `${btn} bg-[#128C4A] text-white hover:opacity-90` : btnSecondary}
-                      disabled={busy}
-                      onClick={() => void whatsappLink()}
-                    >
+                    <button type="button" className={btnSecondary} disabled={busy} onClick={() => void whatsappLink()}>
                       {t('documents.page.getWhatsappLink')}
-                    </button>
-                    <button type="button" className={btnSecondary} disabled={busy} onClick={() => {
-                        setSendNotice(null);
-                        void act(() => docsApi.sent(id, 'print')).then((ok) => ok && setSendNotice(t('documents.page.markedSentByPrintNotice')));
-                      }}
-                    >
-                      {t('documents.page.markSentByPrint')}
                     </button>
                   </>
                 )}
+                <details className="group">
+                  <summary className={`${btnSecondary} cursor-pointer list-none`}>{t('documents.page.moreSendActions')}</summary>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <button type="button" className={btnSecondary} disabled={busy} onClick={() => void viewCopy('client')}>
+                      {t('documents.page.viewClientCopy')}
+                    </button>
+                    <button type="button" className={btnSecondary} disabled={busy} onClick={() => void downloadCopy('client')}>
+                      {t('documents.page.downloadClientCopy')}
+                    </button>
+                    <button type="button" className={btnSecondary} disabled={busy} onClick={() => void viewCopy('filed')}>
+                      {t('documents.page.viewFiledCopy')}
+                    </button>
+                    <button type="button" className={btnSecondary} disabled={busy} onClick={() => void downloadCopy('filed')}>
+                      {t('documents.page.downloadFiledCopy')}
+                    </button>
+                    {!demoLocked && (
+                      <button type="button" className={btnSecondary} disabled={busy} onClick={() => {
+                          setSendNotice(null);
+                          void act(() => docsApi.sent(id, 'print')).then((ok) => ok && setSendNotice(t('documents.page.markedSentByPrintNotice')));
+                        }}
+                      >
+                        {t('documents.page.markSentByPrint')}
+                      </button>
+                    )}
+                  </div>
+                </details>
               </div>
             )}
           </Step>

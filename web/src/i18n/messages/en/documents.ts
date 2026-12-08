@@ -264,6 +264,7 @@ export const documents = {
   'documents.page.sendByEmail': 'Send by email',
   'documents.page.getWhatsappLink': 'Get WhatsApp link',
   'documents.page.markSentByPrint': 'Mark sent by print',
+  'documents.page.moreSendActions': 'More',
   'documents.page.paidOfTotal': 'Paid {paid} of {total}.',
   'documents.page.openRemaining': 'Open {remaining}.',
   'documents.page.creditedBy': 'Credited by',

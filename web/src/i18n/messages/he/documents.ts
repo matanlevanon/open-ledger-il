@@ -260,6 +260,7 @@ export const documents: Record<keyof typeof en, string> = {
   'documents.page.sendByEmail': 'שלח באימייל',
   'documents.page.getWhatsappLink': 'קבל קישור לוואטסאפ',
   'documents.page.markSentByPrint': 'סמן כנשלח בדפוס',
+  'documents.page.moreSendActions': 'עוד',
   'documents.page.paidOfTotal': 'שולם {paid} מתוך {total}.',
   'documents.page.openRemaining': 'פתוח {remaining}.',
   'documents.page.creditedBy': 'זוכה על ידי',

@@ -168,6 +168,15 @@ describe('income screens', () => {
     }
     expect(screen.getByText('400-0003')).toBeInTheDocument();
     expect(screen.getByText('Finalized as PR-0012')).toBeInTheDocument();
+    // LED-04: Send by email leads, the WhatsApp link follows, the copies and print sit under More.
+    const more = screen.getByRole('button', { name: 'View client copy' }).closest('details')!;
+    expect(within(more).getByText('More')).toBeInTheDocument();
+    expect(more).not.toHaveAttribute('open');
+    for (const name of ['View client copy', 'Download client copy', 'View filed copy', 'Download filed copy', 'Mark sent by print']) {
+      expect(within(more).getByRole('button', { name })).toBeInTheDocument();
+    }
+    expect(within(more).queryByRole('button', { name: 'Send by email' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Get WhatsApp link' })).toBeInTheDocument();
     expect(screen.getByLabelText('Amount in USD')).toHaveValue('750.00');
     fireEvent.click(screen.getByRole('button', { name: 'Record payment' }));
     await waitFor(() => expect(calls.some((c) => c.path === '/api/documents/7/record-payment')).toBe(true));
