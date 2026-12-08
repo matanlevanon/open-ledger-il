@@ -5,7 +5,7 @@
 // Income: a steady monthly retainer, three project spikes paid against transaction invoices, small
 // jobs, one slow month and two credit receipts. Open items: an overdue payment request, one due this
 // month, one due next month, an open pro forma, a quote and a draft quote. Expenses: twelve months in
-// several categories, with one waiting for review. A calendar year stays under the עוסק פטור
+// several categories, and a café receipt with its photo waiting for review. A calendar year stays under the עוסק פטור
 // turnover ceiling, so no receipt is refused.
 //
 // Usage: npm run seed:demo -- --local
@@ -16,7 +16,8 @@
 // local D1, then stops the dev server. Documents are created in date order, because a series never
 // goes back in time, and the older ones carry a back-date reason.
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -295,12 +296,49 @@ function seedExpenses() {
   add('Example Ads', 'advertising', 'filed', dateAt(8, 3), 'Tax invoice', 'ILS', 150000, 22881);
   add('Example Ads', 'advertising', 'filed', dateAt(1, 3), 'Tax invoice', 'ILS', 120000, 18305);
   add('Learning Hub', 'education', 'filed', dateAt(6, 12), 'Tax invoice', 'ILS', 95000, 14492);
-  // Waiting for review.
-  add('Office Supplies Ltd', 'other', 'new', dateAt(0, 6), 'Receipt', 'ILS', 4900, 0);
 
   d1(`INSERT INTO expenses (supplier_id, category_id, status, document_number, document_date, document_type, currency, amount_minor, vat_amount_minor, amount_ils_minor, fx_rate, fx_rate_date, fx_source, notes) VALUES
     ${rows.join(',\n    ')}`);
-  console.log(`Seeded 9 suppliers and ${rows.length} expenses over twelve months, one waiting for review.`);
+  console.log(`Seeded 9 suppliers and ${rows.length} filed expenses over twelve months.`);
+}
+
+/**
+ * The expense waiting for review: a photographed café receipt, so the review screen shows the file
+ * above the fields. The image is invented and lives in scripts/demo-assets. Its object goes into the
+ * local R2 under the same content-addressed key the app uses, and the fields match the receipt.
+ */
+const RECEIPT_FILE = join(ROOT, 'scripts', 'demo-assets', 'receipt-bean-street.jpg');
+const RECEIPT_DATE = '2026-09-29';
+
+/**
+ * Meals is not a default category, so the demo business adds it as its own (R48), through the API.
+ * It runs before any `wrangler d1 execute`, which the local dev server does not survive reliably.
+ */
+async function seedMealsCategory() {
+  const { categories } = await api('GET', '/expenses/categories');
+  if (!categories.some((c) => c.name_en === 'Meals')) {
+    await api('POST', '/expenses/business-categories', { nameEn: 'Meals', nameHe: 'ארוחות' });
+  }
+}
+
+function seedReviewReceipt() {
+  const bytes = readFileSync(RECEIPT_FILE);
+  const sha = createHash('sha256').update(bytes).digest('hex');
+  if (d1(`SELECT COUNT(*) AS n FROM expense_files WHERE sha256 = '${sha}'`)[0]?.n > 0) {
+    console.log('The receipt waiting for review is already there. Skipping it.');
+    return;
+  }
+  const key = `expenses/${sha}.jpg`;
+  run('npx', ['wrangler', 'r2', 'object', 'put', `open-ledger-il-files/${key}`, '--local', '--file=scripts/demo-assets/receipt-bean-street.jpg', '--content-type=image/jpeg']);
+  d1(`INSERT INTO suppliers (name, tax_id, country, default_currency)
+      SELECT 'Bean Street Cafe', '515000000', 'IL', 'ILS' WHERE NOT EXISTS (SELECT 1 FROM suppliers WHERE name = 'Bean Street Cafe');
+    INSERT INTO expense_files (source, r2_key, filename, content_type, size_bytes, sha256)
+      VALUES ('upload', '${key}', 'receipt-bean-street.jpg', 'image/jpeg', ${bytes.length}, '${sha}');
+    INSERT INTO expenses (file_id, supplier_id, category_id, status, document_number, document_date, document_type, currency, amount_minor, vat_amount_minor, amount_ils_minor, read_status, notes)
+      VALUES ((SELECT MAX(id) FROM expense_files), (SELECT id FROM suppliers WHERE name = 'Bean Street Cafe'), (SELECT id FROM expense_categories WHERE key LIKE 'b%:meals-%' ORDER BY id DESC LIMIT 1),
+        'new', '20417', '${RECEIPT_DATE}', 'Receipt', 'ILS', 4800, 0, 4800, 'read', 'Demo data');
+    UPDATE expense_files SET expense_id = (SELECT MAX(id) FROM expenses) WHERE id = (SELECT MAX(id) FROM expense_files);`);
+  console.log('Seeded the Bean Street Cafe receipt, waiting for review.');
 }
 
 async function main() {
@@ -318,7 +356,9 @@ async function main() {
   try {
     await waitForHealth(child);
     await seedDocuments();
+    await seedMealsCategory();
     seedExpenses();
+    seedReviewReceipt();
     console.log(`Done. Start the app with "npm run dev" and sign in as ${OWNER} (dev bypass in .dev.vars).`);
   } catch (err) {
     console.error(log.slice(-4000));
