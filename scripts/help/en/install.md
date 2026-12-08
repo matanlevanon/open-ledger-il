@@ -14,7 +14,7 @@ The installer is the paid, connected way to install Open Ledger IL. You buy it o
 
 Setting up from the source code is free, and the [setup guide]({{repo}}/blob/main/docs/deploy.md) covers it. The installer skips the hard parts:
 
-- **No Tax Authority API app.** On your own, you register in the Tax Authority developer portal, apply for an API app, wait for approval, and keep its client secret safe. The installer connects you through MTN's approved app. You sign in with your own Tax Authority user and that is all.
+- **No Tax Authority API app.** The installer connects you through MTN's approved app. You sign in with your own Tax Authority user and that is all.
 - **No Israeli server.** The Tax Authority turns away calls from outside Israel, and Cloudflare often serves a Worker from Frankfurt. On your own, you run a relay on a server with an Israeli address. With the installer, every call goes out through MTN's Israeli route.
 - **No command line.** No Node.js, no wrangler, no database ids, no secrets to type. The wizard creates everything in your Cloudflare account in about 3 minutes.
 - **Updates in one step.** Run the same installer again. It downloads the latest Ledger, and your data stays.

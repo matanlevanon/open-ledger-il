@@ -58,7 +58,7 @@ A certificate is issued for a specific version of the software [2]. Under append
 It is easy to mix up a software registration certificate with the connection to the Tax Authority API, through which you ask for allocation numbers. They are two separate processes [3]:
 
 - **A registration certificate** depends on who uses the software. Software for your own use needs no certificate [3].
-- **The API connection** is for asking for allocation numbers. Even a business that develops for itself registers as a software house, with an ID number, and opens an app on the Tax Authority developer portal [3].
+- **The API connection** is for asking for allocation numbers. It is a separate step from registering the software [3].
 
 ## What else to check
 

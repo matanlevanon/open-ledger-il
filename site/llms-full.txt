@@ -596,7 +596,7 @@ Source: https://open-ledger.dev/firms/
 
 מעדיף להישאר במערכת הנוכחית? המשך להפיק בה חשבוניות וקבלות, וכבה את הפקת המסמכים בהגדרות > הפקת מסמכים. המערכת לא תפיק מסמכים, ותשתמש בה לייבוא המסמכים, לניהול לקוחות, להוצאות ולדוחות.
 
-כדי לקבל פרטי גישה ל-API של רשות המסים למספרי הקצאה כעוסק מורשה, עדיין נרשמים בפורטל המפתחים של הרשות. בדוק את ההגדרות עם רואה החשבון שלך.
+מספרי הקצאה כעוסק מורשה דורשים חיבור לרשות המסים. בדוק את ההגדרות עם רואה החשבון שלך.
 
 [מאגר התוכנות הרשומות של רשות המסים](https://www.gov.il/he/service/itc-software-registry-for-computerized-accounting-systems)
 
@@ -1739,7 +1739,7 @@ You deploy your own copy and run it for your own business only. You do not sell 
 
 Prefer to stay on your current system? Keep issuing invoices and receipts there and turn issuing off in Settings > Issuing. The Ledger then issues no documents, and you use it to import them, track clients, file expenses and run reports.
 
-To get ITA API credentials for allocation numbers as עוסק מורשה, you still sign up on the ITA developer portal. Confirm your setup with your accountant.
+Allocation numbers as עוסק מורשה need a Tax Authority connection. Confirm your setup with your accountant.
 
 [The Tax Authority registry of registered software](https://www.gov.il/he/service/itc-software-registry-for-computerized-accounting-systems)
 
@@ -3121,7 +3121,7 @@ Source: https://open-ledger.dev/guides/own-cloud-bookkeeping/
 קל לבלבל בין תעודת רישום תוכנה לבין החיבור ל-API של רשות המסים, שדרכו מבקשים מספרי הקצאה. אלה שני הליכים נפרדים [3]:
 
 - **תעודת רישום** קשורה לשאלה מי משתמש בתוכנה. תוכנה לשימוש עצמי לא צריכה תעודה [3].
-- **החיבור ל-API** קשור לבקשת מספרי הקצאה. גם מי שמפתח לעצמו נרשם כבית תוכנה, עם תעודת זהות, ופותח אפליקציה בפורטל המפתחים של הרשות [3].
+- **החיבור ל-API** קשור לבקשת מספרי הקצאה. זה שלב נפרד מרישום התוכנה [3].
 
 ## מה עוד כדאי לבדוק
 
@@ -4128,7 +4128,7 @@ A certificate is issued for a specific version of the software [2]. Under append
 It is easy to mix up a software registration certificate with the connection to the Tax Authority API, through which you ask for allocation numbers. They are two separate processes [3]:
 
 - **A registration certificate** depends on who uses the software. Software for your own use needs no certificate [3].
-- **The API connection** is for asking for allocation numbers. Even a business that develops for itself registers as a software house, with an ID number, and opens an app on the Tax Authority developer portal [3].
+- **The API connection** is for asking for allocation numbers. It is a separate step from registering the software [3].
 
 ## What else to check
 
@@ -5610,7 +5610,7 @@ Source: https://open-ledger.dev/help/for-accounting-firms/
 
 התקנה מקוד המקור חינמית, ו[מדריך ההתקנה](https://github.com/matanlevanon/open-ledger-il/blob/main/docs/deploy.md) מסביר אותה. תוכנת ההתקנה מדלגת על החלקים הקשים:
 
-- **בלי אפליקציית API ברשות המסים.** לבד, נרשמים בפורטל המפתחים של רשות המסים, מבקשים אפליקציית API, מחכים לאישור ושומרים על ה-client secret שלה. תוכנת ההתקנה מחברת אתכם דרך האפליקציה המאושרת של MTN. נכנסים עם המשתמש שלכם ברשות המסים וזהו.
+- **בלי אפליקציית API ברשות המסים.** תוכנת ההתקנה מחברת אתכם דרך האפליקציה המאושרת של MTN. נכנסים עם המשתמש שלכם ברשות המסים וזהו.
 - **בלי שרת בישראל.** רשות המסים חוסמת פניות מחוץ לישראל, ו-Cloudflare מריץ לא פעם את ה-Worker מפרנקפורט. לבד, מפעילים ממסר על שרת עם כתובת ישראלית. עם תוכנת ההתקנה, כל פנייה יוצאת דרך הנתיב הישראלי של MTN.
 - **בלי שורת פקודה.** בלי Node.js, בלי wrangler, בלי מזהי מסד נתונים ובלי סודות להקליד. האשף מקים הכול בחשבון Cloudflare שלכם בערך ב-3 דקות.
 - **עדכון בצעד אחד.** מריצים שוב את אותה תוכנת התקנה. היא מורידה את הלדג'ר העדכני, והנתונים נשארים.
@@ -5992,7 +5992,7 @@ Source: https://open-ledger.dev/help/settings/
 
 | | עם תוכנת ההתקנה | התקנה עצמית מקוד המקור |
 | --- | --- | --- |
-| אפליקציית API ברשות המסים | האפליקציה המאושרת של MTN. אין מה לבקש | נרשמים בפורטל המפתחים, מבקשים אפליקציה משלכם ומחכים לאישור |
+| אפליקציית API ברשות המסים | האפליקציה המאושרת של MTN. אין מה לבקש | אפליקציה משלכם. המדריך הזה לא עוסק בזה |
 | Client id ו-secret | אין. תוכנת ההתקנה מגדירה את החיבור | שומרים אותם כסודות ב-Worker |
 | פניות מישראל | תמיד, דרך הנתיב הישראלי של MTN | רשות המסים חוסמת פניות מחוץ לישראל. לפעמים תופסים את מרכז הנתונים של Cloudflare בתל אביב, או מפעילים ממסר משלכם על שרת בישראל |
 | זמן הקמה | חלק מההתקנה של 3 דקות | שעות, ועוד זמן המתנה לאישור |
@@ -7572,7 +7572,7 @@ The installer is the paid, connected way to install Open Ledger IL. You buy it o
 
 Setting up from the source code is free, and the [setup guide](https://github.com/matanlevanon/open-ledger-il/blob/main/docs/deploy.md) covers it. The installer skips the hard parts:
 
-- **No Tax Authority API app.** On your own, you register in the Tax Authority developer portal, apply for an API app, wait for approval, and keep its client secret safe. The installer connects you through MTN's approved app. You sign in with your own Tax Authority user and that is all.
+- **No Tax Authority API app.** The installer connects you through MTN's approved app. You sign in with your own Tax Authority user and that is all.
 - **No Israeli server.** The Tax Authority turns away calls from outside Israel, and Cloudflare often serves a Worker from Frankfurt. On your own, you run a relay on a server with an Israeli address. With the installer, every call goes out through MTN's Israeli route.
 - **No command line.** No Node.js, no wrangler, no database ids, no secrets to type. The wizard creates everything in your Cloudflare account in about 3 minutes.
 - **Updates in one step.** Run the same installer again. It downloads the latest Ledger, and your data stays.
@@ -7954,7 +7954,7 @@ An עוסק פטור issues no tax invoices, so it needs no connection. Connect 
 
 | | With the installer | Self setup from the source code |
 | --- | --- | --- |
-| Tax Authority API app | MTN's approved app. Nothing to apply for | Register in the developer portal, apply for your own app, wait for approval |
+| Tax Authority API app | MTN's approved app. Nothing to apply for | Your own app. This guide does not cover it |
 | Client id and secret | None. The installer sets the connection | You store them as Worker secrets |
 | Calls from Israel | Always, through MTN's Israeli route | The Tax Authority turns away calls from outside Israel. You catch Cloudflare's Tel Aviv data center some of the time, or run your own relay on an Israeli server |
 | Setup time | Part of the 3-minute install | Hours, plus the approval wait |

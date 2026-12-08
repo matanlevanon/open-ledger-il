@@ -8,7 +8,7 @@ You deploy your own copy and run it for your own business only. You do not sell 
 
 Prefer to stay on your current system? Keep issuing invoices and receipts there and turn issuing off in Settings > Issuing. The Ledger then issues no documents, and you use it to import them, track clients, file expenses and run reports.
 
-To get ITA API credentials for allocation numbers as עוסק מורשה, you still sign up on the ITA developer portal. Confirm your setup with your accountant.
+Allocation numbers as עוסק מורשה need a Tax Authority connection. Confirm your setup with your accountant.
 
 [The Tax Authority registry of registered software](https://www.gov.il/he/service/itc-software-registry-for-computerized-accounting-systems)
 

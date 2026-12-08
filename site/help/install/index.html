@@ -277,6 +277,11 @@ footer { border-top: 1px solid var(--border-soft); padding: 34px 0 46px; color: 
 .foot-main a:hover { color: var(--accent-ink); }
 .foot-pages { border-top: 1px solid var(--border-soft); padding-top: 14px; }
 .foot-pages a { font-weight: 500; color: var(--text-dim); font-size: 13.5px; }
+/* R62 inner pages: feature grids are cards, single product shots get the window bar. */
+.feat { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 22px; }
+.features { gap: 20px; max-width: 1080px; }
+.shot::before { content: ''; display: block; height: 30px; border-bottom: 1px solid var(--border); background-color: var(--bg); background-image: radial-gradient(circle, #cfd7e2 4px, transparent 4.5px), radial-gradient(circle, #cfd7e2 4px, transparent 4.5px), radial-gradient(circle, #cfd7e2 4px, transparent 4.5px); background-size: 10px 10px; background-repeat: no-repeat; background-position: 14px 50%, 29px 50%, 44px 50%; }
+.gcard img { box-shadow: none; }
 section[id] { scroll-margin-top: 72px; }
 .setup-form input:focus-visible, .setup-form select:focus-visible, .setup-form textarea:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; border-color: var(--primary); }
 /* Phones: shorter sections and cards, and on the pricing cards the paid installer plan comes first. */
@@ -427,7 +432,7 @@ section[id] { scroll-margin-top: 72px; }
       <p>תוכנת ההתקנה היא הדרך בתשלום, המחוברת, להתקין את Open Ledger IL. קונים אותה פעם אחת בחנות, ומייל הרכישה מביא את מפתח הרישיון ואת קישור ההורדה. קודם קראו את <a href="/help/before-you-start/">לפני ההתקנה</a>.</p>
 <h2 id="מה-תוכנת-ההתקנה-חוסכת">מה תוכנת ההתקנה חוסכת</h2>
 <p>התקנה מקוד המקור חינמית, ו<a href="https://github.com/matanlevanon/open-ledger-il/blob/main/docs/deploy.md" rel="noopener" target="_blank">מדריך ההתקנה</a> מסביר אותה. תוכנת ההתקנה מדלגת על החלקים הקשים:</p>
-<ul><li><b>בלי אפליקציית API ברשות המסים.</b> לבד, נרשמים בפורטל המפתחים של רשות המסים, מבקשים אפליקציית API, מחכים לאישור ושומרים על ה-client secret שלה. תוכנת ההתקנה מחברת אתכם דרך האפליקציה המאושרת של MTN. נכנסים עם המשתמש שלכם ברשות המסים וזהו.</li><li><b>בלי שרת בישראל.</b> רשות המסים חוסמת פניות מחוץ לישראל, ו-Cloudflare מריץ לא פעם את ה-Worker מפרנקפורט. לבד, מפעילים ממסר על שרת עם כתובת ישראלית. עם תוכנת ההתקנה, כל פנייה יוצאת דרך הנתיב הישראלי של MTN.</li><li><b>בלי שורת פקודה.</b> בלי Node.js, בלי wrangler, בלי מזהי מסד נתונים ובלי סודות להקליד. האשף מקים הכול בחשבון Cloudflare שלכם בערך ב-3 דקות.</li><li><b>עדכון בצעד אחד.</b> מריצים שוב את אותה תוכנת התקנה. היא מורידה את הלדג'ר העדכני, והנתונים נשארים.</li></ul>
+<ul><li><b>בלי אפליקציית API ברשות המסים.</b> תוכנת ההתקנה מחברת אתכם דרך האפליקציה המאושרת של MTN. נכנסים עם המשתמש שלכם ברשות המסים וזהו.</li><li><b>בלי שרת בישראל.</b> רשות המסים חוסמת פניות מחוץ לישראל, ו-Cloudflare מריץ לא פעם את ה-Worker מפרנקפורט. לבד, מפעילים ממסר על שרת עם כתובת ישראלית. עם תוכנת ההתקנה, כל פנייה יוצאת דרך הנתיב הישראלי של MTN.</li><li><b>בלי שורת פקודה.</b> בלי Node.js, בלי wrangler, בלי מזהי מסד נתונים ובלי סודות להקליד. האשף מקים הכול בחשבון Cloudflare שלכם בערך ב-3 דקות.</li><li><b>עדכון בצעד אחד.</b> מריצים שוב את אותה תוכנת התקנה. היא מורידה את הלדג'ר העדכני, והנתונים נשארים.</li></ul>
 <h2 id="1-מורידים-ופותחים-את-תוכנת-ההתקנה">1. מורידים ופותחים את תוכנת ההתקנה</h2>
 <ol><li>לוחצים על קישור ההורדה במייל הרכישה. הקובץ הוא <code>MTN-Open-Ledger-Setup.exe</code>, בערך 100MB. שומרים אותו. הוא מוריד את הלדג'ר העדכני בזמן שהוא רץ, כך שאותו קובץ מתקין עכשיו ומעדכן בהמשך.</li><li>הקישור עובד 72 שעות ו-5 הורדות. אם הוא כבר לא עובד, פותחים אותו בכל זאת ולוחצים <b>Email me a fresh link</b>.</li><li>לוחצים פעמיים על הקובץ. Windows מציג <b>Windows protected your PC</b>. לוחצים <b>More info</b> ואז <b>Run anyway</b>. הקובץ עדיין לא חתום בתעודה בתשלום, ולכן Windows מזהיר על כל עותק חדש.</li><li>תוכנת ההתקנה נפתחת בדפדפן. משאירים פתוחים את הלשונית ואת החלון השחור הקטן עד הסוף. סגירה של אחד מהם עוצרת את ההתקנה.</li></ol>
 <h2 id="2-מפתח-רישיון">2. מפתח רישיון</h2>

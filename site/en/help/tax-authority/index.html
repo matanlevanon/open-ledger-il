@@ -277,6 +277,11 @@ footer { border-top: 1px solid var(--border-soft); padding: 34px 0 46px; color: 
 .foot-main a:hover { color: var(--accent-ink); }
 .foot-pages { border-top: 1px solid var(--border-soft); padding-top: 14px; }
 .foot-pages a { font-weight: 500; color: var(--text-dim); font-size: 13.5px; }
+/* R62 inner pages: feature grids are cards, single product shots get the window bar. */
+.feat { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 22px; }
+.features { gap: 20px; max-width: 1080px; }
+.shot::before { content: ''; display: block; height: 30px; border-bottom: 1px solid var(--border); background-color: var(--bg); background-image: radial-gradient(circle, #cfd7e2 4px, transparent 4.5px), radial-gradient(circle, #cfd7e2 4px, transparent 4.5px), radial-gradient(circle, #cfd7e2 4px, transparent 4.5px); background-size: 10px 10px; background-repeat: no-repeat; background-position: 14px 50%, 29px 50%, 44px 50%; }
+.gcard img { box-shadow: none; }
 section[id] { scroll-margin-top: 72px; }
 .setup-form input:focus-visible, .setup-form select:focus-visible, .setup-form textarea:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; border-color: var(--primary); }
 /* Phones: shorter sections and cards, and on the pricing cards the paid installer plan comes first. */
@@ -427,7 +432,7 @@ section[id] { scroll-margin-top: 72px; }
       <p>A tax invoice to an Israeli עוסק מורשה above the threshold needs an allocation number (מספר הקצאה) from the Tax Authority. With a connection, the Ledger asks for the number when you finalize the invoice and prints it on the document.</p>
 <p>An עוסק פטור issues no tax invoices, so it needs no connection. Connect later, when you become עוסק מורשה.</p>
 <h2 id="two-ways-to-connect">Two ways to connect</h2>
-<div class="table-wrap"><table class="compare"><thead><tr><th></th><th>With the installer</th><th>Self setup from the source code</th></tr></thead><tbody><tr><td>Tax Authority API app</td><td>MTN's approved app. Nothing to apply for</td><td>Register in the developer portal, apply for your own app, wait for approval</td></tr><tr><td>Client id and secret</td><td>None. The installer sets the connection</td><td>You store them as Worker secrets</td></tr><tr><td>Calls from Israel</td><td>Always, through MTN's Israeli route</td><td>The Tax Authority turns away calls from outside Israel. You catch Cloudflare's Tel Aviv data center some of the time, or run your own relay on an Israeli server</td></tr><tr><td>Setup time</td><td>Part of the 3-minute install</td><td>Hours, plus the approval wait</td></tr><tr><td>Cost</td><td>Included in the installer price</td><td>Free, plus any server you run</td></tr></tbody></table></div>
+<div class="table-wrap"><table class="compare"><thead><tr><th></th><th>With the installer</th><th>Self setup from the source code</th></tr></thead><tbody><tr><td>Tax Authority API app</td><td>MTN's approved app. Nothing to apply for</td><td>Your own app. This guide does not cover it</td></tr><tr><td>Client id and secret</td><td>None. The installer sets the connection</td><td>You store them as Worker secrets</td></tr><tr><td>Calls from Israel</td><td>Always, through MTN's Israeli route</td><td>The Tax Authority turns away calls from outside Israel. You catch Cloudflare's Tel Aviv data center some of the time, or run your own relay on an Israeli server</td></tr><tr><td>Setup time</td><td>Part of the 3-minute install</td><td>Hours, plus the approval wait</td></tr><tr><td>Cost</td><td>Included in the installer price</td><td>Free, plus any server you run</td></tr></tbody></table></div>
 <h2 id="with-the-installer">With the installer</h2>
 <ol><li>In the Ledger, open <b>ITA</b> in the sidebar.</li><li>Click <b>Connect to ITA</b>.</li><li>The Tax Authority's sign-in page opens. Sign in with the business's own Tax Authority user: the user code and the one-time code sent to your phone.</li><li>Approve the request. The consent screen names MTN's app. You come back to the Ledger, and the page shows <b>Connected</b>, with the days left.</li></ol>
 <h2 id="self-setup">Self setup</h2>

@@ -277,6 +277,11 @@ footer { border-top: 1px solid var(--border-soft); padding: 34px 0 46px; color: 
 .foot-main a:hover { color: var(--accent-ink); }
 .foot-pages { border-top: 1px solid var(--border-soft); padding-top: 14px; }
 .foot-pages a { font-weight: 500; color: var(--text-dim); font-size: 13.5px; }
+/* R62 inner pages: feature grids are cards, single product shots get the window bar. */
+.feat { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 22px; }
+.features { gap: 20px; max-width: 1080px; }
+.shot::before { content: ''; display: block; height: 30px; border-bottom: 1px solid var(--border); background-color: var(--bg); background-image: radial-gradient(circle, #cfd7e2 4px, transparent 4.5px), radial-gradient(circle, #cfd7e2 4px, transparent 4.5px), radial-gradient(circle, #cfd7e2 4px, transparent 4.5px); background-size: 10px 10px; background-repeat: no-repeat; background-position: 14px 50%, 29px 50%, 44px 50%; }
+.gcard img { box-shadow: none; }
 section[id] { scroll-margin-top: 72px; }
 .setup-form input:focus-visible, .setup-form select:focus-visible, .setup-form textarea:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; border-color: var(--primary); }
 /* Phones: shorter sections and cards, and on the pricing cards the paid installer plan comes first. */
@@ -439,7 +444,7 @@ section[id] { scroll-margin-top: 72px; }
 <ol><li><b>מבקשים מהיצרן את מספר התעודה.</b> יצרן של תוכנה רשומה יודע אותו, ובדרך כלל מפרסם אותו.</li><li><b>בודקים את התוקף.</b> על התעודה כתובים התאריכים שבהם היא בתוקף <sup><a href="#src-2">[2]</a></sup>.</li><li><b>בודקים במאגר הרשות.</b> לרשות המסים יש מאגר של התוכנות הרשומות לניהול מערכת חשבונות ממוחשבת <sup><a href="#src-2">[2]</a></sup>. ב<a href="https://secapp.taxes.gov.il/mm-find-tochna/main/rashi" rel="noopener" target="_blank">חיפוש במאגר</a> מחפשים לפי שם התוכנה, שם בית התוכנה או מספר הישות שלו. אי אפשר לחפש לפי מספר תעודה. אפשר להציג רק אישורים בתוקף, והשדה "תוקף אישור" מראה עד מתי כל אחד בתוקף.</li><li><b>בודקים את המהדורה.</b> אם המהדורה שאתם משתמשים בה חדשה מזו שעל התעודה, שאלו את היצרן אם היא כבר נוספה לרישום.</li></ol>
 <h2 id="רישום-תוכנה-וחיבור-לרשות-המסים-הם-שני-דברים">רישום תוכנה וחיבור לרשות המסים הם שני דברים</h2>
 <p>קל לבלבל בין תעודת רישום תוכנה לבין החיבור ל-API של רשות המסים, שדרכו מבקשים מספרי הקצאה. אלה שני הליכים נפרדים <sup><a href="#src-3">[3]</a></sup>:</p>
-<ul><li><b>תעודת רישום</b> קשורה לשאלה מי משתמש בתוכנה. תוכנה לשימוש עצמי לא צריכה תעודה <sup><a href="#src-3">[3]</a></sup>.</li><li><b>החיבור ל-API</b> קשור לבקשת מספרי הקצאה. גם מי שמפתח לעצמו נרשם כבית תוכנה, עם תעודת זהות, ופותח אפליקציה בפורטל המפתחים של הרשות <sup><a href="#src-3">[3]</a></sup>.</li></ul>
+<ul><li><b>תעודת רישום</b> קשורה לשאלה מי משתמש בתוכנה. תוכנה לשימוש עצמי לא צריכה תעודה <sup><a href="#src-3">[3]</a></sup>.</li><li><b>החיבור ל-API</b> קשור לבקשת מספרי הקצאה. זה שלב נפרד מרישום התוכנה <sup><a href="#src-3">[3]</a></sup>.</li></ul>
 <h2 id="מה-עוד-כדאי-לבדוק">מה עוד כדאי לבדוק</h2>
 <p>רישום הוא נקודת התחלה. כדאי לשאול גם:</p>
 <ul><li>האם התוכנה מפיקה <b>קובץ במבנה אחיד</b> כשרואה החשבון או הרשות מבקשים אותו.</li><li>האם היא שומרת את המסמכים <b>7 שנים</b> ומגבה <b>כל רבעון</b>, כפי שדורשות ההוראות <sup><a href="#src-3">[3]</a></sup>.</li><li>האם מסמך שהופק <b>נעול לעריכה</b>, ומספור הסדרה <b>רציף</b>.</li><li>האם היא יודעת לבקש <b>מספרי הקצאה</b> אם אתם עוסק מורשה.</li></ul>

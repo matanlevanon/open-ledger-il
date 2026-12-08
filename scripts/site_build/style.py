@@ -253,6 +253,11 @@ footer { border-top: 1px solid var(--border-soft); padding: 34px 0 46px; color: 
 .foot-main a:hover { color: var(--accent-ink); }
 .foot-pages { border-top: 1px solid var(--border-soft); padding-top: 14px; }
 .foot-pages a { font-weight: 500; color: var(--text-dim); font-size: 13.5px; }
+/* R62 inner pages: feature grids are cards, single product shots get the window bar. */
+.feat { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 22px; }
+.features { gap: 20px; max-width: 1080px; }
+.shot::before { content: ''; display: block; height: 30px; border-bottom: 1px solid var(--border); background-color: var(--bg); background-image: radial-gradient(circle, #cfd7e2 4px, transparent 4.5px), radial-gradient(circle, #cfd7e2 4px, transparent 4.5px), radial-gradient(circle, #cfd7e2 4px, transparent 4.5px); background-size: 10px 10px; background-repeat: no-repeat; background-position: 14px 50%, 29px 50%, 44px 50%; }
+.gcard img { box-shadow: none; }
 section[id] { scroll-margin-top: 72px; }
 .setup-form input:focus-visible, .setup-form select:focus-visible, .setup-form textarea:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; border-color: var(--primary); }
 /* Phones: shorter sections and cards, and on the pricing cards the paid installer plan comes first. */

@@ -277,6 +277,11 @@ footer { border-top: 1px solid var(--border-soft); padding: 34px 0 46px; color: 
 .foot-main a:hover { color: var(--accent-ink); }
 .foot-pages { border-top: 1px solid var(--border-soft); padding-top: 14px; }
 .foot-pages a { font-weight: 500; color: var(--text-dim); font-size: 13.5px; }
+/* R62 inner pages: feature grids are cards, single product shots get the window bar. */
+.feat { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 22px; }
+.features { gap: 20px; max-width: 1080px; }
+.shot::before { content: ''; display: block; height: 30px; border-bottom: 1px solid var(--border); background-color: var(--bg); background-image: radial-gradient(circle, #cfd7e2 4px, transparent 4.5px), radial-gradient(circle, #cfd7e2 4px, transparent 4.5px), radial-gradient(circle, #cfd7e2 4px, transparent 4.5px); background-size: 10px 10px; background-repeat: no-repeat; background-position: 14px 50%, 29px 50%, 44px 50%; }
+.gcard img { box-shadow: none; }
 section[id] { scroll-margin-top: 72px; }
 .setup-form input:focus-visible, .setup-form select:focus-visible, .setup-form textarea:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; border-color: var(--primary); }
 /* Phones: shorter sections and cards, and on the pricing cards the paid installer plan comes first. */
@@ -439,7 +444,7 @@ section[id] { scroll-margin-top: 72px; }
 <ol><li><b>Ask the producer for the certificate number.</b> A producer of registered software knows it, and usually publishes it.</li><li><b>Check the validity.</b> The certificate states the dates it is valid between <sup><a href="#src-2">[2]</a></sup>.</li><li><b>Check the Tax Authority registry.</b> The Tax Authority keeps a registry of software registered for computerized accounting systems <sup><a href="#src-2">[2]</a></sup>. In <a href="https://secapp.taxes.gov.il/mm-find-tochna/main/rashi" rel="noopener" target="_blank">the registry search</a> you search by software name, by the name of the software house, or by its entity number. It does not search by certificate number. You can show valid certificates only, and the "תוקף אישור" field shows when each one ends.</li><li><b>Check the version.</b> If the version you use is newer than the one on the certificate, ask the producer whether it has been added.</li></ol>
 <h2 id="software-registration-and-the-tax-authority-connection-are-two-things">Software registration and the Tax Authority connection are two things</h2>
 <p>It is easy to mix up a software registration certificate with the connection to the Tax Authority API, through which you ask for allocation numbers. They are two separate processes <sup><a href="#src-3">[3]</a></sup>:</p>
-<ul><li><b>A registration certificate</b> depends on who uses the software. Software for your own use needs no certificate <sup><a href="#src-3">[3]</a></sup>.</li><li><b>The API connection</b> is for asking for allocation numbers. Even a business that develops for itself registers as a software house, with an ID number, and opens an app on the Tax Authority developer portal <sup><a href="#src-3">[3]</a></sup>.</li></ul>
+<ul><li><b>A registration certificate</b> depends on who uses the software. Software for your own use needs no certificate <sup><a href="#src-3">[3]</a></sup>.</li><li><b>The API connection</b> is for asking for allocation numbers. It is a separate step from registering the software <sup><a href="#src-3">[3]</a></sup>.</li></ul>
 <h2 id="what-else-to-check">What else to check</h2>
 <p>Registration is a starting point. Also ask:</p>
 <ul><li>Does the software produce a <b>unified file</b> (מבנה אחיד) when your accountant or the Tax Authority asks for one?</li><li>Does it keep documents for <b>7 years</b> and back up <b>every quarter</b>, as the instructions require <sup><a href="#src-3">[3]</a></sup>?</li><li>Is an issued document <b>locked against edits</b>, and is each series <b>gapless</b>?</li><li>Can it ask for <b>allocation numbers</b> if you are an עוסק מורשה?</li></ul>

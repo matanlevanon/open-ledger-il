@@ -15,7 +15,7 @@ An עוסק פטור issues no tax invoices, so it needs no connection. Connect 
 
 | | With the installer | Self setup from the source code |
 |---|---|---|
-| Tax Authority API app | MTN's approved app. Nothing to apply for | Register in the developer portal, apply for your own app, wait for approval |
+| Tax Authority API app | MTN's approved app. Nothing to apply for | Your own app. This guide does not cover it |
 | Client id and secret | None. The installer sets the connection | You store them as Worker secrets |
 | Calls from Israel | Always, through MTN's Israeli route | The Tax Authority turns away calls from outside Israel. You catch Cloudflare's Tel Aviv data center some of the time, or run your own relay on an Israeli server |
 | Setup time | Part of the 3-minute install | Hours, plus the approval wait |
