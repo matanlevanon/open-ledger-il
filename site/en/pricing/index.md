@@ -51,7 +51,7 @@ The software is the same in all three. What changes is who installs it and how i
 | Price | Free | ₪99 once (regular ₪199) | ₪699 once (regular ₪999) |
 | Who installs it | You, with Node.js and Wrangler | You, with a Windows installer | We do, with you on a call |
 | Time to install | An afternoon | About 30 minutes | We handle it |
-| Allocation numbers | Your own ITA API app | Through MTN’s approved app | Your own app, or through MTN |
+| Allocation numbers | Your own ITA API app | Through Open Ledger’s approved app | Your own app, or through Open Ledger |
 | What you bring | A Cloudflare account, Node.js and a PDF signing key | A Windows computer, a Cloudflare account and the licence key | Your business details and your emails |
 | Where the data lives | Your Cloudflare account | Your Cloudflare account | Your Cloudflare account |
 | Updates | Free. You pull each release and deploy it yourself | Free. Run the installer again: it downloads the latest version and keeps your data | Free, with the same installer |
@@ -135,7 +135,7 @@ No. Each option is free or paid once. The Ledger runs on Cloudflare’s free pla
 
 **What does the ₪99 installer add to the free version?**
 
-Two things. A Windows installer that sets everything up in your Cloudflare account, and the Tax Authority connection through MTN’s approved app, so you do not register an ITA API app of your own. The software is the same.
+Two things. A Windows installer that sets everything up in your Cloudflare account, and the Tax Authority connection through Open Ledger’s approved app, so you do not register an ITA API app of your own. The software is the same.
 
 **Which option fits an עוסק פטור?**
 
@@ -143,7 +143,7 @@ Any of them. A פטור business issues receipts, not tax invoices, so it does n
 
 **Who holds my data?**
 
-You do. Every option creates the database and the files in your own Cloudflare account. MTN does not hold your data.
+You do. Every option creates the database and the files in your own Cloudflare account. Open Ledger does not hold your data.
 
 **Is the software registered with the Tax Authority?**
 

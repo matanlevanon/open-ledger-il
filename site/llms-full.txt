@@ -424,7 +424,7 @@ Source: https://open-ledger.dev/features/
 | מחיר | חינם | ₪99 חד פעמי (במקום ₪199) | ₪699 חד פעמי (במקום ₪999) |
 | מי מתקין | אתה, עם Node.js ו-Wrangler | אתה, עם תוכנת התקנה לווינדוס | אנחנו, איתך בשיחה |
 | זמן התקנה | אחר צהריים | כ-30 דקות | אנחנו מטפלים בזה |
-| מספרי הקצאה | אפליקציית API משלך ברשות המסים | דרך האפליקציה המאושרת של MTN | אפליקציה משלך, או דרך MTN |
+| מספרי הקצאה | אפליקציית API משלך ברשות המסים | דרך האפליקציה המאושרת של Open Ledger | אפליקציה משלך, או דרך Open Ledger |
 | מה צריך להביא | חשבון Cloudflare, Node.js ומפתח חתימה ל-PDF | מחשב Windows, חשבון Cloudflare ומפתח הרישיון | פרטי העסק וכתובות המייל שלך |
 | איפה המידע | בחשבון Cloudflare שלך | בחשבון Cloudflare שלך | בחשבון Cloudflare שלך |
 | עדכונים | בחינם. מושכים כל גרסה ופורסים אותה בעצמך | בחינם. מריצים שוב את תוכנת ההתקנה: היא מורידה את הגרסה האחרונה ושומרת את המידע שלך | בחינם, עם אותה תוכנת התקנה |
@@ -508,7 +508,7 @@ Workers Paid ומגבלות ידועות
 
 **מה תוכנת ההתקנה ב-₪99 מוסיפה על הגרסה החינמית?**
 
-שני דברים. תוכנת התקנה לווינדוס שמקימה הכול בחשבון Cloudflare שלך, וחיבור לרשות המסים דרך האפליקציה המאושרת של MTN, כך שלא צריך לרשום אפליקציית API משלך. התוכנה עצמה זהה.
+שני דברים. תוכנת התקנה לווינדוס שמקימה הכול בחשבון Cloudflare שלך, וחיבור לרשות המסים דרך האפליקציה המאושרת של Open Ledger, כך שלא צריך לרשום אפליקציית API משלך. התוכנה עצמה זהה.
 
 **איזו אפשרות מתאימה לעוסק פטור?**
 
@@ -516,7 +516,7 @@ Workers Paid ומגבלות ידועות
 
 **מי מחזיק את המידע שלי?**
 
-אתה. בכל אפשרות מסד הנתונים והקבצים נוצרים בחשבון Cloudflare שלך. MTN לא מחזיקה את המידע שלך.
+אתה. בכל אפשרות מסד הנתונים והקבצים נוצרים בחשבון Cloudflare שלך. Open Ledger לא מחזיקה את המידע שלך.
 
 **התוכנה רשומה ברשות המסים?**
 
@@ -728,6 +728,7 @@ Source: https://open-ledger.dev/help/
 - Quick actions are a row of small buttons under the figures. On a phone the row scrolls sideways. The Cash flow chart now comes before Overdue and open.
 - The demo sign-in pages take the Open Ledger look: the brand colours and fonts, the logo, and a panel with the dashboard beside the form.
 - `npm run seed:demo` fills twelve months of sample history: receipts, project invoices, credit receipts, open requests and expenses.
+- The expense waiting for review in the demo data is a Bean Street Cafe receipt with its photo, so the review screen shows the file above the fields.
 
 ### The site
 
@@ -1598,7 +1599,7 @@ The software is the same in all three. What changes is who installs it and how i
 | Price | Free | ₪99 once (regular ₪199) | ₪699 once (regular ₪999) |
 | Who installs it | You, with Node.js and Wrangler | You, with a Windows installer | We do, with you on a call |
 | Time to install | An afternoon | About 30 minutes | We handle it |
-| Allocation numbers | Your own ITA API app | Through MTN’s approved app | Your own app, or through MTN |
+| Allocation numbers | Your own ITA API app | Through Open Ledger’s approved app | Your own app, or through Open Ledger |
 | What you bring | A Cloudflare account, Node.js and a PDF signing key | A Windows computer, a Cloudflare account and the licence key | Your business details and your emails |
 | Where the data lives | Your Cloudflare account | Your Cloudflare account | Your Cloudflare account |
 | Updates | Free. You pull each release and deploy it yourself | Free. Run the installer again: it downloads the latest version and keeps your data | Free, with the same installer |
@@ -1682,7 +1683,7 @@ No. Each option is free or paid once. The Ledger runs on Cloudflare’s free pla
 
 **What does the ₪99 installer add to the free version?**
 
-Two things. A Windows installer that sets everything up in your Cloudflare account, and the Tax Authority connection through MTN’s approved app, so you do not register an ITA API app of your own. The software is the same.
+Two things. A Windows installer that sets everything up in your Cloudflare account, and the Tax Authority connection through Open Ledger’s approved app, so you do not register an ITA API app of your own. The software is the same.
 
 **Which option fits an עוסק פטור?**
 
@@ -1690,7 +1691,7 @@ Any of them. A פטור business issues receipts, not tax invoices, so it does n
 
 **Who holds my data?**
 
-You do. Every option creates the database and the files in your own Cloudflare account. MTN does not hold your data.
+You do. Every option creates the database and the files in your own Cloudflare account. Open Ledger does not hold your data.
 
 **Is the software registered with the Tax Authority?**
 
@@ -1900,6 +1901,7 @@ Every release, newest first. The current version is 1.8.1.
 - Quick actions are a row of small buttons under the figures. On a phone the row scrolls sideways. The Cash flow chart now comes before Overdue and open.
 - The demo sign-in pages take the Open Ledger look: the brand colours and fonts, the logo, and a panel with the dashboard beside the form.
 - `npm run seed:demo` fills twelve months of sample history: receipts, project invoices, credit receipts, open requests and expenses.
+- The expense waiting for review in the demo data is a Bean Street Cafe receipt with its photo, so the review screen shows the file above the fields.
 
 ### The site
 

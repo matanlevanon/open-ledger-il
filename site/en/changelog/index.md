@@ -18,6 +18,7 @@ Every release, newest first. The current version is 1.8.1.
 - Quick actions are a row of small buttons under the figures. On a phone the row scrolls sideways. The Cash flow chart now comes before Overdue and open.
 - The demo sign-in pages take the Open Ledger look: the brand colours and fonts, the logo, and a panel with the dashboard beside the form.
 - `npm run seed:demo` fills twelve months of sample history: receipts, project invoices, credit receipts, open requests and expenses.
+- The expense waiting for review in the demo data is a Bean Street Cafe receipt with its photo, so the review screen shows the file above the fields.
 
 ### The site
 
