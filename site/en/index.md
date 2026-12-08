@@ -131,6 +131,7 @@ Free
 
 - No license fee, no usage limits
 - Step-by-step setup guide
+- Does not include the Tax Authority connection through MTN
 
 [Read the setup guide](https://github.com/matanlevanon/open-ledger-il/blob/main/docs/deploy.md)
 

@@ -498,6 +498,7 @@ OPTIONS_EN = r'''  <section id="options">
           <ul>
             <li>No license fee, no usage limits</li>
             <li>Step-by-step setup guide</li>
+            <li class="limit">Does not include the Tax Authority connection through MTN</li>
           </ul>
           <a class="btn btn-ghost" href="__DEPLOY__" data-code data-placement="pricing">Read the setup guide</a>
 __CODE__        </div>
@@ -580,6 +581,7 @@ OPTIONS_HE = r'''  <section id="options">
           <ul>
             <li>בלי דמי רישיון ובלי מגבלת שימוש</li>
             <li>מדריך התקנה שלב אחר שלב</li>
+            <li class="limit">לא כולל חיבור לרשות המסים דרך MTN</li>
           </ul>
           <a class="btn btn-ghost" href="__DEPLOY__" data-code data-placement="pricing">למדריך ההתקנה</a>
 __CODE__        </div>

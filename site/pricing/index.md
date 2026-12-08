@@ -10,6 +10,7 @@
 
 - בלי דמי רישיון ובלי מגבלת שימוש
 - מדריך התקנה שלב אחר שלב
+- לא כולל חיבור לרשות המסים דרך MTN
 
 [למדריך ההתקנה](https://github.com/matanlevanon/open-ledger-il/blob/main/docs/deploy.md) [לקוד](https://github.com/matanlevanon/open-ledger-il)
 

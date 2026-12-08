@@ -131,6 +131,7 @@ AI ואוטומציה
 
 - בלי דמי רישיון ובלי מגבלת שימוש
 - מדריך התקנה שלב אחר שלב
+- לא כולל חיבור לרשות המסים דרך MTN
 
 [למדריך ההתקנה](https://github.com/matanlevanon/open-ledger-il/blob/main/docs/deploy.md)
 
@@ -386,6 +387,7 @@ Source: https://open-ledger.dev/features/
 
 - בלי דמי רישיון ובלי מגבלת שימוש
 - מדריך התקנה שלב אחר שלב
+- לא כולל חיבור לרשות המסים דרך MTN
 
 [למדריך ההתקנה](https://github.com/matanlevanon/open-ledger-il/blob/main/docs/deploy.md) [לקוד](https://github.com/matanlevanon/open-ledger-il)
 
@@ -720,11 +722,26 @@ Source: https://open-ledger.dev/help/
 
 - The app takes the Open Ledger look: navy and teal, Inter for English and Heebo for Hebrew, both shipped with the app. Light is the default. Dark stays one click away.
 - Buttons have small rounded corners and one height. Status chips carry a word and a dot, never colour alone. The status Awaiting allocation is now Pending allocation number.
-- The dashboard opens with a greeting, the business name, the date and Create document. Four figures show this month: revenue, expenses, net income and outstanding.
+- The dashboard opens with a greeting, the business name, the date and Create document. Four figures show this month: revenue, expenses, net income and what is due.
 - An Attention required card gathers overdue documents, copies waiting for approval, expenses waiting for review and business documents about to expire, each with a link.
 - Document lists have one filter bar with the status tabs, a search and a date range. The columns are Number, Client, Type, Date, Due, Amount and Status.
 - When the reader fills an expense, the fields it filled carry a dashed teal border until you change them or accept the expense.
 - Charts use navy for the main series, a light grey for the comparison and teal for one highlight.
+- The fourth figure is now Due this month: open payment requests and pro formas due this month, with a teal bar. Each figure has a second line: the change against last month, the number of expenses, Before tax, or the open documents.
+- When nothing needs attention, the Attention card shrinks to one line with a check.
+- Quick actions are a row of small buttons under the figures. On a phone the row scrolls sideways. The Cash flow chart now comes before Overdue and open.
+- The demo sign-in pages take the Open Ledger look: the brand colours and fonts, the logo, and a panel with the dashboard beside the form.
+- `npm run seed:demo` fills twelve months of sample history: receipts, project invoices, credit receipts, open requests and expenses.
+
+### The site
+
+- The hero offers See setup options, Try the live demo and Read the deploy guide, with the prices of the three setup options under them.
+- Setup buttons are teal with navy text. Demo buttons are navy.
+- A strip of four phone screens sits on a navy band under the hero.
+- A band after the screenshots repeats the setup and demo buttons with the prices.
+- The pricing page has a Get the code link in the free option.
+- GA4 records setup and code clicks next to demo clicks, with the place on the page.
+- Every screenshot is new, taken from the twelve-month demo data.
 
 ### Contracts
 
@@ -1292,6 +1309,7 @@ Free
 
 - No license fee, no usage limits
 - Step-by-step setup guide
+- Does not include the Tax Authority connection through MTN
 
 [Read the setup guide](https://github.com/matanlevanon/open-ledger-il/blob/main/docs/deploy.md)
 
@@ -1547,6 +1565,7 @@ Free
 
 - No license fee, no usage limits
 - Step-by-step setup guide
+- Does not include the Tax Authority connection through MTN
 
 [Read the setup guide](https://github.com/matanlevanon/open-ledger-il/blob/main/docs/deploy.md) [Get the code](https://github.com/matanlevanon/open-ledger-il)
 
@@ -1879,11 +1898,26 @@ Every release, newest first. The current version is 1.8.1.
 
 - The app takes the Open Ledger look: navy and teal, Inter for English and Heebo for Hebrew, both shipped with the app. Light is the default. Dark stays one click away.
 - Buttons have small rounded corners and one height. Status chips carry a word and a dot, never colour alone. The status Awaiting allocation is now Pending allocation number.
-- The dashboard opens with a greeting, the business name, the date and Create document. Four figures show this month: revenue, expenses, net income and outstanding.
+- The dashboard opens with a greeting, the business name, the date and Create document. Four figures show this month: revenue, expenses, net income and what is due.
 - An Attention required card gathers overdue documents, copies waiting for approval, expenses waiting for review and business documents about to expire, each with a link.
 - Document lists have one filter bar with the status tabs, a search and a date range. The columns are Number, Client, Type, Date, Due, Amount and Status.
 - When the reader fills an expense, the fields it filled carry a dashed teal border until you change them or accept the expense.
 - Charts use navy for the main series, a light grey for the comparison and teal for one highlight.
+- The fourth figure is now Due this month: open payment requests and pro formas due this month, with a teal bar. Each figure has a second line: the change against last month, the number of expenses, Before tax, or the open documents.
+- When nothing needs attention, the Attention card shrinks to one line with a check.
+- Quick actions are a row of small buttons under the figures. On a phone the row scrolls sideways. The Cash flow chart now comes before Overdue and open.
+- The demo sign-in pages take the Open Ledger look: the brand colours and fonts, the logo, and a panel with the dashboard beside the form.
+- `npm run seed:demo` fills twelve months of sample history: receipts, project invoices, credit receipts, open requests and expenses.
+
+### The site
+
+- The hero offers See setup options, Try the live demo and Read the deploy guide, with the prices of the three setup options under them.
+- Setup buttons are teal with navy text. Demo buttons are navy.
+- A strip of four phone screens sits on a navy band under the hero.
+- A band after the screenshots repeats the setup and demo buttons with the prices.
+- The pricing page has a Get the code link in the free option.
+- GA4 records setup and code clicks next to demo clicks, with the place on the page.
+- Every screenshot is new, taken from the twelve-month demo data.
 
 ### Contracts
 

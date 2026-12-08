@@ -223,6 +223,8 @@ td span { color: var(--text-dim); }
 .plan ul { list-style: none; margin: 0 0 22px; padding: 0; flex: 1; }
 .plan li { position: relative; padding-inline-start: 22px; margin: 8px 0; color: var(--text-dim); font-size: 15px; }
 .plan li::before { content: '\2713'; position: absolute; inset-inline-start: 0; color: var(--green); font-weight: 700; }
+.plan li.limit { background: var(--warning-tint); color: var(--warning); font-weight: 600; border-radius: 6px; padding: 6px 10px; padding-inline-start: 32px; }
+.plan li.limit::before { content: '\2212'; inset-inline-start: 12px; top: 6px; color: var(--warning); }
 .final { text-align: center; }
 .final .cta { margin-top: 26px; margin-bottom: 0; }
 footer { border-top: 1px solid var(--border-soft); padding: 34px 0 46px; color: var(--text-mute); font-size: 14px; }
@@ -470,6 +472,7 @@ section[id] { scroll-margin-top: 72px; }
           <ul>
             <li>No license fee, no usage limits</li>
             <li>Step-by-step setup guide</li>
+            <li class="limit">Does not include the Tax Authority connection through MTN</li>
           </ul>
           <a class="btn btn-ghost" href="https://github.com/matanlevanon/open-ledger-il/blob/main/docs/deploy.md" data-code data-placement="pricing" target="_blank" rel="noopener">Read the setup guide</a>
           <a class="code-link" href="https://github.com/matanlevanon/open-ledger-il" target="_blank" rel="noopener" data-code data-placement="pricing">Get the code</a>
