@@ -8,7 +8,7 @@
   already here starts unticked. Nothing at the other brand changes.
 - Profile, Email and Message texts fill their form from another brand for review. Nothing saves
   until Save. On Profile the logo and signature come over on Save, and the names stay.
-- A contract template has Duplicate beside Edit. The copy is "<name> (copy)" at version 1 and
+- A contract template has Duplicate beside Edit. The copy keeps the name with "(copy)" at the end, at version 1 and
   opens in the editor. Contracts sent from the original stay as they were.
 
 ### Client groups fold into brands, one brand filter for clients
