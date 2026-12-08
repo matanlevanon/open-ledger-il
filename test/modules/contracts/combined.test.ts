@@ -316,7 +316,30 @@ describe('task 3: the combined field list', () => {
 });
 
 describe('task 4: one PDF, terms first, the work order on a new page', () => {
-  it('prints each part by the language rule: terms English, terms Hebrew, then the work order from a new page', () => {
+  it('R60: workOrderFirst prints the work order first, then the terms from a new page', () => {
+    const { html } = renderContract({
+      title: 'x',
+      kind: 'work_order',
+      language: 'both',
+      bodyEn: WORK_ORDER.bodyEn,
+      bodyHe: WORK_ORDER.bodyHe,
+      included: { bodyEn: TERMS.bodyEn, bodyHe: TERMS.bodyHe },
+      workOrderFirst: true,
+      fields: combineFields(WORK_ORDER.fields, TERMS.fields),
+      values: {},
+      identity: { nameEn: 'Sample Business', nameHe: '' },
+      mode: 'pdf',
+    });
+    const at = (s: string) => html.indexOf(s);
+    expect(at('<h1>Work Order</h1>')).toBeGreaterThan(0);
+    expect(at('<h1>Work Order</h1>')).toBeLessThan(at('<h1>הזמנת עבודה</h1>'));
+    expect(at('<h1>הזמנת עבודה</h1>')).toBeLessThan(at('class="body part-break" dir="ltr" lang="en"'));
+    expect(at('class="body part-break" dir="ltr" lang="en"')).toBeLessThan(at('<h1>Standard Terms</h1>'));
+    expect(at('<h1>Standard Terms</h1>')).toBeLessThan(at('<h1>תנאים כלליים</h1>'));
+    expect(html.match(/part-break/g)!.length).toBe(2);
+  });
+
+  it('without workOrderFirst (contracts sent before R60): terms English, terms Hebrew, then the work order from a new page', () => {
     const { html } = renderContract({
       title: 'x',
       kind: 'work_order',
@@ -361,7 +384,10 @@ describe('task 4: one PDF, terms first, the work order on a new page', () => {
     const pdf = await storedPdf(id, 'sent');
     const w = await widgets(pdf);
     const pageOf = (name: string) => w.filter((x) => x.name === name).map((x) => x.page);
-    expect(Math.max(...pageOf('terms_place'))).toBeLessThan(Math.min(...pageOf('fee')));
+    // R60: the work order first, the terms from a later page.
+    expect(Math.max(...pageOf('fee'))).toBeLessThan(Math.min(...pageOf('terms_place')));
+    expect((await first<{ work_order_first: number }>(env.DB, 'SELECT work_order_first FROM contracts WHERE id = ?', id))!.work_order_first).toBe(1);
+    expect(engine.renders[engine.renders.length - 1]!.indexOf('<h1>Work Order</h1>')).toBeLessThan(engine.renders[engine.renders.length - 1]!.indexOf('<h1>Standard Terms</h1>'));
     expect(pageOf('client_signature').length).toBe(2);
     expect(pageOf('owner_signature').length).toBe(2);
     expect(pageOf('signer_name').length).toBe(2);
@@ -380,7 +406,37 @@ describe('task 4: one PDF, terms first, the work order on a new page', () => {
     expect(res.status).toBe(200);
     expect(res.text).toContain('<h1>Standard Terms</h1>');
     expect(res.text).toContain('<h1>Work Order</h1>');
+    expect(res.text.indexOf('<h1>Work Order</h1>')).toBeLessThan(res.text.indexOf('<h1>Standard Terms</h1>'));
     expect(res.text).toContain('part-break');
+  });
+
+  it('R60: a draft starts with work_order_first 0 and the column is fixed once sent', async () => {
+    const id = await combinedDraft();
+    expect((await first<{ work_order_first: number }>(env.DB, 'SELECT work_order_first FROM contracts WHERE id = ?', id))!.work_order_first).toBe(0);
+    await ok(OWNER, 'POST', `/contracts/${id}/send`, { channel: 'email' });
+    expect(await sqlError('UPDATE contracts SET work_order_first = 0 WHERE id = ?', id)).toMatch(/contract_fixed/);
+  });
+
+  it('R60: a contract sent before the change signs with the terms first, as its sent PDF', async () => {
+    const { id, url } = await sendCombined();
+    // Stand in for a contract sent before R60: lift the guard for one update, then put it back.
+    await run(env.DB, 'DROP TRIGGER contracts_work_order_first_fixed');
+    await run(env.DB, 'UPDATE contracts SET work_order_first = 0 WHERE id = ?', id);
+    await run(
+      env.DB,
+      `CREATE TRIGGER contracts_work_order_first_fixed BEFORE UPDATE OF work_order_first ON contracts
+       WHEN OLD.status <> 'draft' AND NEW.work_order_first IS NOT OLD.work_order_first
+       BEGIN SELECT RAISE(ABORT, 'contract_fixed'); END`,
+    );
+    await publicCall(url);
+    await publicCall(`${url}/code`, 'POST');
+    const res = await publicCall(`${url}/sign`, 'POST', { values: { signer_name: 'Dana Cohen', signer_role: 'CEO' }, code: codeFromLastEmail(), signaturePng: SIGNATURE, consent: true });
+    expect(res.status).toBe(200);
+    const finalHtml = engine.renders[engine.renders.length - 1]!;
+    expect(finalHtml.indexOf('<h1>Standard Terms</h1>')).toBeLessThan(finalHtml.indexOf('<h1>Work Order</h1>'));
+    const w = await widgets(await storedPdf(id, 'signed'));
+    const pageOf = (name: string) => w.filter((x) => x.name === name).map((x) => x.page);
+    expect(Math.max(...pageOf('terms_place'))).toBeLessThan(Math.min(...pageOf('fee')));
   });
 });
 

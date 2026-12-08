@@ -257,6 +257,8 @@ export interface ContractRow {
   unsigned_alerted_at: string | null;
   /** R28: 'external' for a contract signed outside the Ledger and filed with its PDF. */
   origin: ContractOrigin;
+  /** R60: 1 prints the work order before its included terms. 0 on contracts sent before R60. */
+  work_order_first?: number;
 }
 
 export interface ContractEventRow {

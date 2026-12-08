@@ -80,8 +80,10 @@ export interface ContractRenderInput {
   language: ContractLanguage;
   bodyEn: string;
   bodyHe: string;
-  /** R25b: the included template's text, printed first. The main text starts on a new page. */
+  /** R25b: the included template's text. Printed first, and the main text starts on a new page. */
   included?: { bodyEn: string; bodyHe: string } | null;
+  /** R60: the main text first, then the included text from a new page. Contracts sent before R60 leave it off. */
+  workOrderFirst?: boolean;
   fields: FieldDef[];
   values: FieldValues;
   identity: RenderIdentity;
@@ -344,9 +346,12 @@ function sectionsFor(language: ContractLanguage, bodyEn: string, bodyHe: string)
 export function renderContract(input: ContractRenderInput): ContractRenderResult {
   const c = new BoxCollector();
   // R25b: an included template prints first, then the main text from a new page.
+  // R60: workOrderFirst turns it round. The work order prints first, the terms from a new page.
   const included = input.included ? sectionsFor(input.language, input.included.bodyEn, input.included.bodyHe) : [];
-  const main = sectionsFor(input.language, input.bodyEn, input.bodyHe).map((s, i) => ({ ...s, breakBefore: i === 0 && included.length > 0 }));
-  const sections: { lang: Lang; body: string; breakBefore?: boolean }[] = [...included, ...main];
+  const mainRaw = sectionsFor(input.language, input.bodyEn, input.bodyHe);
+  const sections: { lang: Lang; body: string; breakBefore?: boolean }[] = input.workOrderFirst
+    ? [...mainRaw, ...included.map((s, i) => ({ ...s, breakBefore: i === 0 && mainRaw.length > 0 }))]
+    : [...included, ...mainRaw.map((s, i) => ({ ...s, breakBefore: i === 0 && included.length > 0 }))];
   const bodies = sections
     .map((s) => `<section class="body${s.breakBefore ? ' part-break' : ''}" dir="${s.lang === 'he' ? 'rtl' : 'ltr'}" lang="${s.lang}">${renderBody(s.body, s.lang, input, c)}</section>`)
     .join('\n');

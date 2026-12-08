@@ -52,7 +52,7 @@ For a first engagement, send the Service Agreement and the Work Order as one PDF
 3. Fill the fields. The form shows the fields of both templates. A field key used in both is one field, and the work order's label and settings win.
 4. The terms date field of the work order goes away from the form, with the line "Filled with the signing date". The Ledger fills it with the client's signing date, in Israel time.
 
-The PDF prints the Service Agreement first, then the Work Order from a new page. With English and Hebrew, each part prints its English and then its Hebrew. There is one link, one signing and one evidence page. The evidence page names both templates and their versions, and so does the "Signed by" event.
+The PDF prints the Work Order first, then the Service Agreement from a new page. Contracts sent before this release keep the order they were sent with, agreement first, and sign that way too. With English and Hebrew, each part prints its English and then its Hebrew. There is one link, one signing and one evidence page. The evidence page names both templates and their versions, and so does the "Signed by" event.
 
 The client's one signature goes into every client signature box of both parts. Your saved signature goes into every owner signature box. Before signing, every client box shows a Sign button, in the PDF and in the web view.
 
