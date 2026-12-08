@@ -236,7 +236,7 @@ footer { border-top: 1px solid var(--border-soft); padding: 34px 0 46px; color: 
 /* R62 home: the product frame, cards, the showcase, the final band and the footer. */
 .hero-shot { max-width: 1080px; margin: 44px auto 0; position: relative; isolation: isolate; }
 /* R63: the hero on a soft brand band, with a faint teal glow behind the dashboard frame. Light mode only. */
-.hero-band { background: linear-gradient(180deg, var(--hero-top) 0%, var(--bg) 78%); }
+.hero-band { background: linear-gradient(180deg, var(--hero-top) 0%, var(--bg) 78%); overflow-x: clip; } /* the glow never widens the page */
 .hero-shot::before { content: ''; position: absolute; z-index: -1; inset: -12% -8% -6%; background: radial-gradient(ellipse at 50% 45%, rgba(32,182,155,.16), rgba(32,182,155,0) 62%); pointer-events: none; }
 h1 .promise { color: var(--accent-ink); }
 /* R63: the phone strip on a navy band, white headings and captions, the phones on top. */
@@ -295,6 +295,7 @@ section[id] { scroll-margin-top: 72px; }
 /* Phones: shorter sections and cards, and on the pricing cards the paid installer plan comes first. */
 @media (max-width: 640px) {
   .wrap { padding: 0 16px; }
+  .phones { margin: 0 -16px; padding: 4px 16px 14px; } /* R63: the strip bleeds to the edge of the 16px wrap, never past it */
   section { padding: 44px 0; }
   .sub { margin-top: 40px; }
   .hero { padding: 40px 0 28px; }
