@@ -65,6 +65,7 @@ describe('POST /mcp: protocol', () => {
         'finalize_document',
         'income_report',
         'list_clients',
+        'list_contracts',
         'list_expenses',
         'record_payment',
       ].sort(),

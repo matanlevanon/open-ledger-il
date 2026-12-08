@@ -17,6 +17,7 @@ import { sha256Hex } from '../mcp/tokens';
 import { type ApiKeyRow, rateLimit, verifyApiKey } from './keys';
 import { buildOpenApi } from './openapi';
 import { ApiClientInput, ApiDraftInput } from './schemas';
+import { contractById, contractsList } from './contracts';
 import { type ClientPdf, defaultClientPdf } from './pdf';
 import { businessInfo, clientById, clientsPage, decodeCursor, documentById, documentsList, expensesPage, paymentsPage, suppliersPage } from './queries';
 
@@ -82,6 +83,8 @@ const DocumentsQuery = z.object({
 const RangeQuery = z.object({ ...paging, from: date.optional(), to: date.optional() });
 const ExpensesQuery = z.object({ ...paging, from: date.optional(), to: date.optional(), status: z.enum(['new', 'filed', 'not_expense', 'duplicate', 'returned']).optional() });
 const PagingQuery = z.object(paging);
+/** R60: contracts poll by status change, so there is no cursor. */
+const ContractsQuery = z.object({ limit: limitSchema, updatedSince: isoTime.optional() });
 
 function idParam(value: string | undefined): number {
   const id = Number(value);
@@ -249,6 +252,19 @@ export function createApiRoutes(options: ApiRoutesOptions = {}): Hono<ApiEnv> {
     const q = PagingQuery.parse(c.req.query());
     return c.json(await suppliersPage(c.env.DB, c.get('businessId'), { updatedSince: q.updatedSince, afterId: decodeCursor(q.cursor), limit: q.limit }));
   });
+
+  // R60: contracts and work orders, read only. The status changes poll by updatedSince.
+  r.get('/contracts', async (c) => {
+    const q = ContractsQuery.parse(c.req.query());
+    return c.json(await contractsList(c.env.DB, c.get('businessId'), { updatedSince: q.updatedSince, limit: q.limit }));
+  });
+  r.get('/contracts/:id', async (c) => c.json(await contractById(c.env.DB, c.get('businessId'), idParam(c.req.param('id')))));
+  const contractsReadOnly = async (c: Context<ApiEnv>, next: () => Promise<void>) => {
+    if (c.req.method !== 'GET' && c.req.method !== 'HEAD') throw new ApiError(403, 'read_only', 'Contracts are read only through the API. Send and sign them in the Ledger.');
+    await next();
+  };
+  r.use('/contracts', contractsReadOnly);
+  r.use('/contracts/*', contractsReadOnly);
 
   r.post('/clients', async (c) => {
     requireWrite(c);

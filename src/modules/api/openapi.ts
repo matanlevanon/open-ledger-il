@@ -177,6 +177,26 @@ export function buildOpenApi(origin: string) {
           type: 'object',
           properties: { id: { type: 'integer' }, name: { type: 'string' }, taxId: nullable('string'), country: { type: 'string' }, currency: { type: 'string' }, updatedAt: { type: 'string', format: 'date-time' } },
         },
+        Contract: {
+          type: 'object',
+          properties: {
+            id: { type: 'integer' },
+            kind: { type: 'string', enum: ['contract', 'work_order'] },
+            title: { type: 'string' },
+            status: { type: 'string', enum: ['draft', 'sent', 'viewed', 'signed', 'declined', 'expired', 'void'] },
+            origin: { type: 'string', description: 'ledger, or external for a contract signed elsewhere and filed.' },
+            clientId: { type: 'integer' },
+            signerName: nullable('string'),
+            signerEmail: nullable('string'),
+            brandId: nullable('integer'),
+            createdAt: { type: 'string', format: 'date-time' },
+            sentAt: nullable('string'),
+            signedAt: nullable('string'),
+            statusChangedAt: { type: 'string', format: 'date-time' },
+            fees: { type: 'array', description: 'A work order: the fee total of the ticked services per currency.', items: { type: 'object', properties: { currency: { type: 'string' }, amountMinor: { type: 'integer' } } } },
+            includedTemplateId: nullable('integer'),
+          },
+        },
         ClientInput: clientBody,
         DraftInput: draftBody,
       },
@@ -234,6 +254,13 @@ export function buildOpenApi(origin: string) {
         parameters: [...pagingParams, dateParam('from', 'Document date from'), dateParam('to', 'Document date to'), { name: 'status', in: 'query', schema: { type: 'string' } }],
       }),
       '/suppliers': read('Suppliers', pageOf('Supplier'), { parameters: pagingParams }),
+      '/contracts': read('Contracts and work orders. With updatedSince: those whose status changed after it, oldest change first. Read only.', { type: 'object', properties: { data: { type: 'array', items: ref('Contract') }, hasMore: { type: 'boolean' } } }, {
+        parameters: [
+          { name: 'limit', in: 'query', schema: { type: 'integer', minimum: 1, maximum: 200, default: 50 } },
+          { name: 'updatedSince', in: 'query', schema: { type: 'string', format: 'date-time' }, description: 'Only contracts whose status changed after this time. Poll with the last statusChangedAt.' },
+        ],
+      }),
+      '/contracts/{id}': read('One contract or work order', ref('Contract'), { parameters: [idParam] }),
     },
   };
 }

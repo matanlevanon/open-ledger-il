@@ -4,6 +4,7 @@ import { type AuthUser, FEATURES } from '../../core/auth';
 import { legalModeOn } from '../../core/config';
 import { all, todayIsrael } from '../../core/db';
 import { ValidationError } from '../../core/errors';
+import { contractsList } from '../api/contracts';
 import { brandByIdOrName } from '../clients/brand-match';
 import { getClient, listClients } from '../clients/service';
 import { buildDashboard } from '../dashboard';
@@ -222,6 +223,16 @@ function fileTypeOf(filename: string): string {
   return type;
 }
 
+// R60: list_contracts. The same read as GET /v1/contracts.
+const listContractsInput = z.object({
+  updatedSince: z
+    .string()
+    .refine((v) => !Number.isNaN(Date.parse(v)), 'Use an ISO date and time, for example 2026-12-01T00:00:00Z.')
+    .transform((v) => new Date(v).toISOString())
+    .optional(),
+  limit: z.number().int().min(1).max(200).default(50),
+});
+
 // ---------------------------------------------------------------------------
 // Tool registry
 // ---------------------------------------------------------------------------
@@ -439,6 +450,22 @@ export const MCP_TOOLS: McpTool[] = [
         amountIlsMinor: e.amount_ils_minor,
         fileAttached: e.file_id !== null,
       };
+    },
+  },
+  {
+    name: 'list_contracts',
+    description:
+      'List contracts and work orders with their status, client, signer, brand and work order fee. With updatedSince, only those whose status changed after that time, oldest change first. Read only.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        updatedSince: { type: 'string', description: 'ISO date and time, for example 2026-12-01T00:00:00Z.' },
+        limit: { type: 'number', description: '1 to 200. Default 50.' },
+      },
+    },
+    async handler(env, args) {
+      const input = listContractsInput.parse(args ?? {});
+      return contractsList(env.db, env.businessId, { updatedSince: input.updatedSince, limit: input.limit });
     },
   },
   {
