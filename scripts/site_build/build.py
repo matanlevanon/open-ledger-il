@@ -321,8 +321,8 @@ def header(page):
     <div class="nav-end">
       <a class="lang nav-gh" href="{REPO}">GitHub</a>
       <a class="lang" href="{switch_to}" hreflang="{other}" lang="{other}">{E(UI[lang]['switch'])}</a>
-      <a class="btn btn-ghost btn-sm nav-demo" href="{DEMO_URL}">{E(cta['demo'])}</a>
-      <a class="btn btn-primary btn-sm" href="{start}">{E(cta['start'])}</a>
+      <a class="btn btn-primary btn-sm nav-demo" href="{DEMO_URL}" data-demo data-placement="header">{E(cta['demo'])}</a>
+      <a class="btn btn-accent btn-sm" href="{start}" data-setup data-placement="header">{E(cta['start'])}</a>
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="{menu_label}"><span aria-hidden="true"></span></button>
     </div>
   </div>
@@ -331,7 +331,7 @@ def header(page):
     {''.join(more)}
     <a href="{switch_to}" hreflang="{other}" lang="{other}">{E(UI[lang]['switch'])}</a>
     <a href="{REPO}">{E(TEXT[lang]['github'])}</a>
-    <div class="mobile-cta"><a class="btn btn-ghost" href="{DEMO_URL}">{E(cta['demo'])}</a><a class="btn btn-primary" href="{start}">{E(cta['start'])}</a></div>
+    <div class="mobile-cta"><a class="btn btn-accent" href="{start}" data-setup data-placement="header">{E(cta['start'])}</a><a class="btn btn-primary" href="{DEMO_URL}" data-demo data-placement="header">{E(cta['demo'])}</a></div>
   </nav>
 </header>
 <script>
@@ -444,8 +444,9 @@ def page_intro(page, lead=''):
 # Sections, moved from the single-page site
 # ---------------------------------------------------------------------------------------------
 
-def demo_attrs():
-    return f'href="{DEMO_URL}" target="_blank" rel="noopener" data-demo'
+def demo_attrs(placement=''):
+    where = f' data-placement="{placement}"' if placement else ''
+    return f'href="{DEMO_URL}" target="_blank" rel="noopener" data-demo{where}'
 
 
 def section_phones(lang):
@@ -929,8 +930,8 @@ def home_final(lang):
       <h2>{E(c['final_h'])}</h2>
       <p>{E(c['final_p'])}</p>
       <div class="cta">
-        <a class="btn btn-inverse btn-lg" {demo_attrs()}>{E(c['final_demo'])}</a>
-        <a class="btn btn-outline-inverse btn-lg" href="{path_of(lang, 'pricing')}#options">{E(c['final_start'])}</a>
+        <a class="btn btn-accent btn-lg" href="{path_of(lang, 'pricing')}#options" data-setup data-placement="final">{E(c['final_start'])}</a>
+        <a class="btn btn-inverse btn-lg" {demo_attrs('final')}>{E(c['final_demo'])}</a>
       </div>
     </div>
   </section>'''

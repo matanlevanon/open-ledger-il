@@ -170,6 +170,6 @@ One payment, no subscription. The code is free for your own business.
 
 Open the demo now, or pick how you want to start.
 
-[Try the demo](https://demo.open-ledger.dev) [Get started](https://open-ledger.dev/en/pricing/#options)
+[Get started](https://open-ledger.dev/en/pricing/#options) [Try the demo](https://demo.open-ledger.dev)
 
 Source: https://open-ledger.dev/en/

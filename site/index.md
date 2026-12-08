@@ -170,6 +170,6 @@ AI ואוטומציה
 
 פתחו את ההדגמה עכשיו, או בחרו איך להתחיל.
 
-[נסו את ההדגמה](https://demo.open-ledger.dev) [איך מתחילים](https://open-ledger.dev/pricing/#options)
+[איך מתחילים](https://open-ledger.dev/pricing/#options) [נסו את ההדגמה](https://demo.open-ledger.dev)
 
 Source: https://open-ledger.dev/

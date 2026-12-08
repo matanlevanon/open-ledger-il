@@ -28,7 +28,7 @@
 <style>@font-face{font-family:Heebo;font-style:normal;font-weight:100 900;font-display:swap;src:url(/assets/fonts/heebo-hebrew.7fec3b95.woff2) format('woff2');unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}@font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;src:url(/assets/fonts/inter-latin.3100e775.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
 <style>
 :root { /* Open Ledger tokens (Brand/open-ledger/BRAND.md), the same values as the app's tokens.css. */
-  --primary: #142e4a; --primary-hover: #1c4266; --accent: #20b69b; --accent-ink: #0e7865; --accent-tint: #e6f5f1;
+  --primary: #142e4a; --primary-hover: #1c4266; --accent: #20b69b; --accent-hover: #1ca08a; --accent-ink: #0e7865; --accent-tint: #e6f5f1;
   --bg: #f6f8fb; --bg-2: #eef2f6; --surface: #ffffff; --surface-2: #eef2f6; --border: #e3e8ef; --border-soft: #e3e8ef;
   --text: #172b3d; --text-dim: #5f6f85; --text-mute: #5f6f85; --blue: #142e4a; --blue-soft: #e8f0f8; --green: #0e7865; --green-2: #0e7865;
   --success: #147a55; --success-tint: #e6f3ee; --warning: #946112; --warning-tint: #f8efe3; --info: #2f6daa;
@@ -72,6 +72,7 @@ header { position: sticky; top: 0; z-index: 40; background: rgba(255,255,255,.94
   .mobile-nav .mobile-cta { display: flex; gap: 10px; padding: 14px 22px; border-bottom: 1px solid var(--border-soft); }
   .mobile-nav .mobile-cta a { flex: 1; min-height: 44px; padding: 0 12px; border-bottom: 0; justify-content: center; font-size: 15px; }
   .mobile-nav .mobile-cta a.btn-primary { color: #ffffff; }
+  .mobile-nav .mobile-cta a.btn-accent { color: var(--primary); }
 }
 @media (max-width: 1080px) { .nav-end .nav-gh, .nav-end .nav-demo { display: none; } }
 @media (max-width: 480px) { .nav-end .btn-sm { display: none; } }
@@ -81,6 +82,9 @@ header { position: sticky; top: 0; z-index: 40; background: rgba(255,255,255,.94
 .btn-primary { background: var(--primary); color: #ffffff; }
 .btn-primary:hover { background: var(--primary-hover); }
 .btn-ghost { background: var(--surface); border-color: var(--border); color: var(--text); }
+/* R63: the setup call to action. Teal with navy text (white on teal fails 4.5:1). The same on the navy bands. */
+.btn-accent { background: var(--accent); color: var(--primary); }
+.btn-accent:hover { background: var(--accent-hover); }
 .btn-ghost:hover { border-color: var(--text-mute); }
 .btn-sm { min-height: 36px; padding: 0 14px; font-size: 14px; border-radius: 8px; }
 .hero { padding: 72px 0 44px; text-align: center; }
@@ -400,8 +404,8 @@ section[id] { scroll-margin-top: 72px; }
     <div class="nav-end">
       <a class="lang nav-gh" href="https://github.com/matanlevanon/open-ledger-il" target="_blank" rel="noopener">GitHub</a>
       <a class="lang" href="/guides/unified-file/" hreflang="he" lang="he">עברית</a>
-      <a class="btn btn-ghost btn-sm nav-demo" href="https://demo.open-ledger.dev" target="_blank" rel="noopener">Try demo</a>
-      <a class="btn btn-primary btn-sm" href="/en/pricing/#options">Get started</a>
+      <a class="btn btn-primary btn-sm nav-demo" href="https://demo.open-ledger.dev" data-demo data-placement="header" target="_blank" rel="noopener">Try demo</a>
+      <a class="btn btn-accent btn-sm" href="/en/pricing/#options" data-setup data-placement="header">Get started</a>
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menu"><span aria-hidden="true"></span></button>
     </div>
   </div>
@@ -410,7 +414,7 @@ section[id] { scroll-margin-top: 72px; }
     <a href="/en/demo/">Demo</a><a href="/en/registration/">Registration</a><a href="/en/help/">Help</a>
     <a href="/guides/unified-file/" hreflang="he" lang="he">עברית</a>
     <a href="https://github.com/matanlevanon/open-ledger-il" target="_blank" rel="noopener">View on GitHub</a>
-    <div class="mobile-cta"><a class="btn btn-ghost" href="https://demo.open-ledger.dev" target="_blank" rel="noopener">Try demo</a><a class="btn btn-primary" href="/en/pricing/#options">Get started</a></div>
+    <div class="mobile-cta"><a class="btn btn-accent" href="/en/pricing/#options" data-setup data-placement="header">Get started</a><a class="btn btn-primary" href="https://demo.open-ledger.dev" data-demo data-placement="header" target="_blank" rel="noopener">Try demo</a></div>
   </nav>
 </header>
 <script>
