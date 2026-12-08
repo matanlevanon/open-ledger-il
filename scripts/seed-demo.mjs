@@ -1,13 +1,20 @@
 #!/usr/bin/env node
-// Demo data for trying the app and for screenshots: an invented business, three clients, one
-// document of each עוסק פטור type plus a draft, and a few expenses. Every name is invented.
+// Demo data for trying the app and for screenshots: an invented business with twelve months of
+// history, so every dashboard figure and chart has data. Every name is invented.
+//
+// Income: a steady monthly retainer, three project spikes paid against transaction invoices, small
+// jobs, one slow month and two credit receipts. Open items: an overdue payment request, one due this
+// month, one due next month, an open pro forma, a quote and a draft quote. Expenses: twelve months in
+// several categories, with one waiting for review. A calendar year stays under the עוסק פטור
+// turnover ceiling, so no receipt is refused.
 //
 // Usage: npm run seed:demo -- --local
 //
 // Local only. The script refuses to run without --local and refuses --remote outright. It applies
 // the local migrations, starts `wrangler dev --local` on a spare port, creates documents through the
 // real API (so numbering, the hash chain and the audit log are genuine), inserts expenses into the
-// local D1, then stops the dev server.
+// local D1, then stops the dev server. Documents are created in date order, because a series never
+// goes back in time, and the older ones carry a back-date reason.
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -25,6 +32,7 @@ const PORT = 8799;
 const BASE = `http://127.0.0.1:${PORT}`;
 const OWNER = 'owner@example.com';
 const isWindows = process.platform === 'win32';
+const BACKDATE_REASON = 'Demo history';
 
 function run(cmd, cmdArgs) {
   const res = spawnSync(cmd, cmdArgs, { cwd: ROOT, stdio: 'inherit', shell: isWindows, env: { ...process.env, CI: '1' } });
@@ -77,6 +85,26 @@ async function waitForHealth(child) {
 }
 
 const today = new Date().toISOString().slice(0, 10);
+const pad = (n) => String(n).padStart(2, '0');
+
+/**
+ * A date `monthsBack` months before this one, on `day` (capped at 28). In this month the day is
+ * capped at today, so nothing bookkeeping is ever dated ahead.
+ */
+function dateAt(monthsBack, day) {
+  const [y, m] = today.split('-').map(Number);
+  const idx = y * 12 + (m - 1) - monthsBack;
+  const d = Math.min(day, 28);
+  const out = `${Math.floor(idx / 12)}-${pad((idx % 12) + 1)}-${pad(d)}`;
+  return monthsBack === 0 && out > today ? today : out;
+}
+/** Like dateAt, but free to fall after today (due dates). */
+function dueAt(monthsBack, day) {
+  const [y, m] = today.split('-').map(Number);
+  const idx = y * 12 + (m - 1) - monthsBack;
+  return `${Math.floor(idx / 12)}-${pad((idx % 12) + 1)}-${pad(Math.min(day, 28))}`;
+}
+
 const line = (description, unitPriceMinor, quantityMilli = 1000, descriptionHe = null) => ({ description, descriptionHe, unitPriceMinor, quantityMilli });
 
 /** A signature image drawn as a plain SVG squiggle. Invented, no real handwriting. */
@@ -110,38 +138,113 @@ async function seedDocuments() {
   const acme = await client({ nameEn: 'Acme Ltd', nameHe: 'אקמי בע"מ', companyId: '515123456', email: 'accounts@acme.example', addressEn: '2 Example Street, Haifa' });
   const example = await client({ nameEn: 'Example Client', email: 'hello@client.example', country: 'US', foreignResident: true, addressEn: '10 Sample Avenue, Springfield' });
   const northwind = await client({ nameEn: 'Northwind Traders', nameHe: 'נורת\'ווינד', email: 'ap@northwind.example' });
+  const harbor = await client({ nameEn: 'Blue Harbor Studio', nameHe: 'סטודיו נמל כחול', email: 'studio@harbor.example' });
 
   const create = async (input) => (await api('POST', '/documents', input)).document.id;
-  const finalize = (id) => api('POST', `/documents/${id}/finalize`, {});
+  const finalize = (id) => api('POST', `/documents/${id}/finalize`, { backdateReason: BACKDATE_REASON });
+  const receipts = {};
+  let count = 0;
 
-  const quote = await create({ type: 'QT', clientId: acme, lines: [line('Brand workshop', 450000, 1000, 'סדנת מיתוג'), line('Design review', 80000, 2000, 'סקירת עיצוב')] });
-  await finalize(quote);
+  /** Each step carries its date. They run sorted by date, so every series moves forward in time. */
+  const steps = [];
+  const at = (date, fn) => steps.push({ date, fn });
 
-  const request = await create({ type: 'PR', clientId: northwind, dueDate: today, lines: [line('Monthly consulting retainer', 600000)] });
-  await finalize(request);
+  const receipt = (date, clientId, label, amountMinor, method, key) =>
+    at(date, async () => {
+      const id = await create({ type: '400', clientId, date, lines: [line(label, amountMinor)], payments: [{ method, paidOn: date, amountMinor }] });
+      await finalize(id);
+      if (key) receipts[key] = id;
+      count++;
+    });
 
-  const proforma = await create({ type: '300', clientId: example, lines: [line('Website audit', 250000), line('Workshop day', 300000)] });
-  await finalize(proforma);
+  // The retainer, every month on the 2nd.
+  for (let k = 11; k >= 0; k--) receipt(dateAt(k, 2), northwind, 'Monthly consulting retainer', 450000, 'bank_transfer');
 
-  const receipt = await create({
-    type: '400',
-    clientId: acme,
-    lines: [line('Brand workshop', 450000)],
-    payments: [{ method: 'bank_transfer', paidOn: today, amountMinor: 450000, reference: 'TRX-0001' }],
+  // Small jobs. Month 4 back is the slow month: the retainer only.
+  const small = [
+    [11, 16, example, 'Landing page review', 320000, 'card'],
+    [10, 12, harbor, 'Logo refresh', 245000, 'bank_transfer'],
+    [8, 18, harbor, 'Brand guidelines', 380000, 'bank_transfer', 'guidelines'],
+    [7, 9, example, 'Icon set', 195000, 'card', 'icons'],
+    [5, 21, acme, 'Workshop follow-up', 360000, 'bank_transfer'],
+    [3, 14, harbor, 'Packaging concepts', 420000, 'bank_transfer'],
+    [1, 17, example, 'Pitch deck design', 445000, 'card'],
+    [0, 7, harbor, 'Social media templates', 580000, 'bank_transfer'],
+  ];
+  for (const [k, day, c, label, amount, method, key] of small) receipt(dateAt(k, day), c, label, amount, method, key);
+
+  // Project spikes: a transaction invoice early in the month, paid two weeks later.
+  const projects = [
+    [9, 'Website redesign', 'עיצוב אתר מחדש', 980000],
+    [6, 'Brand workshop and identity', 'סדנת מיתוג וזהות', 840000],
+    [2, 'Product launch campaign', 'קמפיין השקה', 1260000],
+  ];
+  for (const [k, label, labelHe, amount] of projects) {
+    let invoiceId;
+    at(dateAt(k, 6), async () => {
+      invoiceId = await create({ type: '300', clientId: acme, date: dateAt(k, 6), dueDate: dateAt(k, 20), lines: [line(label, amount, 1000, labelHe)] });
+      await finalize(invoiceId);
+      count++;
+    });
+    at(dateAt(k, 20), async () => {
+      await api('POST', `/documents/${invoiceId}/record-payment`, {
+        date: dateAt(k, 20),
+        payments: [{ method: 'bank_transfer', paidOn: dateAt(k, 20), amountMinor: amount }],
+        backdateReason: BACKDATE_REASON,
+      });
+      count++;
+    });
+  }
+
+  // Two credit receipts: a discount after delivery, and a duplicate charge refunded in full.
+  at(dateAt(7, 15), async () => {
+    await api('POST', `/documents/${receipts.guidelines}/credit`, {
+      mode: 'partial',
+      amountMinor: 120000,
+      date: dateAt(7, 15),
+      reason: 'Discount agreed after delivery',
+      refundMethod: 'bank_transfer',
+      backdateReason: BACKDATE_REASON,
+    });
+    count++;
   });
-  await finalize(receipt);
-
-  const second = await create({
-    type: '400',
-    clientId: northwind,
-    lines: [line('Design review', 80000)],
-    payments: [{ method: 'card', paidOn: today, amountMinor: 80000 }],
+  at(dateAt(7, 22), async () => {
+    await api('POST', `/documents/${receipts.icons}/credit`, { mode: 'full', date: dateAt(7, 22), reason: 'Duplicate charge', refundMethod: 'card', backdateReason: BACKDATE_REASON });
+    count++;
   });
-  await finalize(second);
-  await api('POST', `/documents/${second}/credit`, { mode: 'full', reason: 'Duplicate charge', refundMethod: 'card' });
+
+  // Open items. One request overdue, one due this month, one due next month, a pro forma with no due date.
+  at(dateAt(2, 12), async () => {
+    const id = await create({ type: 'PR', clientId: harbor, date: dateAt(2, 12), dueDate: dateAt(2, 26), lines: [line('Illustration package', 380000)] });
+    await finalize(id);
+    count++;
+  });
+  at(dateAt(1, 15), async () => {
+    const id = await create({ type: 'QT', clientId: acme, date: dateAt(1, 15), lines: [line('Brand workshop', 450000, 1000, 'סדנת מיתוג'), line('Design review', 80000, 2000, 'סקירת עיצוב')] });
+    await finalize(id);
+    count++;
+  });
+  at(dateAt(0, 1), async () => {
+    const id = await create({ type: 'PR', clientId: northwind, date: dateAt(0, 1), dueDate: dueAt(0, 26), lines: [line('Quarterly strategy session', 420000)] });
+    await finalize(id);
+    count++;
+  });
+  at(dateAt(0, 3), async () => {
+    const id = await create({ type: '300', clientId: acme, date: dateAt(0, 3), lines: [line('Annual report design', 950000, 1000, 'עיצוב דוח שנתי')] });
+    await finalize(id);
+    count++;
+  });
+  at(dateAt(0, 4), async () => {
+    const id = await create({ type: 'PR', clientId: example, date: dateAt(0, 4), dueDate: dueAt(-1, 10), lines: [line('Website audit', 290000)] });
+    await finalize(id);
+    count++;
+  });
+
+  steps.sort((a, b) => a.date.localeCompare(b.date));
+  for (const s of steps) await s.fn();
 
   await create({ type: 'QT', clientId: example, lines: [line('Follow-up workshop', 300000)] });
-  console.log('Seeded the business profile, 3 clients and 7 documents (quote, payment request, pro forma, 2 receipts, credit receipt, draft quote).');
+  console.log(`Seeded the business profile, 4 clients, ${count} final documents over twelve months and a draft quote.`);
 }
 
 function seedExpenses() {
@@ -150,22 +253,54 @@ function seedExpenses() {
     console.log('The local database already holds expenses. Skipping the expense seed.');
     return;
   }
-  const month = today.slice(0, 7);
   d1(`INSERT INTO suppliers (name, tax_id, country, default_currency) VALUES
     ('Cloud Hosting Co', NULL, 'US', 'USD'),
+    ('Design Tools Inc', NULL, 'US', 'USD'),
     ('Office Supplies Ltd', '514000000', 'IL', 'ILS'),
-    ('Example Telecom', '520000000', 'IL', 'ILS')`);
-  d1(`INSERT INTO expenses (supplier_id, category_id, status, document_number, document_date, document_type, currency, amount_minor, vat_amount_minor, amount_ils_minor, fx_rate, fx_rate_date, fx_source, notes)
-    SELECT s.id, c.id, v.status, v.num, v.date, v.type, v.cur, v.amount, v.vat, v.ils, v.rate, v.rate_date, v.src, 'Demo data'
-    FROM (
-      SELECT 'Cloud Hosting Co' AS sup, 'software' AS cat, 'filed' AS status, 'INV-1001' AS num, '${month}-02' AS date, 'Invoice' AS type, 'USD' AS cur, 2000 AS amount, 0 AS vat, 7400 AS ils, '3.700000' AS rate, '${month}-02' AS rate_date, 'demo' AS src
-      UNION ALL SELECT 'Office Supplies Ltd', 'equipment', 'filed', 'A-2201', '${month}-05', 'Tax invoice', 'ILS', 35400, 5400, 35400, NULL, NULL, NULL
-      UNION ALL SELECT 'Example Telecom', 'communication', 'filed', 'T-77', '${month}-08', 'Tax invoice', 'ILS', 11800, 1800, 11800, NULL, NULL, NULL
-      UNION ALL SELECT 'Office Supplies Ltd', 'other', 'new', 'A-2230', '${month}-12', 'Receipt', 'ILS', 4900, 0, 4900, NULL, NULL, NULL
-    ) v
-    JOIN suppliers s ON s.name = v.sup
-    JOIN expense_categories c ON c.key = v.cat`);
-  console.log('Seeded 3 suppliers and 4 expenses.');
+    ('Example Telecom', '520000000', 'IL', 'ILS'),
+    ('City Rail', '500000001', 'IL', 'ILS'),
+    ('Example Ads', '516000000', 'IL', 'ILS'),
+    ('Sample Accounting Office', '517000000', 'IL', 'ILS'),
+    ('Example Bank', '520000002', 'IL', 'ILS'),
+    ('Learning Hub', '518000000', 'IL', 'ILS')`);
+
+  const rows = [];
+  let n = 1;
+  /** One expense. ILS amounts carry the VAT the supplier's invoice shows. USD amounts convert at a fixed demo rate. */
+  const add = (sup, cat, status, date, type, cur, amount, vat) => {
+    const usd = cur === 'USD';
+    const ils = usd ? Math.round(amount * 3.7) : amount;
+    const rate = usd ? `'3.700000'` : 'NULL';
+    const rateDate = usd ? `'${date}'` : 'NULL';
+    const src = usd ? `'demo'` : 'NULL';
+    rows.push(
+      `((SELECT id FROM suppliers WHERE name = '${sup}'), (SELECT id FROM expense_categories WHERE key = '${cat}'), '${status}', 'D-${1000 + n++}', '${date}', '${type}', '${cur}', ${amount}, ${vat}, ${ils}, ${rate}, ${rateDate}, ${src}, 'Demo data')`,
+    );
+  };
+
+  for (let k = 11; k >= 0; k--) {
+    add('Cloud Hosting Co', 'software', 'filed', dateAt(k, 2), 'Invoice', 'USD', k > 5 ? 2000 : 2400, 0);
+    add('Example Telecom', 'communication', 'filed', dateAt(k, 8), 'Tax invoice', 'ILS', 11800, 1800);
+    if (k > 0) {
+      add('Design Tools Inc', 'software', 'filed', dateAt(k, 14), 'Invoice', 'USD', 5400, 0);
+      add('Example Bank', 'bank_fees', 'filed', dateAt(k, 28), 'Receipt', 'ILS', 2500, 0);
+    }
+  }
+  for (const k of [11, 8, 5, 2]) add('Sample Accounting Office', 'professional_services', 'filed', dateAt(k, 20), 'Tax invoice', 'ILS', 180000, 27458);
+  add('Office Supplies Ltd', 'equipment', 'filed', dateAt(10, 5), 'Tax invoice', 'ILS', 354000, 54000);
+  add('Office Supplies Ltd', 'equipment', 'filed', dateAt(3, 11), 'Tax invoice', 'ILS', 124000, 18915);
+  add('City Rail', 'travel', 'filed', dateAt(9, 17), 'Receipt', 'ILS', 42000, 0);
+  add('City Rail', 'travel', 'filed', dateAt(5, 9), 'Receipt', 'ILS', 68000, 0);
+  add('City Rail', 'travel', 'filed', dateAt(2, 23), 'Receipt', 'ILS', 39000, 0);
+  add('Example Ads', 'advertising', 'filed', dateAt(8, 3), 'Tax invoice', 'ILS', 150000, 22881);
+  add('Example Ads', 'advertising', 'filed', dateAt(1, 3), 'Tax invoice', 'ILS', 120000, 18305);
+  add('Learning Hub', 'education', 'filed', dateAt(6, 12), 'Tax invoice', 'ILS', 95000, 14492);
+  // Waiting for review.
+  add('Office Supplies Ltd', 'other', 'new', dateAt(0, 6), 'Receipt', 'ILS', 4900, 0);
+
+  d1(`INSERT INTO expenses (supplier_id, category_id, status, document_number, document_date, document_type, currency, amount_minor, vat_amount_minor, amount_ils_minor, fx_rate, fx_rate_date, fx_source, notes) VALUES
+    ${rows.join(',\n    ')}`);
+  console.log(`Seeded 9 suppliers and ${rows.length} expenses over twelve months, one waiting for review.`);
 }
 
 async function main() {
