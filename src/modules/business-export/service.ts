@@ -166,7 +166,8 @@ export async function buildDataJson(db: D1Database, businessId: number): Promise
     format: 'mtn-ledger-business/1',
     business,
     brands: await all(db, 'SELECT * FROM brands WHERE business_id = ? ORDER BY id', businessId),
-    clients: clients.map((c) => ({ ...c, contacts: contacts.filter((x) => x.client_id === c.id) })),
+    // R55: the client group left the client. The brand_id column carries what it meant.
+    clients: clients.map(({ client_group: _group, ...c }) => ({ ...c, contacts: contacts.filter((x) => x.client_id === c.id) })),
     items: await paged(db, 'SELECT * FROM items WHERE business_id = ? ORDER BY id', businessId),
     paymentMethods: await all(db, 'SELECT * FROM payment_methods WHERE business_id = ? ORDER BY id', businessId),
     series: await all(db, 'SELECT id, doc_type, name_en, name_he, legal_mode, start_number, next_number, closed_at FROM series WHERE business_id = ? ORDER BY id', businessId),

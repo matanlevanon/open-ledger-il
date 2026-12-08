@@ -3,6 +3,7 @@ import { all, first } from '../../core/db';
 import { NotFoundError } from '../../core/errors';
 import { clientBalances } from '../documents/balances';
 import { documentView, documentsPage } from '../documents/views';
+import { brandsCondition } from '../clients/brand-match';
 import type { ClientRow } from '../clients/service';
 
 /**
@@ -76,14 +77,26 @@ function clientOut(r: ClientRow, balances: Map<number, Record<string, number>>) 
     email: r.email,
     currency: r.currency,
     active: r.active === 1,
+    /** R55: the home brand. Null: the default brand. */
+    brandId: r.brand_id ?? null,
     openBalance: balances.get(r.id) ?? {},
     updatedAt: r.updated_at,
   };
 }
 
-export async function clientsPage(db: D1Database, businessId: number, q: { q?: string; active?: boolean; updatedSince?: string; afterId: number; limit: number }) {
+export async function clientsPage(
+  db: D1Database,
+  businessId: number,
+  q: { q?: string; active?: boolean; updatedSince?: string; brands?: number[]; afterId: number; limit: number },
+) {
   const where = ['business_id = ?', 'id > ?'];
   const params: (string | number)[] = [businessId, q.afterId];
+  // R55: clients of any of these brands. A client with no brand belongs to the default brand.
+  const inBrands = await brandsCondition(db, businessId, q.brands ?? []);
+  if (inBrands) {
+    where.push(inBrands.sql);
+    params.push(...inBrands.params);
+  }
   if (q.q) {
     where.push('(name_en LIKE ? OR name_he LIKE ? OR company_id LIKE ? OR email LIKE ?)');
     const like = `%${q.q.replace(/[%_]/g, '')}%`;

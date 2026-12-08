@@ -4,6 +4,7 @@ import { all, assertDate, first, run } from '../../core/db';
 import { setStartNumber, type SeriesRow } from '../../core/numbering';
 import { CURRENCY_CODES, type Currency, assertCurrency, parseMajor } from '../../core/money';
 import { NotFoundError, ValidationError } from '../../core/errors';
+import { brandByName } from '../clients/brand-match';
 import { parseCsv, toRecords } from './csv';
 import { decodeCsvText } from './encoding';
 import { guessCustomerMapping, guessInvoiceMapping } from './mapping';
@@ -123,18 +124,24 @@ async function upsertClientFromRow(
     postal_code: field(record, mapping, 'postalCode'),
     notes: field(record, mapping, 'notes'),
   };
+  // R55: a group column lands on the brand of that name. No match: the row imports with no brand
+  // change, and the summary names the value. A brand is never made from an import.
+  const group = field(record, mapping, 'group');
+  const brandId = group ? await brandByName(db, actorBiz(actor), group) : null;
+  if (group && brandId === null) summary.errors.push({ row: rowNumber, message: `No brand matches "${group}". The client keeps its brand.` });
+  const withBrand = brandId === null ? mapped : { ...mapped, brand_id: brandId };
 
   const existing = email
     ? await first<{ id: number }>(db, 'SELECT id FROM clients WHERE email = ? COLLATE NOCASE AND business_id = ?', email, actorBiz(actor))
     : await first<{ id: number }>(db, 'SELECT id FROM clients WHERE name_en = ? COLLATE NOCASE AND business_id = ?', nameEn, actorBiz(actor));
 
   if (existing) {
-    const set = Object.entries(mapped).filter(([, v]) => v !== null);
+    const set = Object.entries(withBrand).filter(([, v]) => v !== null);
     if (set.length > 0) {
       await run(
         db,
         `UPDATE clients SET ${set.map(([col]) => `${col} = ?`).join(', ')}, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?`,
-        ...set.map(([, v]) => v as string),
+        ...set.map(([, v]) => v as string | number),
         existing.id,
       );
       await auditAs(db, actor, 'client.import_update', 'client', existing.id, { nameEn });
@@ -145,8 +152,8 @@ async function upsertClientFromRow(
 
   const { lastRowId } = await run(
     db,
-    `INSERT INTO clients (name_en, name_he, company_id, vat_number, country, currency, email, phone, address_en, city, postal_code, notes, business_id)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO clients (name_en, name_he, company_id, vat_number, country, currency, email, phone, address_en, city, postal_code, notes, brand_id, business_id)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     mapped.name_en,
     mapped.name_he,
     mapped.company_id,
@@ -159,6 +166,7 @@ async function upsertClientFromRow(
     mapped.city,
     mapped.postal_code,
     mapped.notes,
+    brandId,
     actorBiz(actor),
   );
   await auditAs(db, actor, 'client.import_create', 'client', lastRowId, { nameEn });

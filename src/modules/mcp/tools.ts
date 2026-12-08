@@ -4,6 +4,7 @@ import { type AuthUser, FEATURES } from '../../core/auth';
 import { legalModeOn } from '../../core/config';
 import { all, todayIsrael } from '../../core/db';
 import { ValidationError } from '../../core/errors';
+import { brandByIdOrName } from '../clients/brand-match';
 import { getClient, listClients } from '../clients/service';
 import { buildDashboard } from '../dashboard';
 import { passThroughAllocationRequester } from '../documents/allocation';
@@ -77,8 +78,24 @@ const confirmTrue = z
 const listClientsInput = z.object({
   query: z.string().trim().max(200).optional(),
   includeInactive: z.boolean().default(false),
+  /** R55: a brand name or id. */
+  brand: z.union([z.string().trim().max(200), z.number().int().positive()]).optional(),
+  /** R55: the old group filter, kept one release as an alias of brand. Resolves by the brand match rule. */
   group: z.string().trim().max(60).optional(),
 });
+
+/** R55: brand names by id, and the default brand, for the clients tools' answers. */
+async function brandNames(db: D1Database, businessId: number): Promise<{ byId: Map<number, string>; defaultId: number | null }> {
+  const rows = await all<{ id: number; name_en: string | null; name_he: string | null; is_default: number }>(
+    db,
+    'SELECT id, name_en, name_he, is_default FROM brands WHERE business_id = ?',
+    businessId,
+  );
+  return {
+    byId: new Map(rows.map((b) => [b.id, b.name_en || b.name_he || ''])),
+    defaultId: rows.find((b) => b.is_default === 1)?.id ?? null,
+  };
+}
 
 // ---------------------------------------------------------------------------
 // client_balance
@@ -218,14 +235,27 @@ export const MCP_TOOLS: McpTool[] = [
       properties: {
         query: { type: 'string', description: 'Search text.' },
         includeInactive: { type: 'boolean', description: 'Include not-active clients. Default false.' },
-        group: { type: 'string', description: 'Only clients in this group. "__none__" for clients with no group.' },
+        brand: { type: 'string', description: 'Only clients of this brand, by name or id. "Open Ledger" finds "Open Ledger IL".' },
+        group: { type: 'string', description: 'Old name of brand, kept for one release. Resolves to a brand the same way.' },
       },
     },
     async handler(env, args) {
       const input = listClientsInput.parse(args ?? {});
       const today = (env.today ?? (() => todayIsrael()))();
-      const rows = await listClients(env.db, { q: input.query, active: input.includeInactive ? 'all' : '1', group: input.group }, today, env.businessId);
-      return rows.map((r) => ({ id: r.id, nameEn: r.name_en, nameHe: r.name_he, group: r.client_group, currency: r.currency, balances: r.balances, overdue: r.overdue }));
+      const ref = input.brand ?? input.group;
+      const brands = ref === undefined || ref === '' ? [] : [await brandByIdOrName(env.db, env.businessId, ref)];
+      const rows = await listClients(env.db, { q: input.query, active: input.includeInactive ? 'all' : '1', brands }, today, env.businessId);
+      const names = await brandNames(env.db, env.businessId);
+      return rows.map((r) => ({
+        id: r.id,
+        nameEn: r.name_en,
+        nameHe: r.name_he,
+        brandId: r.brand_id ?? names.defaultId,
+        brand: names.byId.get(r.brand_id ?? names.defaultId ?? 0) ?? null,
+        currency: r.currency,
+        balances: r.balances,
+        overdue: r.overdue,
+      }));
     },
   },
   {

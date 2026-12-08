@@ -3,6 +3,7 @@ import { type Brand, type BrandInput, createBrand, fetchBrands, setDefaultBrand,
 import { useToast } from '../../components/Toast';
 import { useT } from '../../i18n';
 import { btnPrimary, btnSecondary, input, label } from '../documents/ui';
+import { ClientGroupsPanel } from './ClientGroupsPanel';
 
 interface Props {
   /** Injected in tests. */
@@ -101,9 +102,16 @@ export function BrandsTab({ load = fetchBrands, create = createBrand, update = u
     }
   };
 
+  const reload = () => {
+    load()
+      .then((b) => setBrands(b.brands))
+      .catch(() => undefined);
+  };
+
   return (
     <div className="flex max-w-2xl flex-col gap-4">
       <p className="text-sm text-muted">{t('brands.intro')}</p>
+      <ClientGroupsPanel brands={brands} onBrandCreated={reload} />
       <ul className="divide-y divide-line rounded-md border border-line">
         {brands.map((b) => (
           <li key={b.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm">

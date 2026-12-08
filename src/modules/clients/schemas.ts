@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { partialWithoutDefaults } from '../../core/schema';
 import { currency, dateString } from '../documents/schemas';
 import { ccListText } from '../sending/cc';
+import { parseBrandIds } from './brand-match';
 
 const text = (max: number) => z.string().trim().max(max).nullish();
 
@@ -29,7 +30,10 @@ const clientFields = z.object({
   city: text(100),
   postalCode: text(20),
   notes: text(5000),
-  /** R45: a label for sorting the client list, for example "Open Ledger". Empty means no group. */
+  /**
+   * R45, R55: input only. A group names a brand by the match rule ("Open Ledger" lands on "Open
+   * Ledger IL"). brandId wins. A group with no matching brand changes nothing and gives a warning.
+   */
   group: z.string().trim().max(60).nullish().transform((v) => (v ? v : null)),
   /** Prefills a new quote or payment request for this client (R16 task 7); falls back to the business default. */
   paymentInstructions: text(5000),
@@ -87,14 +91,21 @@ export const clientListQuery = z.object({
   q: z.string().trim().max(100).optional(),
   /** '1' (default): active only. '0': not active only. 'all': every client (R18 task 6). */
   active: z.enum(['0', '1', 'all']).default('1'),
-  /** R45: absent, every group. NO_GROUP: clients with no group. Anything else: that group only. */
-  group: z.string().trim().max(60).optional(),
   /** R53: absent, every brand. A brand id: clients whose home brand it is. The default brand includes clients with none. */
   brand: z.coerce.number().int().positive().optional(),
+  /** R55: brand ids, comma separated. Empty or absent: every brand. The default brand includes clients with none. */
+  brands: z
+    .string()
+    .max(500)
+    .optional()
+    .transform((v) => parseBrandIds(v)),
 });
 
-/** R45: the group filter value for "no group". Not a name a person types. */
-export const NO_GROUP = '__none__';
+/** R55: the Settings, Brands panel acts on one leftover client group. */
+export const groupActionInput = z.object({
+  group: z.string().trim().min(1).max(60),
+  brandId: z.number().int().positive().optional(),
+});
 
 export const ledgerQuery = z.object({
   from: dateString.optional(),

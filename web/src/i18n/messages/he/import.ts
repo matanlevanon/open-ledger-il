@@ -54,6 +54,7 @@ export const importFeature: Record<keyof typeof en, string> = {
   'import.waveCustomers.field.city': 'עיר',
   'import.waveCustomers.field.postalCode': 'מיקוד',
   'import.waveCustomers.field.notes': 'הערות',
+  'import.waveCustomers.field.group': 'מותג או קבוצה',
 
 
   // CsvImportSection.tsx

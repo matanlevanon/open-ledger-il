@@ -49,6 +49,7 @@ export const SETTINGS_INDEX: SettingsSearchEntry[] = [
   section('businesses', 'import', 'businesses.move.importTitle', ['import', 'move', 'ייבוא', 'העברה']),
   section('businesses', 'moved-out', 'businesses.move.markTitle', ['moved', 'move out', 'עבר', 'העברה']),
   tab('brands', 'settings.tabs.brands', ['brand', 'logo', 'tagline', 'trade name', 'מותג', 'לוגו', 'סלוגן', 'שם מסחרי']),
+  section('brands', 'client-groups', 'brands.groups.title', ['group', 'client group', 'קבוצה', 'קבוצת לקוחות']),
   tab('issuing', 'settings.tabs.issuing', ['invoice', 'receipt', 'issue', 'documents', 'חשבונית', 'קבלה', 'הפקה', 'מסמכים']),
   section('issuing', 'issuing', 'settings.issuing.title', ['issue', 'invoice', 'הפקה', 'חשבונית']),
   tab('email', 'settings.tabs.email', ['email', 'mail', 'copy', 'reminder', 'אימייל', 'מייל', 'עותק', 'תזכורת']),

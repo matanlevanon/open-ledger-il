@@ -57,6 +57,7 @@ export const importFeature = {
   'import.waveCustomers.field.city': 'City',
   'import.waveCustomers.field.postalCode': 'Zip code',
   'import.waveCustomers.field.notes': 'Notes',
+  'import.waveCustomers.field.group': 'Brand or group',
 
 
   // CsvImportSection.tsx

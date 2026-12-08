@@ -3,6 +3,8 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import type { Role } from '../api/client';
 import { useAppName } from '../app/demo';
 import { type Locale, usePreferences } from '../app/preferences';
+import { BrandVisibility, useClientBrandVisibility } from '../components/BrandVisibility';
+import { useBrands } from '../components/brands';
 import { CLIENTS_CHANGED, type Client, type DocType, clientsApi, docsApi } from '../features/documents/api';
 import { clientName, newDocumentPath, offeredDocumentTypes } from '../features/documents/format';
 import { useT } from '../i18n';
@@ -32,27 +34,6 @@ function readGroupOpen(email: string | undefined, group: 'active' | 'notActive',
     return v === null ? fallback : v === '1';
   } catch {
     return fallback;
-  }
-}
-
-/** R46: the client group the sidebar shows, remembered per browser. '' every group, NO_GROUP clients with none. */
-const NO_GROUP = '__none__';
-const groupFilterKey = (email: string | undefined) => `mtn-ledger-sidebar-clients-group:${email ?? 'anon'}`;
-
-function readGroupFilter(email: string | undefined): string {
-  try {
-    return localStorage.getItem(groupFilterKey(email)) ?? '';
-  } catch {
-    return '';
-  }
-}
-
-function writeGroupFilter(email: string | undefined, value: string): void {
-  try {
-    if (value) localStorage.setItem(groupFilterKey(email), value);
-    else localStorage.removeItem(groupFilterKey(email));
-  } catch {
-    // Private browsing or storage disabled: the filter still works this session, just not remembered.
   }
 }
 
@@ -183,8 +164,9 @@ function ClientsNavItem({ onNavigate, email }: ClientsNavItemProps) {
   const { locale } = usePreferences();
   const expanded = location.pathname === '/clients' || location.pathname.startsWith('/clients/');
   const [clients, setClients] = useState<Client[] | null>(null);
-  const [filter, setFilter] = useState('');
-  const [groupFilter, setGroupFilter] = useState(() => readGroupFilter(email));
+  // R55: the brands shown, the same state as the Clients page.
+  const brands = useBrands();
+  const visibility = useClientBrandVisibility(brands);
   const [activeOpen, setActiveOpen] = useState(() => readGroupOpen(email, 'active', true));
   const [notActiveOpen, setNotActiveOpen] = useState(() => readGroupOpen(email, 'notActive', false));
 
@@ -216,63 +198,27 @@ function ClientsNavItem({ onNavigate, email }: ClientsNavItemProps) {
     };
   }, []);
 
+  const { shows } = visibility;
   const { active, notActive } = useMemo(() => {
-    const all = clients ?? [];
-    const needle = filter.trim().toLowerCase();
-    const inGroup = (c: Client) =>
-      groupFilter === '' ||
-      (groupFilter === NO_GROUP ? !c.client_group : (c.client_group ?? '').toLowerCase() === groupFilter.toLowerCase());
-    const matches = (c: Client) =>
-      inGroup(c) && (needle === '' || c.name_en.toLowerCase().includes(needle) || (c.name_he ?? '').toLowerCase().includes(needle));
+    const all = (clients ?? []).filter((c) => shows(c.brand_id));
     const sorted = (list: Client[]) => [...list].sort((a, b) => clientName(a, locale).localeCompare(clientName(b, locale), locale));
     return {
-      active: sorted(all.filter((c) => c.active === 1 && matches(c))),
-      notActive: sorted(all.filter((c) => c.active !== 1 && matches(c))),
+      active: sorted(all.filter((c) => c.active === 1)),
+      notActive: sorted(all.filter((c) => c.active !== 1)),
     };
-  }, [clients, filter, groupFilter, locale]);
-
-  // The groups in use, from the clients already loaded. A remembered group that no longer exists still shows, so it can be cleared.
-  const groups = useMemo(() => {
-    const names = new Map<string, string>();
-    for (const c of clients ?? []) if (c.client_group) names.set(c.client_group.toLowerCase(), c.client_group);
-    if (groupFilter && groupFilter !== NO_GROUP && !names.has(groupFilter.toLowerCase())) names.set(groupFilter.toLowerCase(), groupFilter);
-    return [...names.values()].sort((a, b) => a.localeCompare(b, locale));
-  }, [clients, groupFilter, locale]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [clients, visibility.hidden.join(','), locale]);
 
   return (
     <li>
-      <NavLink to="/clients" end className={itemClass} onClick={onNavigate}>
-        {t('nav.clients')}
-      </NavLink>
+      <div className="flex items-center gap-1">
+        <NavLink to="/clients" end className={(s) => `${itemClass(s)} flex-1`} onClick={onNavigate}>
+          {t('nav.clients')}
+        </NavLink>
+        <BrandVisibility brands={brands} state={visibility} testId="sidebar-brand-visibility" />
+      </div>
       {expanded && (
         <div className="mt-1 space-y-2 ps-2">
-          <input
-            type="search"
-            aria-label={t('sidebar.clients.filterAriaLabel')}
-            placeholder={t('sidebar.clients.filterPlaceholder')}
-            className="w-full rounded-md border border-line bg-canvas px-2 py-1 text-sm"
-            value={filter}
-            onChange={(e) => setFilter(e.target.value)}
-          />
-          {groups.length > 0 && (
-            <select
-              aria-label={t('clients.list.groupFilter')}
-              className="w-full rounded-md border border-line bg-canvas px-2 py-1 text-sm"
-              value={groupFilter}
-              onChange={(e) => {
-                setGroupFilter(e.target.value);
-                writeGroupFilter(email, e.target.value);
-              }}
-            >
-              <option value="">{t('clients.list.allGroups')}</option>
-              <option value={NO_GROUP}>{t('clients.list.noGroup')}</option>
-              {groups.map((g) => (
-                <option key={g} value={g}>
-                  {g}
-                </option>
-              ))}
-            </select>
-          )}
           <ClientGroup
             title={t('sidebar.clients.active')}
             clients={active}

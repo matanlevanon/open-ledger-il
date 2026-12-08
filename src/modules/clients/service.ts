@@ -5,7 +5,8 @@ import { clientBalances, openDemands } from '../documents/balances';
 import { uploadService } from '../import';
 import { manualConsentDetail, manualConsentStatement } from '../sending/consent';
 import { assertMethodIdsExist } from '../payment-methods/service';
-import { hasClientName, NO_GROUP, NO_NAME_MESSAGE, type ClientInput, type ClientPatch, type ConsentInput, type ContactInput } from './schemas';
+import { brandByName, brandsCondition, unmatchedGroupWarning } from './brand-match';
+import { hasClientName, NO_NAME_MESSAGE, type ClientInput, type ClientPatch, type ConsentInput, type ContactInput } from './schemas';
 
 export interface ClientRow {
   id: number;
@@ -25,7 +26,7 @@ export interface ClientRow {
   city: string | null;
   postal_code: string | null;
   notes: string | null;
-  /** R45: the client's group, a list label only. NULL: no group. */
+  /** R45, R55: a client group no brand matched. Read only by the Settings, Brands panel. */
   client_group: string | null;
   payment_instructions: string | null;
   /** R28: 1 sends automatic payment and signing reminders, 0 sends none. */
@@ -68,7 +69,6 @@ const COLUMNS: [keyof ClientInput, keyof ClientRow][] = [
   ['city', 'city'],
   ['postalCode', 'postal_code'],
   ['notes', 'notes'],
-  ['group', 'client_group'],
   ['paymentInstructions', 'payment_instructions'],
   ['autoReminders', 'auto_reminders'],
   ['defaultPaymentMethodIds', 'default_payment_method_ids'],
@@ -89,7 +89,7 @@ export async function getClient(db: D1Database, id: number, businessId: number):
   return row;
 }
 
-export async function listClients(db: D1Database, q: { q?: string; active: '0' | '1' | 'all'; group?: string; brand?: number }, today: string, businessId: number) {
+export async function listClients(db: D1Database, q: { q?: string; active: '0' | '1' | 'all'; brand?: number; brands?: number[] }, today: string, businessId: number) {
   const where: string[] = ['business_id = ?'];
   const params: (string | number)[] = [businessId];
   // R53: a client with no home brand belongs to the default brand.
@@ -99,13 +99,14 @@ export async function listClients(db: D1Database, q: { q?: string; active: '0' |
     where.push(brand.is_default === 1 ? '(brand_id IS NULL OR brand_id = ?)' : 'brand_id = ?');
     params.push(q.brand);
   }
+  // R55: clients of any of these brands. Empty: every brand.
+  const inBrands = await brandsCondition(db, businessId, q.brands ?? []);
+  if (inBrands) {
+    where.push(inBrands.sql);
+    params.push(...inBrands.params);
+  }
   if (q.active === '1') where.push('active = 1');
   if (q.active === '0') where.push('active = 0');
-  if (q.group === NO_GROUP) where.push('client_group IS NULL');
-  else if (q.group) {
-    where.push('client_group = ? COLLATE NOCASE');
-    params.push(q.group);
-  }
   if (q.q) {
     where.push('(name_en LIKE ? OR name_he LIKE ? OR company_id LIKE ? OR email LIKE ?)');
     const like = `%${q.q.replace(/[%_]/g, '')}%`;
@@ -131,13 +132,52 @@ export async function listClients(db: D1Database, q: { q?: string; active: '0' |
   return rows.map((r) => ({ ...r, balances: balances.get(r.id) ?? {}, overdue: overdue.get(r.id) ?? {} }));
 }
 
-/** R45: the groups in use, with how many clients each, for the list filter. */
+/**
+ * R55: the client groups no brand matched, with how many clients each, for the Settings, Brands
+ * panel. The only reader of client_group.
+ */
 export async function listClientGroups(db: D1Database, businessId: number): Promise<{ name: string; count: number }[]> {
   return all<{ name: string; count: number }>(
     db,
     'SELECT client_group AS name, COUNT(*) AS count FROM clients WHERE business_id = ? AND client_group IS NOT NULL GROUP BY client_group COLLATE NOCASE ORDER BY client_group COLLATE NOCASE',
     businessId,
   );
+}
+
+async function groupClientCount(db: D1Database, businessId: number, group: string): Promise<number> {
+  const row = await first<{ n: number }>(db, 'SELECT COUNT(*) AS n FROM clients WHERE business_id = ? AND client_group = ? COLLATE NOCASE', businessId, group);
+  if (!row || row.n === 0) throw new NotFoundError('Client group', group);
+  return row.n;
+}
+
+/** R55: every client of a group moves to a brand, and the group is gone. Returns how many moved. */
+export async function moveGroupToBrand(db: D1Database, actor: AuditActor, group: string, brandId: number): Promise<number> {
+  const businessId = actorBiz(actor);
+  const n = await groupClientCount(db, businessId, group);
+  await homeBrand(db, brandId, businessId);
+  await transaction(db, [
+    stmt(
+      db,
+      'UPDATE clients SET brand_id = ?, client_group = NULL, updated_at = ? WHERE business_id = ? AND client_group = ? COLLATE NOCASE',
+      brandId,
+      nowIso(),
+      businessId,
+      group,
+    ),
+    auditStatement(db, actor, 'client.group_to_brand', 'brand', brandId, { group, clients: n }),
+  ]);
+  return n;
+}
+
+/** R55: the group label leaves its clients. Their brand stays. Returns how many lost it. */
+export async function dropClientGroup(db: D1Database, actor: AuditActor, group: string): Promise<number> {
+  const businessId = actorBiz(actor);
+  const n = await groupClientCount(db, businessId, group);
+  await transaction(db, [
+    stmt(db, 'UPDATE clients SET client_group = NULL, updated_at = ? WHERE business_id = ? AND client_group = ? COLLATE NOCASE', nowIso(), businessId, group),
+    auditStatement(db, actor, 'client.group_drop', 'client', null, { group, clients: n }),
+  ]);
+  return n;
 }
 
 export async function clientDetail(db: D1Database, id: number, businessId: number) {
@@ -168,9 +208,27 @@ function columnValue(key: keyof ClientInput, value: SqlValue | boolean | number[
   return key === 'nameEn' ? value ?? '' : value ?? null;
 }
 
-export async function createClient(db: D1Database, actor: AuditActor, input: ClientInput, consent?: ConsentInput | null): Promise<number> {
+/**
+ * R55: a group given on a create or update names a brand by the match rule. An explicit brand wins.
+ * A group with no match changes nothing and adds a warning.
+ */
+async function brandOfGroup(db: D1Database, businessId: number, group: string | null | undefined, warnings?: string[]): Promise<number | null> {
+  if (!group) return null;
+  const id = await brandByName(db, businessId, group);
+  if (id === null) warnings?.push(unmatchedGroupWarning(group));
+  return id;
+}
+
+export async function createClient(
+  db: D1Database,
+  actor: AuditActor,
+  input: ClientInput,
+  consent?: ConsentInput | null,
+  warnings?: string[],
+): Promise<number> {
   await assertMethodIdsExist(db, input.defaultPaymentMethodIds ?? [], actorBiz(actor));
-  const brandId = input.brandId ? await homeBrand(db, input.brandId, actorBiz(actor)) : null;
+  const asked = input.brandId ?? (await brandOfGroup(db, actorBiz(actor), input.group, warnings));
+  const brandId = asked ? await homeBrand(db, asked, actorBiz(actor)) : null;
   const cols = [...COLUMNS.map(([, col]) => col), 'business_id', 'brand_id'];
   const values = [...COLUMNS.map(([key]) => columnValue(key, input[key])), actorBiz(actor), brandId];
   const results = await transaction(db, [
@@ -188,6 +246,7 @@ export async function updateClient(
   id: number,
   patch: ClientPatch,
   consent?: ConsentInput | null,
+  warnings?: string[],
 ): Promise<void> {
   const current = await getClient(db, id, actorBiz(actor));
   const nextNameEn = patch.nameEn !== undefined ? patch.nameEn : current.name_en;
@@ -195,9 +254,12 @@ export async function updateClient(
   if (!hasClientName({ nameEn: nextNameEn, nameHe: nextNameHe })) throw new ValidationError(NO_NAME_MESSAGE);
   if (patch.defaultPaymentMethodIds) await assertMethodIdsExist(db, patch.defaultPaymentMethodIds, actorBiz(actor));
   const set = COLUMNS.filter(([key]) => patch[key] !== undefined);
+  // R55: a group names a brand. An explicit brand wins.
+  const fromGroup = patch.brandId === undefined ? await brandOfGroup(db, actorBiz(actor), patch.group, warnings) : null;
+  const askedBrand = patch.brandId !== undefined ? patch.brandId : (fromGroup ?? undefined);
   // R53: the home brand, outside COLUMNS so a copy to another business never carries it.
-  if (patch.brandId !== undefined) {
-    const brandId = patch.brandId === null ? null : await homeBrand(db, patch.brandId, actorBiz(actor));
+  if (askedBrand !== undefined) {
+    const brandId = askedBrand === null ? null : await homeBrand(db, askedBrand, actorBiz(actor));
     await transaction(db, [
       stmt(db, 'UPDATE clients SET brand_id = ?, updated_at = ? WHERE id = ?', brandId, nowIso(), id),
       auditStatement(db, actor, 'client.update', 'client', id, { fields: ['brand_id'], brandId }),

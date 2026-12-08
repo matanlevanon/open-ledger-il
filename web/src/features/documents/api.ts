@@ -36,8 +36,6 @@ export interface Client {
   city: string | null;
   postal_code: string | null;
   notes: string | null;
-  /** R45: the client's group, a list label only. Older servers leave it out. */
-  client_group?: string | null;
   payment_instructions: string | null;
   payment_method_ids: string | null;
   /** R28: 0 when the client gets no automatic reminders. Older servers leave it out. */
@@ -322,10 +320,23 @@ function announceClients<T>(p: Promise<T>): Promise<T> {
   });
 }
 
+/** R55: a client group no brand matched. */
+export interface ClientGroup {
+  name: string;
+  count: number;
+}
+
 export const clientsApi = {
-  list: (params: { q?: string; active?: string; group?: string; brand?: string } = {}) => apiGet<{ clients: Client[] }>(`/clients${qs(params)}`),
-  /** R45: the groups in use, with a count each. */
-  groups: () => apiGet<{ groups: { name: string; count: number }[] }>('/clients/groups'),
+  /** R55: brands is a comma separated list of brand ids. Absent: every brand. */
+  list: (params: { q?: string; active?: string; brand?: string; brands?: string } = {}) => apiGet<{ clients: Client[] }>(`/clients${qs(params)}`),
+  /** R55: the client groups no brand matched, with a count each, for the Settings, Brands panel. */
+  groups: () => apiGet<{ groups: ClientGroup[] }>('/clients/groups'),
+  /** R55: every client of the group moves to the brand. */
+  moveGroup: (group: string, brandId: number) => announceClients(apiSend<{ moved: number; groups: ClientGroup[] }>('POST', '/clients/groups/move', { group, brandId })),
+  /** R55: a brand named as the group, and its clients moved to it. */
+  groupToNewBrand: (group: string) => announceClients(apiSend<{ moved: number; brandId: number; groups: ClientGroup[] }>('POST', '/clients/groups/create-brand', { group })),
+  /** R55: the group leaves its clients. Their brand stays. */
+  dropGroup: (group: string) => announceClients(apiSend<{ dropped: number; groups: ClientGroup[] }>('POST', '/clients/groups/drop', { group })),
   get: (id: number) => apiGet<ClientDetail>(`/clients/${id}`),
   create: (body: Record<string, unknown>) => announceClients(apiSend<ClientDetail>('POST', '/clients', body)),
   update: (id: number, body: Record<string, unknown>) => announceClients(apiSend<ClientDetail>('PATCH', `/clients/${id}`, body)),

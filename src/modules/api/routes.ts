@@ -6,6 +6,7 @@ import { isMovedOut } from '../../core/business';
 import { first, run, todayIsrael } from '../../core/db';
 import { DomainError, mapDbError } from '../../core/errors';
 import type { Env } from '../../env';
+import { parseBrandIds } from '../clients/brand-match';
 import { clientInput } from '../clients/schemas';
 import { createClient } from '../clients/service';
 import { draftInput } from '../documents/schemas';
@@ -63,7 +64,13 @@ const isoTime = z
   .transform((v) => new Date(v).toISOString());
 const paging = { limit: limitSchema, cursor: z.string().max(100).optional(), updatedSince: isoTime.optional() };
 
-const ClientsQuery = z.object({ ...paging, q: z.string().trim().max(200).optional(), active: z.enum(['true', 'false']).optional() });
+const ClientsQuery = z.object({
+  ...paging,
+  q: z.string().trim().max(200).optional(),
+  active: z.enum(['true', 'false']).optional(),
+  /** R55: brand ids, comma separated. Empty: every brand. */
+  brands: z.string().max(500).optional(),
+});
 const DocumentsQuery = z.object({
   ...paging,
   type: z.string().max(200).optional(),
@@ -193,6 +200,7 @@ export function createApiRoutes(options: ApiRoutesOptions = {}): Hono<ApiEnv> {
         q: q.q,
         active: q.active === undefined ? undefined : q.active === 'true',
         updatedSince: q.updatedSince,
+        brands: parseBrandIds(q.brands),
         afterId: decodeCursor(q.cursor),
         limit: q.limit,
       }),
@@ -251,10 +259,19 @@ export function createApiRoutes(options: ApiRoutesOptions = {}): Hono<ApiEnv> {
     if (replayed) return replayed;
     const input = ApiClientInput.parse(JSON.parse(raw || '{}'));
     const actor = apiActor(c);
-    const parsed = clientInput.parse({ nameEn: input.nameEn, nameHe: input.nameHe, email: input.email, companyId: input.companyId, notes: input.notes });
-    const id = await createClient(c.env.DB, actor, parsed, null);
+    const parsed = clientInput.parse({
+      nameEn: input.nameEn,
+      nameHe: input.nameHe,
+      email: input.email,
+      companyId: input.companyId,
+      notes: input.notes,
+      brandId: input.brandId,
+      group: input.group,
+    });
+    const warnings: string[] = [];
+    const id = await createClient(c.env.DB, actor, parsed, null, warnings);
     await auditAs(c.env.DB, actor, 'api.client.create', 'client', id, { key: c.get('apiKey').name });
-    const body = await clientById(c.env.DB, c.get('businessId'), id);
+    const body = { ...(await clientById(c.env.DB, c.get('businessId'), id)), ...(warnings.length ? { warnings } : {}) };
     await remember(c, idemKey, bodyHash, 201, body);
     return c.json(body, 201);
   });

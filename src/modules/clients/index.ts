@@ -8,15 +8,18 @@ import { ForbiddenError, NotFoundError, ValidationError } from '../../core/error
 import type { ModuleDef } from '../../core/module';
 import type { AppEnv } from '../../env';
 import { clientLedger } from '../documents/balances';
-import { clientInput, clientListQuery, clientPatch, consentPatch, contactInput, contactPatch, ledgerQuery } from './schemas';
+import { createBrand } from '../businesses/service';
+import { clientInput, clientListQuery, clientPatch, consentPatch, contactInput, contactPatch, groupActionInput, ledgerQuery } from './schemas';
 import {
   addContact,
   clientDetail,
   copyClientToBusiness,
   createClient,
+  dropClientGroup,
   getClient,
   listClientGroups,
   listClients,
+  moveGroupToBrand,
   removeContact,
   setActive,
   updateClient,
@@ -54,13 +57,35 @@ export function createClientsModule(options: ClientsModuleOptions = {}): ModuleD
     return c.json({ clients: await listClients(c.env.DB, q, today(), businessIdOf(c)) });
   });
 
+  // R55: the client groups no brand matched, for the Settings, Brands panel, and its three actions.
   r.get('/groups', requireFeature('clients'), async (c) => c.json({ groups: await listClientGroups(c.env.DB, businessIdOf(c)) }));
+
+  r.post('/groups/move', requireRole('owner'), async (c) => {
+    const input = groupActionInput.parse(await body(c));
+    if (!input.brandId) throw new ValidationError('Pick a brand.');
+    const moved = await moveGroupToBrand(c.env.DB, actorFrom(c), input.group, input.brandId);
+    return c.json({ moved, brandId: input.brandId, groups: await listClientGroups(c.env.DB, businessIdOf(c)) });
+  });
+
+  r.post('/groups/create-brand', requireRole('owner'), async (c) => {
+    const input = groupActionInput.parse(await body(c));
+    const brandId = await createBrand(c.env.DB, actorFrom(c), { nameEn: input.group });
+    const moved = await moveGroupToBrand(c.env.DB, actorFrom(c), input.group, brandId);
+    return c.json({ moved, brandId, groups: await listClientGroups(c.env.DB, businessIdOf(c)) }, 201);
+  });
+
+  r.post('/groups/drop', requireRole('owner'), async (c) => {
+    const input = groupActionInput.parse(await body(c));
+    const dropped = await dropClientGroup(c.env.DB, actorFrom(c), input.group);
+    return c.json({ dropped, groups: await listClientGroups(c.env.DB, businessIdOf(c)) });
+  });
 
   r.post('/', requireRole('owner', 'assistant'), async (c) => {
     const raw = await body(c);
     const { consent } = consentPatch.parse(raw);
-    const id = await createClient(c.env.DB, actorFrom(c), clientInput.parse(raw), consent);
-    return c.json(await clientDetail(c.env.DB, id, businessIdOf(c)), 201);
+    const warnings: string[] = [];
+    const id = await createClient(c.env.DB, actorFrom(c), clientInput.parse(raw), consent, warnings);
+    return c.json({ ...(await clientDetail(c.env.DB, id, businessIdOf(c))), ...(warnings.length ? { warnings } : {}) }, 201);
   });
 
   r.get('/:id', requireFeature('clients'), async (c) => c.json(await clientDetail(c.env.DB, num(c, 'id'), businessIdOf(c))));
@@ -69,8 +94,9 @@ export function createClientsModule(options: ClientsModuleOptions = {}): ModuleD
     const id = num(c, 'id');
     const raw = await body(c);
     const { consent } = consentPatch.parse(raw);
-    await updateClient(c.env.DB, actorFrom(c), id, clientPatch.parse(raw), consent);
-    return c.json(await clientDetail(c.env.DB, id, businessIdOf(c)));
+    const warnings: string[] = [];
+    await updateClient(c.env.DB, actorFrom(c), id, clientPatch.parse(raw), consent, warnings);
+    return c.json({ ...(await clientDetail(c.env.DB, id, businessIdOf(c))), ...(warnings.length ? { warnings } : {}) });
   });
 
   r.post('/:id/activate', requireRole('owner', 'assistant'), async (c) => {

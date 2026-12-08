@@ -53,8 +53,9 @@ beforeEach(() => {
       if (url === '/api/clients/groups') return json({ groups: [] });
       if (url.startsWith('/api/clients')) {
         const all = [client(1, 'MTN client', null), client(2, 'OL client', 2)];
-        const wanted = new URL(url, 'https://x.test').searchParams.get('brand');
-        return json({ clients: wanted === '2' ? all.filter((c) => c.brand_id === 2) : all });
+        const wanted = new URL(url, 'https://x.test').searchParams.get('brands');
+        const ids = wanted ? wanted.split(',').map(Number) : null;
+        return json({ clients: ids ? all.filter((c) => ids.includes(c.brand_id ?? 1)) : all });
       }
       return new Response('{}', { status: 404 });
     }),
@@ -77,33 +78,36 @@ function wrap() {
   );
 }
 
-describe('R53 clients by brand', () => {
-  it('a one-brand business sees no brand filter and no chips', async () => {
+describe('R53, R55 clients by brand', () => {
+  it('a one-brand business sees no brand button and no chips', async () => {
     brands = [brand(1, 'MTN', 1)];
     wrap();
     await screen.findByText('OL client');
     await waitFor(() => expect(urls).toContain('/api/businesses/brands'));
-    expect(screen.queryByTestId('client-brand-filter')).toBeNull();
+    expect(screen.queryByTestId('client-brand-visibility')).toBeNull();
     expect(screen.queryByText('MTN')).toBeNull();
   });
 
-  it('two brands: a filter at the top, a chip per client, and the choice is remembered', async () => {
+  it('two brands: one row of search, brands and Show inactive, a chip per client, and the choice is remembered', async () => {
     brands = [brand(1, 'MTN', 1), brand(2, 'Open Ledger IL')];
     const view = wrap();
-    const filter = await screen.findByTestId('client-brand-filter');
-    expect(screen.getByRole('tab', { name: 'All' })).toHaveAttribute('aria-selected', 'true');
-    await waitFor(() => expect(screen.getAllByText('Open Ledger IL').length).toBeGreaterThan(1));
-    fireEvent.click(screen.getByRole('tab', { name: 'Open Ledger IL' }));
-    await waitFor(() => expect(urls.some((u) => u.includes('brand=2'))).toBe(true));
+    const box = await screen.findByTestId('client-brand-visibility');
+    const row = box.parentElement!;
+    expect(row.children[0]).toBe(screen.getByRole('textbox', { name: 'Search clients' }));
+    expect(row.children[2]).toHaveTextContent('Show inactive');
+    expect(screen.queryByRole('tablist')).toBeNull();
+    await waitFor(() => expect(screen.getAllByText('Open Ledger IL').length).toBeGreaterThan(0));
+    fireEvent.click(screen.getByRole('button', { name: 'Brands shown: All brands' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Show only Open Ledger IL' }));
+    await waitFor(() => expect(urls.some((u) => u.includes('brands=2'))).toBe(true));
     await waitFor(() => expect(screen.queryByText('MTN client')).toBeNull());
-    expect(filter).toBeInTheDocument();
     view.unmount();
 
-    // Opened again, the list starts on the brand picked last.
+    // Opened again, the list starts on the brands shown last.
     resetBrandCache();
     urls.length = 0;
     wrap();
-    await waitFor(() => expect(screen.getByRole('tab', { name: 'Open Ledger IL' })).toHaveAttribute('aria-selected', 'true'));
-    await waitFor(() => expect(urls.some((u) => u.includes('brand=2'))).toBe(true));
+    await screen.findByRole('button', { name: 'Brands shown: Open Ledger IL' });
+    await waitFor(() => expect(urls.some((u) => u.includes('brands=2'))).toBe(true));
   });
 });

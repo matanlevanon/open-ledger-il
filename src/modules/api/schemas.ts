@@ -14,6 +14,10 @@ export const ApiClientInput = z.object({
   email: z.string().trim().email('Use a valid email.').max(200).nullish(),
   companyId: z.string().trim().max(40).nullish(),
   notes: z.string().trim().max(5000).nullish(),
+  /** R55: the client's home brand. Missing: the default brand. */
+  brandId: z.number().int().positive().nullish(),
+  /** R55: a brand by name, the old client group. brandId wins. No match: ignored, with a warning. */
+  group: z.string().trim().max(60).nullish(),
 });
 
 /** POST /v1/documents: a draft of one of DRAFT_TYPES, with the fields MCP create_draft takes. */

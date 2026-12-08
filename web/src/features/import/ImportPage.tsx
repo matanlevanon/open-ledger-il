@@ -54,6 +54,7 @@ export function ImportPage() {
               { key: 'city', label: t('import.waveCustomers.field.city') },
               { key: 'postalCode', label: t('import.waveCustomers.field.postalCode') },
               { key: 'notes', label: t('import.waveCustomers.field.notes') },
+              { key: 'group', label: t('import.waveCustomers.field.group') },
             ]}
             preview={previewWaveCustomers}
             commit={commitWaveCustomers}

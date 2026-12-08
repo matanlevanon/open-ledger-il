@@ -14,6 +14,7 @@ const CUSTOMER_CANDIDATES: Record<WaveCustomerField, string[]> = {
   city: ['city', 'town', 'עיר', 'ישוב'],
   postalCode: ['zip', 'zip code', 'postal code', 'postcode', 'מיקוד'],
   notes: ['notes', 'memo', 'comments'],
+  group: ['group', 'client group', 'brand', 'קבוצה', 'מותג'],
 };
 
 const INVOICE_CANDIDATES: Record<WaveInvoiceField, string[]> = {

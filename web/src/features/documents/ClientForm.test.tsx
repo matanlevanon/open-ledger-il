@@ -121,17 +121,16 @@ describe('R28 client form, automatic reminders', () => {
   });
 });
 
-describe('R45 client form, group', () => {
-  it('shows the client group, suggests existing groups and saves a new one', async () => {
-    routes['GET /api/clients/7'] = () => DETAIL({ client_group: 'Open Ledger' });
-    routes['GET /api/clients/groups'] = () => ({ groups: [{ name: 'Open Ledger', count: 3 }, { name: 'Consulting', count: 2 }] });
+describe('R55 client form, no group', () => {
+  it('has no group field, and a save sends no group, even for a client that still has one', async () => {
+    routes['GET /api/clients/7'] = () => DETAIL({ client_group: 'Side Studio' });
     const { container } = wrap('/clients/7/edit');
-    const box = (await screen.findByRole('combobox', { name: /^Group/ })) as HTMLInputElement;
-    expect(box.value).toBe('Open Ledger');
-    await waitFor(() => expect(container.querySelectorAll('#client-groups option')).toHaveLength(2));
-    fireEvent.change(box, { target: { value: 'Consulting' } });
+    await screen.findByRole('button', { name: 'Save client' });
+    expect(screen.queryByRole('combobox', { name: /^Group/ })).toBeNull();
+    expect(container.querySelector('#client-groups')).toBeNull();
+    expect(screen.queryByText('Side Studio')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Save client' }));
     await screen.findByText('Client page');
-    expect((calls.find((c) => c.key === 'PATCH /api/clients/7')!.body as any).group).toBe('Consulting');
+    expect(calls.find((c) => c.key === 'PATCH /api/clients/7')!.body as any).not.toHaveProperty('group');
   });
 });

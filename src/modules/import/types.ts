@@ -52,6 +52,8 @@ export const WAVE_CUSTOMER_FIELDS = [
   'city',
   'postalCode',
   'notes',
+  /** R55: a client group or brand name. Lands on the brand of that name by the match rule. */
+  'group',
 ] as const;
 export type WaveCustomerField = (typeof WAVE_CUSTOMER_FIELDS)[number];
 

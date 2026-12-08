@@ -40,8 +40,6 @@ export const common: Record<keyof typeof en, string> = {
   'quick.activity.expense': 'הוצאה',
 
   'sidebar.closeMenu': 'סגור תפריט',
-  'sidebar.clients.filterAriaLabel': 'סינון לקוחות',
-  'sidebar.clients.filterPlaceholder': 'סינון לקוחות',
   'sidebar.clients.active': 'פעילים',
   'sidebar.clients.notActive': 'לא פעילים',
   'sidebar.clients.noMatches': 'אין לקוחות תואמים.',

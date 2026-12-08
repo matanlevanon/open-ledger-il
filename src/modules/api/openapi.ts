@@ -98,6 +98,7 @@ export function buildOpenApi(origin: string) {
             email: nullable('string'),
             currency: { type: 'string' },
             active: { type: 'boolean' },
+            brandId: { ...nullable('integer'), description: 'The home brand. Null: the default brand.' },
             openBalance: { type: 'object', additionalProperties: money, description: 'Open amount per currency.', example: { ILS: 11800 } },
             updatedAt: { type: 'string', format: 'date-time' },
           },
@@ -185,7 +186,10 @@ export function buildOpenApi(origin: string) {
       '/business': read('The business', ref('Business')),
       '/clients': {
         ...read('Clients', pageOf('Client'), {
-          parameters: [...pagingParams, { name: 'q', in: 'query', schema: { type: 'string' }, description: 'Name, company id or email contains.' }, { name: 'active', in: 'query', schema: { type: 'boolean' } }],
+          parameters: [...pagingParams, { name: 'q', in: 'query', schema: { type: 'string' }, description: 'Name, company id or email contains.' },
+            { name: 'active', in: 'query', schema: { type: 'boolean' } },
+            { name: 'brands', in: 'query', schema: { type: 'string' }, description: 'Brand ids, comma separated. Empty: every brand. The default brand includes clients with no brand.' },
+          ],
         }),
         post: {
           summary: 'Create a client (write key)',

@@ -42,8 +42,6 @@ export const common = {
   'quick.activity.expense': 'Expense',
 
   'sidebar.closeMenu': 'Close menu',
-  'sidebar.clients.filterAriaLabel': 'Filter clients',
-  'sidebar.clients.filterPlaceholder': 'Filter clients',
   'sidebar.clients.active': 'Active',
   'sidebar.clients.notActive': 'Not active',
   'sidebar.clients.noMatches': 'No clients match.',

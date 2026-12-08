@@ -1,10 +1,7 @@
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 
-/** R45: the group filter value for clients with no group. Same as the server's NO_GROUP. */
-const NO_GROUP = '__none__';
-
 /** R46: the client list's filters, remembered per browser. Never throws in private browsing. */
-function readListPref(name: 'group' | 'inactive' | `brand:${string}`): string | null {
+function readListPref(name: 'inactive'): string | null {
   try {
     return localStorage.getItem(`mtn-ledger-clients-list-${name}`);
   } catch {
@@ -12,7 +9,7 @@ function readListPref(name: 'group' | 'inactive' | `brand:${string}`): string | 
   }
 }
 
-function writeListPref(name: 'group' | 'inactive' | `brand:${string}`, value: string): void {
+function writeListPref(name: 'inactive', value: string): void {
   try {
     if (value) localStorage.setItem(`mtn-ledger-clients-list-${name}`, value);
     else localStorage.removeItem(`mtn-ledger-clients-list-${name}`);
@@ -36,8 +33,8 @@ import { apiSend } from './api';
 import { Card, ErrorNote, Loading, PageTitle, btnPrimary, btnSecondary, errorText, input, label, useLoad } from './ui';
 import { showDate } from '../../lib/dates';
 import { ClientRecurring } from './Recurring';
-import { fetchMe } from '../../api/client';
-import { BrandChip, BrandFilter, BrandSelect, manyBrands, useBrands } from '../../components/brands';
+import { BrandVisibility, useClientBrandVisibility } from '../../components/BrandVisibility';
+import { BrandChip, BrandSelect, manyBrands, useBrands } from '../../components/brands';
 
 function todayDate(): string {
   return new Date().toISOString().slice(0, 10);
@@ -80,37 +77,19 @@ export function ClientsArea() {
 export function ClientList() {
   const t = useT();
   const [q, setQ] = useState('');
-  // R46: the last group and Show inactive are remembered per browser.
+  // R46: Show inactive is remembered per browser.
   const [showInactive, setShowInactiveState] = useState(() => readListPref('inactive') === '1');
-  // R45: '' every group, NO_GROUP clients with none, else that group.
-  const [group, setGroupState] = useState(() => readListPref('group') ?? '');
   const setShowInactive = (v: boolean) => {
     setShowInactiveState(v);
     writeListPref('inactive', v ? '1' : '');
   };
-  const setGroup = (v: string) => {
-    setGroupState(v);
-    writeListPref('group', v);
-  };
-  // R53: the brand filter, remembered per user and business in this browser. '' is every brand.
+  // R55: the brands shown, shared with the sidebar and remembered per user and business.
   const brands = useBrands();
-  const me = useLoad(() => fetchMe(), []);
-  const brandKey = me.data ? (`brand:${me.data.email}:${me.data.businessId ?? 1}` as const) : null;
-  const [brand, setBrandState] = useState('');
-  useEffect(() => {
-    if (!brandKey || brands.length === 0) return;
-    const saved = readListPref(brandKey) ?? '';
-    setBrandState(saved && brands.some((b) => String(b.id) === saved) ? saved : '');
-  }, [brandKey, brands]);
-  const setBrand = (v: string) => {
-    setBrandState(v);
-    if (brandKey) writeListPref(brandKey, v);
-  };
-  const brandFilter = manyBrands(brands) && brand ? { brand } : {};
-  const groups = useLoad(() => clientsApi.groups().catch(() => ({ groups: [] })), []);
+  const visibility = useClientBrandVisibility(brands);
+  const shownBrands = visibility.visibleIds.join(',');
   const { data, error } = useLoad(
-    () => clientsApi.list({ q, active: showInactive ? 'all' : '1', ...(group ? { group } : {}), ...brandFilter }),
-    [q, showInactive, group, brandFilter.brand],
+    () => clientsApi.list({ q, active: showInactive ? 'all' : '1', ...(shownBrands ? { brands: shownBrands } : {}) }),
+    [q, showInactive, shownBrands],
   );
 
   return (
@@ -124,14 +103,6 @@ export function ClientList() {
       >
         {t('clients.list.title')}
       </PageTitle>
-      <BrandFilter
-        brands={brands}
-        value={brand}
-        onChange={setBrand}
-        label={t('clients.list.brandFilter')}
-        allLabel={t('clients.list.allBrands')}
-        testId="client-brand-filter"
-      />
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <input
           aria-label={t('clients.list.searchAriaLabel')}
@@ -140,21 +111,7 @@ export function ClientList() {
           value={q}
           onChange={(e) => setQ(e.target.value)}
         />
-        {groups.data && (groups.data.groups.length > 0 || group !== '') && (
-          <label className="flex items-center gap-2 text-sm text-muted">
-            {t('clients.list.groupFilter')}
-            <select className={`${input} w-auto`} value={group} onChange={(e) => setGroup(e.target.value)} data-testid="client-group-filter">
-              <option value="">{t('clients.list.allGroups')}</option>
-              <option value={NO_GROUP}>{t('clients.list.noGroup')}</option>
-              {groups.data.groups.map((g) => (
-                <option key={g.name} value={g.name}>
-                  {g.name} ({g.count})
-                </option>
-              ))}
-              {group && group !== NO_GROUP && !groups.data.groups.some((g) => g.name.toLowerCase() === group.toLowerCase()) && <option value={group}>{group}</option>}
-            </select>
-          </label>
-        )}
+        <BrandVisibility brands={brands} state={visibility} testId="client-brand-visibility" />
         <label className="flex items-center gap-2 text-sm text-muted">
           <input type="checkbox" checked={showInactive} onChange={(e) => setShowInactive(e.target.checked)} /> {t('clients.list.showInactive')}
         </label>
@@ -193,7 +150,6 @@ export function ClientList() {
                         <bdi dir="rtl">{c.name_he}</bdi>
                       </Link>
                     )}
-                    {c.client_group && <span className="ms-3 rounded bg-band px-1.5 py-0.5 text-xs text-muted">{c.client_group}</span>}
                     {manyBrands(brands) && (
                       <span className="ms-3">
                         <BrandChip brands={brands} brandId={c.brand_id} />
@@ -237,7 +193,6 @@ type ClientFields = {
   city: string;
   postalCode: string;
   notes: string;
-  group: string;
   paymentInstructions: string;
   autoReminders: boolean;
   defaultPaymentMethodIds: number[];
@@ -262,7 +217,6 @@ function fieldsFrom(c?: Client): ClientFields {
     city: c?.city ?? '',
     postalCode: c?.postal_code ?? '',
     notes: c?.notes ?? '',
-    group: c?.client_group ?? '',
     paymentInstructions: c?.payment_instructions ?? '',
     autoReminders: c?.auto_reminders !== 0,
     defaultPaymentMethodIds: c?.default_payment_method_ids ? (JSON.parse(c.default_payment_method_ids) as number[]) : [],
@@ -289,7 +243,6 @@ export function ClientForm() {
   const loaded = useLoad(async () => (editing ? clientsApi.get(Number(id)) : null), [id]);
   // R28 task 11: the business's active payment methods, one checkbox each.
   const methods = useLoad(() => paymentMethodsApi.list(true), []);
-  const groupList = useLoad(() => clientsApi.groups().catch(() => ({ groups: [] })), []);
   const brands = useBrands();
   const [fields, setFields] = useState<ClientFields | null>(null);
   const [consent, setConsent] = useState<ConsentFields | null>(null);
@@ -389,16 +342,6 @@ export function ClientForm() {
           <label className="mt-4 block">
             <span className={label}>{t('clients.form.notes')}</span>
             <textarea className={input} rows={3} value={current.notes} onChange={(e) => set('notes', e.target.value)} />
-          </label>
-          <label className="mt-4 block md:max-w-sm">
-            <span className={label}>{t('clients.form.group')}</span>
-            <input className={input} list="client-groups" maxLength={60} value={current.group} onChange={(e) => set('group', e.target.value)} />
-            <datalist id="client-groups">
-              {(groupList.data?.groups ?? []).map((g) => (
-                <option key={g.name} value={g.name} />
-              ))}
-            </datalist>
-            <span className="mt-1 block text-xs text-muted">{t('clients.form.groupHint')}</span>
           </label>
           <div className="mt-4 md:max-w-sm">
             <BrandSelect brands={brands} value={current.brandId} onChange={(v) => set('brandId', v)} label={t('clients.form.brand')} labelClass={label} inputClass={input} />
@@ -645,7 +588,6 @@ export function ClientPage() {
       </PageTitle>
       <p className="mb-4 text-sm text-muted">
         {t('clients.page.balanceLabel')} <span className="ltr-nums font-semibold text-ink">{totalsText(data.balances)}</span>
-        {c.client_group && <span className="ms-3 rounded bg-band px-1.5 py-0.5 text-xs text-muted">{c.client_group}</span>}
         {manyBrands(brands) && (<span className="ms-3"><BrandChip brands={brands} brandId={c.brand_id} /></span>)}
         {c.active !== 1 && <span className="ms-3 text-danger">{t('clients.notActiveBadge')}</span>}
       </p>
