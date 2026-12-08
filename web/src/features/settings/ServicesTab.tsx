@@ -186,29 +186,29 @@ export function ServicesTab({ brandId }: { brandId?: number | null } = {}) {
               <span className="ms-2 text-xs text-muted">
                 {formatMinor(s.unit_price_minor)} {s.currency} / {t(UNIT_KEYS[s.unit])}
               </span>
-              {s.active === 0 && <span className="ms-2 rounded-full bg-surface px-2 py-0.5 text-xs text-muted">{t('settings.services.archivedLabel')}</span>}
+              {s.active === 0 && <span className="ms-2 rounded-control bg-surface px-2 py-0.5 text-xs text-muted">{t('settings.services.archivedLabel')}</span>}
             </div>
             <div className="flex shrink-0 gap-1 text-xs">
-              <button type="button" className="rounded-full border border-line px-2 py-1 hover:bg-surface" onClick={() => move(i, -1)} disabled={i === 0}>
+              <button type="button" className="rounded-control border border-line px-2 py-1 hover:bg-surface" onClick={() => move(i, -1)} disabled={i === 0}>
                 {t('settings.services.moveUpButton')}
               </button>
               <button
                 type="button"
-                className="rounded-full border border-line px-2 py-1 hover:bg-surface"
+                className="rounded-control border border-line px-2 py-1 hover:bg-surface"
                 onClick={() => move(i, 1)}
                 disabled={i === shown.length - 1}
               >
                 {t('settings.services.moveDownButton')}
               </button>
-              <button type="button" className="rounded-full border border-line px-2 py-1 hover:bg-surface" onClick={() => setForm(toForm(s))}>
+              <button type="button" className="rounded-control border border-line px-2 py-1 hover:bg-surface" onClick={() => setForm(toForm(s))}>
                 {t('settings.services.editButton')}
               </button>
-              <button type="button" className="rounded-full border border-line px-2 py-1 hover:bg-surface" onClick={() => void toggleActive(s)}>
+              <button type="button" className="rounded-control border border-line px-2 py-1 hover:bg-surface" onClick={() => void toggleActive(s)}>
                 {s.active === 1 ? t('settings.services.archiveButton') : t('settings.services.activateButton')}
               </button>
               <DeleteButton
                 name={s.name_en}
-                className="rounded-full border border-danger px-2 py-1 text-danger hover:bg-surface"
+                className="rounded-control border border-danger px-2 py-1 text-danger hover:bg-surface"
                 onDelete={async () => setServices((await servicesApi.remove(s.id)).services)}
                 onSwitchOff={s.active === 1 ? async () => setServices((await servicesApi.archive(s.id)).services) : undefined}
               />
@@ -306,13 +306,13 @@ export function ServicesTab({ brandId }: { brandId?: number | null } = {}) {
               type="button"
               disabled={saving || !form.nameEn.trim()}
               onClick={save}
-              className="w-fit rounded-full bg-brand px-4 py-2 text-sm font-semibold text-brand-ink hover:opacity-90 disabled:opacity-60"
+              className="w-fit rounded-control bg-brand px-4 py-2 text-sm font-semibold text-brand-ink hover:opacity-90 disabled:opacity-60"
             >
               {choice ? t('settings.services.createButton') : t('settings.services.saveButton')}
             </button>
             <button
               type="button"
-              className="w-fit rounded-full border border-line px-4 py-2 text-sm hover:bg-surface"
+              className="w-fit rounded-control border border-line px-4 py-2 text-sm hover:bg-surface"
               onClick={() => {
                 setForm(null);
                 setChoice(null);
@@ -323,7 +323,7 @@ export function ServicesTab({ brandId }: { brandId?: number | null } = {}) {
           </div>
         </div>
       ) : (
-        <button type="button" className="w-fit rounded-full border border-line px-4 py-2 text-sm hover:bg-surface" onClick={() => setForm(emptyForm())}>
+        <button type="button" className="w-fit rounded-control border border-line px-4 py-2 text-sm hover:bg-surface" onClick={() => setForm(emptyForm())}>
           {t('settings.services.addButton')}
         </button>
       )}

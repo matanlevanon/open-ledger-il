@@ -128,6 +128,21 @@ export interface DashboardData {
   /** R25: contracts sent and not signed after 7 days, and signing links that end within 2 days. */
   contracts: ContractLines;
   cards: DashboardCards;
+  /** R61: the four figure tiles, this calendar month in ILS. Only on a full load (no cards named). */
+  figures?: DashboardFigures;
+  /** R61: counts for the "Attention required" card. Only on a full load. */
+  attention?: { overdueDocuments: number; expensesToReview: number };
+  /** R61: the dashboard header names the business. Only on a full load. */
+  business?: { nameEn: string; nameHe: string | null };
+}
+
+export interface DashboardFigures {
+  month: string;
+  incomeIlsMinor: number;
+  expensesIlsMinor: number;
+  netIlsMinor: number;
+  /** Every open payment request and proforma, due or not. */
+  outstandingIlsMinor: number;
 }
 
 /** ILS figure for a row: the stored ILS conversion, or the amount itself when it is already ILS. */
@@ -201,6 +216,8 @@ export async function turnoverIls(db: D1Database, yearStart: string, yearEnd: st
 export interface DashboardRequest {
   cards?: DashboardCard[];
   ranges?: Partial<Record<PeriodCard, Range>>;
+  /** R61: add the figure tiles, the attention counts and the business name. The full page load asks for them. */
+  withSummary?: boolean;
 }
 
 async function itaCard(db: D1Database, businessId: number, murshe: boolean): Promise<DashboardData['ita']> {
@@ -225,7 +242,9 @@ export async function buildDashboard(db: D1Database, today: string, businessId: 
   ]);
   const showCeiling = showsCeiling(entityType, murshe, today);
   const vatApplicable = entityType !== 'osek_patur';
-  const needsItems = wanted.has('overdue') || wanted.has('aging');
+  // R61: the full page load also carries the figure tiles, the attention counts and the business name.
+  const full = request.withSummary === true;
+  const needsItems = full || wanted.has('overdue') || wanted.has('aging');
 
   const [ceiling, turnover, external, openRequests, items] = await Promise.all([
     ceilingFor(db, today),
@@ -286,6 +305,31 @@ export async function buildDashboard(db: D1Database, today: string, businessId: 
   job('aging', async () => {
     cards.aging = { buckets: agingSummary(items) };
   });
+  let figures: DashboardFigures | undefined;
+  let attention: DashboardData['attention'];
+  let business: DashboardData['business'];
+  if (full) {
+    const from = monthStart(today, 0);
+    const [months, toReview, biz] = await Promise.all([
+      profitLossByMonth(db, from, today, businessId),
+      first<{ n: number }>(db, "SELECT COUNT(*) AS n FROM expenses WHERE business_id = ? AND status = 'new'", businessId),
+      first<{ name_en: string; name_he: string | null }>(db, 'SELECT name_en, name_he FROM businesses WHERE id = ?', businessId),
+    ]);
+    if (biz) business = { nameEn: biz.name_en, nameHe: biz.name_he };
+    const income = months.reduce((s, m) => s + m.incomeIlsMinor, 0);
+    const expenses = months.reduce((s, m) => s + m.expensesIlsMinor, 0);
+    figures = {
+      month: from.slice(0, 7),
+      incomeIlsMinor: income,
+      expensesIlsMinor: expenses,
+      netIlsMinor: income - expenses,
+      outstandingIlsMinor: agingSummary(items).reduce((s, b) => s + b.ilsMinor, 0),
+    };
+    attention = {
+      overdueDocuments: items.filter((i) => i.daysOverdue > 0).length,
+      expensesToReview: toReview?.n ?? 0,
+    };
+  }
   await Promise.all(jobs);
 
   // R24: output VAT minus input VAT for the period that holds today. Dated due day, CLAUDE.md rule 4.
@@ -310,6 +354,7 @@ export async function buildDashboard(db: D1Database, today: string, businessId: 
     expiringDocuments: await expiringDocuments(db, businessId, today),
     contracts: await contractLines(db, businessId),
     cards,
+    ...(figures ? { figures, attention, ...(business ? { business } : {}) } : {}),
   };
 }
 
@@ -422,7 +467,7 @@ export function createDashboardModule(options: DashboardModuleOptions = {}): Mod
     if (request.cards) return c.json({ ...scoped(demoIta(await buildDashboard(c.env.DB, today(), businessId, request))), whatsappDue: due, financyTab });
     const layout = await getDashboardLayout(c.env.DB, businessId);
     const cards = layout.filter((e) => e.visible).map((e) => e.id);
-    return c.json({ ...scoped(demoIta(await buildDashboard(c.env.DB, today(), businessId, { ...request, cards }))), whatsappDue: due, financyTab, layout });
+    return c.json({ ...scoped(demoIta(await buildDashboard(c.env.DB, today(), businessId, { ...request, cards, withSummary: true }))), whatsappDue: due, financyTab, layout });
   });
   // R28: Share on WhatsApp for a due reminder. Returns the prefilled message link and logs it shared.
   routes.post('/reminders/:id/share', requireRole('owner', 'assistant'), async (c) => {

@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import type { Role } from '../api/client';
-import { useAppName } from '../app/demo';
 import { type Locale, usePreferences } from '../app/preferences';
 import { BrandVisibility, useClientBrandVisibility } from '../components/BrandVisibility';
 import { useBrands } from '../components/brands';
 import { CLIENTS_CHANGED, type Client, type DocType, clientsApi, docsApi } from '../features/documents/api';
 import { clientName, newDocumentPath, offeredDocumentTypes } from '../features/documents/format';
+import { ProductMark } from '../brand/ProductMark';
 import { useT } from '../i18n';
 import { useActiveNavPath } from './activeNav';
 import { CREATE_NEW_LABEL_KEYS, NAV, type NavItem, canSee } from './nav';
@@ -22,7 +22,7 @@ interface SidebarProps {
 }
 
 const itemClass = ({ isActive }: { isActive: boolean }) =>
-  `block rounded-md px-3 py-2 text-sm ${isActive ? 'bg-band font-semibold text-brand' : 'text-ink hover:bg-surface'}`;
+  `block rounded-control px-3 py-2 text-sm ${isActive ? 'bg-band font-semibold text-brand shadow-[inset_3px_0_0_rgb(var(--color-accent))] rtl:shadow-[inset_-3px_0_0_rgb(var(--color-accent))]' : 'text-ink hover:bg-surface'}`;
 
 function groupStorageKey(email: string | undefined, group: 'active' | 'notActive'): string {
   return `open-ledger-il-sidebar-clients-${group}-open:${email ?? 'anon'}`;
@@ -267,7 +267,6 @@ function ClientsNavItem({ onNavigate, email }: ClientsNavItemProps) {
 
 export function Sidebar({ role, features, email, onNavigate, issuing = true }: SidebarProps) {
   const t = useT();
-  const appName = useAppName();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const [types, setTypes] = useState<DocType[] | null>(null);
@@ -305,15 +304,15 @@ export function Sidebar({ role, features, email, onNavigate, issuing = true }: S
 
   return (
     <nav aria-label="Main" className="flex h-full flex-col gap-4 overflow-y-auto border-e border-line bg-canvas p-4">
-      <Link to="/" className="px-3 font-heading text-xl text-brand" onClick={onNavigate}>
-        {appName}
+      <Link to="/" className="px-3 py-1" onClick={onNavigate}>
+        <ProductMark />
       </Link>
 
       {role !== 'accountant' && issuing && (
         <div className="relative" ref={menuRef}>
           <button
             type="button"
-            className="w-full rounded-full bg-brand px-4 py-3 text-sm font-semibold text-brand-ink hover:opacity-90 md:py-2"
+            className="w-full rounded-control bg-brand px-4 py-3 text-sm font-semibold text-brand-ink hover:opacity-90 md:py-2"
             aria-haspopup="menu"
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((open) => !open)}

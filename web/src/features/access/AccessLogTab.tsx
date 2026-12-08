@@ -59,7 +59,7 @@ export function AccessLogTab() {
         <button
           type="button"
           onClick={() => load(nextBefore)}
-          className="w-fit rounded-full border border-line px-4 py-2 text-sm text-ink hover:bg-surface"
+          className="w-fit rounded-control border border-line px-4 py-2 text-sm text-ink hover:bg-surface"
         >
           {t('access.log.loadOlder')}
         </button>

@@ -148,11 +148,11 @@ export function DigitalSignatureCard() {
           type="button"
           disabled={busy || !confirmed}
           onClick={() => act(() => createKeyInBrowser(status.businessName, status.taxId))}
-          className="rounded-full bg-brand px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+          className="rounded-control bg-brand px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
         >
           {busy ? t('settings.signing.working') : t('settings.signing.create')}
         </button>
-        <button type="button" disabled={busy} onClick={() => setUploading((v) => !v)} className="rounded-full border border-line px-4 py-2 text-sm">
+        <button type="button" disabled={busy} onClick={() => setUploading((v) => !v)} className="rounded-control border border-line px-4 py-2 text-sm">
           {t('settings.signing.upload')}
         </button>
       </div>
@@ -180,7 +180,7 @@ export function DigitalSignatureCard() {
               </label>
             </>
           )}
-          <button type="button" disabled={busy || !confirmed} onClick={() => act(upload)} className="w-fit rounded-full bg-brand px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
+          <button type="button" disabled={busy || !confirmed} onClick={() => act(upload)} className="w-fit rounded-control bg-brand px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
             {t('settings.signing.uploadSave')}
           </button>
         </div>

@@ -23,7 +23,7 @@ export const documents: Record<keyof typeof en, string> = {
   'documents.state.partiallyCredited': 'זוכה חלקית',
   'documents.state.credited': 'זוכה',
   'documents.state.cancelled': 'מבוטל',
-  'documents.state.awaitingAllocation': 'ממתין להקצאה',
+  'documents.state.awaitingAllocation': 'ממתין למספר הקצאה',
   'documents.state.overdue': 'באיחור',
 
   // Payment method labels
@@ -507,4 +507,9 @@ export const documents: Record<keyof typeof en, string> = {
   'ceilingCrossing.repriceDraftsLabel': 'תמחר מחדש טיוטות פתוחות עם מע"מ כעת, במקום בעריכה הבאה',
   'ceilingCrossing.confirmSwitch': 'אשר מעבר לעוסק מורשה',
   'ceilingCrossing.switchError': 'רישום בקשת המעבר נכשל.',
+  'documents.list.colType': 'סוג',
+  'documents.list.colDue': 'לתשלום עד',
+  'documents.list.searchPlaceholder': 'חיפוש לפי מספר, לקוח או סוג',
+  'documents.list.dateFrom': 'מתאריך',
+  'documents.list.dateTo': 'עד תאריך',
 };

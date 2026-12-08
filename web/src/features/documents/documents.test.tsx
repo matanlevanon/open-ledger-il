@@ -108,6 +108,29 @@ describe('income screens', () => {
     for (const l of links) expect(l).toHaveAttribute('href', '/income/payment-requests/new');
   });
 
+  it('R61: one filter bar, the columns in order, and search and dates narrow the rows', async () => {
+    routes['GET /api/documents'] = () => ({
+      items: [
+        doc(),
+        doc({ id: 8, display_number: 'PR-0013', client_name_en: 'Beta Labs', date: '2026-01-15', due_date: '2026-02-14' }),
+      ],
+      summary: { overdue: {}, due_soon: {}, open: {} },
+    });
+    renderAt('/income/payment-requests');
+    expect(await screen.findByText('PR-0013')).toBeInTheDocument();
+    const bar = screen.getByTestId('document-filter-bar');
+    expect(within(bar).getByRole('tablist')).toBeInTheDocument();
+    const heads = screen.getAllByRole('columnheader').map((h) => h.textContent?.trim()).filter(Boolean);
+    expect(heads).toEqual(['Number', 'Client', 'Type', 'Date', 'Due', 'Amount', 'Status']);
+    fireEvent.change(within(bar).getByRole('searchbox', { name: 'Search number, client or type' }), { target: { value: 'beta' } });
+    expect(screen.queryByText('PR-0012')).not.toBeInTheDocument();
+    expect(screen.getByText('PR-0013')).toBeInTheDocument();
+    fireEvent.change(within(bar).getByRole('searchbox'), { target: { value: '' } });
+    fireEvent.change(within(bar).getByLabelText('To'), { target: { value: '2026-01-31' } });
+    expect(screen.queryByText('PR-0012')).not.toBeInTheDocument();
+    expect(screen.getByText('PR-0013')).toBeInTheDocument();
+  });
+
   it('lists payment requests with Unpaid, Draft and All tabs and a summary strip', async () => {
     routes['GET /api/documents'] = () => ({
       items: [doc({ overdue: true })],
@@ -119,9 +142,11 @@ describe('income screens', () => {
     expect(screen.getAllByText('$750.00').length).toBeGreaterThan(0);
     expect(screen.getByText('Due in 30 days').nextElementSibling).toHaveTextContent('₪0.00');
     expect(screen.getByText('Due in 30 days').nextElementSibling).not.toHaveClass('text-danger');
-    expect(calls.filter((c) => c.path.startsWith('/api/documents')).at(-1)?.path).toBe('/api/documents?tab=unpaid&type=PR');
+    // The top bar's business switcher also calls /api/businesses, so look at document calls only.
+    const lastDocCall = () => calls.filter((c) => c.path.startsWith('/api/documents?')).at(-1)?.path;
+    expect(lastDocCall()).toBe('/api/documents?tab=unpaid&type=PR');
     fireEvent.click(screen.getByRole('tab', { name: 'Draft' }));
-    await waitFor(() => expect(calls.filter((c) => c.path.startsWith('/api/documents')).at(-1)?.path).toBe('/api/documents?tab=draft&type=PR'));
+    await waitFor(() => expect(lastDocCall()).toBe('/api/documents?tab=draft&type=PR'));
     expect(screen.getByRole('tab', { name: 'All' })).toBeInTheDocument();
   });
 

@@ -70,7 +70,7 @@ export function BackupsTab() {
           type="button"
           disabled={checking}
           onClick={runCheck}
-          className="w-fit rounded-full border border-line px-4 py-2 text-sm hover:bg-surface disabled:opacity-60"
+          className="w-fit rounded-control border border-line px-4 py-2 text-sm hover:bg-surface disabled:opacity-60"
         >
           {checking ? t('settings.backups.checkingButton') : t('settings.backups.runCheckButton')}
         </button>
@@ -97,7 +97,7 @@ export function BackupsTab() {
           type="button"
           disabled={running}
           onClick={runBackup}
-          className="w-fit rounded-full bg-brand px-4 py-2 text-sm font-semibold text-brand-ink hover:opacity-90 disabled:opacity-60"
+          className="w-fit rounded-control bg-brand px-4 py-2 text-sm font-semibold text-brand-ink hover:opacity-90 disabled:opacity-60"
         >
           {running ? t('settings.backups.runningButton') : t('settings.backups.runBackupButton')}
         </button>

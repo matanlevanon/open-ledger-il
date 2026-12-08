@@ -12,11 +12,16 @@ body,
 }
 
 body {
-  @apply bg-canvas text-ink font-sans antialiased;
+  @apply bg-page text-ink font-sans antialiased;
 }
 
-/* Every interactive element's focus ring is accent-2 blue (task 14): red stays for brand moments
-   and destructive actions only. */
+/* R61: tabular numerals on every amount, table and figure (BRAND.md). */
+table,
+.figure {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Every interactive element's focus ring is accent-2, navy in light (BRAND.md: focus ring in primary). */
 :focus-visible {
   outline: 2px solid rgb(var(--color-accent-2));
   outline-offset: 2px;

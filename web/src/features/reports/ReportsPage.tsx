@@ -293,7 +293,7 @@ function DocumentsZipPanel({ from, to }: { from: string; to: string }) {
       <p className="text-sm text-muted">{t('rep.documentsZip.description')}</p>
       <a
         href={`/api/reports/documents.zip?from=${from}&to=${to}`}
-        className="inline-block rounded-full bg-brand px-4 py-2 text-sm font-semibold text-brand-ink hover:opacity-90"
+        className="inline-block rounded-control bg-brand px-4 py-2 text-sm font-semibold text-brand-ink hover:opacity-90"
       >
         {t('rep.documentsZip.download')}
       </a>
@@ -358,7 +358,7 @@ function PackPanel() {
           type="button"
           disabled={running}
           onClick={() => void runNow()}
-          className="rounded-full bg-brand px-4 py-2 text-sm font-semibold text-brand-ink hover:opacity-90 disabled:opacity-50"
+          className="rounded-control bg-brand px-4 py-2 text-sm font-semibold text-brand-ink hover:opacity-90 disabled:opacity-50"
         >
           {running ? t('reports.pack.running') : t('reports.pack.runNow')}
         </button>
@@ -453,7 +453,7 @@ function ReportPanel({ entry, today }: { entry: ReportEntry; today: string }) {
       {Object.keys(filters).length > 0 && (
         <div className="flex flex-wrap gap-2">
           {Object.entries(filters).map(([k, v]) => (
-            <button key={k} type="button" onClick={() => clearFilter(k)} className="rounded-full border border-line px-3 py-1 text-xs text-ink hover:bg-surface" aria-label={t('rep.clearFilter', { filter: t(FILTER_LABELS[k]!) })}>
+            <button key={k} type="button" onClick={() => clearFilter(k)} className="rounded-control border border-line px-3 py-1 text-xs text-ink hover:bg-surface" aria-label={t('rep.clearFilter', { filter: t(FILTER_LABELS[k]!) })}>
               {t(FILTER_LABELS[k]!)}: <span className="ltr-nums">{v}</span> ×
             </button>
           ))}

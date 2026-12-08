@@ -51,10 +51,10 @@ describe('PreferencesProvider', () => {
     expect(result.current.locale).toBe('he');
   });
 
-  it('falls back to the system theme and English when <html> carries no saved choice', () => {
+  it('falls back to light and English when <html> carries no saved choice, even on a dark system (R61)', () => {
     setMatchMediaDark(true);
     const { result } = renderHook(() => usePreferences(), { wrapper: ({ children }) => <PreferencesProvider>{children}</PreferencesProvider> });
-    expect(result.current.theme).toBe('dark');
+    expect(result.current.theme).toBe('light');
     expect(result.current.locale).toBe('en');
   });
 

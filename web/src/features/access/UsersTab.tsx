@@ -146,7 +146,7 @@ export function UsersTab() {
                   <button
                     type="button"
                     onClick={() => revoke(user)}
-                    className="rounded-full border border-line px-3 py-1 text-xs text-danger hover:bg-surface"
+                    className="rounded-control border border-line px-3 py-1 text-xs text-danger hover:bg-surface"
                   >
                     {t('access.users.revoke')}
                   </button>
@@ -176,7 +176,7 @@ export function UsersTab() {
         <button
           type="button"
           onClick={() => setInviting(true)}
-          className="w-fit rounded-full bg-brand px-4 py-2 text-sm font-semibold text-brand-ink hover:opacity-90"
+          className="w-fit rounded-control bg-brand px-4 py-2 text-sm font-semibold text-brand-ink hover:opacity-90"
         >
           {t('access.users.inviteAccountant')}
         </button>

@@ -7,11 +7,11 @@
     <!-- Installable on a phone. use-credentials: the manifest sits behind Cloudflare Access too. -->
     <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-    <meta name="theme-color" content="#1f2937" />
+    <meta name="theme-color" content="#142E4A" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Open Ledger IL" />
-    <link rel="icon" type="image/svg+xml" href="/src/brand/default-icon.svg" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/icons/favicon-48.png" />
     <title>Open Ledger IL</title>
     <script>
       // Applies the saved theme and interface language before first paint, so there is no
@@ -20,11 +20,9 @@
       (function () {
         try {
           var theme = localStorage.getItem('open-ledger-il-theme');
-          if (theme !== 'light' && theme !== 'dark') {
-            // The demo opens light. Elsewhere, follow the system.
-            theme = document.documentElement.dataset.demo ? 'light' : window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : null;
-          }
-          if (theme) document.documentElement.dataset.theme = theme;
+          // R61: light is the default everywhere. Dark is a choice the user turns on.
+          if (theme !== 'light' && theme !== 'dark') theme = 'light';
+          document.documentElement.dataset.theme = theme;
 
           var locale = localStorage.getItem('open-ledger-il-locale');
           // The demo opens in Hebrew unless the visitor picked English.

@@ -98,7 +98,7 @@ export function NumberingTab() {
             </td>
             <td>
               {!row.started_at && (
-                <button type="button" onClick={() => save(row)} className="rounded-full border border-line px-3 py-1 text-xs hover:bg-surface">
+                <button type="button" onClick={() => save(row)} className="rounded-control border border-line px-3 py-1 text-xs hover:bg-surface">
                   {t('settings.numbering.setButton')}
                 </button>
               )}

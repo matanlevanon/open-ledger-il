@@ -87,7 +87,7 @@ export function SettingsSearch({ entries, tabs, onOpen }: Props) {
                   <button
                     key={x.key}
                     type="button"
-                    className="rounded-full border border-line px-2 py-0.5 text-xs hover:bg-surface"
+                    className="rounded-control border border-line px-2 py-0.5 text-xs hover:bg-surface"
                     onClick={() => open({ tab: x.key, heading: 'settings.title', keywords: [] })}
                   >
                     {x.label}

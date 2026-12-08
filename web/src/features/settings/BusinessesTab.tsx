@@ -121,7 +121,7 @@ export function BusinessesTab({ load = fetchBusinesses, create = createBusiness,
               <span className="text-muted">{t(`businessType.${b.entityType}` as MessageKey)}</span>
               <span className="ltr-nums text-muted">{b.taxId ?? ''}</span>
               <span className="text-xs text-muted">{t(`businesses.role.${b.role}` as MessageKey)}</span>
-              {b.id === data.current && <span className="rounded-full bg-surface px-2 text-xs font-semibold text-accent-2">{t('businesses.current')}</span>}
+              {b.id === data.current && <span className="rounded-control bg-surface px-2 text-xs font-semibold text-accent-2">{t('businesses.current')}</span>}
             </li>
           ))}
         </ul>

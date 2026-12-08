@@ -18,6 +18,9 @@ export const dashboardFixture: DashboardData = {
   businessType: { entityType: 'osek_patur', showCeiling: true },
   expiringDocuments: [],
   ita: { connected: false, message: 'Connects after the switch to עוסק מורשה.' },
+  figures: { month: '2026-09', incomeIlsMinor: 1845000, expensesIlsMinor: 412000, netIlsMinor: 1433000, outstandingIlsMinor: 727500 },
+  attention: { overdueDocuments: 3, expensesToReview: 2 },
+  business: { nameEn: 'Demo Studio', nameHe: 'סטודיו לדוגמה' },
   cards: {
     overdue: {
       overdueRequests: [

@@ -21,7 +21,7 @@ interface Item {
   end?: boolean;
 }
 
-const stroke = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+const stroke = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.75, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
 
 const ITEMS: Item[] = [
   {
@@ -92,7 +92,7 @@ export function BottomNav({ role, features, onMore }: BottomNavProps) {
   return (
     <nav
       aria-label={t('bottomNav.label')}
-      className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-band/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+      className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-canvas/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
     >
       <div className="mx-auto flex max-w-lg items-stretch justify-around gap-1 px-2 py-1">
         {first && link(first)}
@@ -100,7 +100,7 @@ export function BottomNav({ role, features, onMore }: BottomNavProps) {
         {showNew && (
           <NavLink to="/quick" aria-label={t('nav.quick')} className="flex min-h-[3.5rem] flex-col items-center justify-center px-1">
             <span className="grid h-12 w-12 place-items-center rounded-full bg-brand text-brand-ink shadow-card">
-              <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden {...stroke} strokeWidth={2.5}>
+              <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden {...stroke}>
                 <path d="M12 5v14M5 12h14" />
               </svg>
             </span>

@@ -190,7 +190,7 @@ export function ApiSection() {
                     <td className="ltr-nums">{day(k.createdAt)}</td>
                     <td className="ltr-nums">{day(k.lastUsedAt) ?? t('settings.api.never')}</td>
                     <td>
-                      <button type="button" className="rounded-full border border-line px-3 py-1 text-xs text-danger hover:bg-surface" onClick={() => setRevoking(k)}>
+                      <button type="button" className="rounded-control border border-line px-3 py-1 text-xs text-danger hover:bg-surface" onClick={() => setRevoking(k)}>
                         {t('settings.api.revoke')}
                       </button>
                     </td>

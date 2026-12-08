@@ -107,3 +107,39 @@ describe('ExpenseReviewPage: an expense not read automatically', () => {
     expect(await screen.findByText('No AI key is set. Add one in Settings, or type the fields.')).toBeInTheDocument();
   });
 });
+
+describe('ExpenseReviewPage: R61 fields the AI read', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('marks the fields the reader filled until the user changes one', async () => {
+    const read = { ...UNREAD, document_number: 'RR-1', amount_minor: 23600, vat_amount_minor: 3600, notes: null, read_status: 'read', read_error: null };
+    const ok = (body: unknown) => new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = typeof input === 'string' ? input : input.toString();
+        if (url.endsWith('/expenses/categories')) return ok({ categories: [] });
+        if (url.endsWith('/expenses/suppliers')) return ok({ suppliers: [] });
+        if (url.endsWith('/expenses/5')) return ok({ expense: read });
+        throw new Error(`Unexpected fetch: ${url}`);
+      }),
+    );
+    renderPage();
+    expect(await screen.findByTestId('ai-legend')).toBeInTheDocument();
+    const number = screen.getByDisplayValue('RR-1');
+    expect(number).toHaveAttribute('data-ai-filled', 'true');
+    expect(number).toHaveAttribute('title', 'Read by AI. Check it.');
+    expect(screen.getByDisplayValue('236.00')).toHaveAttribute('data-ai-filled', 'true');
+    fireEvent.change(number, { target: { value: 'RR-2' } });
+    expect(screen.getByDisplayValue('RR-2')).not.toHaveAttribute('data-ai-filled');
+    expect(screen.getByDisplayValue('236.00')).toHaveAttribute('data-ai-filled', 'true');
+  });
+
+  it('marks nothing on an expense the reader did not fill', async () => {
+    stubFetch(async () => new Response('{}'));
+    renderPage();
+    await screen.findByTestId('not-read-notice');
+    expect(screen.queryByTestId('ai-legend')).not.toBeInTheDocument();
+    expect(document.querySelector('[data-ai-filled]')).toBeNull();
+  });
+});

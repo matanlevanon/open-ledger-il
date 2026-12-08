@@ -13,6 +13,7 @@ export default {
   theme: {
     extend: {
       colors: {
+        page: token('color-page'),
         canvas: token('color-canvas'),
         surface: token('color-surface'),
         'surface-2': token('color-surface-2'),
@@ -20,15 +21,17 @@ export default {
         ink: token('color-ink'),
         muted: token('color-muted'),
         line: token('color-line'),
+        // R61, Open Ledger (BRAND.md). brand: navy, primary buttons, headings, active nav.
+        // accent: teal for marks and selected indicators, never text. accent-ink: teal text and
+        // icons. accent-2: links and focus rings. blue-2 and info: the calm informational blue.
         brand: token('color-brand'),
+        'brand-hover': token('color-brand-hover'),
         'brand-ink': token('color-brand-ink'),
-        // accent: brand moments and destructive actions only. accent-2: every interactive
-        // element (links, focus rings, primary buttons; 'brand' above is an alias of accent-2,
-        // kept for the many existing bg-brand/text-brand call sites). blue-2: a secondary,
-        // calmer blue for a middle state (the ceiling meter's "notice" band, for example).
         accent: token('color-accent'),
+        'accent-ink': token('color-accent-ink'),
         'accent-2': token('color-accent-2'),
         'blue-2': token('color-blue-2'),
+        info: token('color-info'),
         danger: token('color-danger'),
         success: token('color-success'),
         warning: token('color-warning'),
@@ -36,6 +39,7 @@ export default {
         'tile-green': token('color-tile-green'),
         'tile-peach': token('color-tile-peach'),
         'tile-lilac': token('color-tile-lilac'),
+        'tile-red': token('color-tile-red'),
       },
       fontFamily: {
         sans: ['var(--font-sans)'],
@@ -44,6 +48,7 @@ export default {
       },
       borderRadius: {
         card: 'var(--radius-card)',
+        control: 'var(--radius-control)',
       },
       boxShadow: {
         card: 'var(--shadow-card)',

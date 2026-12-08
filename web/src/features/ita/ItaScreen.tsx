@@ -369,7 +369,7 @@ function QueueRow({
         <p className="text-ink">
           {d ? docLabel(d, t) : t('ita.documentFallback', { id: item.document_id })} {d?.customer_name ? t('ita.forCustomer', { name: d.customer_name }) : ''}
         </p>
-        <span className="rounded-full bg-tile-blue px-2 py-0.5 text-xs text-ink">
+        <span className="rounded-md bg-tile-blue px-2 py-0.5 text-xs font-medium text-ink">
           {waitingForWebApp ? t('ita.status.stalled') : STATUS_TEXT_KEYS[item.status] ? t(STATUS_TEXT_KEYS[item.status]!) : item.status}
         </span>
       </div>

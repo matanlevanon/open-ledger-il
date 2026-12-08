@@ -136,4 +136,6 @@ export const expenses: Record<keyof typeof en, string> = {
   'expenses.bank.flow.normal': 'נספר',
   'expenses.bank.flow.ownTransfer': 'בין החשבונות שלכם',
   'expenses.bank.flow.cardPayment': 'חיוב כרטיס אשראי',
+  'expenses.review.aiLegend': 'שדות עם מסגרת מקווקוות בטורקיז נקראו בבינה מלאכותית. יש לבדוק אותם ואז לאשר את ההוצאה.',
+  'expenses.review.aiFilledTitle': 'נקרא בבינה מלאכותית. יש לבדוק.',
 };

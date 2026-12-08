@@ -113,7 +113,7 @@ export function TaxTab() {
             onChange={(e) => setAmount(e.target.value)}
             className="w-32 rounded-md border border-line bg-canvas px-2 py-1 text-sm"
           />
-          <button type="button" onClick={saveCeiling} className="rounded-full border border-line px-3 py-1.5 text-xs hover:bg-surface">
+          <button type="button" onClick={saveCeiling} className="rounded-control border border-line px-3 py-1.5 text-xs hover:bg-surface">
             {t('settings.tax.saveCeilingButton')}
           </button>
         </div>
@@ -150,7 +150,7 @@ export function TaxTab() {
             className="w-24 rounded-md border border-line bg-canvas px-2 py-1 text-sm"
           />
           <input type="date" dir="ltr" value={effectiveFrom} onChange={(e) => setEffectiveFrom(e.target.value)} className="rounded-md border border-line bg-canvas px-2 py-1 text-sm" />
-          <button type="button" onClick={saveVatRate} className="rounded-full border border-line px-3 py-1.5 text-xs hover:bg-surface">
+          <button type="button" onClick={saveVatRate} className="rounded-control border border-line px-3 py-1.5 text-xs hover:bg-surface">
             {t('settings.tax.addVatRateButton')}
           </button>
         </div>

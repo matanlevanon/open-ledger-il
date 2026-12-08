@@ -34,7 +34,7 @@ export function FinancyCard({ connected = false, onConnect }: { connected?: bool
       <h2 className="flex flex-wrap items-center gap-2 font-heading text-lg text-ink">
         {t('settings.expenses.financyTitle')}
         {connected && (
-          <span data-testid="financy-connected" className="rounded-full bg-success/15 px-2 py-0.5 text-xs font-semibold text-success">
+          <span data-testid="financy-connected" className="rounded-control bg-success/15 px-2 py-0.5 text-xs font-semibold text-success">
             {t('settings.financy.connectedChip')}
           </span>
         )}
@@ -47,12 +47,12 @@ export function FinancyCard({ connected = false, onConnect }: { connected?: bool
           href={FINANCY_URL}
           target="_blank"
           rel="sponsored noopener"
-          className="rounded-full border border-line px-4 py-2 text-sm font-semibold text-ink hover:bg-surface"
+          className="rounded-control border border-line px-4 py-2 text-sm font-semibold text-ink hover:bg-surface"
         >
           {t('settings.expenses.financyOpen')}
         </a>
         {!connected && onConnect && (
-          <button type="button" onClick={onConnect} className="rounded-full bg-brand px-4 py-2 text-sm font-semibold text-brand-ink hover:opacity-90">
+          <button type="button" onClick={onConnect} className="rounded-control bg-brand px-4 py-2 text-sm font-semibold text-brand-ink hover:opacity-90">
             {t('settings.financy.connectShort')}
           </button>
         )}

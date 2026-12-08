@@ -28,7 +28,7 @@ export function ContractChip({ c }: { c: Pick<ContractSummary, 'status' | 'signe
   const t = useT();
   const { locale } = usePreferences();
   return (
-    <span data-testid="contract-status" className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${CHIP[c.status]}`}>
+    <span data-testid="contract-status" className={`inline-block rounded-control px-2.5 py-0.5 text-xs font-semibold ${CHIP[c.status]}`}>
       {t(`contracts.status.${c.status}`, { date: shortDate(c.signedAt, locale) })}
     </span>
   );

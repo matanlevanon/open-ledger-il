@@ -173,7 +173,7 @@ export function BusinessTab({ onSaved, setup = false, entityType, legalOnly = fa
         type="button"
         disabled={saving}
         onClick={save}
-        className="w-fit rounded-full bg-brand px-4 py-2 text-sm font-semibold text-brand-ink hover:opacity-90 disabled:opacity-60"
+        className="w-fit rounded-control bg-brand px-4 py-2 text-sm font-semibold text-brand-ink hover:opacity-90 disabled:opacity-60"
       >
         {saving ? t('settings.business.savingButton') : t('settings.business.saveButton')}
       </button>

@@ -1,25 +1,30 @@
 import { type ReactNode, useCallback, useEffect, useState } from 'react';
 import { useT } from '../../i18n';
+import { StatusChip as Chip, type ChipTone } from '../../components/StatusChip';
 import { STATE_LABEL_KEYS } from './format';
 
-export const btn = 'inline-flex min-h-[2.75rem] items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold disabled:opacity-50 md:min-h-0 md:px-4 md:py-2';
-export const btnPrimary = `${btn} bg-brand text-brand-ink hover:opacity-90`;
+/** R61 (BRAND.md): 8px radius, 40px high, never a pill. Phones keep a 44px touch target. */
+export const btn = 'inline-flex min-h-[2.75rem] items-center justify-center gap-2 rounded-control px-4 py-2 text-sm font-semibold disabled:opacity-50 md:h-10 md:min-h-0 md:py-0';
+export const btnPrimary = `${btn} bg-brand text-brand-ink hover:bg-brand-hover`;
 export const btnSecondary = `${btn} border border-line bg-canvas text-ink hover:bg-surface`;
-export const btnDanger = `${btn} border border-danger text-danger hover:bg-surface`;
-export const input = 'w-full rounded-md border border-line bg-canvas px-3 py-2.5 text-sm text-ink md:py-2';
-export const label = 'block text-xs font-semibold uppercase tracking-wide text-muted';
+export const btnDanger = `${btn} border border-danger bg-canvas text-danger hover:bg-tile-red`;
+/** 40px and up, a 1px border, the primary focus ring (index.css draws the ring on :focus-visible). */
+export const input = 'w-full min-h-[2.75rem] rounded-control border border-line bg-canvas px-3 py-2 text-sm text-ink focus:border-accent-2 md:min-h-10';
+export const label = 'block text-xs font-medium text-muted';
 
-const CHIP: Record<string, string> = {
-  draft: 'bg-surface text-muted',
-  open: 'bg-tile-blue text-ink',
-  partial: 'bg-tile-peach text-ink',
-  paid: 'bg-tile-green text-success',
-  converted: 'bg-tile-lilac text-ink',
-  final: 'bg-tile-green text-success',
-  partially_credited: 'bg-tile-peach text-ink',
-  credited: 'bg-tile-lilac text-ink',
-  cancelled: 'bg-surface text-danger',
-  overdue: 'bg-danger text-brand-ink',
+/** Document state to chip tone. Overdue is not a state: the list passes it on top. */
+const TONE: Record<string, ChipTone> = {
+  draft: 'neutral',
+  open: 'brand',
+  partial: 'warning',
+  paid: 'success',
+  converted: 'neutral',
+  final: 'success',
+  partially_credited: 'warning',
+  credited: 'neutral',
+  cancelled: 'neutral',
+  awaiting_allocation: 'warning',
+  overdue: 'danger',
 };
 
 export function StatusChip({ state, overdue = false }: { state: string; overdue?: boolean }) {
@@ -27,14 +32,12 @@ export function StatusChip({ state, overdue = false }: { state: string; overdue?
   const key = overdue ? 'overdue' : state;
   const stateKey = STATE_LABEL_KEYS[state];
   const text = overdue ? t('documents.state.overdue') : stateKey ? t(stateKey) : state;
-  return (
-    <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${CHIP[key] ?? 'bg-surface text-ink'}`}>{text}</span>
-  );
+  return <Chip tone={TONE[key] ?? 'neutral'}>{text}</Chip>;
 }
 
 export function Card({ title, children, actions }: { title?: ReactNode; children: ReactNode; actions?: ReactNode }) {
   return (
-    <section className="rounded-card border border-line bg-canvas p-4 shadow-card md:p-6">
+    <section className="rounded-card border border-line bg-canvas p-5 md:p-6">
       {(title || actions) && (
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           {title && <h2 className="text-lg font-semibold text-ink">{title}</h2>}

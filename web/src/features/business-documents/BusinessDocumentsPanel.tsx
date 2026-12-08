@@ -116,8 +116,8 @@ export function BusinessDocumentsPanel({ api = DEFAULT_API, onUseDetails }: Prop
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                   <span className="font-semibold text-ink">{typeName(d)}</span>
                   <span className="text-muted">{d.fileName}</span>
-                  {!d.current && <span className="rounded-full bg-surface px-2 text-xs text-muted">{t('bdocs.replaced')}</span>}
-                  {d.current && !d.confirmedAt && <span className="rounded-full bg-surface px-2 text-xs text-danger">{t('bdocs.notConfirmed')}</span>}
+                  {!d.current && <span className="rounded-control bg-surface px-2 text-xs text-muted">{t('bdocs.replaced')}</span>}
+                  {d.current && !d.confirmedAt && <span className="rounded-control bg-surface px-2 text-xs text-danger">{t('bdocs.notConfirmed')}</span>}
                   <span className="ltr-nums text-muted">
                     {t('bdocs.dates', { issue: d.issueDate ?? '-', until: d.validUntil ?? '-' })}
                   </span>

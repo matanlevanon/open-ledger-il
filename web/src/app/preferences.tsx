@@ -18,9 +18,10 @@ export function systemTheme(): Theme {
   return typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
+/** R61: light is the default. Dark is a choice the user turns on, never taken from the system. */
 function readInitialTheme(): Theme {
   const attr = document.documentElement.dataset.theme;
-  return attr === 'dark' || attr === 'light' ? attr : systemTheme();
+  return attr === 'dark' ? 'dark' : 'light';
 }
 
 function readInitialLocale(): Locale {

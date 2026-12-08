@@ -190,3 +190,36 @@ describe('dashboard: read endpoint', () => {
     });
   });
 });
+
+describe('dashboard: R61 figures and attention', () => {
+  interface R61Body {
+    figures?: { month: string; incomeIlsMinor: number; expensesIlsMinor: number; netIlsMinor: number; outstandingIlsMinor: number };
+    attention?: { overdueDocuments: number; expensesToReview: number };
+    business?: { nameEn: string; nameHe: string | null };
+  }
+  const full = async () => (await (await get('/dashboard')).json()) as R61Body;
+
+  it('a full load carries this month, the attention counts and the business name', async () => {
+    const body = await full();
+    expect(body.figures?.month).toBe('2026-10');
+    expect(body.figures!.netIlsMinor).toBe(body.figures!.incomeIlsMinor - body.figures!.expensesIlsMinor);
+    expect(body.attention).toEqual({ overdueDocuments: expect.any(Number), expensesToReview: expect.any(Number) });
+    expect(typeof body.business?.nameEn).toBe('string');
+  });
+
+  it('an overdue payment request adds to outstanding and to the overdue count', async () => {
+    const before = await full();
+    const id = await makeDraft({ seriesId: 'PR', totalMinor: 70000 });
+    await run(db(), `UPDATE documents SET due_date = '2020-01-01' WHERE id = ?`, id);
+    await finalizeDocument(db(), id, { actor: OWNER_ACTOR });
+    const after = await full();
+    expect(after.figures!.outstandingIlsMinor).toBe(before.figures!.outstandingIlsMinor + 70000);
+    expect(after.attention!.overdueDocuments).toBe(before.attention!.overdueDocuments + 1);
+  });
+
+  it('a call that names its cards leaves the figures out', async () => {
+    const body = (await (await get('/dashboard?cards=aging')).json()) as R61Body;
+    expect(body.figures).toBeUndefined();
+    expect(body.attention).toBeUndefined();
+  });
+});

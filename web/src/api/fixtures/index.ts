@@ -1,4 +1,5 @@
 import { dashboardFixture } from './dashboard';
+import { documentsFixture } from './documents';
 import { meFixture } from './me';
 import { expensesByCategoryFixture } from './reports';
 
@@ -10,5 +11,6 @@ import { expensesByCategoryFixture } from './reports';
 export const fixtures: Record<string, () => unknown> = {
   '/me': () => meFixture,
   '/dashboard': () => dashboardFixture,
+  '/documents': documentsFixture,
   '/reports/r/expenses-by-category': expensesByCategoryFixture,
 };

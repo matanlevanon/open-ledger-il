@@ -91,7 +91,7 @@ export function CsvImportSection({ title, hint, fields, preview, commit }: CsvIm
       <p className="mt-1 text-sm text-muted">{hint}</p>
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <label className="inline-block cursor-pointer rounded-full bg-brand px-4 py-2 text-sm font-semibold text-brand-ink hover:opacity-90">
+        <label className="inline-block cursor-pointer rounded-control bg-brand px-4 py-2 text-sm font-semibold text-brand-ink hover:opacity-90">
           {file ? file.name : t('import.csv.chooseFile')}
           <input ref={fileInput} type="file" accept=".csv,text/csv" className="hidden" onChange={(e) => onPick(e.target.files)} />
         </label>
@@ -100,7 +100,7 @@ export function CsvImportSection({ title, hint, fields, preview, commit }: CsvIm
             type="button"
             disabled={busy}
             onClick={onCancel}
-            className="rounded-full border border-line px-4 py-2 text-sm hover:bg-canvas disabled:opacity-50"
+            className="rounded-control border border-line px-4 py-2 text-sm hover:bg-canvas disabled:opacity-50"
           >
             {t('import.csv.cancelButton')}
           </button>
@@ -171,7 +171,7 @@ export function CsvImportSection({ title, hint, fields, preview, commit }: CsvIm
             type="button"
             disabled={busy || missingRequired}
             onClick={onCommit}
-            className="mt-4 rounded-full bg-brand px-4 py-2 text-sm font-semibold text-brand-ink hover:opacity-90 disabled:opacity-50"
+            className="mt-4 rounded-control bg-brand px-4 py-2 text-sm font-semibold text-brand-ink hover:opacity-90 disabled:opacity-50"
           >
             {busy ? t('import.csv.importing') : t('import.csv.importButton')}
           </button>

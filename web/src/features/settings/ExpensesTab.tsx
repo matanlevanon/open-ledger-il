@@ -172,7 +172,7 @@ export function ExpensesTab() {
             type="button"
             disabled={saving || !folderId.trim()}
             onClick={saveFolder}
-            className="rounded-full bg-brand px-4 py-2 text-sm font-semibold text-brand-ink hover:opacity-90 disabled:opacity-60"
+            className="rounded-control bg-brand px-4 py-2 text-sm font-semibold text-brand-ink hover:opacity-90 disabled:opacity-60"
           >
             {t('settings.expenses.saveFolder')}
           </button>
@@ -180,7 +180,7 @@ export function ExpensesTab() {
             type="button"
             disabled={checking || !folderId.trim()}
             onClick={() => runCheck(folderId.trim())}
-            className="rounded-full border border-line px-4 py-2 text-sm font-semibold text-ink hover:bg-surface disabled:opacity-60"
+            className="rounded-control border border-line px-4 py-2 text-sm font-semibold text-ink hover:bg-surface disabled:opacity-60"
           >
             {checking ? t('settings.expenses.checking') : t('settings.expenses.checkFolder')}
           </button>

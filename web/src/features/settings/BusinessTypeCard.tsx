@@ -50,7 +50,7 @@ export function BusinessTypeCard({ load = fetchBusinessTypeStatus }: Props) {
       </h2>
       <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <span data-testid="entity-type" className="rounded-full bg-surface px-3 py-0.5 text-sm font-semibold text-accent-2">
+          <span data-testid="entity-type" className="rounded-control bg-surface px-3 py-0.5 text-sm font-semibold text-accent-2">
             {t(`businessType.${type}` as MessageKey)}
           </span>
           <p className="mt-1 text-xs text-muted ltr-nums">
@@ -60,7 +60,7 @@ export function BusinessTypeCard({ load = fetchBusinessTypeStatus }: Props) {
           </p>
         </div>
         {type === 'osek_patur' && (
-          <button type="button" onClick={() => setOpen(true)} className="rounded-full bg-brand px-4 py-2 text-sm font-semibold text-brand-ink hover:opacity-90">
+          <button type="button" onClick={() => setOpen(true)} className="rounded-control bg-brand px-4 py-2 text-sm font-semibold text-brand-ink hover:opacity-90">
             {t('settings.businessType.switchButton')}
           </button>
         )}

@@ -155,3 +155,44 @@ describe('DashboardPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Could not load the dashboard.');
   });
 });
+
+describe('DashboardPage, R61 header, figures and attention', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('names the business, writes the date and offers Create document', async () => {
+    renderPage();
+    expect(await screen.findByTestId('dashboard-business')).toHaveTextContent('Demo Studio');
+    expect(screen.getByText('Monday, 28 September 2026')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(/^Good (morning|afternoon|evening)$/);
+    expect(screen.getByRole('link', { name: 'Create document' })).toHaveAttribute('href', '/income/documents/new');
+  });
+
+  it('shows the four figures for this month', async () => {
+    renderPage();
+    const tiles = await screen.findByTestId('figure-tiles');
+    expect(within(tiles).getByText('Revenue this month')).toBeInTheDocument();
+    expect(within(tiles).getByText('Expenses this month')).toBeInTheDocument();
+    expect(within(tiles).getByText('Net income')).toBeInTheDocument();
+    expect(within(tiles).getByText('Outstanding')).toBeInTheDocument();
+    expect(screen.getByTestId('figure-net')).toHaveTextContent('14,330.00');
+  });
+
+  it('gathers overdue documents, expenses to review and expiring documents in one card, each with a chip and a link', async () => {
+    const d = data();
+    d.expiringDocuments = [{ id: 9, type: 'withholding', typeLabel: { en: 'withholding certificate', he: 'אישור ניכוי' }, validUntil: '2026-10-05', daysLeft: 7 }];
+    renderPage(() => Promise.resolve(d));
+    const attention = await screen.findByTestId('attention-card');
+    expect(within(attention).getByText('3 overdue documents')).toBeInTheDocument();
+    expect(within(attention).getByText('2 expenses wait for review')).toBeInTheDocument();
+    expect(within(attention).getByTestId('expiring-document')).toHaveTextContent('withholding certificate');
+    expect(within(attention).getByRole('link', { name: 'Upload the new one' })).toHaveAttribute('href', '/settings?tab=documents');
+    expect(within(attention).getAllByText('Open')).toHaveLength(2);
+  });
+
+  it('says nothing needs the user when every count is zero', async () => {
+    const d = data();
+    d.attention = { overdueDocuments: 0, expensesToReview: 0 };
+    renderPage(() => Promise.resolve(d));
+    expect(await screen.findByText('Nothing needs you right now.')).toBeInTheDocument();
+  });
+});

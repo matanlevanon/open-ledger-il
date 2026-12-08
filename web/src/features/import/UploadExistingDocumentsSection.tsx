@@ -187,7 +187,7 @@ export function UploadExistingDocumentsSection() {
           <span className="text-sm text-muted">{t('import.uploads.selectedCount', { count: selected.length })}</span>
           <button
             type="button"
-            className="rounded-full bg-brand px-4 py-2 text-sm font-semibold text-brand-ink hover:opacity-90 disabled:opacity-60"
+            className="rounded-control bg-brand px-4 py-2 text-sm font-semibold text-brand-ink hover:opacity-90 disabled:opacity-60"
             disabled={selected.length === 0 || rows.some((r) => r.busy)}
             onClick={() => void fileSelected()}
           >
@@ -195,7 +195,7 @@ export function UploadExistingDocumentsSection() {
           </button>
           <button
             type="button"
-            className="rounded-full border border-line px-4 py-2 text-sm hover:bg-canvas disabled:opacity-60"
+            className="rounded-control border border-line px-4 py-2 text-sm hover:bg-canvas disabled:opacity-60"
             disabled={selected.length === 0}
             onClick={() => dismiss(selected.map((r) => r.key))}
           >
@@ -320,13 +320,13 @@ export function UploadExistingDocumentsSection() {
               <div className="mt-3 flex gap-2">
                 <button
                   type="button"
-                  className="rounded-full bg-brand px-4 py-2 text-sm font-semibold text-brand-ink hover:opacity-90 disabled:opacity-60"
+                  className="rounded-control bg-brand px-4 py-2 text-sm font-semibold text-brand-ink hover:opacity-90 disabled:opacity-60"
                   disabled={row.busy || !canFile(row)}
                   onClick={() => void file(row)}
                 >
                   {t('import.uploads.fileButton')}
                 </button>
-                <button type="button" className="rounded-full border border-line px-4 py-2 text-sm hover:bg-surface" disabled={row.busy} onClick={() => dismiss([row.key])}>
+                <button type="button" className="rounded-control border border-line px-4 py-2 text-sm hover:bg-surface" disabled={row.busy} onClick={() => dismiss([row.key])}>
                   {t('import.uploads.dismiss')}
                 </button>
               </div>

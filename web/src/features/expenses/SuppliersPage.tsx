@@ -54,7 +54,7 @@ export function SuppliersPage() {
           value={taxId}
           onChange={(e) => setTaxId(e.target.value)}
         />
-        <button type="button" onClick={add} className="rounded-full bg-brand px-4 py-2 text-sm font-semibold text-brand-ink hover:opacity-90">
+        <button type="button" onClick={add} className="rounded-control bg-brand px-4 py-2 text-sm font-semibold text-brand-ink hover:opacity-90">
           {t('expenses.suppliers.addButton')}
         </button>
       </div>

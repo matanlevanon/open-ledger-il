@@ -105,10 +105,10 @@ export function InviteForm({ onInvite, onCancel }: InviteFormProps) {
       {error && <p className="mt-3 text-sm text-danger">{error}</p>}
 
       <div className="mt-4 flex gap-2">
-        <button type="submit" disabled={saving} className="rounded-full bg-brand px-4 py-2 text-sm font-semibold text-brand-ink hover:opacity-90">
+        <button type="submit" disabled={saving} className="rounded-control bg-brand px-4 py-2 text-sm font-semibold text-brand-ink hover:opacity-90">
           {saving ? t('access.invite.inviting') : t('access.invite.sendInvite')}
         </button>
-        <button type="button" onClick={onCancel} className="rounded-full border border-line px-4 py-2 text-sm text-ink">
+        <button type="button" onClick={onCancel} className="rounded-control border border-line px-4 py-2 text-sm text-ink">
           {t('access.invite.cancel')}
         </button>
       </div>

@@ -112,7 +112,7 @@ export function MarkMovedOut({ businessId, name, onDone }: { businessId: number;
             setBusy(false);
           }
         }}
-        className="w-fit rounded-full border border-danger px-4 py-2 text-sm text-danger disabled:opacity-60"
+        className="w-fit rounded-control border border-danger px-4 py-2 text-sm text-danger disabled:opacity-60"
       >
         {t('businesses.move.markButton')}
       </button>

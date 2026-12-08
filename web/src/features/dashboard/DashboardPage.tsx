@@ -16,7 +16,8 @@ import {
 } from '../../api/dashboard';
 import { usePreferences } from '../../app/preferences';
 import { NoSigningKeyBanner } from './NoSigningKeyBanner';
-import { PendingApprovalsBanner } from '../documents/PendingApprovalsBanner';
+import { usePendingApprovals } from '../documents/Recurring';
+import { btnPrimary } from '../documents/ui';
 import { WhatsAppDue } from './WhatsAppDue';
 import { FinancyDashboard } from '../financy/FinancyDashboard';
 import { receiptForImported } from '../documents/ImportedDocuments';
@@ -53,28 +54,23 @@ import { showDate } from '../../lib/dates';
 interface Tile {
   label: MessageKey;
   to: string;
-  tone: 'blue' | 'green' | 'peach' | 'lilac';
 }
 
 const TILES: Tile[] = [
-  { label: 'dashboard.tileNewQuote', to: '/income/quotes/new', tone: 'blue' },
-  { label: 'dashboard.tileNewPaymentRequest', to: '/income/payment-requests/new', tone: 'green' },
-  { label: 'dashboard.tileRecordPayment', to: '/income/documents/new?type=400', tone: 'peach' },
-  { label: 'dashboard.tileUploadExpense', to: '/expenses', tone: 'lilac' },
+  { label: 'dashboard.tileNewQuote', to: '/income/quotes/new' },
+  { label: 'dashboard.tileNewPaymentRequest', to: '/income/payment-requests/new' },
+  { label: 'dashboard.tileRecordPayment', to: '/income/documents/new?type=400' },
+  { label: 'dashboard.tileUploadExpense', to: '/expenses' },
 ];
 
 /** With issuing off, the tiles that start a document give way to import. */
 const TILES_NO_ISSUING: Tile[] = [
-  { label: 'dashboard.tileUploadExpense', to: '/expenses', tone: 'lilac' },
-  { label: 'dashboard.tileImportDocuments', to: '/import', tone: 'blue' },
+  { label: 'dashboard.tileUploadExpense', to: '/expenses' },
+  { label: 'dashboard.tileImportDocuments', to: '/import' },
 ];
 
-const TILE_CLASS: Record<Tile['tone'], string> = {
-  blue: 'bg-tile-blue',
-  green: 'bg-tile-green',
-  peach: 'bg-tile-peach',
-  lilac: 'bg-tile-lilac',
-};
+/** R61: quick actions share one neutral style. No colour per action. */
+const TILE_CLASS = 'rounded-card border border-line bg-canvas p-4 text-sm font-semibold text-ink hover:border-accent-2 hover:bg-surface';
 
 export const CARD_TITLES: Record<DashboardCard, MessageKey> = {
   quickActions: 'dash.card.quickActions',
@@ -301,7 +297,7 @@ function CashFlowCard({ data }: { data: NonNullable<DashboardData['cards']['cash
             <Bar dataKey="inflowIlsMinor" stackId="flow" name={t('dash.inflow')} fill={SERIES[0]} isAnimationActive={false} />
             {hasImported && <Bar dataKey="importedInflowIlsMinor" stackId="flow" name={t('dash.importedInflow')} fill={SERIES_SOFT} isAnimationActive={false} />}
             <Bar dataKey="outflowIlsMinor" stackId="flow" name={t('dash.outflow')} fill={SERIES[1]} radius={[0, 0, 4, 4]} isAnimationActive={false} />
-            <Line dataKey="netIlsMinor" name={t('dash.netChange')} stroke={INK} strokeWidth={2} dot={{ r: 4, strokeWidth: 0, fill: INK }} isAnimationActive={false} />
+            <Line dataKey="netIlsMinor" name={t('dash.netChange')} stroke={SERIES[2]} strokeWidth={2} dot={{ r: 4, strokeWidth: 0, fill: SERIES[2] }} isAnimationActive={false} />
           </ComposedChart>
         </ResponsiveContainer>
       </div>
@@ -499,6 +495,104 @@ function usePeriodCard(card: PeriodCard, today: string) {
   return { card, period, setPeriod, options: d.options };
 }
 
+/** R61: the greeting follows the hour in Israel. */
+function greetingKey(now = new Date()): MessageKey {
+  const hour = Number(new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Asia/Jerusalem' }).format(now));
+  if (hour >= 5 && hour < 12) return 'dashboard.greeting.morning';
+  if (hour >= 12 && hour < 18) return 'dashboard.greeting.afternoon';
+  return 'dashboard.greeting.evening';
+}
+
+/** R61: today written out, e.g. "Monday, 28 September 2026". */
+function longDate(day: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale === 'he' ? 'he-IL' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${day}T12:00:00Z`));
+}
+
+/** R61: four figures for this month. Amounts in ILS with tabular numerals. */
+export function FigureTiles({ figures }: { figures: NonNullable<DashboardData['figures']> }) {
+  const t = useT();
+  const tiles: { key: string; label: MessageKey; value: number; tone?: string }[] = [
+    { key: 'income', label: 'dashboard.fig.income', value: figures.incomeIlsMinor },
+    { key: 'expenses', label: 'dashboard.fig.expenses', value: figures.expensesIlsMinor },
+    { key: 'net', label: 'dashboard.fig.net', value: figures.netIlsMinor, tone: figures.netIlsMinor < 0 ? 'text-danger' : undefined },
+    { key: 'outstanding', label: 'dashboard.fig.outstanding', value: figures.outstandingIlsMinor },
+  ];
+  return (
+    <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4" data-testid="figure-tiles">
+      {tiles.map((tile) => (
+        <div key={tile.key} data-testid={`figure-${tile.key}`} className="rounded-card border border-line bg-canvas p-4 md:p-5">
+          <p className="text-xs font-medium text-muted">{t(tile.label)}</p>
+          <p dir="ltr" className={`figure mt-1 whitespace-nowrap text-start text-lg font-semibold rtl:text-end sm:text-2xl ${tile.tone ?? 'text-ink'}`}>
+            {formatMoney(tile.value, 'ILS')}
+          </p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+interface AttentionRow {
+  key: string;
+  testId?: string;
+  tone: 'danger' | 'warning' | 'brand';
+  chip: string;
+  text: string;
+  to: string;
+  linkLabel: string;
+}
+
+/** R61: one card that gathers what needs the user: overdue documents, approvals, expenses to review, documents expiring. */
+export function AttentionCard({ data }: { data: DashboardData }) {
+  const t = useT();
+  const { locale } = usePreferences();
+  const approvals = usePendingApprovals();
+  const rows: AttentionRow[] = [];
+  const overdue = data.attention?.overdueDocuments ?? 0;
+  if (overdue > 0) {
+    rows.push({ key: 'overdue', tone: 'danger', chip: t('dashboard.overdue'), text: t('dashboard.attention.overdue', { count: String(overdue) }), to: reportLink(CARD_REPORT.aging ?? 'aging'), linkLabel: t('dashboard.attention.open') });
+  }
+  if (approvals > 0) {
+    rows.push({ key: 'approvals', tone: 'warning', chip: t('dashboard.attention.chipWaiting'), text: t('dashboard.attention.approvals', { count: String(approvals) }), to: '/income/approvals', linkLabel: t('dashboard.attention.open') });
+  }
+  const review = data.attention?.expensesToReview ?? 0;
+  if (review > 0) {
+    rows.push({ key: 'expenses', tone: 'brand', chip: t('dashboard.attention.chipReview'), text: t('dashboard.attention.expenses', { count: String(review) }), to: '/expenses', linkLabel: t('dashboard.attention.open') });
+  }
+  for (const d of data.expiringDocuments ?? []) {
+    rows.push({
+      key: `doc${d.id}`,
+      testId: 'expiring-document',
+      tone: d.daysLeft < 0 ? 'danger' : 'warning',
+      chip: t('dashboard.attention.chipExpiring'),
+      text: t(d.daysLeft < 0 ? 'dashboard.documentEnded' : 'dashboard.documentEnds', { name: locale === 'he' ? d.typeLabel.he : d.typeLabel.en, date: d.validUntil, days: String(d.daysLeft) }),
+      to: '/settings?tab=documents',
+      linkLabel: t('dashboard.documentRenew'),
+    });
+  }
+  return (
+    <section aria-labelledby="attention-title" data-testid="attention-card" className="mt-6 rounded-card border border-line bg-canvas p-5 md:p-6">
+      <h2 id="attention-title" className="font-heading text-base font-semibold text-ink">
+        {t('dashboard.attention.title')}
+      </h2>
+      {rows.length === 0 ? (
+        <p className="mt-2 text-sm text-muted">{t('dashboard.attention.none')}</p>
+      ) : (
+        <ul className="mt-3 divide-y divide-line">
+          {rows.map((r) => (
+            <li key={r.key} data-testid={r.testId} className="flex flex-wrap items-center gap-3 py-2.5 text-sm text-ink">
+              <StatusChip tone={r.tone}>{r.chip}</StatusChip>
+              <span className="min-w-0 flex-1">{r.text}</span>
+              <Link to={r.to} className="font-semibold text-accent-2 hover:underline">
+                {r.linkLabel}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 export function DashboardPage({ loadDashboard = fetchDashboard, today = todayIsrael() }: DashboardPageProps) {
   const t = useT();
   // R42: ?view=financy opens the Financy Dashboard tab, so it can be linked and reloaded.
@@ -563,7 +657,7 @@ export function DashboardPage({ loadDashboard = fetchDashboard, today = todayIsr
         <Card {...common} reportTo={undefined}>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {(issuing ? TILES : TILES_NO_ISSUING).map((tile) => (
-              <Link key={tile.label} to={tile.to} className={`rounded-card p-4 text-sm font-semibold text-ink shadow-card hover:opacity-90 ${TILE_CLASS[tile.tone]}`}>
+              <Link key={tile.label} to={tile.to} className={TILE_CLASS}>
                 {t(tile.label)}
               </Link>
             ))}
@@ -678,25 +772,39 @@ export function DashboardPage({ loadDashboard = fetchDashboard, today = todayIsr
 
   return (
     <section aria-labelledby="page-title" className="mx-auto max-w-6xl">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 id="page-title" className="font-heading text-3xl text-ink">
-            {t('dashboard.title')}
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-[13px] text-muted">{longDate(today, locale)}</p>
+          <h1 id="page-title" className="font-heading text-[28px] font-bold leading-tight text-ink">
+            {t(greetingKey())}
           </h1>
+          <div className="mt-1 flex flex-wrap items-center gap-2">
+          {data?.business && (
+            <span data-testid="dashboard-business" className="text-sm font-semibold text-ink">
+              {locale === 'he' && data.business.nameHe ? data.business.nameHe : data.business.nameEn}
+            </span>
+          )}
           {data?.businessType && (
-            <span data-testid="business-type-pill" title={t('dashboard.businessTypeLabel')} className="rounded-full bg-surface px-3 py-0.5 text-sm font-semibold text-accent-2">
+            <span data-testid="business-type-pill" title={t('dashboard.businessTypeLabel')} className="rounded-control bg-surface px-3 py-0.5 text-sm font-semibold text-accent-2">
               {t(`businessType.${data.businessType.entityType}` as MessageKey)}
             </span>
           )}
+          </div>
         </div>
-        {!financyView && (
-          <Link to="/settings?tab=dashboard" className="text-sm font-semibold text-accent-2 hover:underline">
-            {t('dash.customize')}
-          </Link>
-        )}
+        <div className="flex flex-wrap items-center gap-4">
+          {!financyView && (
+            <Link to="/settings?tab=dashboard" className="text-sm font-semibold text-accent-2 hover:underline">
+              {t('dash.customize')}
+            </Link>
+          )}
+          {issuing && (
+            <Link to="/income/documents/new" className={btnPrimary}>
+              {t('dashboard.createDocument')}
+            </Link>
+          )}
+        </div>
       </div>
       <NoSigningKeyBanner />
-      <PendingApprovalsBanner className="mt-4" />
 
       {data?.financyTab && (
         <div role="tablist" aria-label={t('dashboard.tabs')} className="mt-4 flex gap-1 border-b border-line">
@@ -716,7 +824,7 @@ export function DashboardPage({ loadDashboard = fetchDashboard, today = todayIsr
             onClick={() => openTab('financy')}
             className={`inline-flex items-center gap-1.5 rounded-t-md px-3 py-2 text-sm ${financyView ? 'border-b-2 border-brand font-semibold text-brand' : 'text-muted hover:text-ink'}`}
           >
-            <svg aria-hidden="true" viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.4">
+            <svg aria-hidden="true" viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.75">
               <path d="M2 6.5 8 3l6 3.5M3 7v5.5M6.3 7v5.5M9.7 7v5.5M13 7v5.5M2 13.5h12" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
             {t('dashboard.tabFinancy')}
@@ -733,18 +841,8 @@ export function DashboardPage({ loadDashboard = fetchDashboard, today = todayIsr
       {financyView && <FinancyDashboard />}
       {!financyView && (
         <>
-      {(data?.expiringDocuments ?? []).map((d) => (
-        <p key={d.id} data-testid="expiring-document" className="mt-4 rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink">
-          {t(d.daysLeft < 0 ? 'dashboard.documentEnded' : 'dashboard.documentEnds', {
-            name: locale === 'he' ? d.typeLabel.he : d.typeLabel.en,
-            date: d.validUntil,
-            days: String(d.daysLeft),
-          })}{' '}
-          <Link to="/settings?tab=documents" className="font-semibold text-accent-2 hover:underline">
-            {t('dashboard.documentRenew')}
-          </Link>
-        </p>
-      ))}
+      {data?.figures && <FigureTiles figures={data.figures} />}
+      {data && <AttentionCard data={data} />}
 
       {data?.whatsappDue && data.whatsappDue.length > 0 && <WhatsAppDue items={data.whatsappDue} />}
 

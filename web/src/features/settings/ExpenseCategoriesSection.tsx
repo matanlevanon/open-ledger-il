@@ -116,7 +116,7 @@ export function ExpenseCategoriesSection({ api = categoriesApi }: { api?: typeof
           onChange={(e) => setAdded(e.target.value)}
           className="min-w-0 flex-1 rounded-md border border-line px-2 py-1 text-sm text-ink"
         />
-        <button type="submit" className="rounded-full border border-line px-4 py-1 text-sm">
+        <button type="submit" className="rounded-control border border-line px-4 py-1 text-sm">
           {t('settings.expenses.categoryAdd')}
         </button>
       </form>

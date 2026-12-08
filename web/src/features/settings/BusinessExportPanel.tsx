@@ -75,7 +75,7 @@ export function BusinessExportPanel({ api = exportApi }: { api?: typeof exportAp
     <section className="flex flex-col gap-2" data-testid="business-export">
       <h3 className="font-heading text-base text-ink">{t('businesses.export.title')}</h3>
       <p className="text-xs text-muted">{t('businesses.export.hint')}</p>
-      <button type="button" disabled={working !== null} onClick={start} className="w-fit rounded-full border border-line px-4 py-2 text-sm disabled:opacity-60">
+      <button type="button" disabled={working !== null} onClick={start} className="w-fit rounded-control border border-line px-4 py-2 text-sm disabled:opacity-60">
         {t('businesses.export.start')}
       </button>
       {failed[''] && <p className="text-sm text-danger">{failed['']}</p>}

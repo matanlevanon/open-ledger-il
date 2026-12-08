@@ -52,7 +52,7 @@ export function UpdatesTab() {
         type="button"
         disabled={checking}
         onClick={check}
-        className="w-fit rounded-full border border-line px-4 py-2 text-sm hover:bg-surface disabled:opacity-60"
+        className="w-fit rounded-control border border-line px-4 py-2 text-sm hover:bg-surface disabled:opacity-60"
       >
         {checking ? t('settings.updates.checkingButton') : t('settings.updates.checkButton')}
       </button>

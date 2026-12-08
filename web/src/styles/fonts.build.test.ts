@@ -11,13 +11,12 @@ import { describe, expect, it } from 'vitest';
 const webRoot = fileURLToPath(new URL('../../', import.meta.url));
 
 /**
- * R17 task 1: Hebrew dropped its bundled web font (Heebo) for the platform's own Hebrew-capable
- * sans (see tokens.css --font-hebrew). This builds the real web app once with Vite and inspects
- * the emitted CSS, so a re-added Heebo import (or a stray reference in a copied font stack)
- * fails the test instead of only being caught by manual review.
+ * R61: the app's type is Inter for Latin and Heebo for Hebrew, both self-hosted (fonts.css). This
+ * builds the real web app once with Vite and inspects the emitted CSS and assets: both faces ship
+ * as local woff2 files, and the old app fonts (Hanken Grotesk, Bricolage Grotesque) are gone.
  */
 describe('built web CSS', () => {
-  it('contains no Heebo reference', async () => {
+  it('ships Inter and Heebo as local files, and no old app font', async () => {
     const outDir = mkdtempSync(join(tmpdir(), 'open-ledger-il-fonts-build-'));
     try {
       await build({
@@ -30,7 +29,13 @@ describe('built web CSS', () => {
       const cssFiles = readdirSync(assetsDir).filter((f) => f.endsWith('.css'));
       expect(cssFiles.length).toBeGreaterThan(0);
       const css = cssFiles.map((f) => readFileSync(join(assetsDir, f), 'utf8')).join('\n');
-      expect(css).not.toMatch(/Heebo/i);
+      expect(css).toMatch(/font-family:\s*["']?Inter/);
+      expect(css).toMatch(/font-family:\s*["']?Heebo/);
+      expect(css).not.toMatch(/Hanken Grotesk|Bricolage Grotesque/);
+      expect(css).not.toMatch(/fonts\.googleapis|fonts\.gstatic/);
+      const fonts = readdirSync(assetsDir).filter((f) => f.endsWith('.woff2'));
+      expect(fonts.some((f) => f.startsWith('inter-latin'))).toBe(true);
+      expect(fonts.some((f) => f.startsWith('heebo-hebrew'))).toBe(true);
     } finally {
       rmSync(outDir, { recursive: true, force: true });
     }

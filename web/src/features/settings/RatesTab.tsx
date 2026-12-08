@@ -62,7 +62,7 @@ export function RatesTab() {
           type="button"
           disabled={fetching}
           onClick={fetchNow}
-          className="w-fit rounded-full bg-brand px-4 py-2 text-sm font-semibold text-brand-ink hover:opacity-90 disabled:opacity-60"
+          className="w-fit rounded-control bg-brand px-4 py-2 text-sm font-semibold text-brand-ink hover:opacity-90 disabled:opacity-60"
         >
           {fetching ? t('settings.rates.fetchingButton') : t('settings.rates.fetchNowButton')}
         </button>

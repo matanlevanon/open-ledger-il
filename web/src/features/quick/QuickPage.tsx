@@ -26,7 +26,7 @@ type UploadState =
   | { phase: 'working'; done: number; total: number }
   | { phase: 'done'; ids: number[]; duplicates: number; queued: number; failed: string[] };
 
-const stroke = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+const stroke = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.75, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
 
 const bigBtn =
   'flex min-h-[6.5rem] flex-1 flex-col items-center justify-center gap-2 rounded-card border border-line px-3 py-4 text-base font-semibold shadow-card active:opacity-80 cursor-pointer';
@@ -254,7 +254,7 @@ function ActivityRow({ item, types }: { item: ActivityItem; types: DocType[] }) 
       <Link to={isDoc ? `/income/documents/${item.id}` : `/expenses/${item.id}`} className="flex items-center gap-3 px-1 py-3 active:bg-surface">
         <span
           aria-hidden
-          className={`grid h-10 w-10 shrink-0 place-items-center rounded-full ${isDoc ? 'bg-tile-green text-ink' : 'bg-tile-lilac text-ink'}`}
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-surface text-brand"
         >
           <svg viewBox="0 0 24 24" width="20" height="20" {...stroke}>
             {isDoc ? <path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5" /> : <path d="M3 6h18v13H3zM3 10h18M7 15h4" />}
@@ -274,7 +274,7 @@ function ActivityRow({ item, types }: { item: ActivityItem; types: DocType[] }) 
           {isDoc ? (
             <StatusChip state={item.status} />
           ) : (
-            <span className="rounded-full bg-surface px-2 py-0.5 text-xs font-semibold text-ink">
+            <span className="rounded-control bg-surface px-2 py-0.5 text-xs font-semibold text-ink">
               {t(STATUS_LABEL_KEYS[item.status] ?? 'expenses.status.new')}
             </span>
           )}
@@ -319,7 +319,7 @@ export function OpenItems({ load = () => fetchDashboard({ cards: ['overdue'] }) 
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 md:p-6 [&::-webkit-details-marker]:hidden">
           <h2 className="text-lg font-semibold text-ink">
             {t('dash.card.overdue')}
-            {data && count > 0 && <span className="ms-2 rounded-full bg-surface px-2 py-0.5 align-middle text-sm font-semibold text-muted">{count}</span>}
+            {data && count > 0 && <span className="ms-2 rounded-control bg-surface px-2 py-0.5 align-middle text-sm font-semibold text-muted">{count}</span>}
           </h2>
           <span aria-hidden="true" className={`text-muted transition-transform ${expanded ? 'rotate-180' : ''}`}>
             ▾

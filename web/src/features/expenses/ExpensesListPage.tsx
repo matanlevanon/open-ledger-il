@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { GuideTip } from '../../components/GuideTip';
+import { StatusChip, type ChipTone } from '../../components/StatusChip';
 import { type MessageKey, useT } from '../../i18n';
 import { type Expense, type ExpenseStatus, type ImportSummary, importMonth, listExpenses, storeMonth, storedMonth, uploadExpense } from './api';
 import { ImportSummaryView } from './ImportSummaryView';
@@ -15,12 +16,13 @@ const TABS: { label: MessageKey; value: ExpenseStatus | 'all' }[] = [
   { label: 'expenses.list.tabAll', value: 'all' },
 ];
 
-const statusChipClass: Record<string, string> = {
-  new: 'bg-band text-brand',
-  filed: 'bg-surface text-ink',
-  not_expense: 'bg-surface text-muted',
-  duplicate: 'bg-canvas text-muted border border-line',
-  returned: 'bg-canvas text-brand border border-brand',
+/** R61: expense status as a dotted chip, the same component as document status. */
+const statusTone: Record<string, ChipTone> = {
+  new: 'brand',
+  filed: 'success',
+  not_expense: 'neutral',
+  duplicate: 'neutral',
+  returned: 'warning',
 };
 
 export function ExpensesListPage() {
@@ -121,11 +123,11 @@ export function ExpensesListPage() {
             type="button"
             disabled={importing || !/^\d{4}-\d{2}$/.test(month)}
             onClick={onImport}
-            className="rounded-full border border-brand px-4 py-2 text-sm font-semibold text-brand hover:bg-band disabled:opacity-60"
+            className="rounded-control border border-brand px-4 py-2 text-sm font-semibold text-brand hover:bg-band disabled:opacity-60"
           >
             {importing ? t('expenses.import.running') : t('expenses.import.button')}
           </button>
-          <label className="cursor-pointer rounded-full bg-brand px-4 py-2 text-sm font-semibold text-brand-ink hover:opacity-90">
+          <label className="cursor-pointer rounded-control bg-brand px-4 py-2 text-sm font-semibold text-brand-ink hover:opacity-90">
             {uploading ? t('expenses.list.uploading') : t('expenses.list.uploadButton')}
             <input
               ref={fileInput}
@@ -179,7 +181,7 @@ export function ExpensesListPage() {
               type="button"
               disabled={uploading}
               onClick={() => fileInput.current?.click()}
-              className="mt-4 rounded-full bg-brand px-4 py-2 text-sm font-semibold text-brand-ink hover:opacity-90 disabled:opacity-60"
+              className="mt-4 rounded-control bg-brand px-4 py-2 text-sm font-semibold text-brand-ink hover:opacity-90 disabled:opacity-60"
             >
               {t('expenses.list.emptyUpload')}
             </button>
@@ -219,11 +221,9 @@ export function ExpensesListPage() {
                   <td className="ltr-nums px-4 py-2">{formatMinor(e.amount_minor, e.currency)}</td>
                   <td className="ltr-nums px-4 py-2">{e.amount_ils_minor !== null && e.amount_ils_minor !== undefined ? formatMinor(e.amount_ils_minor, 'ILS') : t('expenses.common.dash')}</td>
                   <td className="px-4 py-2">
-                    <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${statusChipClass[e.status] ?? ''}`}>
-                      {t(STATUS_LABEL_KEYS[e.status] ?? 'expenses.status.new')}
-                    </span>
+                    <StatusChip tone={statusTone[e.status] ?? 'neutral'}>{t(STATUS_LABEL_KEYS[e.status] ?? 'expenses.status.new')}</StatusChip>
                     {e.read_status === 'failed' && e.status === 'new' && (
-                      <span className="ms-1 rounded-full border border-danger px-2 py-0.5 text-xs font-semibold text-danger">{t('expenses.list.notReadBadge')}</span>
+                      <span className="ms-1 rounded-control border border-danger px-2 py-0.5 text-xs font-semibold text-danger">{t('expenses.list.notReadBadge')}</span>
                     )}
                   </td>
                 </tr>

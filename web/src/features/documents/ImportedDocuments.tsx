@@ -204,10 +204,10 @@ function EditRow({ doc, clients, services, onDone }: { doc: ImportedDocument; cl
         </div>
         {error && <p className="mt-2 text-sm text-danger">{error}</p>}
         <div className="mt-3 flex gap-2">
-          <button type="button" disabled={busy} onClick={() => void save()} className="rounded-full bg-brand px-4 py-2 text-sm font-semibold text-brand-ink hover:opacity-90 disabled:opacity-60">
+          <button type="button" disabled={busy} onClick={() => void save()} className="rounded-control bg-brand px-4 py-2 text-sm font-semibold text-brand-ink hover:opacity-90 disabled:opacity-60">
             {t('documents.imported.save')}
           </button>
-          <button type="button" disabled={busy} onClick={() => onDone(false)} className="rounded-full border border-line px-4 py-2 text-sm hover:bg-canvas">
+          <button type="button" disabled={busy} onClick={() => onDone(false)} className="rounded-control border border-line px-4 py-2 text-sm hover:bg-canvas">
             {t('documents.imported.cancel')}
           </button>
         </div>

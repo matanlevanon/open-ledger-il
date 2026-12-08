@@ -118,7 +118,7 @@ function WisePanel({ connection, onChange }: { connection: WiseConnection; onCha
       <div className="flex flex-wrap items-center gap-2">
         <h3 className="text-base font-semibold text-ink">{t('settings.wise.title')}</h3>
         {connection.status === 'connected' && (
-          <span data-testid="wise-connected" className="rounded-full bg-success/10 px-2 py-0.5 text-xs font-medium text-success">
+          <span data-testid="wise-connected" className="rounded-control bg-success/10 px-2 py-0.5 text-xs font-medium text-success">
             {t('settings.wise.connectedChip')}
           </span>
         )}

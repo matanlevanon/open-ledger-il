@@ -32,7 +32,7 @@ const STATUS_CLASS: Record<RowStatus, string> = {
 /** The status chip. A matched row links to its expense. */
 export function StatusCell({ tx }: { tx: BankTransaction }) {
   const t = useT();
-  const chip = <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ${STATUS_CLASS[tx.status]}`}>{t(STATUS_KEYS[tx.status])}</span>;
+  const chip = <span className={`whitespace-nowrap rounded-control px-2 py-0.5 text-xs font-semibold ${STATUS_CLASS[tx.status]}`}>{t(STATUS_KEYS[tx.status])}</span>;
   if (tx.status === 'matched' && tx.expenseId !== null) {
     return (
       <Link to={`/expenses/${tx.expenseId}`} className="hover:underline" title={t('financy.action.openExpense')}>
@@ -43,7 +43,7 @@ export function StatusCell({ tx }: { tx: BankTransaction }) {
   return chip;
 }
 
-const link = 'rounded-full border px-3 py-1 text-xs font-semibold disabled:opacity-50';
+const link = 'rounded-control border px-3 py-1 text-xs font-semibold disabled:opacity-50';
 const primary = `${link} border-brand text-brand hover:bg-band`;
 const quiet = `${link} border-line text-ink hover:bg-canvas`;
 

@@ -141,4 +141,6 @@ export const expenses = {
   'expenses.bank.flow.normal': 'Counted',
   'expenses.bank.flow.ownTransfer': 'Between own accounts',
   'expenses.bank.flow.cardPayment': 'Card bill',
+  'expenses.review.aiLegend': 'Fields with a dashed teal border were read by AI. Check them, then accept the expense.',
+  'expenses.review.aiFilledTitle': 'Read by AI. Check it.',
 };

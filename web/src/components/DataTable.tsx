@@ -64,7 +64,7 @@ export function DataTable<T>({
                 role="tab"
                 aria-selected={activeTab === tab.key}
                 onClick={() => setActiveTab(tab.key)}
-                className={`rounded-full px-3 py-1 text-sm ${
+                className={`rounded-control px-3 py-1 text-sm ${
                   activeTab === tab.key ? 'bg-band font-semibold text-brand' : 'text-muted hover:bg-surface'
                 }`}
               >
@@ -80,7 +80,7 @@ export function DataTable<T>({
             onChange={(e) => setQuery(e.target.value)}
             placeholder={resolvedSearchPlaceholder}
             aria-label={resolvedSearchPlaceholder}
-            className="w-full max-w-xs rounded-md border border-line bg-canvas px-3 py-1.5 text-sm text-ink placeholder:text-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-2"
+            className="w-full max-w-xs rounded-control border border-line bg-canvas px-3 py-1.5 text-sm text-ink placeholder:text-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-2"
           />
         )}
       </div>

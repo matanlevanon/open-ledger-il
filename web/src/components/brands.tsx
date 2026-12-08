@@ -181,7 +181,7 @@ export function BrandFilter({ brands, value, onChange, label, allLabel, testId }
           role="tab"
           aria-selected={value === b.id}
           onClick={() => onChange(b.id)}
-          className={`rounded-full border px-3 py-1 text-sm ${value === b.id ? 'border-brand bg-brand text-brand-ink' : 'border-line text-muted hover:text-ink'}`}
+          className={`rounded-control border px-3 py-1 text-sm ${value === b.id ? 'border-brand bg-brand text-brand-ink' : 'border-line text-muted hover:text-ink'}`}
         >
           {b.name}
         </button>

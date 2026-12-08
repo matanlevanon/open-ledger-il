@@ -155,6 +155,12 @@ export interface DashboardData {
   cards: DashboardCards;
   /** Present when the call named no cards: the stored layout that picked them. */
   layout?: LayoutEntry[];
+  /** R61: the four figure tiles, this calendar month in ILS. Full load only, absent on an older Worker. */
+  figures?: { month: string; incomeIlsMinor: number; expensesIlsMinor: number; netIlsMinor: number; outstandingIlsMinor: number };
+  /** R61: counts for the "Attention required" card. Full load only. */
+  attention?: { overdueDocuments: number; expensesToReview: number };
+  /** R61: the business the dashboard belongs to, for the header. Full load only. */
+  business?: { nameEn: string; nameHe: string | null };
 }
 
 export const DASHBOARD_CARDS = [

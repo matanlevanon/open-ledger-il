@@ -27,7 +27,7 @@ export const documents = {
   'documents.state.partiallyCredited': 'Partly credited',
   'documents.state.credited': 'Credited',
   'documents.state.cancelled': 'Cancelled',
-  'documents.state.awaitingAllocation': 'Awaiting allocation',
+  'documents.state.awaitingAllocation': 'Pending allocation number',
   'documents.state.overdue': 'Overdue',
 
   // Payment method labels
@@ -511,4 +511,9 @@ export const documents = {
   'ceilingCrossing.repriceDraftsLabel': 'Reprice open drafts with VAT now, instead of on next edit',
   'ceilingCrossing.confirmSwitch': 'Confirm switch to עוסק מורשה',
   'ceilingCrossing.switchError': 'Could not record the switch request.',
+  'documents.list.colType': 'Type',
+  'documents.list.colDue': 'Due',
+  'documents.list.searchPlaceholder': 'Search number, client or type',
+  'documents.list.dateFrom': 'From',
+  'documents.list.dateTo': 'To',
 };

@@ -49,6 +49,19 @@ function toForm(e: Expense): FormState {
   };
 }
 
+type AiField = 'categoryId' | 'documentNumber' | 'documentDate' | 'currency' | 'amount' | 'vatAmount';
+
+/**
+ * R61: a field the reader filled looks different (dashed teal border, tint, "Read by AI" title) until
+ * the user changes it or accepts the expense. A changed value is the user's own.
+ */
+export function aiFilled(expense: Expense, form: FormState, field: AiField): boolean {
+  return expense.status === 'new' && expense.read_status === 'read' && form[field] === toForm(expense)[field];
+}
+
+const FIELD = 'mt-1 w-full min-h-10 rounded-control border px-3 py-2 text-sm text-ink';
+const fieldClass = (ai: boolean, extra = '') => `${extra}${FIELD} ${ai ? 'border-dashed border-accent-ink bg-tile-green' : 'border-line bg-canvas'}`;
+
 export function ExpenseReviewPage() {
   const t = useT();
   const { id } = useParams<{ id: string }>();
@@ -64,6 +77,7 @@ export function ExpenseReviewPage() {
   const [reading, setReading] = useState(false);
   const toast = useToast();
   // R29: on the demo the sample expenses are read-only. A visitor's own uploads review as usual.
+  const ai = (field: AiField) => (expense && form ? aiFilled(expense, form, field) : false);
   const readOnly = useDemoReadOnly(expense ? { demo_session_id: expense.demo_session_id ?? null } : null);
 
   const load = useCallback(async () => {
@@ -185,7 +199,7 @@ export function ExpenseReviewPage() {
       )}
 
       <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
-        <div className="rounded-card border border-line bg-surface p-2 shadow-card">
+        <div className="rounded-card border border-line bg-canvas p-2">
           {expense.file_id ? (
             <iframe title={t('expenses.review.fileIframeTitle')} src={fileDownloadUrl(expense.file_id)} className="h-[340px] w-full rounded md:h-[600px]" />
           ) : (
@@ -193,7 +207,7 @@ export function ExpenseReviewPage() {
           )}
         </div>
 
-        <div className="rounded-card border border-line bg-surface p-6 shadow-card">
+        <div className="rounded-card border border-line bg-canvas p-6">
           {expense.read_status === 'failed' && expense.status === 'new' && (
             <div className="mb-4 flex flex-wrap items-start justify-between gap-3 rounded-md border border-line bg-band p-3" data-testid="not-read-notice">
               <p className="min-w-0 flex-1 text-sm text-ink" role="status">
@@ -204,12 +218,17 @@ export function ExpenseReviewPage() {
                   type="button"
                   disabled={reading || saving || readOnly}
                   onClick={readAgain}
-                  className="rounded-full border border-brand px-4 py-1.5 text-sm font-semibold text-brand hover:bg-canvas disabled:opacity-50"
+                  className="rounded-control border border-brand px-4 py-1.5 text-sm font-semibold text-brand hover:bg-canvas disabled:opacity-50"
                 >
                   {reading ? t('expenses.review.reading') : t('expenses.review.readAgain')}
                 </button>
               )}
             </div>
+          )}
+          {expense.status === 'new' && expense.read_status === 'read' && (
+            <p data-testid="ai-legend" className="mb-4 flex items-center gap-2 rounded-control border border-dashed border-accent-ink bg-tile-green px-3 py-2 text-sm text-ink">
+              {t('expenses.review.aiLegend')}
+            </p>
           )}
           <dl className="grid grid-cols-2 gap-3 text-sm">
             <dt className="text-muted">{t('expenses.review.supplierLabel')}</dt>
@@ -225,7 +244,9 @@ export function ExpenseReviewPage() {
             <label className="col-span-2 text-sm text-muted">
               {t('expenses.review.categoryLabel')}
               <select
-                className="mt-1 w-full rounded-md border border-line bg-canvas p-2 text-sm"
+                className={fieldClass(ai('categoryId'), '')}
+                data-ai-filled={ai('categoryId') || undefined}
+                title={ai('categoryId') ? t('expenses.review.aiFilledTitle') : undefined}
                 value={form.categoryId}
                 onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
               >
@@ -241,7 +262,9 @@ export function ExpenseReviewPage() {
             <label className="text-sm text-muted">
               {t('expenses.review.documentNumberLabel')}
               <input
-                className="mt-1 w-full rounded-md border border-line bg-canvas p-2 text-sm"
+                className={fieldClass(ai('documentNumber'), '')}
+                data-ai-filled={ai('documentNumber') || undefined}
+                title={ai('documentNumber') ? t('expenses.review.aiFilledTitle') : undefined}
                 value={form.documentNumber}
                 onChange={(e) => setForm({ ...form, documentNumber: e.target.value })}
               />
@@ -251,7 +274,9 @@ export function ExpenseReviewPage() {
               <input
                 type="date"
                 dir="ltr"
-                className="mt-1 w-full rounded-md border border-line bg-canvas p-2 text-sm"
+                className={fieldClass(ai('documentDate'), '')}
+                data-ai-filled={ai('documentDate') || undefined}
+                title={ai('documentDate') ? t('expenses.review.aiFilledTitle') : undefined}
                 value={form.documentDate}
                 onChange={(e) => setForm({ ...form, documentDate: e.target.value })}
               />
@@ -260,7 +285,9 @@ export function ExpenseReviewPage() {
             <label className="text-sm text-muted">
               {t('expenses.review.currencyLabel')}
               <input
-                className="mt-1 w-full rounded-md border border-line bg-canvas p-2 text-sm"
+                className={fieldClass(ai('currency'), '')}
+                data-ai-filled={ai('currency') || undefined}
+                title={ai('currency') ? t('expenses.review.aiFilledTitle') : undefined}
                 value={form.currency}
                 onChange={(e) => setForm({ ...form, currency: e.target.value.toUpperCase() })}
               />
@@ -268,7 +295,9 @@ export function ExpenseReviewPage() {
             <label className="text-sm text-muted">
               {t('expenses.review.amountLabel')}
               <input
-                className="ltr-nums mt-1 w-full rounded-md border border-line bg-canvas p-2 text-sm"
+                className={fieldClass(ai('amount'), 'ltr-nums ')}
+                data-ai-filled={ai('amount') || undefined}
+                title={ai('amount') ? t('expenses.review.aiFilledTitle') : undefined}
                 value={form.amount}
                 onChange={(e) => setForm({ ...form, amount: e.target.value })}
               />
@@ -276,7 +305,9 @@ export function ExpenseReviewPage() {
             <label className="text-sm text-muted">
               {t('expenses.review.vatAmountLabel')}
               <input
-                className="ltr-nums mt-1 w-full rounded-md border border-line bg-canvas p-2 text-sm"
+                className={fieldClass(ai('vatAmount'), 'ltr-nums ')}
+                data-ai-filled={ai('vatAmount') || undefined}
+                title={ai('vatAmount') ? t('expenses.review.aiFilledTitle') : undefined}
                 value={form.vatAmount}
                 onChange={(e) => setForm({ ...form, vatAmount: e.target.value })}
               />
@@ -303,13 +334,13 @@ export function ExpenseReviewPage() {
           </div>
 
           <div className="mt-6 flex flex-wrap gap-2">
-            <button type="button" disabled={saving || readOnly} onClick={() => decide('filed')} className="rounded-full bg-brand px-4 py-2 text-sm font-semibold text-brand-ink hover:opacity-90 disabled:opacity-50">
+            <button type="button" disabled={saving || readOnly} onClick={() => decide('filed')} className="rounded-control bg-brand px-4 py-2 text-sm font-semibold text-brand-ink hover:opacity-90 disabled:opacity-50">
               {t('expenses.review.fileButton')}
             </button>
-            <button type="button" disabled={saving || readOnly} onClick={() => decide('not_expense')} className="rounded-full border border-line px-4 py-2 text-sm text-ink hover:bg-canvas disabled:opacity-50">
+            <button type="button" disabled={saving || readOnly} onClick={() => decide('not_expense')} className="rounded-control border border-line px-4 py-2 text-sm text-ink hover:bg-canvas disabled:opacity-50">
               {t('expenses.review.notExpenseButton')}
             </button>
-            <button type="button" disabled={saving || readOnly} onClick={() => decide('duplicate')} className="rounded-full border border-line px-4 py-2 text-sm text-ink hover:bg-canvas disabled:opacity-50">
+            <button type="button" disabled={saving || readOnly} onClick={() => decide('duplicate')} className="rounded-control border border-line px-4 py-2 text-sm text-ink hover:bg-canvas disabled:opacity-50">
               {t('expenses.review.markDuplicateButton')}
             </button>
           </div>
@@ -321,7 +352,7 @@ export function ExpenseReviewPage() {
               value={returnReason}
               onChange={(e) => setReturnReason(e.target.value)}
             />
-            <button type="button" disabled={saving || readOnly} onClick={() => decide('returned')} className="rounded-full border border-brand px-4 py-2 text-sm text-brand hover:bg-band disabled:opacity-50">
+            <button type="button" disabled={saving || readOnly} onClick={() => decide('returned')} className="rounded-control border border-brand px-4 py-2 text-sm text-brand hover:bg-band disabled:opacity-50">
               {t('expenses.review.returnButton')}
             </button>
           </div>
@@ -333,7 +364,7 @@ export function ExpenseReviewPage() {
                   type="button"
                   disabled={saving || readOnly}
                   onClick={() => setConfirmDelete(true)}
-                  className="rounded-full border border-danger px-4 py-2 text-sm text-danger hover:bg-canvas disabled:opacity-50"
+                  className="rounded-control border border-danger px-4 py-2 text-sm text-danger hover:bg-canvas disabled:opacity-50"
                 >
                   {t('expenses.review.deleteButton')}
                 </button>
@@ -344,11 +375,11 @@ export function ExpenseReviewPage() {
                     type="button"
                     disabled={saving}
                     onClick={remove}
-                    className="rounded-full bg-danger px-4 py-2 text-sm font-semibold text-brand-ink hover:opacity-90 disabled:opacity-50"
+                    className="rounded-control bg-danger px-4 py-2 text-sm font-semibold text-brand-ink hover:opacity-90 disabled:opacity-50"
                   >
                     {t('expenses.review.deleteConfirmButton')}
                   </button>
-                  <button type="button" disabled={saving} onClick={() => setConfirmDelete(false)} className="rounded-full border border-line px-4 py-2 text-sm text-ink">
+                  <button type="button" disabled={saving} onClick={() => setConfirmDelete(false)} className="rounded-control border border-line px-4 py-2 text-sm text-ink">
                     {t('expenses.review.deleteCancel')}
                   </button>
                 </div>

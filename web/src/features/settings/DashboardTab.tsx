@@ -97,7 +97,7 @@ export function DashboardTab({ load = fetchDashboardLayout, save = saveDashboard
         type="button"
         disabled={saving}
         onClick={() => void submit()}
-        className="rounded-full bg-brand px-4 py-2 text-sm font-semibold text-brand-ink hover:opacity-90 disabled:opacity-50"
+        className="rounded-control bg-brand px-4 py-2 text-sm font-semibold text-brand-ink hover:opacity-90 disabled:opacity-50"
       >
         {saving ? t('settings.dashboard.saving') : t('settings.dashboard.save')}
       </button>

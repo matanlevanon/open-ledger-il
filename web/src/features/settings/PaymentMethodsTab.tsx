@@ -221,29 +221,29 @@ export function PaymentMethodsTab({ brandId }: { brandId?: number | null } = {})
                 {t(TYPE_KEYS[m.type])}
                 {m.currency ? ` · ${m.currency}` : ` · ${t('settings.paymentMethods.anyCurrency')}`}
               </span>
-              {m.active === 0 && <span className="ms-2 rounded-full bg-surface px-2 py-0.5 text-xs text-muted">{t('settings.paymentMethods.inactiveLabel')}</span>}
+              {m.active === 0 && <span className="ms-2 rounded-control bg-surface px-2 py-0.5 text-xs text-muted">{t('settings.paymentMethods.inactiveLabel')}</span>}
             </div>
             <div className="flex shrink-0 gap-1 text-xs">
-              <button type="button" className="rounded-full border border-line px-2 py-1 hover:bg-surface" onClick={() => move(i, -1)} disabled={i === 0}>
+              <button type="button" className="rounded-control border border-line px-2 py-1 hover:bg-surface" onClick={() => move(i, -1)} disabled={i === 0}>
                 {t('settings.paymentMethods.moveUpButton')}
               </button>
               <button
                 type="button"
-                className="rounded-full border border-line px-2 py-1 hover:bg-surface"
+                className="rounded-control border border-line px-2 py-1 hover:bg-surface"
                 onClick={() => move(i, 1)}
                 disabled={i === shown.length - 1}
               >
                 {t('settings.paymentMethods.moveDownButton')}
               </button>
-              <button type="button" className="rounded-full border border-line px-2 py-1 hover:bg-surface" onClick={() => setForm(toForm(m))}>
+              <button type="button" className="rounded-control border border-line px-2 py-1 hover:bg-surface" onClick={() => setForm(toForm(m))}>
                 {t('settings.paymentMethods.editButton')}
               </button>
-              <button type="button" className="rounded-full border border-line px-2 py-1 hover:bg-surface" onClick={() => void toggleActive(m)}>
+              <button type="button" className="rounded-control border border-line px-2 py-1 hover:bg-surface" onClick={() => void toggleActive(m)}>
                 {m.active === 1 ? t('settings.paymentMethods.deactivateButton') : t('settings.paymentMethods.activateButton')}
               </button>
               <DeleteButton
                 name={m.display_name}
-                className="rounded-full border border-danger px-2 py-1 text-danger hover:bg-surface"
+                className="rounded-control border border-danger px-2 py-1 text-danger hover:bg-surface"
                 onDelete={async () => setMethods((await paymentMethodsApi.remove(m.id)).paymentMethods)}
                 onSwitchOff={m.active === 1 ? async () => setMethods((await paymentMethodsApi.deactivate(m.id)).paymentMethods) : undefined}
               />
@@ -365,13 +365,13 @@ export function PaymentMethodsTab({ brandId }: { brandId?: number | null } = {})
                 (form.type === 'bank_transfer' && form.bankCountry === 'US' && (!isValidAbaRouting(form.routingNumber) || !form.accountNumber.trim()))
               }
               onClick={save}
-              className="w-fit rounded-full bg-brand px-4 py-2 text-sm font-semibold text-brand-ink hover:opacity-90 disabled:opacity-60"
+              className="w-fit rounded-control bg-brand px-4 py-2 text-sm font-semibold text-brand-ink hover:opacity-90 disabled:opacity-60"
             >
               {choice ? t('settings.paymentMethods.createButton') : t('settings.paymentMethods.saveButton')}
             </button>
             <button
               type="button"
-              className="w-fit rounded-full border border-line px-4 py-2 text-sm hover:bg-surface"
+              className="w-fit rounded-control border border-line px-4 py-2 text-sm hover:bg-surface"
               onClick={() => {
                 setForm(null);
                 setChoice(null);
@@ -384,7 +384,7 @@ export function PaymentMethodsTab({ brandId }: { brandId?: number | null } = {})
       ) : (
         <button
           type="button"
-          className="w-fit rounded-full border border-line px-4 py-2 text-sm hover:bg-surface"
+          className="w-fit rounded-control border border-line px-4 py-2 text-sm hover:bg-surface"
           onClick={() => setForm(emptyForm())}
         >
           {t('settings.paymentMethods.addButton')}

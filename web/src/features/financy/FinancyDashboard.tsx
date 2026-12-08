@@ -18,8 +18,9 @@ import { showDate } from '../../lib/dates';
  * picked in Settings > Expenses count. Every chart sits over its numbers (the R21 rule).
  */
 
-const INCOME = 'rgb(var(--color-success))';
-const EXPENSE = 'rgb(var(--color-danger))';
+/** R61: charts use navy for the main series and a light neutral for the comparison, never green against red. */
+const INCOME = SERIES[0];
+const EXPENSE = SERIES[1];
 
 /** Whole shekels, "₪34,183", for tiles and totals. Tables keep agorot. */
 export function wholeIls(minor: number): string {
@@ -79,7 +80,7 @@ function Switch<T extends string | number>({ value, options, onChange, label }: 
           type="button"
           aria-pressed={o.value === value}
           onClick={() => onChange(o.value)}
-          className={`rounded-full px-3 py-1 font-semibold ${o.value === value ? 'bg-surface text-ink shadow-card' : 'text-muted hover:text-ink'}`}
+          className={`rounded-control px-3 py-1 font-semibold ${o.value === value ? 'bg-surface text-ink shadow-card' : 'text-muted hover:text-ink'}`}
         >
           {o.label}
         </button>
@@ -200,7 +201,7 @@ export function FinancyDashboard() {
         <div className="flex items-center gap-3 text-sm">
           <span className="ltr-nums text-muted">{d.lastSyncAt ? t('financy.dash.lastSync', { time: shortTime(d.lastSyncAt) }) : t('financy.dash.notSynced')}</span>
           {!locked && (
-            <button type="button" disabled={syncing} onClick={() => void sync()} className="rounded-full border border-line px-3 py-1 text-xs font-semibold text-ink hover:bg-canvas disabled:opacity-50">
+            <button type="button" disabled={syncing} onClick={() => void sync()} className="rounded-control border border-line px-3 py-1 text-xs font-semibold text-ink hover:bg-canvas disabled:opacity-50">
               {syncing ? t('financy.dash.syncing') : t('financy.dash.syncNow')}
             </button>
           )}

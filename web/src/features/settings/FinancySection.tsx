@@ -338,7 +338,7 @@ function AccountPicker({
                       .filter(Boolean)
                       .join(' · ')}
                   </span>
-                  {a.blocked && <span className="ms-0 mt-1 inline-block rounded-full border border-line px-2 py-0.5 text-xs text-muted">{t('settings.financy.blocked')}</span>}
+                  {a.blocked && <span className="ms-0 mt-1 inline-block rounded-control border border-line px-2 py-0.5 text-xs text-muted">{t('settings.financy.blocked')}</span>}
                 </span>
               </label>
             </li>

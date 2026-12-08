@@ -192,7 +192,7 @@ export function BrandVisibility({ brands, state, testId = 'brand-visibility' }: 
         onClick={() => setOpen(!open)}
         className={`relative inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs ${state.filtered ? 'border-brand text-brand' : 'border-line text-muted hover:text-ink'}`}
       >
-        <svg aria-hidden="true" viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.5">
+        <svg aria-hidden="true" viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.75">
           <path d="M2 3h12l-4.5 5.5V13l-3-1.5V8.5z" strokeLinejoin="round" />
         </svg>
         <span className="max-w-[12rem] truncate">{text}</span>

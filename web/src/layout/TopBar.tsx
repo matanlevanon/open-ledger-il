@@ -20,7 +20,7 @@ interface TopBarProps {
 
 function SunIcon() {
   return (
-    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <circle cx="12" cy="12" r="4" />
       <path
         strokeLinecap="round"
@@ -44,14 +44,14 @@ export function TopBar({ me, error, onMenu }: TopBarProps) {
   const [uploaded, setUploaded] = useState(true);
 
   return (
-    <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line bg-band px-3 py-2 pt-[max(0.5rem,env(safe-area-inset-top))] md:gap-4 md:px-8 md:py-3">
+    <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line bg-canvas px-3 py-2 pt-[max(0.5rem,env(safe-area-inset-top))] md:gap-4 md:px-8 md:py-3">
       <button
         type="button"
         className="grid h-11 w-11 place-items-center rounded-md text-sm text-ink hover:bg-canvas md:hidden"
         aria-label={t('topbar.openMenu')}
         onClick={onMenu}
       >
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <path strokeLinecap="round" d="M4 6h16M4 12h16M4 18h16" />
         </svg>
       </button>
@@ -92,7 +92,7 @@ export function TopBar({ me, error, onMenu }: TopBarProps) {
           <>
             <BusinessSwitcher />
             <span className="hidden text-ink sm:inline">{me.name ?? me.email}</span>
-            <span className="hidden rounded-full bg-canvas px-2 py-0.5 text-xs font-semibold capitalize text-brand sm:inline" data-testid="role-chip">
+            <span className="hidden rounded-control bg-surface px-2 py-0.5 text-xs font-semibold capitalize text-brand sm:inline" data-testid="role-chip">
               {me.role}
             </span>
           </>

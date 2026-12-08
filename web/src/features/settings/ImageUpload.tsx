@@ -72,7 +72,7 @@ export function ImageUpload({ path, title, hint }: ImageUploadProps) {
         ) : (
           <p className="text-sm text-muted">{t('settings.image.none')}</p>
         )}
-        <label className="cursor-pointer rounded-full bg-brand px-4 py-2 text-sm font-semibold text-brand-ink hover:opacity-90">
+        <label className="cursor-pointer rounded-control bg-brand px-4 py-2 text-sm font-semibold text-brand-ink hover:opacity-90">
           {present ? t('settings.image.replace') : t('settings.image.upload')}
           <input
             type="file"
