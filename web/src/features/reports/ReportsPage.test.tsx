@@ -37,7 +37,7 @@ vi.mock('../../api/reports', async (importOriginal) => {
     fetchIncomeReport: vi.fn().mockResolvedValue({
       from: '2026-01-01',
       to: '2026-12-31',
-      rows: [{ documentId: 1, date: '2026-10-01', type: '400', typeNameEn: 'Receipt', displayNumber: '400-0001', clientId: 1, clientName: 'Acme', currency: 'ILS', amountMinor: 10000, amountIlsMinor: 10000 }],
+      rows: [{ documentId: 1, date: '2026-10-01', type: '400', typeNameEn: 'Receipt', typeNameHe: 'קבלה', displayNumber: '400-0001', clientId: 1, clientName: 'Acme', currency: 'ILS', amountMinor: 10000, amountIlsMinor: 10000 }],
       byMonth: [],
       byClient: [],
       byCurrency: [],
@@ -76,6 +76,14 @@ describe('ReportsPage', () => {
     renderPage();
     expect(await screen.findByText('Acme')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: '400-0001' })).toHaveAttribute('href', '/income/documents/1');
+  });
+
+  it('shows the document number under Number and the type name under Type', async () => {
+    renderPage();
+    await screen.findByText('Acme');
+    expect(screen.getByRole('columnheader', { name: /Number/ })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: /Type/ })).toBeInTheDocument();
+    expect(screen.getByText('Receipt')).toBeInTheDocument();
   });
 
   it('opens the ceiling and the monthly pack from the list', async () => {

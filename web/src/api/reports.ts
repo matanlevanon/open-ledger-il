@@ -5,6 +5,7 @@ export interface IncomeRow {
   date: string;
   type: string;
   typeNameEn: string;
+  typeNameHe?: string;
   displayNumber: string | null;
   clientId: number | null;
   clientName: string | null;

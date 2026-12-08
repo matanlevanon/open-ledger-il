@@ -163,7 +163,7 @@ export function DonutWithTable({ rows, other, totalIlsMinor, caption, nameHeader
               <span>
                 <Swatch color={color(all.indexOf(r), r)} />
                 {name(r)}
-                {r.imported && importedLabel && <span className="ms-2 rounded bg-surface px-1 text-[10px] uppercase text-muted">{importedLabel}</span>}
+                {r.imported && importedLabel && <span className="ms-2 rounded bg-surface px-1 text-xs uppercase text-muted">{importedLabel}</span>}
               </span>
             ),
           },
@@ -174,7 +174,7 @@ export function DonutWithTable({ rows, other, totalIlsMinor, caption, nameHeader
             render: (r) => (
               <span title={originalAmounts(r.byCurrency) || undefined}>
                 {formatMoney(r.ilsMinor, 'ILS')}
-                {originalAmounts(r.byCurrency) && <span className="block text-[10px] text-muted">{originalAmounts(r.byCurrency)}</span>}
+                {originalAmounts(r.byCurrency) && <span className="block text-xs text-muted">{originalAmounts(r.byCurrency)}</span>}
               </span>
             ),
           },

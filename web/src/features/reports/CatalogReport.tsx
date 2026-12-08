@@ -235,7 +235,7 @@ export function CatalogReport({ id, from, to, filters, compareColumn, compare, l
                         ) : (
                           render(c, r.cells[c.key])
                         )}
-                        {i === 0 && r.imported && <span className="ms-2 rounded bg-surface px-1 text-[10px] uppercase text-muted">{t('dash.imported')}</span>}
+                        {i === 0 && r.imported && <span className="ms-2 rounded bg-surface px-1 text-xs uppercase text-muted">{t('dash.imported')}</span>}
                       </td>
                     ))}
                     {comparing && (

@@ -15,6 +15,7 @@ import { DataTable } from '../../components/DataTable';
 import { EmptyState } from '../../components/EmptyState';
 import { MoneyCell } from '../../components/MoneyCell';
 import { useT } from '../../i18n';
+import { usePreferences } from '../../app/preferences';
 import { formatMoney } from '../../lib/money';
 import { useMonthLabel } from '../dashboard/charts';
 import { apiSend } from '../documents/api';
@@ -44,6 +45,7 @@ function reportPath(report: string, params: Record<string, string>) {
 
 function IncomePanel({ from, to }: { from: string; to: string }) {
   const t = useT();
+  const { locale } = usePreferences();
   const { data, error } = useLoad(() => fetchIncomeReport(from, to), [from, to]);
   if (error) return <ErrorNote error={error} />;
   if (!data) return <Loading />;
@@ -62,18 +64,29 @@ function IncomePanel({ from, to }: { from: string; to: string }) {
         columns={[
           { key: 'date', header: t('reports.income.colDate'), render: (r) => <span className="ltr-nums">{showDate(r.date)}</span> },
           {
+            key: 'number',
+            header: t('reports.income.colNumber'),
+            render: (r) =>
+              r.externalSource ? (
+                <span className="ltr-nums">{r.displayNumber ?? ''}</span>
+              ) : (
+                <Link to={`/income/documents/${r.documentId}`} className="ltr-nums text-accent-2 hover:underline">
+                  {r.displayNumber ?? (locale === 'he' ? r.typeNameHe ?? r.typeNameEn : r.typeNameEn)}
+                </Link>
+              ),
+          },
+          {
             key: 'type',
             header: t('reports.income.colType'),
             render: (r) =>
               r.externalSource ? (
-                <span>
-                  {r.displayNumber ?? r.typeNameEn}
-                  <span className="ms-2 rounded bg-surface px-1 text-[10px] uppercase text-muted">{t('dash.imported')}</span>
+                <span className="rounded bg-surface px-1 text-xs uppercase text-muted" title={r.typeNameEn}>
+                  {t('dash.imported')}
                 </span>
+              ) : locale === 'he' ? (
+                r.typeNameHe ?? r.typeNameEn
               ) : (
-                <Link to={`/income/documents/${r.documentId}`} className="text-accent-2 hover:underline">
-                  {r.displayNumber ?? r.typeNameEn}
-                </Link>
+                r.typeNameEn
               ),
           },
           { key: 'client', header: t('reports.income.colClient'), render: (r) => r.clientName ?? '' },

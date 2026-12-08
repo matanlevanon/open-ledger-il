@@ -18,6 +18,7 @@ export interface IncomeDetailRow {
   date: string;
   type: string;
   typeNameEn: string;
+  typeNameHe: string;
   displayNumber: string | null;
   clientId: number | null;
   clientName: string | null;
@@ -33,6 +34,7 @@ interface IncomeSqlRow {
   date: string;
   type: string;
   type_name_en: string;
+  type_name_he: string | null;
   number: number | null;
   client_id: number | null;
   client_name_en: string | null;
@@ -74,6 +76,7 @@ async function externalIncomeDetail(db: D1Database, from: string, to: string, bu
     date: r.issue_date,
     type: r.source,
     typeNameEn: `Issued in ${r.source}`,
+    typeNameHe: `הופק ב-${r.source}`,
     displayNumber: r.original_number,
     clientId: r.client_id,
     clientName: r.client_name_text,
@@ -89,7 +92,7 @@ export async function incomeDetail(db: D1Database, from: string, to: string, bus
   const [rows, externalRows] = await Promise.all([
     all<IncomeSqlRow>(
       db,
-      `SELECT d.id, d.date, d.type, dt.name_en AS type_name_en, d.number, d.client_id, c.name_en AS client_name_en, c.name_he AS client_name_he,
+      `SELECT d.id, d.date, d.type, dt.name_en AS type_name_en, dt.name_he AS type_name_he, d.number, d.client_id, c.name_en AS client_name_en, c.name_he AS client_name_he,
        d.currency,
        d.total_minor AS amount_minor,
        COALESCE(d.total_ils_minor, CASE WHEN d.currency = 'ILS' THEN d.total_minor ELSE NULL END) AS amount_ils_minor
@@ -110,6 +113,7 @@ export async function incomeDetail(db: D1Database, from: string, to: string, bus
     date: r.date,
     type: r.type,
     typeNameEn: r.type_name_en,
+    typeNameHe: r.type_name_he ?? r.type_name_en,
     displayNumber: displayNumber(r.type, r.number),
     clientId: r.client_id,
     clientName: r.client_id === null ? null : clientDisplayName({ name_en: r.client_name_en, name_he: r.client_name_he }, 'en'),

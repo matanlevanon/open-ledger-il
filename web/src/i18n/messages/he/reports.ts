@@ -58,6 +58,7 @@ export const reports: Record<keyof typeof en, string> = {
 
   // Income tab
   'reports.income.colDate': 'תאריך',
+  'reports.income.colNumber': 'מספר',
   'reports.income.colType': 'סוג',
   'reports.income.colClient': 'לקוח',
   'reports.income.colCurrency': 'מטבע',

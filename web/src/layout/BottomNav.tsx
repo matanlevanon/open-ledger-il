@@ -71,7 +71,7 @@ const ITEMS: Item[] = [
 ];
 
 const itemClass = ({ isActive }: { isActive: boolean }) =>
-  `flex min-h-[3.5rem] flex-col items-center justify-center gap-0.5 rounded-lg px-1 text-[0.72rem] font-semibold leading-tight ${
+  `flex min-h-[3.5rem] flex-col items-center justify-center gap-0.5 rounded-lg px-1 text-xs font-semibold leading-tight ${
     isActive ? 'text-brand' : 'text-muted'
   }`;
 

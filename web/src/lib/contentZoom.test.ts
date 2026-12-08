@@ -7,8 +7,8 @@ describe('pinchZoom', () => {
     expect(pinchZoom(1.5, 200, 100)).toBe(1);
   });
 
-  it('stays between 100% and 180%', () => {
-    expect(pinchZoom(1, 100, 400)).toBe(1.8);
+  it('stays between 100% and 200%, the WCAG text resize level', () => {
+    expect(pinchZoom(1, 100, 400)).toBe(2);
     expect(pinchZoom(1.2, 100, 10)).toBe(1);
     expect(clampZoom(Number.NaN)).toBe(1);
   });
@@ -31,6 +31,6 @@ describe('installContentZoom', () => {
   it('ignores a saved level out of range', () => {
     localStorage.setItem(ZOOM_KEY, '5');
     stop = installContentZoom();
-    expect(document.documentElement.style.getPropertyValue('--content-zoom')).toBe('1.8');
+    expect(document.documentElement.style.getPropertyValue('--content-zoom')).toBe('2');
   });
 });

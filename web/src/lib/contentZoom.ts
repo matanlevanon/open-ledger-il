@@ -1,5 +1,5 @@
 /**
- * Pinch to zoom the page content on a phone, from 100% to 180%.
+ * Pinch to zoom the page content on a phone, from 100% to 200%, the WCAG 1.4.4 text resize level.
  *
  * The browser's own page zoom is off on phones (index.html viewport and `touch-action` in
  * src/styles/index.css), so a two-finger pinch reaches this code instead. It sets
@@ -9,7 +9,7 @@
  * keep their size. Each phone stores its level in localStorage.
  */
 export const ZOOM_MIN = 1;
-export const ZOOM_MAX = 1.8;
+export const ZOOM_MAX = 2;
 export const ZOOM_KEY = 'mtn-ledger-content-zoom';
 const PHONE = '(max-width: 767px)';
 

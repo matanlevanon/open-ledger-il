@@ -473,7 +473,7 @@ function AgingCard({ data }: { data: NonNullable<DashboardData['cards']['aging']
               <div className="mt-1 h-2 rounded-full bg-surface">
                 <div className="h-2 rounded-full" style={{ width: `${Math.round((b.ilsMinor / max) * 100)}%`, background: SERIES[0] }} />
               </div>
-              {orig && <p className="ltr-nums mt-1 text-[10px] text-muted">{orig}</p>}
+              {orig && <p className="ltr-nums mt-1 text-xs text-muted">{orig}</p>}
             </Link>
           </li>
         );

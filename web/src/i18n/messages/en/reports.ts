@@ -60,6 +60,7 @@ export const reports = {
 
   // Income tab
   'reports.income.colDate': 'Date',
+  'reports.income.colNumber': 'Number',
   'reports.income.colType': 'Type',
   'reports.income.colClient': 'Client',
   'reports.income.colCurrency': 'Currency',

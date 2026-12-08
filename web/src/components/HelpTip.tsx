@@ -45,7 +45,7 @@ export function HelpTip({ label, text, href, linkLabel, inline = false }: HelpTi
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen((o) => !o)}
-        className="flex h-5 w-5 items-center justify-center rounded-full border border-line bg-canvas text-[11px] font-semibold leading-none text-muted shadow-card hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-2"
+        className="flex h-5 w-5 items-center justify-center rounded-full border border-line bg-canvas text-xs font-semibold leading-none text-muted shadow-card hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-2"
       >
         ?
       </button>

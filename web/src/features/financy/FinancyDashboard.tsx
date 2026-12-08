@@ -50,7 +50,7 @@ export function ProviderBadge({ provider }: { provider: string | null }) {
     <span
       aria-hidden="true"
       data-testid="provider-badge"
-      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-line text-[11px] font-bold text-white"
+      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-line text-xs font-bold text-white"
       style={{ background: known?.color ?? 'rgb(var(--color-muted))' }}
     >
       {text}

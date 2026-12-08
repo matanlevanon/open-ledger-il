@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Screens easier to read and use
+- On a phone, pinch zoom reaches 200%. No text sits under 12 px.
+- The income report shows the document number under Number and adds a Type column.
+
 ### Every Add has a Delete
 - Services, payment methods, work order services, contract templates, draft contracts, brands,
   clients, your own expense categories, suppliers and recurring schedules each have Delete.
