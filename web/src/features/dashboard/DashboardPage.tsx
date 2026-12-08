@@ -94,7 +94,7 @@ export const CARD_TITLES: Record<DashboardCard, MessageKey> = {
 
 /** The report behind each card, for its "View report" link. */
 const CARD_REPORT: Partial<Record<DashboardCard, string>> = {
-  overdue: 'open-payment-requests',
+  overdue: 'aged-receivables',
   cashFlow: 'cash-flow',
   profitLoss: 'profit-loss',
   incomeByMonth: 'income',

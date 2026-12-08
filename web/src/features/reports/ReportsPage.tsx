@@ -485,7 +485,7 @@ export function ReportsPage({ today = todayIsrael() }: { today?: string }) {
         <nav aria-label={t('rep.listLabel')} className="space-y-4">
           {REPORT_GROUPS.map((g) => (
             <div key={g.id}>
-              <h2 className="px-2 text-xs font-semibold uppercase tracking-wide text-muted">{t(g.label)}</h2>
+              <h2 className="px-2 text-xs font-bold uppercase tracking-wide text-ink">{t(g.label)}</h2>
               <ul className="mt-1">
                 {REPORT_ENTRIES.filter((r) => r.group === g.id).map((r) => (
                   <li key={r.id}>
