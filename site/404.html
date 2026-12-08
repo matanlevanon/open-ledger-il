@@ -8,7 +8,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
 :root { /* Open Ledger tokens (Brand/open-ledger/BRAND.md), the same values as the app's tokens.css. */
-  --primary: #142e4a; --primary-hover: #1c4266; --accent: #20b69b; --accent-hover: #1ca08a; --accent-ink: #0e7865; --accent-tint: #e6f5f1;
+  --primary: #142e4a; --primary-hover: #1c4266; --primary-deep: #0b1727; --hero-top: #eaf1f9; --badge-tint: #e6f6f2; --on-navy: #c9d6e4; --accent: #20b69b; --accent-hover: #1ca08a; --accent-ink: #0e7865; --accent-tint: #e6f5f1;
   --bg: #f6f8fb; --bg-2: #eef2f6; --surface: #ffffff; --surface-2: #eef2f6; --border: #e3e8ef; --border-soft: #e3e8ef;
   --text: #172b3d; --text-dim: #5f6f85; --text-mute: #5f6f85; --blue: #142e4a; --blue-soft: #e8f0f8; --green: #0e7865; --green-2: #0e7865;
   --success: #147a55; --success-tint: #e6f3ee; --warning: #946112; --warning-tint: #f8efe3; --info: #2f6daa;
@@ -64,11 +64,11 @@ header { position: sticky; top: 0; z-index: 40; background: rgba(255,255,255,.94
 .btn-ghost { background: var(--surface); border-color: var(--border); color: var(--text); }
 /* R63: the setup call to action. Teal with navy text (white on teal fails 4.5:1). The same on the navy bands. */
 .btn-accent { background: var(--accent); color: var(--primary); }
-.btn-accent:hover { background: var(--accent-hover); }
+.btn-accent:hover { background: var(--accent-hover); color: var(--primary-deep); } /* navy on the hover teal is 4.2:1, the deep navy 5.5:1 */
 .btn-ghost:hover { border-color: var(--text-mute); }
 .btn-sm { min-height: 36px; padding: 0 14px; font-size: 14px; border-radius: 8px; }
 .hero { padding: 72px 0 44px; text-align: center; }
-.badge { display: inline-flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--text-dim); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; margin-bottom: 22px; font-weight: 500; }
+.badge { display: inline-flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--text-dim); background: var(--badge-tint); border: 1px solid #cdebe3; border-radius: 8px; padding: 6px 12px; margin-bottom: 22px; font-weight: 500; }
 .badge b { color: var(--accent-ink); font-weight: 600; }
 .badge .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: 0 0 auto; }
 h1, h2 { text-wrap: balance; }
@@ -234,7 +234,19 @@ footer { border-top: 1px solid var(--border-soft); padding: 34px 0 46px; color: 
 .setup-form .status { grid-column: 1 / -1; margin: 0; font-size: 14px; color: var(--text-dim); }
 @media (max-width: 640px) { .setup-form { grid-template-columns: 1fr; } }
 /* R62 home: the product frame, cards, the showcase, the final band and the footer. */
-.hero-shot { max-width: 1080px; margin: 44px auto 0; }
+.hero-shot { max-width: 1080px; margin: 44px auto 0; position: relative; isolation: isolate; }
+/* R63: the hero on a soft brand band, with a faint teal glow behind the dashboard frame. Light mode only. */
+.hero-band { background: linear-gradient(180deg, var(--hero-top) 0%, var(--bg) 78%); }
+.hero-shot::before { content: ''; position: absolute; z-index: -1; inset: -12% -8% -6%; background: radial-gradient(ellipse at 50% 45%, rgba(32,182,155,.16), rgba(32,182,155,0) 62%); pointer-events: none; }
+h1 .promise { color: var(--accent-ink); }
+/* R63: the phone strip on a navy band, white headings and captions, the phones on top. */
+.phones-band { background: var(--primary); border-top: 0; }
+section + section.phones-band, .phones-band + section { border-top: 0; }
+.phones-band .sec-head h2 { color: #ffffff; }
+.phones-band .sec-head p, .phones-band .eyebrow { color: var(--on-navy); }
+.phones-band .phone .frame { box-shadow: 0 0 0 1px rgba(255,255,255,.16), 0 24px 48px -28px rgba(0,0,0,.6); }
+.phones-band .phone figcaption { color: var(--on-navy); }
+.phones-band .phone figcaption b { color: #ffffff; }
 .browser { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); overflow: hidden; }
 .browser-bar { display: flex; gap: 6px; align-items: center; height: 30px; padding: 0 14px; border-bottom: 1px solid var(--border); background: var(--bg); direction: ltr; }
 .browser-bar i { width: 9px; height: 9px; border-radius: 50%; background: #cfd7e2; }

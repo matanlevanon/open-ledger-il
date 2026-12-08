@@ -836,10 +836,14 @@ def price_line(lang):
 
 def home_hero(lang):
     c = HOME[lang]
-    return f'''  <div class="wrap">
+    h1 = E(c['h1'])
+    promise = E(c['h1_promise'])
+    if promise in h1:
+        h1 = h1.replace(promise, f'<span class="promise">{promise}</span>', 1)
+    return f'''  <div class="hero-band"><div class="wrap">
     <div class="hero">
       <div class="badge"><span class="dot" aria-hidden="true"></span>{E(c['badge'])}</div>
-      <h1>{E(c['h1'])}</h1>
+      <h1>{h1}</h1>
       <p class="lead">{E(c['lead'])}</p>
       <div class="cta hero-cta">
         <a class="btn btn-accent btn-lg" href="{path_of(lang, 'pricing')}#options" data-setup data-placement="hero">{E(c['setup'])}</a>
@@ -853,7 +857,7 @@ def home_hero(lang):
       </div>
       <p class="shot-cap">{E(c['shot_cap'])}</p>
     </div>
-  </div>'''
+  </div></div>'''
 
 
 def home_phones(lang):

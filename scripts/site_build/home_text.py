@@ -7,7 +7,7 @@ read site.config.json through the __P_*__ placeholders.
 HOME = {
     'en': dict(
         badge='Registered with the Israel Tax Authority',
-        h1='Your business accounting. Your infrastructure. Your data.',
+        h1='Your business accounting. Your infrastructure. Your data.', h1_promise='Your data.',
         lead='Invoices, receipts, expenses, contracts and reports for Israeli businesses. Source-available, and it runs on your own Cloudflare account.',
         setup='See setup options', demo='Try the live demo', guide='Read the deploy guide',
         price_installer='Install it yourself', price_setup='Set up for you', price_free='Free from source',
@@ -84,7 +84,7 @@ HOME = {
     ),
     'he': dict(
         badge='רשומה ברשות המסים',
-        h1='ניהול החשבונות של העסק שלך. התשתית שלך. המידע שלך.',
+        h1='ניהול החשבונות של העסק שלך. התשתית שלך. המידע שלך.', h1_promise='המידע שלך.',
         lead='חשבוניות, קבלות, הוצאות, חוזים ודוחות לעסקים בישראל. קוד מקור גלוי, והמערכת רצה בחשבון Cloudflare שלך.',
         setup='לאפשרויות ההתקנה', demo='נסו את ההדגמה', guide='למדריך ההתקנה',
         price_installer='התקנה עצמית', price_setup='הקמה עבורך', price_free='חינם מקוד המקור',
