@@ -6,6 +6,16 @@
 
 ## Unreleased
 
+### The Open Ledger look
+
+- The app takes the Open Ledger look: navy and teal, Inter for English and Heebo for Hebrew, both shipped with the app. Light is the default. Dark stays one click away.
+- Buttons have small rounded corners and one height. Status chips carry a word and a dot, never colour alone. The status Awaiting allocation is now Pending allocation number.
+- The dashboard opens with a greeting, the business name, the date and Create document. Four figures show this month: revenue, expenses, net income and outstanding.
+- An Attention required card gathers overdue documents, copies waiting for approval, expenses waiting for review and business documents about to expire, each with a link.
+- Document lists have one filter bar with the status tabs, a search and a date range. The columns are Number, Client, Type, Date, Due, Amount and Status.
+- When the reader fills an expense, the fields it filled carry a dashed teal border until you change them or accept the expense.
+- Charts use navy for the main series, a light grey for the comparison and teal for one highlight.
+
 ### Contracts
 
 - A work order with an included agreement prints the work order first, then the agreement. Contracts sent earlier keep their order.
