@@ -366,6 +366,8 @@ section[id] { scroll-margin-top: 64px; }
   </div>
   <section class="plain">
     <div class="wrap"><p>יומן השינויים נכתב באנגלית.</p><div class="prose changelog" lang="en"><h2 id="unreleased">Unreleased</h2>
+<h3 id="contracts">Contracts</h3>
+<ul><li>A work order with an included agreement prints the work order first, then the agreement. Contracts sent earlier keep their order.</li><li>The API and MCP read contracts and work orders: <code>GET /v1/contracts</code>, <code>GET /v1/contracts/{id}</code> and <code>list_contracts</code>. Poll status changes with <code>updatedSince</code>.</li></ul>
 <h3 id="screens-easier-to-read-and-use">Screens easier to read and use</h3>
 <ul><li>On a phone, pinch zoom reaches 200%. No text sits under 12 px.</li><li>The income report shows the document number under Number and adds a Type column.</li><li>A document page marks its own list in the sidebar, for example Pro formas for a pro forma.</li><li>The Send step leads with Send by email, then Get WhatsApp link. The copies and Mark sent by print sit under More.</li><li>The Overdue tile turns red only above zero, and a zero tile shows its currency.</li><li>An empty document list offers its New button. An empty expense list offers Upload an expense.</li><li>The business switcher holds its place while it loads, so the top bar does not jump.</li><li>One name per document type: Payment request and Pro forma in Create new and Quick, Pro formas in the sidebar. In Hebrew, דרישות תשלום and חשבונות עסקה.</li><li>The document page shows every date as DD/MM/YYYY.</li><li>Expenses opens the Import month on the current month. A month you pick stays picked until you close the browser tab.</li></ul>
 <h3 id="every-add-has-a-delete">Every Add has a Delete</h3>

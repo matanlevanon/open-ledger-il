@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Contracts
+- A work order with an included agreement prints the work order first, then the agreement. Contracts sent earlier keep their order.
+- The API and MCP read contracts and work orders: `GET /v1/contracts`, `GET /v1/contracts/{id}` and `list_contracts`. Poll status changes with `updatedSince`.
+
 ### Screens easier to read and use
 - On a phone, pinch zoom reaches 200%. No text sits under 12 px.
 - The income report shows the document number under Number and adds a Type column.
