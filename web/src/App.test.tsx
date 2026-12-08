@@ -66,8 +66,8 @@ describe('web shell', () => {
     vi.unstubAllGlobals();
     expect(items.map((m) => m.textContent)).toEqual([
       'Quote',
-      'Payment Request',
-      'Pro Forma Invoice',
+      'Payment request',
+      'Pro forma',
       'Receipt',
       'Credit',
     ]);

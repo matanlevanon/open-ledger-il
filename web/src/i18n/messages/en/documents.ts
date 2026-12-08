@@ -44,7 +44,7 @@ export const documents = {
   'documents.quotesRoute.newQuote': 'New quote',
   'documents.requestsRoute.title': 'Payment requests',
   'documents.requestsRoute.newRequest': 'New payment request',
-  'documents.proformasRoute.title': 'Pro forma invoices',
+  'documents.proformasRoute.title': 'Pro formas',
   'documents.proformasRoute.newProforma': 'New pro forma invoice',
   'documents.newCreditReceipt.title': 'New credit',
   'documents.newCreditReceipt.body': 'A credit always credits a receipt. Open the receipt and use Issue credit.',

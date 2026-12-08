@@ -38,7 +38,7 @@ export const documents: Record<keyof typeof en, string> = {
   'documents.list.newReceipt': 'קבלה חדשה',
   'documents.quotesRoute.title': 'הצעות מחיר',
   'documents.quotesRoute.newQuote': 'הצעת מחיר חדשה',
-  'documents.requestsRoute.title': 'בקשות תשלום',
+  'documents.requestsRoute.title': 'דרישות תשלום',
   'documents.requestsRoute.newRequest': 'בקשת תשלום חדשה',
   'documents.proformasRoute.title': 'חשבונות עסקה',
   'documents.proformasRoute.newProforma': 'חשבון עסקה חדשה',

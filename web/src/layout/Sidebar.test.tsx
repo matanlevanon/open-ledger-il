@@ -130,7 +130,7 @@ describe('Sidebar: Create new', () => {
     renderSidebar('/');
     fireEvent.click(screen.getByRole('button', { name: 'Create new' }));
     await waitFor(() => expect(screen.getAllByRole('menuitem')).toHaveLength(5));
-    expect(screen.getAllByRole('menuitem').map((el) => el.textContent)).toEqual(['Quote', 'Payment Request', 'Pro Forma Invoice', 'Receipt', 'Credit']);
+    expect(screen.getAllByRole('menuitem').map((el) => el.textContent)).toEqual(['Quote', 'Payment request', 'Pro forma', 'Receipt', 'Credit']);
   });
 
   it('adds Invoice/Receipt and Invoice, first, once the legal mode enables them', async () => {
@@ -139,11 +139,11 @@ describe('Sidebar: Create new', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Create new' }));
     await waitFor(() => expect(screen.getAllByRole('menuitem')).toHaveLength(7));
     expect(screen.getAllByRole('menuitem').map((el) => el.textContent)).toEqual([
-      'Invoice / Receipt',
+      'Invoice / receipt',
       'Invoice',
       'Quote',
-      'Payment Request',
-      'Pro Forma Invoice',
+      'Payment request',
+      'Pro forma',
       'Receipt',
       'Credit',
     ]);
@@ -154,7 +154,7 @@ describe('Sidebar: Create new', () => {
     renderSidebar('/');
     fireEvent.click(screen.getByRole('button', { name: 'Create new' }));
     expect(await screen.findByRole('menuitem', { name: 'Invoice' })).toHaveAttribute('href', '/income/documents/new?type=305');
-    expect(screen.getByRole('menuitem', { name: 'Invoice / Receipt' })).toHaveAttribute('href', '/income/documents/new?type=320');
+    expect(screen.getByRole('menuitem', { name: 'Invoice / receipt' })).toHaveAttribute('href', '/income/documents/new?type=320');
   });
 
   it('never offers 332 (its own separate flow) or a credit invoice (created from the invoice it credits)', async () => {
@@ -220,7 +220,7 @@ describe('Sidebar: document pages', () => {
     );
     expect(screen.getByRole('link', { name: 'Invoices and receipts' })).toHaveAttribute('aria-current', 'page');
     act(() => setActiveNavPath(documentListPath('300')));
-    expect(screen.getByRole('link', { name: 'Proformas' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Pro formas' })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('link', { name: 'Invoices and receipts' })).not.toHaveAttribute('aria-current');
   });
 });

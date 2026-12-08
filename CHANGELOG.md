@@ -10,6 +10,7 @@
 - The Overdue tile turns red only above zero, and a zero tile shows its currency.
 - An empty document list offers its New button. An empty expense list offers Upload an expense.
 - The business switcher holds its place while it loads, so the top bar does not jump.
+- One name per document type: Payment request and Pro forma in Create new and Quick, Pro formas in the sidebar. In Hebrew, דרישות תשלום and חשבונות עסקה.
 
 ### Every Add has a Delete
 - Services, payment methods, work order services, contract templates, draft contracts, brands,
