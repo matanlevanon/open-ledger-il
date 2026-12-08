@@ -17,6 +17,7 @@
 - The business switcher holds its place while it loads, so the top bar does not jump.
 - One name per document type: Payment request and Pro forma in Create new and Quick, Pro formas in the sidebar. In Hebrew, דרישות תשלום and חשבונות עסקה.
 - The document page shows every date as DD/MM/YYYY.
+- Expenses opens the Import month on the current month. A month you pick stays picked until you close the browser tab.
 
 ### Every Add has a Delete
 
