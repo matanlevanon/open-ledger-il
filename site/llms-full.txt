@@ -1,78 +1,148 @@
-**חינם** · קוד מקור גלוי · רשומה ברשות המסים · גרסה 1.8.1
+רשומה ברשות המסים
 
-# חשבוניות, קבלות וניהול חשבונות לעסק ישראלי, על תשתית שבבעלותך.
+# ניהול החשבונות של העסק שלך. התשתית שלך. המידע שלך.
 
-הצעות מחיר, קבלות, חשבוניות מס, חוזים והוצאות, עם מספור חוקי ומספרי הקצאה מרשות המסים. המערכת רצה בחשבון Cloudflare שלך, והמידע נשאר שלך.
+חשבוניות, קבלות, הוצאות, חוזים ודוחות לעסקים בישראל. קוד מקור גלוי, והמערכת רצה בחשבון Cloudflare שלך.
 
-[נסו את ההדגמה](https://demo.open-ledger.dev)
+[נסו את ההדגמה החיה](https://demo.open-ledger.dev) [לכל היכולות](https://open-ledger.dev/features/)
 
 בלי התקנה. נתוני דוגמה, נפתח תוך שניות.
 
-[לקוד](https://github.com/matanlevanon/open-ledger-il) [למדריך ההתקנה](https://open-ledger.dev/help/before-you-start/) [לאפשרויות ההתקנה](https://open-ledger.dev/pricing/)
+כל צילומי המסך בעמוד הזה מציגים עסק דוגמה בדוי.
 
-כל צילומי המסך בעמוד הזה מציגים עסק דמו בדוי.
+בעלות
 
-המידע שלך
+## הספרים שלך שייכים לך.
 
-## הספרים שלך נשמרים אצלך, בחשבון Cloudflare שלך
+Open Ledger היא תוכנה שבבעלותך, לא שירות בשכירות.
 
-חשבונאות פתוחה היא תוכנה שבבעלותך, לא שירות בשכירות. כל מסמך, לקוח והוצאה יושבים בחשבון שלך.
+### מסד הנתונים שלך
 
-### במסד הנתונים שלך
+כל מסמך, לקוח והוצאה נשמרים במסד D1 בחשבון Cloudflare שלך. פותחים אותו ורואים כל טבלה.
 
-המידע יושב במסד נתונים מסוג D1 בחשבון ה-Cloudflare שלך. נכנסים ל-Cloudflare, פותחים את D1 ורואים כל טבלה. גיבוי מורידים מתי שרוצים.
+### התשתית שלך
 
-### בכתובת שלך
+המערכת רצה כ-Worker בחשבון Cloudflare שלך. אפשר להתחיל בתוכנית Workers החינמית.
 
-הלדג'ר רץ כ-Worker שלך, בכתובת שלך. אף אחד אחר לא מפעיל אותו ולא יכול לכבות אותו.
+### הרשומות שלך
 
-### מוגן מטעויות
-
-מסמך שהופק לא משתנה. אחסון ה-PDF נעול למחיקה ל-7 שנים, התקופה שהחוק קובע לשמירת ספרים.
-
-## ניהול החשבונות בכיס
-
-מתקינים על מסך הבית. היא נפתחת מוכנה לקבלה הבאה.
-
-**מהיר** מצלמים, בוחרים מהגלריה או פותחים מסמך חדש.
-
-**בדיקה ותיוק** Claude ממלא את השדות. אתה בודק ומתייק.
-
-**פעילות אחרונה** המסמכים וההוצאות האחרונים, עם סכום וסטטוס.
-
-**לוח בקרה** פריטים פתוחים ובאיחור, תזרים ותקרת עוסק פטור.
+אפשר להוריד גיבוי בכל רגע. גיבוי רבעוני נשמר ב-R2 וב-Google Drive.
 
 מה היא עושה
 
-## כל מה שעסק ישראלי קטן מפיק ומתייק
+## כל מה שעסק קטן בישראל מפיק ומגיש
 
-לעוסק פטור היום ולעוסק מורשה מחר.
+לעוסק פטור היום, ולעוסק מורשה מחר.
 
-### כל סוגי המסמכים
+### חשבוניות וקבלות
 
-הצעות מחיר, דרישות תשלום, קבלות וחשבוניות מס, בעברית או בעברית ואנגלית.
+הצעות מחיר, דרישות תשלום, קבלות וחשבוניות מס, באנגלית או בעברית ובאנגלית.
 
-### מספור שלא נשבר
+### לקוחות
 
-סדרות בלי חורים, מסמך סופי נעול ו-PDF חתום.
+כל לקוח עם המסמכים שלו, היתרה הפתוחה וכרטסת, במקום אחד.
 
-### מספרי הקצאה
+### הוצאות עם AI
 
-API חשבוניות ישראל v2, עם תור ניסיונות חוזרים.
+מעבירים קבלה במייל, מצלמים, או מייבאים חודש שלם מ-Google Drive. Claude קורא אותה.
 
 ### חוזים והזמנות עבודה
 
-הלקוח חותם בכל מסך. הזמנה חתומה הופכת לחשבון עסקה.
+הלקוח חותם בכל מסך. הזמנת עבודה חתומה הופכת לחשבון עסקה.
 
-### הוצאות שה-AI קורא
+### דוחות
 
-מעבירים קבלה במייל, מצלמים, או מייבאים חודש מ-Google Drive.
+רווח והפסד, כרטסות לקוחות, מבנה אחיד וכניסה לרואה החשבון.
 
-### דוחות לרואה החשבון
+### עמידה בדרישות ומספרי הקצאה
 
-רווח והפסד, כרטסות, מבנה אחיד וכניסה לרואה החשבון.
+מספרי הקצאה מ-API החשבוניות של רשות המסים, עם תור ניסיונות חוזרים. כל שיעור נשמר עם התאריך שממנו הוא חל.
 
 [לכל היכולות](https://open-ledger.dev/features/)
+
+המוצר
+
+## רואים לפני שמתקינים
+
+מסכים אמיתיים מהגרסה הנוכחית.
+
+**לוח הבקרה** נתוני החודש, מה דורש טיפול ופעולות מהירות.
+
+**יצירת מסמך** בוחרים לקוח, מוסיפים שורות ותשלומים, ומפיקים עם המספר הבא.
+
+**לקוחות** כל הלקוחות, עם פרטי קשר ויתרות פתוחות.
+
+**בדיקת הוצאה** בודקים מה נקרא מהקבלה, ומתייקים.
+
+**דוחות** הדוחות שרואה החשבון מבקש, מוכנים לייצוא.
+
+**בטלפון** פעולות מהירות ומסמכים פתוחים, בנגיעה אחת.
+
+AI ואוטומציה
+
+## Claude מקליד. את ההחלטה מקבלים אתם.
+
+אתם בודקים כל מה שה-AI ממלא. הוצאה ממתינה לבדיקה עד שמתייקים אותה.
+
+- **קריאת קבלות** Claude קורא ספק, תאריך, סכום ומע"מ מתמונה, מ-PDF או ממייל שהועבר.
+- **קריאת מסמכים** מסמכי עבר ממערכת אחרת נקראים ומיובאים עם שער החליפין שמודפס עליהם.
+- **קטגוריות הוצאה** הקטגוריה מתמלאת יחד עם שאר הקבלה. בודקים אותה לפני התיוק.
+- **MCP** מחברים את Claude דרך MCP ושואלים על לקוחות, מסמכים והוצאות בשפה פשוטה.
+- **API** כל אפליקציה מקבלת מפתח משלה. דרך ה-API שום מסמך לא מופק, נשלח או נמחק.
+
+עמידה בדרישות
+
+## הכללים שהקוד אוכף
+
+עובדות על אופן פעולת המערכת, לא הבטחות.
+
+- **מספור רציף** סדרה אחת בלי פערים לכל סוג מסמך. מספר אף פעם לא חוזר.
+- **מסמך שהופק לא משתנה** מסמך סופי נעול בטריגרים של מסד הנתונים ובשרשרת גיבוב. מתקנים בביטול או בזיכוי.
+- **PDF חתום** כל מסמך שהופק הוא PDF בחתימה דיגיטלית.
+- **מספרי הקצאה** כשרשות המסים דורשת מספר הקצאה, ה-PDF של חשבונית המס ממתין לו.
+- **מע"מ ושערי חליפין היסטוריים** מע"מ, תקרות ושערי בנק ישראל נשמרים עם התאריך שממנו הם חלים.
+- **גיבויים ויומן ביקורת** גיבוי רבעוני ל-R2 ול-Google Drive. כל פעולה של רואה החשבון נרשמת ביומן הביקורת.
+
+מחירים
+
+## חינם מקוד המקור, התקנה עצמית, או הקמה עבורך
+
+### חינם מקוד המקור
+
+חינם
+
+- בלי דמי רישיון ובלי מגבלת שימוש
+- מדריך התקנה שלב אחר שלב
+
+[למדריך ההתקנה](https://github.com/matanlevanon/open-ledger-il/blob/main/docs/deploy.md)
+
+גרסת השקה: 50% הנחה לזמן מוגבל
+
+### התקנה עצמית, מחוברת
+
+₪199 ₪99 חד פעמי
+
+- תוכנת התקנה ל-Windows מקימה הכול בחשבון Cloudflare שלך
+- חיבור לרשות המסים דרך MTN, בלי אפליקציית API משלך
+- עדכונים בחינם: מריצים שוב את תוכנת ההתקנה והיא מעדכנת את הלדג'ר
+- מפתח רישיון אחד לעסק אחד
+
+[לרכישה והתקנה](https://get.open-ledger.dev/buy?lang=he)
+
+גרסת השקה: 30% הנחה לזמן מוגבל
+
+### הקמה עבורך
+
+₪999 ₪699 חד פעמי
+
+- אנחנו פותחים עבורך את כל החשבונות, עם כתובות המייל שלך
+- רשות המסים: אפליקציית API משלך, או חיבור דרך MTN
+- נמסרת לך פועלת, עם שליטה מלאה בידיך
+- בלי מנוי. תוכנית אמצעית בתוכנת חשבוניות בתשלום עולה בערך ₪350 עד ₪900 בשנה, לפני מע"מ
+
+לתיאום שיחה
+
+תשלום אחד, בלי מנוי. הקוד חינם לעסק שלך.
 
 ## עובדות עיקריות
 
@@ -84,21 +154,11 @@ API חשבוניות ישראל v2, עם תור ניסיונות חוזרים.
 - היא תומכת בעוסק פטור ובעוסק מורשה.
 - היא מבקשת מרשות המסים מספרי הקצאה לחשבוניות המס שצריכות אותם.
 
-## חינם מקוד המקור, או הקמה עבורך
+## קחו שליטה על ניהול החשבונות של העסק.
 
-הקוד חינמי לעסק שלכם. התקנה עצמית עם תוכנת ההתקנה המחוברת ב-₪99 (גרסת השקה, 50% הנחה מ-₪199), או הקמה עבורך ב-₪699 (גרסת השקה, 30% הנחה מ-₪999). תשלום אחד, בלי מנוי.
+פתחו את ההדגמה עכשיו, או בחרו איך להתחיל.
 
-[למחירים ולאפשרויות ההתקנה](https://open-ledger.dev/pricing/)
-
-## קודם מנסים, אחר כך מתקינים
-
-- כל המבקרים רואים את אותם עסקי דוגמה: לקוחות, מסמכים, חוזים והוצאות.
-- יוצרים טיוטות משלכם. אף אחד אחר לא רואה אותן, והן נמחקות 30 דקות אחרי שיוצאים.
-- הפקה, שליחה, רישום תשלום וחתימה מציגים תצוגה מקדימה. ב-PDF לתצוגה מופיע המספר 0000 וסימן מים.
-
-[נסו את ההדגמה](https://demo.open-ledger.dev)
-
-בלי התקנה. נתוני דוגמה, נפתח תוך שניות.
+[נסו את ההדגמה](https://demo.open-ledger.dev) [איך מתחילים](https://open-ledger.dev/pricing/#options)
 
 Source: https://open-ledger.dev/
 
@@ -307,7 +367,6 @@ Source: https://open-ledger.dev/features/
 חינם
 
 - בלי דמי רישיון ובלי מגבלת שימוש
-- רושמים אפליקציית API משלך ברשות המסים
 - מדריך התקנה שלב אחר שלב
 
 [למדריך ההתקנה](https://github.com/matanlevanon/open-ledger-il/blob/main/docs/deploy.md)
@@ -1082,49 +1141,35 @@ Source: https://open-ledger.dev/license/
 
 ---
 
-**Free** · Source available · Registered with the Israel Tax Authority · v1.8.1
+Registered with the Israel Tax Authority
 
-# Invoices, receipts and books for an Israeli business, on infrastructure you own.
+# Your business accounting. Your infrastructure. Your data.
 
-Quotes, receipts, tax invoices, contracts and expenses, with legal numbering and ITA allocation numbers. It runs in your own Cloudflare account. Your data stays yours.
+Invoices, receipts, expenses, contracts and reports for Israeli businesses. Source-available, and it runs on your own Cloudflare account.
 
-[Try the live demo](https://demo.open-ledger.dev)
+[Try the live demo](https://demo.open-ledger.dev) [Explore the features](https://open-ledger.dev/en/features/)
 
 No install. Sample data, opens in seconds.
 
-[Get the code](https://github.com/matanlevanon/open-ledger-il) [Read the deploy guide](https://open-ledger.dev/en/help/before-you-start/) [See setup options](https://open-ledger.dev/en/pricing/)
+Every screenshot on this page shows an invented demo business.
 
-All screenshots on this page use an invented demo business.
+Ownership
 
-Your data
+## Your books belong to you.
 
-## Your books live in your own Cloudflare account
+Open Ledger is software you own, not a service you rent.
 
-Open Ledger IL is software you own, not a service you rent. Every document, client and expense sits in your account.
+### Your database
 
-### In your own database
+Every document, client and expense sits in a D1 database in your Cloudflare account. Open it and you see every table.
 
-The data sits in a D1 database in your Cloudflare account. Open Cloudflare, then D1, and you see every table. Download a backup at any time.
+### Your infrastructure
 
-### At your own address
+The app runs as a Worker on your own Cloudflare account. It starts on the Workers Free plan.
 
-The Ledger runs as your own Worker at your own address. Nobody else runs it or can switch it off.
+### Your records
 
-### Safe from mistakes
-
-An issued document never changes. The PDF store is locked against deletion for 7 years, the period the law sets for keeping books.
-
-## Your books in your pocket
-
-Install it on your home screen. It opens ready for the next receipt.
-
-**Quick** Take a photo, pick from the gallery or start a document.
-
-**Review and file** Claude fills in the fields. You check them and file.
-
-**Recent activity** The latest documents and expenses, with amount and status.
-
-**Dashboard** Open and overdue items, cash flow and the פטור ceiling.
+Download a backup at any time. Quarterly backups go to R2 and Google Drive.
 
 What it does
 
@@ -1132,31 +1177,115 @@ What it does
 
 For a עוסק פטור today and a עוסק מורשה tomorrow.
 
-### Every Israeli document type
+### Invoices and receipts
 
-Quotes, payment requests, receipts and tax invoices, in English or Hebrew and English.
+Quotes, payment requests, receipts and tax invoices, in English or in Hebrew and English.
 
-### Numbering that cannot break
+### Clients
 
-Gapless series, locked final documents and signed PDFs.
+Each client with their documents, open balance and statement in one place.
 
-### ITA allocation numbers
+### Expenses with AI
 
-Israel Invoices API v2, with a retry queue.
+Forward a receipt by email, snap a photo, or import a month from Google Drive. Claude reads it.
 
 ### Contracts and work orders
 
 The client signs on any screen. A signed work order becomes a pro forma.
 
-### Expenses read by AI
+### Reports
 
-Forward a receipt by email, snap a photo, or import a month from Google Drive.
+Profit and loss, client ledgers, the unified file and a login for your accountant.
 
-### Reports for your accountant
+### Tax compliance and allocation numbers
 
-P&L, client ledgers, the unified file and an accountant login.
+Allocation numbers from the Israel Invoices API v2, with a retry queue. Rates carry the date they apply from.
 
 [See every feature](https://open-ledger.dev/en/features/)
+
+The product
+
+## See it before you install it
+
+Real screens from the current version.
+
+**The dashboard** Month figures, what needs attention and quick actions.
+
+**Creating a document** Pick the client, add lines and payments, then issue it with the next number.
+
+**Clients** Every client, with contact details and open balances.
+
+**Expense review** Check what was read from the receipt, then file it.
+
+**Reports** The reports your accountant asks for, ready to export.
+
+**On your phone** Quick actions and open documents, one tap away.
+
+AI and automation
+
+## Claude does the typing. You decide.
+
+You review what AI fills in. An expense waits in review until you file it.
+
+- **Receipt reading** Claude reads the supplier, date, amount and VAT from a photo, a PDF or a forwarded email.
+- **Document reading** Past documents from another system are read and imported with the exchange rate printed on them.
+- **Expense categories** The category is filled in with the rest of the receipt. You check it before filing.
+- **MCP** Connect Claude through MCP and ask about clients, documents and expenses in plain language.
+- **API** Each app gets its own key. Nothing finalizes, sends or deletes through the API.
+
+Compliance
+
+## The rules the code enforces
+
+Facts about how the system works, not promises.
+
+- **Sequential numbering** One gapless series per document type. A number is never reused.
+- **Issued documents never change** A final document is locked by database triggers and a hash chain. You fix it with a cancellation or a credit.
+- **Signed PDFs** Every issued document is a digitally signed PDF.
+- **Allocation numbers** When the Tax Authority requires a מספר הקצאה, the tax invoice PDF waits for it.
+- **Historical VAT and exchange rates** VAT, thresholds and Bank of Israel exchange rates are stored with the date they apply from.
+- **Backups and the audit log** Quarterly backups to R2 and Google Drive. Every accountant action is written to the audit log.
+
+Pricing
+
+## Free from source, installed by you, or set up for you
+
+### Free from source
+
+Free
+
+- No license fee, no usage limits
+- Step-by-step setup guide
+
+[Read the setup guide](https://github.com/matanlevanon/open-ledger-il/blob/main/docs/deploy.md)
+
+Launch release: 50% off for a limited time
+
+### Install it yourself, connected
+
+₪199 ₪99 one time
+
+- A Windows installer sets it up in your own Cloudflare account
+- Tax Authority connection through MTN, no ITA app of your own
+- Free updates: run the installer again and it updates your Ledger
+- One licence key for one business
+
+[Buy and install](https://get.open-ledger.dev/buy)
+
+Launch release: 30% off for a limited time
+
+### Set up for you
+
+₪999 ₪699 one time
+
+- We create every account for you, with your own emails
+- Tax Authority: your own ITA API app, or the connection through MTN
+- Handed over working, with full control to you
+- No subscription. A mid-tier plan of paid invoicing software costs about ₪350 to ₪900 a year, before VAT
+
+Book a call
+
+One payment, no subscription. The code is free for your own business.
 
 ## Key facts
 
@@ -1168,21 +1297,11 @@ P&L, client ledgers, the unified file and an accountant login.
 - It supports עוסק פטור and עוסק מורשה businesses.
 - It requests allocation numbers (מספרי הקצאה) from the Tax Authority for the tax invoices that need them.
 
-## Free from source, or set up for you
+## Take control of your business accounting.
 
-The code is free for your own business. Install it yourself with the connected installer for ₪99 (launch release, 50% off ₪199), or have it set up for you for ₪699 (launch release, 30% off ₪999). One payment, no subscription.
+Open the demo now, or pick how you want to start.
 
-[See pricing and setup](https://open-ledger.dev/en/pricing/)
-
-## Try it before you install it
-
-- Every visitor reads the same sample businesses: clients, documents, contracts and expenses.
-- Create your own drafts. Nobody else sees them, and they are deleted 30 minutes after you leave.
-- Issue, Send, Record payment and Sign show previews. A preview PDF carries the number 0000 and a watermark.
-
-[Try the live demo](https://demo.open-ledger.dev)
-
-No install. Sample data, opens in seconds.
+[Try the demo](https://demo.open-ledger.dev) [Get started](https://open-ledger.dev/en/pricing/#options)
 
 Source: https://open-ledger.dev/en/
 
@@ -1391,7 +1510,6 @@ Pricing
 Free
 
 - No license fee, no usage limits
-- You register your own ITA API app
 - Step-by-step setup guide
 
 [Read the setup guide](https://github.com/matanlevanon/open-ledger-il/blob/main/docs/deploy.md)

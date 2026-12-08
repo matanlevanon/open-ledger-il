@@ -497,7 +497,6 @@ OPTIONS_EN = r'''  <section id="options">
           <div class="price">Free</div>
           <ul>
             <li>No license fee, no usage limits</li>
-            <li>You register your own ITA API app</li>
             <li>Step-by-step setup guide</li>
           </ul>
           <a class="btn btn-ghost" href="__DEPLOY__">Read the setup guide</a>
@@ -580,7 +579,6 @@ OPTIONS_HE = r'''  <section id="options">
           <div class="price">חינם</div>
           <ul>
             <li>בלי דמי רישיון ובלי מגבלת שימוש</li>
-            <li>רושמים אפליקציית API משלך ברשות המסים</li>
             <li>מדריך התקנה שלב אחר שלב</li>
           </ul>
           <a class="btn btn-ghost" href="__DEPLOY__">למדריך ההתקנה</a>

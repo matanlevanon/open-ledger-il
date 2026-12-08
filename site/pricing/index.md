@@ -9,7 +9,6 @@
 חינם
 
 - בלי דמי רישיון ובלי מגבלת שימוש
-- רושמים אפליקציית API משלך ברשות המסים
 - מדריך התקנה שלב אחר שלב
 
 [למדריך ההתקנה](https://github.com/matanlevanon/open-ledger-il/blob/main/docs/deploy.md)

@@ -103,6 +103,13 @@ NAV_MORE = {
     'he': [('demo', 'הדגמה'), ('registration', 'רישום'), ('help', 'עזרה')],
 }
 
+FOOT = {
+    'en': dict(features='Features', pricing='Pricing', docs='Documentation', license='License', contact='Contact', terms='Terms',
+               disclaimer='Open Ledger is independent and not affiliated with Cloudflare or the Israel Tax Authority.'),
+    'he': dict(features='יכולות', pricing='מחירים', docs='תיעוד', license='רישיון', contact='יצירת קשר', terms='תקנון',
+               disclaimer='Open Ledger היא עצמאית ואינה קשורה ל-Cloudflare או לרשות המסים.'),
+}
+
 NAV_CTA = {
     'en': dict(demo='Try demo', start='Get started'),
     'he': dict(demo='נסו את ההדגמה', start='איך מתחילים'),

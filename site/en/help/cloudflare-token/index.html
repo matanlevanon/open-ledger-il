@@ -87,6 +87,7 @@ header { position: sticky; top: 0; z-index: 40; background: rgba(255,255,255,.94
 .badge { display: inline-flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--text-dim); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; margin-bottom: 22px; font-weight: 500; }
 .badge b { color: var(--accent-ink); font-weight: 600; }
 .badge .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: 0 0 auto; }
+h1, h2 { text-wrap: balance; }
 h1 { font-size: clamp(32px, 4.6vw, 44px); line-height: 1.15; letter-spacing: -.02em; margin: 0 0 16px; font-weight: 700; color: var(--primary); }
 .lead { font-size: clamp(16px, 2vw, 19px); color: var(--text-dim); max-width: 680px; margin: 0 auto 28px; }
 .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 26px; }
@@ -236,6 +237,46 @@ footer { border-top: 1px solid var(--border-soft); padding: 34px 0 46px; color: 
 .setup-form .hp { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 .setup-form .status { grid-column: 1 / -1; margin: 0; font-size: 14px; color: var(--text-dim); }
 @media (max-width: 640px) { .setup-form { grid-template-columns: 1fr; } }
+/* R62 home: the product frame, cards, the showcase, the final band and the footer. */
+.hero-shot { max-width: 1080px; margin: 44px auto 0; }
+.browser { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); overflow: hidden; }
+.browser-bar { display: flex; gap: 6px; align-items: center; height: 30px; padding: 0 14px; border-bottom: 1px solid var(--border); background: var(--bg); direction: ltr; }
+.browser-bar i { width: 9px; height: 9px; border-radius: 50%; background: #cfd7e2; }
+.browser img { width: 100%; }
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; max-width: 1080px; margin: 0 auto; }
+@media (max-width: 900px) { .cards { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .cards { grid-template-columns: 1fr; gap: 12px; } }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 24px; }
+.card .ico { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--accent-tint); color: var(--accent-ink); margin-bottom: 14px; }
+.card .ico svg { width: 22px; height: 22px; }
+.card h3 { margin: 0 0 6px; font-size: 16px; font-weight: 600; }
+.card p { margin: 0; color: var(--text-dim); font-size: 15px; }
+.showcase { display: grid; grid-template-columns: repeat(2, 1fr); gap: 36px 28px; max-width: 1080px; margin: 0 auto; align-items: start; }
+@media (max-width: 760px) { .showcase { grid-template-columns: 1fr; gap: 28px; } }
+.showcase figure { margin: 0; }
+.showcase figcaption { padding: 12px 2px 0; color: var(--text-dim); font-size: 14.5px; }
+.showcase figcaption b { display: block; color: var(--text); font-weight: 600; }
+.showcase .browser { box-shadow: none; }
+.phone-panel { aspect-ratio: 1440 / 990; background: var(--bg-2); border: 1px solid var(--border); border-radius: 12px; display: flex; align-items: flex-start; justify-content: center; overflow: hidden; padding-top: 28px; }
+.phone-panel picture, .phone-panel > img { width: 44%; }
+.phone-panel img { width: 100%; border: 7px solid #0b1727; border-bottom: 0; border-radius: 22px 22px 0 0; }
+#ai, #options { background: var(--bg-2); }
+.price-note { text-align: center; color: var(--text-dim); margin: 24px 0 0; font-weight: 500; }
+.final-cta { background: var(--primary); color: #ffffff; text-align: center; border-top: 0; }
+.final-cta h2 { color: #ffffff; }
+.final-cta p { color: #c9d6e4; margin: 0 0 24px; font-size: 17px; }
+.final-cta .cta { margin: 0; }
+.btn-inverse { background: #ffffff; color: var(--primary); }
+.btn-inverse:hover { background: #e6edf5; }
+.btn-outline-inverse { border-color: rgba(255,255,255,.55); color: #ffffff; }
+.btn-outline-inverse:hover { border-color: #ffffff; }
+.final-cta + footer { border-top: 0; }
+.foot-top { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-bottom: 18px; }
+.foot-main { display: flex; flex-wrap: wrap; gap: 4px 22px; }
+.foot-main a { color: var(--text); text-decoration: none; font-weight: 600; padding: 8px 0; }
+.foot-main a:hover { color: var(--accent-ink); }
+.foot-pages { border-top: 1px solid var(--border-soft); padding-top: 14px; }
+.foot-pages a { font-weight: 500; color: var(--text-dim); font-size: 13.5px; }
 section[id] { scroll-margin-top: 72px; }
 .setup-form input:focus-visible, .setup-form select:focus-visible, .setup-form textarea:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; border-color: var(--primary); }
 /* Phones: shorter sections and cards, and on the pricing cards the paid installer plan comes first. */
@@ -407,18 +448,14 @@ section[id] { scroll-margin-top: 72px; }
   </section>
 </main>
 <footer>
-  <nav class="wrap foot-pages" aria-label="Pages"><a href="/en/">Home</a><a href="/en/features/">Features</a><a href="/en/pricing/#how">How it works</a><a href="/en/pricing/">Pricing</a><a href="/en/guides/">Guides</a><a href="/en/firms/">For accountants</a><a href="/en/demo/">Demo</a><a href="/en/registration/">Registration</a><a href="/en/help/">Help</a></nav>
+  <div class="wrap foot-top">
+    <a class="brand" href="/en/"><img class="mark" src="/assets/brand/open-ledger-symbol.6585f6da.svg" alt="" width="30" height="30"><img class="word" src="/assets/brand/open-ledger-wordmark.81cb5050.svg" alt="" width="59" height="22"><span class="sr-only">Open Ledger IL</span></a>
+    <nav class="foot-main" aria-label="Product"><a href="/en/features/">Features</a><a href="/en/pricing/">Pricing</a><a href="/en/help/">Documentation</a><a href="https://github.com/matanlevanon/open-ledger-il" target="_blank" rel="noopener">GitHub</a><a href="/en/license/">License</a><a href="https://get.open-ledger.dev/contact" target="_blank" rel="noopener">Contact</a><a href="https://get.open-ledger.dev/terms" target="_blank" rel="noopener">Terms</a></nav>
+  </div>
+  <nav class="wrap foot-pages" aria-label="Pages"><a href="/en/">Home</a><a href="/en/features/">Features</a><a href="/en/pricing/#how">How it works</a><a href="/en/pricing/">Pricing</a><a href="/en/guides/">Guides</a><a href="/en/firms/">For accountants</a><a href="/en/demo/">Demo</a><a href="/en/registration/">Registration</a><a href="/en/help/">Help</a><a href="/en/changelog/">Changelog</a></nav>
   <div class="wrap foot">
-    <div>
-      <a href="https://github.com/matanlevanon/open-ledger-il" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://github.com/matanlevanon/open-ledger-il/blob/main/docs/deploy.md" target="_blank" rel="noopener">Deploy guide</a>
-      <a href="https://github.com/matanlevanon/open-ledger-il/blob/main/docs/setup.md" target="_blank" rel="noopener">Setup guide</a>
-      <a href="/en/license/">FSL-1.1 licence</a>
-      <a href="/en/changelog/">Changelog</a>
-      <a href="https://get.open-ledger.dev/terms" target="_blank" rel="noopener">Terms and cancellation policy</a>
-      <a href="https://get.open-ledger.dev/contact" target="_blank" rel="noopener">Contact and seller details</a>
-    </div>
-    <div>Self-hosted on Cloudflare Workers · Source available under FSL-1.1 · Not affiliated with Cloudflare or the Israel Tax Authority</div>
+    <div>Open Ledger is independent and not affiliated with Cloudflare or the Israel Tax Authority.</div>
+    <div>Source available under FSL-1.1</div>
   </div>
 </footer>
 </body>

@@ -87,6 +87,7 @@ header { position: sticky; top: 0; z-index: 40; background: rgba(255,255,255,.94
 .badge { display: inline-flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--text-dim); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; margin-bottom: 22px; font-weight: 500; }
 .badge b { color: var(--accent-ink); font-weight: 600; }
 .badge .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: 0 0 auto; }
+h1, h2 { text-wrap: balance; }
 h1 { font-size: clamp(32px, 4.6vw, 44px); line-height: 1.15; letter-spacing: -.02em; margin: 0 0 16px; font-weight: 700; color: var(--primary); }
 .lead { font-size: clamp(16px, 2vw, 19px); color: var(--text-dim); max-width: 680px; margin: 0 auto 28px; }
 .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 26px; }
@@ -236,6 +237,46 @@ footer { border-top: 1px solid var(--border-soft); padding: 34px 0 46px; color: 
 .setup-form .hp { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 .setup-form .status { grid-column: 1 / -1; margin: 0; font-size: 14px; color: var(--text-dim); }
 @media (max-width: 640px) { .setup-form { grid-template-columns: 1fr; } }
+/* R62 home: the product frame, cards, the showcase, the final band and the footer. */
+.hero-shot { max-width: 1080px; margin: 44px auto 0; }
+.browser { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); overflow: hidden; }
+.browser-bar { display: flex; gap: 6px; align-items: center; height: 30px; padding: 0 14px; border-bottom: 1px solid var(--border); background: var(--bg); direction: ltr; }
+.browser-bar i { width: 9px; height: 9px; border-radius: 50%; background: #cfd7e2; }
+.browser img { width: 100%; }
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; max-width: 1080px; margin: 0 auto; }
+@media (max-width: 900px) { .cards { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .cards { grid-template-columns: 1fr; gap: 12px; } }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 24px; }
+.card .ico { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--accent-tint); color: var(--accent-ink); margin-bottom: 14px; }
+.card .ico svg { width: 22px; height: 22px; }
+.card h3 { margin: 0 0 6px; font-size: 16px; font-weight: 600; }
+.card p { margin: 0; color: var(--text-dim); font-size: 15px; }
+.showcase { display: grid; grid-template-columns: repeat(2, 1fr); gap: 36px 28px; max-width: 1080px; margin: 0 auto; align-items: start; }
+@media (max-width: 760px) { .showcase { grid-template-columns: 1fr; gap: 28px; } }
+.showcase figure { margin: 0; }
+.showcase figcaption { padding: 12px 2px 0; color: var(--text-dim); font-size: 14.5px; }
+.showcase figcaption b { display: block; color: var(--text); font-weight: 600; }
+.showcase .browser { box-shadow: none; }
+.phone-panel { aspect-ratio: 1440 / 990; background: var(--bg-2); border: 1px solid var(--border); border-radius: 12px; display: flex; align-items: flex-start; justify-content: center; overflow: hidden; padding-top: 28px; }
+.phone-panel picture, .phone-panel > img { width: 44%; }
+.phone-panel img { width: 100%; border: 7px solid #0b1727; border-bottom: 0; border-radius: 22px 22px 0 0; }
+#ai, #options { background: var(--bg-2); }
+.price-note { text-align: center; color: var(--text-dim); margin: 24px 0 0; font-weight: 500; }
+.final-cta { background: var(--primary); color: #ffffff; text-align: center; border-top: 0; }
+.final-cta h2 { color: #ffffff; }
+.final-cta p { color: #c9d6e4; margin: 0 0 24px; font-size: 17px; }
+.final-cta .cta { margin: 0; }
+.btn-inverse { background: #ffffff; color: var(--primary); }
+.btn-inverse:hover { background: #e6edf5; }
+.btn-outline-inverse { border-color: rgba(255,255,255,.55); color: #ffffff; }
+.btn-outline-inverse:hover { border-color: #ffffff; }
+.final-cta + footer { border-top: 0; }
+.foot-top { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-bottom: 18px; }
+.foot-main { display: flex; flex-wrap: wrap; gap: 4px 22px; }
+.foot-main a { color: var(--text); text-decoration: none; font-weight: 600; padding: 8px 0; }
+.foot-main a:hover { color: var(--accent-ink); }
+.foot-pages { border-top: 1px solid var(--border-soft); padding-top: 14px; }
+.foot-pages a { font-weight: 500; color: var(--text-dim); font-size: 13.5px; }
 section[id] { scroll-margin-top: 72px; }
 .setup-form input:focus-visible, .setup-form select:focus-visible, .setup-form textarea:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; border-color: var(--primary); }
 /* Phones: shorter sections and cards, and on the pricing cards the paid installer plan comes first. */
@@ -379,18 +420,14 @@ section[id] { scroll-margin-top: 72px; }
   <section class="plain"><div class="wrap"><ul class="guide-list"><li><a href="/en/help/before-you-start/">Before you install: what you need</a><p>The accounts, details and 30 minutes you need before you run the Open Ledger IL installer, and which parts are optional.</p></li><li><a href="/en/help/install/">Install Open Ledger IL step by step</a><p>Every screen of the Windows installer, from the licence key to the Ledger&#x27;s address, with what to fill in and what to skip.</p></li><li><a href="/en/help/cloudflare-token/">Create the Cloudflare API token</a><p>The exact permission rows, account and zone settings for the installer&#x27;s Cloudflare token, with and without a domain.</p></li><li><a href="/en/help/first-sign-in/">First sign-in and setup</a><p>Sign in to your Ledger for the first time, fill in the business profile, logo, signature and numbering, and check one receipt before you go live.</p></li><li><a href="/en/help/users/">Give your accountant or assistant access</a><p>Add an accountant, an assistant or your second email to the Ledger, in the Ledger and in Cloudflare Access, and remove them again.</p></li><li><a href="/en/help/tax-authority/">Connect to the Tax Authority for allocation numbers</a><p>Allocation numbers with the installer or with your own setup: what each path takes, how to connect, and the 90-day reconnect.</p></li><li><a href="/en/help/first-invoice/">From quote to receipt: your first documents</a><p>The order of documents in the Ledger, from a quote and a payment request to the receipt, and why the receipt is the one that counts.</p></li><li><a href="/en/help/digital-signature/">Digital signatures: what the Tax Authority requires and how the Ledger meets each rule</a><p>The rules for emailing receipts and invoices under instruction 18ב, the Ledger feature behind each rule, and the one step left to you.</p></li><li><a href="/en/help/payment-providers/">Take payments with Grow, Cardcom or another provider</a><p>Use a card payment provider for collecting money and the Ledger for the receipts, by hand or automatically, without two documents for one payment.</p></li><li><a href="/en/help/expenses/">Get your expenses into the Ledger</a><p>Forward receipts by email, upload them, or import a month from Google Drive. Each one is read by AI and waits for your check.</p></li><li><a href="/en/help/email/">Send documents by email, and keep them out of spam</a><p>Connect Resend so the Ledger emails receipts and invoices from your own domain, and the DNS and wording that keep them in the inbox.</p></li><li><a href="/en/help/connect-claude/">Connect Claude or another AI app (MCP)</a><p>Give Claude Desktop or Claude Code access to your Ledger with the MCP address and token, and what to do when the token is lost.</p></li><li><a href="/en/help/api/">API for other apps</a><p>Connect Financy, Make, Zapier, n8n or your accountant&#x27;s software to your Ledger with an API key, and what the API can and cannot do.</p></li><li><a href="/en/help/keys-later/">Add or change a key after the install</a><p>Add the Gemini, Anthropic, Resend, Slack or Google Drive key to your Ledger in the Cloudflare dashboard, without running the installer again.</p></li><li><a href="/en/help/updates-backups/">Updates and backups</a><p>How to check for a new Open Ledger IL version and update with the installer, and where the Ledger keeps its backups.</p></li><li><a href="/en/help/troubleshooting/">Common problems and how to fix them</a><p>Fixes for the places people get stuck: Windows warnings, the Cloudflare token, Zero Trust, keys the installer refuses, sign-in, downloads and email.</p></li><li><a href="/en/help/for-accounting-firms/">The Ledger for accounting firms</a><p>Run your clients&#x27; books in one Ledger. What the firm edition changes, who reaches what, signing keys, moving a client out, retention and the costs.</p></li><li><a href="/en/help/document-design/">Document design</a><p>Your own fonts, colours, header and background on quotes, invoices, receipts and contracts. What stays fixed, export and import, turning it off.</p></li><li><a href="/en/help/brands/">Brands as full identities</a><p>Give each brand its own logo, sender, texts, payment details and methods, set Settings per brand, and print under the right brand.</p></li><li><a href="/en/help/osek-to-company/">From עוסק to company</a><p>Your business becomes a company (חברה בע&quot;מ). Add the company as a new business, connect it, bring your clients over, and keep the עוסק for its history.</p></li><li><a href="/en/help/settings/">Find a setting</a><p>Search Settings by name or by a related word, in English or Hebrew, and open the tab or section you need.</p></li></ul></div></section>
 </main>
 <footer>
-  <nav class="wrap foot-pages" aria-label="Pages"><a href="/en/">Home</a><a href="/en/features/">Features</a><a href="/en/pricing/#how">How it works</a><a href="/en/pricing/">Pricing</a><a href="/en/guides/">Guides</a><a href="/en/firms/">For accountants</a><a href="/en/demo/">Demo</a><a href="/en/registration/">Registration</a><a href="/en/help/">Help</a></nav>
+  <div class="wrap foot-top">
+    <a class="brand" href="/en/"><img class="mark" src="/assets/brand/open-ledger-symbol.6585f6da.svg" alt="" width="30" height="30"><img class="word" src="/assets/brand/open-ledger-wordmark.81cb5050.svg" alt="" width="59" height="22"><span class="sr-only">Open Ledger IL</span></a>
+    <nav class="foot-main" aria-label="Product"><a href="/en/features/">Features</a><a href="/en/pricing/">Pricing</a><a href="/en/help/">Documentation</a><a href="https://github.com/matanlevanon/open-ledger-il" target="_blank" rel="noopener">GitHub</a><a href="/en/license/">License</a><a href="https://get.open-ledger.dev/contact" target="_blank" rel="noopener">Contact</a><a href="https://get.open-ledger.dev/terms" target="_blank" rel="noopener">Terms</a></nav>
+  </div>
+  <nav class="wrap foot-pages" aria-label="Pages"><a href="/en/">Home</a><a href="/en/features/">Features</a><a href="/en/pricing/#how">How it works</a><a href="/en/pricing/">Pricing</a><a href="/en/guides/">Guides</a><a href="/en/firms/">For accountants</a><a href="/en/demo/">Demo</a><a href="/en/registration/">Registration</a><a href="/en/help/">Help</a><a href="/en/changelog/">Changelog</a></nav>
   <div class="wrap foot">
-    <div>
-      <a href="https://github.com/matanlevanon/open-ledger-il" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://github.com/matanlevanon/open-ledger-il/blob/main/docs/deploy.md" target="_blank" rel="noopener">Deploy guide</a>
-      <a href="https://github.com/matanlevanon/open-ledger-il/blob/main/docs/setup.md" target="_blank" rel="noopener">Setup guide</a>
-      <a href="/en/license/">FSL-1.1 licence</a>
-      <a href="/en/changelog/">Changelog</a>
-      <a href="https://get.open-ledger.dev/terms" target="_blank" rel="noopener">Terms and cancellation policy</a>
-      <a href="https://get.open-ledger.dev/contact" target="_blank" rel="noopener">Contact and seller details</a>
-    </div>
-    <div>Self-hosted on Cloudflare Workers · Source available under FSL-1.1 · Not affiliated with Cloudflare or the Israel Tax Authority</div>
+    <div>Open Ledger is independent and not affiliated with Cloudflare or the Israel Tax Authority.</div>
+    <div>Source available under FSL-1.1</div>
   </div>
 </footer>
 </body>

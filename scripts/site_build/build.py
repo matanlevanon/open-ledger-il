@@ -14,11 +14,12 @@ from .config import (CLONE, CONFIG, DEMO_URL, DEPLOY, ITA_REG, ITA_REGISTRY, OUT
                     TURNSTILE_SITE_KEY, PRICES, with_prices)
 
 md.SPONSORED.append(FINANCY_URL)
-from .pages_text import NAV, NAV_CTA, NAV_MORE, PAGES, UI
+from .pages_text import FOOT, NAV, NAV_CTA, NAV_MORE, PAGES, UI
 from .firms_text import FIRMS
 from .pricing_text import PRICING
 from .style import CSS, FAVICON
 from .text import EN, HE, OPTIONS_EN, OPTIONS_HE
+from .home_text import HOME, icon
 
 E = html.escape
 TEXT = {'en': EN, 'he': HE}
@@ -346,28 +347,31 @@ def header(page):
 
 
 def footer(page):
+    """R62: the product links, then every page, then the not-affiliated line (BRAND.md)."""
     lang = page['lang']
     c = TEXT[lang]
-    labels = c['foot_links']
-    items = [
-        (REPO, labels[0]), (DEPLOY, labels[1]), (SETUP, labels[2]),
-        (path_of(lang, 'license'), labels[3]),
-        (path_of(lang, 'changelog'), PAGES[lang]['changelog']['crumb']),
-    ]
+    q = '?lang=he' if lang == 'he' else ''
+    f = FOOT[lang]
+    items = [(path_of(lang, 'features'), f['features']), (path_of(lang, 'pricing'), f['pricing']),
+             (path_of(lang, 'help'), f['docs']), (REPO, 'GitHub'), (path_of(lang, 'license'), f['license'])]
     if SHOP_LIVE:
         # The seller's terms (with the cancellation policy) and contact details live on the shop.
-        q = '?lang=he' if lang == 'he' else ''
-        items += [(f'{SHOP_URL}/terms{q}', c['foot_terms']), (f'{SHOP_URL}/contact{q}', c['foot_contact'])]
-    links = '\n      '.join(f'<a href="{u}">{E(t)}</a>' for u, t in items)
+        items += [(f'{SHOP_URL}/contact{q}', f['contact']), (f'{SHOP_URL}/terms{q}', f['terms'])]
+    else:
+        items.append((path_of(lang, 'pricing') + '#setup', f['contact']))
+    links = ''.join(f'<a href="{u}">{E(t)}</a>' for u, t in items)
     pages = ''.join(f'<a href="{nav_href(lang, key)}">{E(label)}</a>'
-                    for key, label in [('home', 'Home' if lang == 'en' else 'בית')] + nav_items(lang) + NAV_MORE[lang])
+                    for key, label in [('home', 'Home' if lang == 'en' else 'בית')] + nav_items(lang) + NAV_MORE[lang]
+                    + [('changelog', PAGES[lang]['changelog']['crumb'])])
     return f'''<footer>
+  <div class="wrap foot-top">
+    <a class="brand" href="{path_of(lang, 'home')}">{logo()}</a>
+    <nav class="foot-main" aria-label="{E('Product' if lang == 'en' else 'מוצר')}">{links}</nav>
+  </div>
   <nav class="wrap foot-pages" aria-label="{E('Pages' if lang == 'en' else 'עמודים')}">{pages}</nav>
   <div class="wrap foot">
-    <div>
-      {links}
-    </div>
-    <div>{E(c['foot_note'])}</div>
+    <div>{E(f['disclaimer'])}</div>
+    <div>{E(c['foot_note'].split(' · ')[1])}</div>
   </div>
 </footer>'''
 
@@ -781,6 +785,140 @@ def hero(lang):
 
 
 # ---------------------------------------------------------------------------------------------
+# Home page, R62: eight sections (home_text.py)
+# ---------------------------------------------------------------------------------------------
+
+def browser(inner):
+    """The product frame: a plain window bar over the screenshot. The one soft shadow BRAND.md allows."""
+    return f'<div class="browser"><div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i></div>{inner}</div>'
+
+
+def sec_head(eyebrow, h, p=''):
+    para = f'\n        <p>{E(p)}</p>' if p else ''
+    return f'''      <div class="sec-head">
+        <div class="eyebrow">{E(eyebrow)}</div>
+        <h2>{E(h)}</h2>{para}
+      </div>'''
+
+
+def cards(items, cls='cards'):
+    body = '\n'.join(f'''        <div class="card">
+          <div class="ico">{icon(ico)}</div>
+          <h3>{E(h)}</h3>
+          <p>{E(p)}</p>
+        </div>''' for ico, h, p in items)
+    return f'      <div class="{cls}">\n{body}\n      </div>'
+
+
+def home_hero(lang):
+    c = HOME[lang]
+    return f'''  <div class="wrap">
+    <div class="hero">
+      <div class="badge"><span class="dot" aria-hidden="true"></span>{E(c['badge'])}</div>
+      <h1>{E(c['h1'])}</h1>
+      <p class="lead">{E(c['lead'])}</p>
+      <div class="cta">
+        <a class="btn btn-primary btn-lg btn-demo" {demo_attrs()}>{E(c['demo'])}</a>
+        <a class="btn btn-ghost btn-lg" href="{path_of(lang, 'features')}">{E(c['explore'])}</a>
+      </div>
+      <p class="demo-note">{E(c['demo_note'])}</p>
+      <div class="hero-shot">
+        {browser(img(shot(lang, 'dashboard.png'), c['shot_alt'], lazy=False, priority=True))}
+      </div>
+      <p class="shot-cap">{E(c['shot_cap'])}</p>
+    </div>
+  </div>'''
+
+
+def home_own(lang):
+    c = HOME[lang]
+    return f'''  <section id="your-data">
+    <div class="wrap">
+{sec_head(c['own_eyebrow'], c['own_h'], c['own_p'])}
+{cards(c['own'], 'cards cards-own')}
+    </div>
+  </section>'''
+
+
+def home_caps(lang):
+    c = HOME[lang]
+    return f'''  <section id="features">
+    <div class="wrap">
+{sec_head(c['cap_eyebrow'], c['cap_h'], c['cap_p'])}
+{cards(c['caps'])}
+      <p class="more-link"><a href="{path_of(lang, 'features')}">{E(c['caps_more'])}</a></p>
+    </div>
+  </section>'''
+
+
+def home_showcase(lang):
+    c = HOME[lang]
+    figs = []
+    for name, h, p in c['shots']:
+        alt = f'{h}. {p}'
+        if name.startswith('phone-'):
+            frame = f'<div class="phone-panel">{img(shot(lang, name), alt)}</div>'
+        else:
+            frame = browser(img(shot(lang, name), alt))
+        figs.append(f'        <figure>{frame}<figcaption><b>{E(h)}</b>{E(p)}</figcaption></figure>')
+    body = '\n'.join(figs)
+    return f'''  <section id="screens">
+    <div class="wrap">
+{sec_head(c['show_eyebrow'], c['show_h'], c['show_p'])}
+      <div class="showcase">
+{body}
+      </div>
+    </div>
+  </section>'''
+
+
+def checked(items):
+    return '<ul class="rules">' + ''.join(f'<li><b>{E(h)}</b><span>{E(p)}</span></li>' for h, p in items) + '</ul>'
+
+
+def home_ai(lang):
+    c = HOME[lang]
+    return f'''  <section id="ai">
+    <div class="wrap">
+{sec_head(c['ai_eyebrow'], c['ai_h'], c['ai_p'])}
+      {checked(c['ai'])}
+    </div>
+  </section>'''
+
+
+def home_compliance(lang):
+    c = HOME[lang]
+    return f'''  <section id="rules">
+    <div class="wrap">
+{sec_head(c['comp_eyebrow'], c['comp_h'], c['comp_p'])}
+      {checked(c['comp'])}
+    </div>
+  </section>'''
+
+
+def home_pricing(lang):
+    """The three options, priced from site.config.json, with the no-subscription line under them."""
+    note = f'<p class="price-note">{E(HOME[lang]["price_note"])}</p>\n    </div>\n  </section>'
+    html_ = section_options(lang)
+    at = html_.rindex('    </div>\n  </section>')
+    return html_[:at] + '      ' + note + html_[at + len('    </div>\n  </section>'):]
+
+
+def home_final(lang):
+    c = HOME[lang]
+    return f'''  <section class="final-cta">
+    <div class="wrap">
+      <h2>{E(c['final_h'])}</h2>
+      <p>{E(c['final_p'])}</p>
+      <div class="cta">
+        <a class="btn btn-inverse btn-lg" {demo_attrs()}>{E(c['final_demo'])}</a>
+        <a class="btn btn-outline-inverse btn-lg" href="{path_of(lang, 'pricing')}#options">{E(c['final_start'])}</a>
+      </div>
+    </div>
+  </section>'''
+
+
+# ---------------------------------------------------------------------------------------------
 # Pages
 # ---------------------------------------------------------------------------------------------
 
@@ -797,7 +935,8 @@ def base_page(lang, key, slug=None, **extra):
 
 def build_home(lang):
     page = base_page(lang, 'home')
-    main = '\n'.join([hero(lang), section_own(lang), section_phones(lang), section_highlights(lang), key_facts(lang), section_strip(lang), section_demo_band(lang)])
+    main = '\n'.join([home_hero(lang), home_own(lang), home_caps(lang), home_showcase(lang), home_ai(lang),
+                      home_compliance(lang), home_pricing(lang), key_facts(lang), home_final(lang)])
     return page, main, ''
 
 

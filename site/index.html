@@ -87,6 +87,7 @@ header { position: sticky; top: 0; z-index: 40; background: rgba(255,255,255,.94
 .badge { display: inline-flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--text-dim); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; margin-bottom: 22px; font-weight: 500; }
 .badge b { color: var(--accent-ink); font-weight: 600; }
 .badge .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: 0 0 auto; }
+h1, h2 { text-wrap: balance; }
 h1 { font-size: clamp(32px, 4.6vw, 44px); line-height: 1.15; letter-spacing: -.02em; margin: 0 0 16px; font-weight: 700; color: var(--primary); }
 .lead { font-size: clamp(16px, 2vw, 19px); color: var(--text-dim); max-width: 680px; margin: 0 auto 28px; }
 .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 26px; }
@@ -236,6 +237,46 @@ footer { border-top: 1px solid var(--border-soft); padding: 34px 0 46px; color: 
 .setup-form .hp { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 .setup-form .status { grid-column: 1 / -1; margin: 0; font-size: 14px; color: var(--text-dim); }
 @media (max-width: 640px) { .setup-form { grid-template-columns: 1fr; } }
+/* R62 home: the product frame, cards, the showcase, the final band and the footer. */
+.hero-shot { max-width: 1080px; margin: 44px auto 0; }
+.browser { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); overflow: hidden; }
+.browser-bar { display: flex; gap: 6px; align-items: center; height: 30px; padding: 0 14px; border-bottom: 1px solid var(--border); background: var(--bg); direction: ltr; }
+.browser-bar i { width: 9px; height: 9px; border-radius: 50%; background: #cfd7e2; }
+.browser img { width: 100%; }
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; max-width: 1080px; margin: 0 auto; }
+@media (max-width: 900px) { .cards { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .cards { grid-template-columns: 1fr; gap: 12px; } }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 24px; }
+.card .ico { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--accent-tint); color: var(--accent-ink); margin-bottom: 14px; }
+.card .ico svg { width: 22px; height: 22px; }
+.card h3 { margin: 0 0 6px; font-size: 16px; font-weight: 600; }
+.card p { margin: 0; color: var(--text-dim); font-size: 15px; }
+.showcase { display: grid; grid-template-columns: repeat(2, 1fr); gap: 36px 28px; max-width: 1080px; margin: 0 auto; align-items: start; }
+@media (max-width: 760px) { .showcase { grid-template-columns: 1fr; gap: 28px; } }
+.showcase figure { margin: 0; }
+.showcase figcaption { padding: 12px 2px 0; color: var(--text-dim); font-size: 14.5px; }
+.showcase figcaption b { display: block; color: var(--text); font-weight: 600; }
+.showcase .browser { box-shadow: none; }
+.phone-panel { aspect-ratio: 1440 / 990; background: var(--bg-2); border: 1px solid var(--border); border-radius: 12px; display: flex; align-items: flex-start; justify-content: center; overflow: hidden; padding-top: 28px; }
+.phone-panel picture, .phone-panel > img { width: 44%; }
+.phone-panel img { width: 100%; border: 7px solid #0b1727; border-bottom: 0; border-radius: 22px 22px 0 0; }
+#ai, #options { background: var(--bg-2); }
+.price-note { text-align: center; color: var(--text-dim); margin: 24px 0 0; font-weight: 500; }
+.final-cta { background: var(--primary); color: #ffffff; text-align: center; border-top: 0; }
+.final-cta h2 { color: #ffffff; }
+.final-cta p { color: #c9d6e4; margin: 0 0 24px; font-size: 17px; }
+.final-cta .cta { margin: 0; }
+.btn-inverse { background: #ffffff; color: var(--primary); }
+.btn-inverse:hover { background: #e6edf5; }
+.btn-outline-inverse { border-color: rgba(255,255,255,.55); color: #ffffff; }
+.btn-outline-inverse:hover { border-color: #ffffff; }
+.final-cta + footer { border-top: 0; }
+.foot-top { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-bottom: 18px; }
+.foot-main { display: flex; flex-wrap: wrap; gap: 4px 22px; }
+.foot-main a { color: var(--text); text-decoration: none; font-weight: 600; padding: 8px 0; }
+.foot-main a:hover { color: var(--accent-ink); }
+.foot-pages { border-top: 1px solid var(--border-soft); padding-top: 14px; }
+.foot-pages a { font-weight: 500; color: var(--text-dim); font-size: 13.5px; }
 section[id] { scroll-margin-top: 72px; }
 .setup-form input:focus-visible, .setup-form select:focus-visible, .setup-form textarea:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; border-color: var(--primary); }
 /* Phones: shorter sections and cards, and on the pricing cards the paid installer plan comes first. */
@@ -335,7 +376,7 @@ section[id] { scroll-margin-top: 72px; }
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://open-ledger.dev/#organization","name":"Open Ledger IL","url":"https://open-ledger.dev/","logo":"https://open-ledger.dev/assets/logo.png","sameAs":["https://github.com/matanlevanon/open-ledger-il"]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","@id":"https://open-ledger.dev/#website","name":"Open Ledger IL","url":"https://open-ledger.dev/","inLanguage":["he","en"],"publisher":{"@id":"https://open-ledger.dev/#organization"}}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Open Ledger IL","alternateName":"חשבונאות פתוחה","url":"https://open-ledger.dev/","description":"מערכת בקוד מקור גלוי לחשבוניות, קבלות וניהול חשבונות לעוסק פטור ולעוסק מורשה. רשומה ברשות המסים. רצה בחשבון Cloudflare שלך.","applicationCategory":"BusinessApplication","operatingSystem":"Web","softwareVersion":"1.8.1","inLanguage":["he","en"],"license":"https://fsl.software/FSL-1.1-ALv2.template.md","offers":[{"@type":"Offer","name":"חינם מקוד המקור","price":"0","priceCurrency":"ILS"},{"@type":"Offer","name":"התקנה עצמית, מחוברת","price":"99","priceCurrency":"ILS","url":"https://get.open-ledger.dev/buy"},{"@type":"Offer","name":"הקמה עבורך","price":"699","priceCurrency":"ILS"}],"publisher":{"@id":"https://open-ledger.dev/#organization"},"screenshot":"https://open-ledger.dev/assets/screenshots/dashboard-he.c4a7384a.png"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Open Ledger IL","alternateName":"חשבונאות פתוחה","url":"https://open-ledger.dev/","description":"מערכת בקוד מקור גלוי לחשבוניות, קבלות וניהול חשבונות לעוסק פטור ולעוסק מורשה. רשומה ברשות המסים. רצה בחשבון Cloudflare שלך.","applicationCategory":"BusinessApplication","operatingSystem":"Web","softwareVersion":"1.8.1","inLanguage":["he","en"],"license":"https://fsl.software/FSL-1.1-ALv2.template.md","offers":[{"@type":"Offer","name":"חינם מקוד המקור","price":"0","priceCurrency":"ILS"},{"@type":"Offer","name":"התקנה עצמית, מחוברת","price":"99","priceCurrency":"ILS","url":"https://get.open-ledger.dev/buy"},{"@type":"Offer","name":"הקמה עבורך","price":"699","priceCurrency":"ILS"}],"publisher":{"@id":"https://open-ledger.dev/#organization"},"screenshot":"https://open-ledger.dev/assets/screenshots/dashboard-he.bbc90f9d.png"}</script>
 </head>
 <body>
 <header>
@@ -373,73 +414,43 @@ section[id] { scroll-margin-top: 72px; }
 <main id="top">
   <div class="wrap">
     <div class="hero">
-      <div class="badge"><b>חינם</b> · קוד מקור גלוי · רשומה ברשות המסים · גרסה 1.8.1</div>
-      <h1>חשבוניות, קבלות וניהול חשבונות לעסק ישראלי,<br>על תשתית שבבעלותך.</h1>
-      <p class="lead">הצעות מחיר, קבלות, חשבוניות מס, חוזים והוצאות, עם מספור חוקי ומספרי הקצאה מרשות המסים. המערכת רצה בחשבון Cloudflare שלך, והמידע נשאר שלך.</p>
-      <div class="cta cta-demo">
-        <a class="btn btn-primary btn-lg btn-demo" href="https://demo.open-ledger.dev" target="_blank" rel="noopener" data-demo>נסו את ההדגמה</a>
+      <div class="badge"><span class="dot" aria-hidden="true"></span>רשומה ברשות המסים</div>
+      <h1>ניהול החשבונות של העסק שלך. התשתית שלך. המידע שלך.</h1>
+      <p class="lead">חשבוניות, קבלות, הוצאות, חוזים ודוחות לעסקים בישראל. קוד מקור גלוי, והמערכת רצה בחשבון Cloudflare שלך.</p>
+      <div class="cta">
+        <a class="btn btn-primary btn-lg btn-demo" href="https://demo.open-ledger.dev" target="_blank" rel="noopener" data-demo>נסו את ההדגמה החיה</a>
+        <a class="btn btn-ghost btn-lg" href="/features/">לכל היכולות</a>
       </div>
       <p class="demo-note">בלי התקנה. נתוני דוגמה, נפתח תוך שניות.</p>
-      <div class="cta cta-links">
-        <a class="btn btn-ghost" href="https://github.com/matanlevanon/open-ledger-il" target="_blank" rel="noopener">לקוד</a>
-        <a class="btn btn-ghost" href="/help/before-you-start/">למדריך ההתקנה</a>
-        <a class="btn btn-ghost btn-setup" href="/pricing/">לאפשרויות ההתקנה</a>
+      <div class="hero-shot">
+        <div class="browser"><div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i></div><picture><source type="image/webp" srcset="/assets/screenshots/dashboard-he.6532d5d5.webp"><img src="/assets/screenshots/dashboard-he.bbc90f9d.png" alt="לוח הבקרה של Open Ledger: נתוני החודש, מה דורש טיפול, פעולות מהירות ומסמכים פתוחים" width="1440" height="960" fetchpriority="high"></picture></div>
       </div>
-      <div class="shot">
-        <picture><source type="image/webp" srcset="/assets/screenshots/dashboard-he.ec69e5fb.webp"><img src="/assets/screenshots/dashboard-he.c4a7384a.png" alt="לוח הבקרה: מסמכים פתוחים ובאיחור, תזרים, הכנסות לפי חודש ולקוחות מובילים" width="1440" height="960" fetchpriority="high"></picture>
-      </div>
-      <p class="shot-cap">כל צילומי המסך בעמוד הזה מציגים עסק דמו בדוי.</p>
+      <p class="shot-cap">כל צילומי המסך בעמוד הזה מציגים עסק דוגמה בדוי.</p>
     </div>
   </div>
   <section id="your-data">
     <div class="wrap">
       <div class="sec-head">
-        <div class="eyebrow">המידע שלך</div>
-        <h2>הספרים שלך נשמרים אצלך, בחשבון Cloudflare שלך</h2>
-        <p>חשבונאות פתוחה היא תוכנה שבבעלותך, לא שירות בשכירות. כל מסמך, לקוח והוצאה יושבים בחשבון שלך.</p>
+        <div class="eyebrow">בעלות</div>
+        <h2>הספרים שלך שייכים לך.</h2>
+        <p>Open Ledger היא תוכנה שבבעלותך, לא שירות בשכירות.</p>
       </div>
-      <div class="features">
-        <div class="feat">
-          <div class="ico" aria-hidden="true">▣</div>
-          <h3>במסד הנתונים שלך</h3>
-          <p>המידע יושב במסד נתונים מסוג D1 בחשבון ה-Cloudflare שלך. נכנסים ל-Cloudflare, פותחים את D1 ורואים כל טבלה. גיבוי מורידים מתי שרוצים.</p>
+      <div class="cards cards-own">
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.5"/><path d="M4.5 5.5v13c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-13"/><path d="M4.5 12c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5"/></svg></div>
+          <h3>מסד הנתונים שלך</h3>
+          <p>כל מסמך, לקוח והוצאה נשמרים במסד D1 בחשבון Cloudflare שלך. פותחים אותו ורואים כל טבלה.</p>
         </div>
-        <div class="feat">
-          <div class="ico" aria-hidden="true">⌂</div>
-          <h3>בכתובת שלך</h3>
-          <p>הלדג&#x27;ר רץ כ-Worker שלך, בכתובת שלך. אף אחד אחר לא מפעיל אותו ולא יכול לכבות אותו.</p>
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg></div>
+          <h3>התשתית שלך</h3>
+          <p>המערכת רצה כ-Worker בחשבון Cloudflare שלך. אפשר להתחיל בתוכנית Workers החינמית.</p>
         </div>
-        <div class="feat">
-          <div class="ico" aria-hidden="true">⛨</div>
-          <h3>מוגן מטעויות</h3>
-          <p>מסמך שהופק לא משתנה. אחסון ה-PDF נעול למחיקה ל-7 שנים, התקופה שהחוק קובע לשמירת ספרים.</p>
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9"/><path d="M10 13h4"/></svg></div>
+          <h3>הרשומות שלך</h3>
+          <p>אפשר להוריד גיבוי בכל רגע. גיבוי רבעוני נשמר ב-R2 וב-Google Drive.</p>
         </div>
-      </div>
-    </div>
-  </section>
-  <section id="mobile" class="plain">
-    <div class="wrap">
-      <div class="sec-head">
-        <h2>ניהול החשבונות בכיס</h2>
-        <p>מתקינים על מסך הבית. היא נפתחת מוכנה לקבלה הבאה.</p>
-      </div>
-      <div class="phones">
-        <figure class="phone">
-          <div class="frame"><picture><source type="image/webp" srcset="/assets/screenshots/phone-quick-he.2fb16b16.webp"><img src="/assets/screenshots/phone-quick-he.8a62416f.png" alt="מסך מהיר עם כפתורי מצלמה וגלריה וקיצורי מסמכים" width="585" height="1266" loading="lazy" decoding="async"></picture></div>
-          <figcaption><b>מהיר</b>מצלמים, בוחרים מהגלריה או פותחים מסמך חדש.</figcaption>
-        </figure>
-        <figure class="phone">
-          <div class="frame"><picture><source type="image/webp" srcset="/assets/screenshots/phone-expense-he.3cb8a2d7.webp"><img src="/assets/screenshots/phone-expense-he.fbed775d.png" alt="בדיקת הוצאה עם צילום הקבלה והשדות ש-Claude מילא" width="585" height="1266" loading="lazy" decoding="async"></picture></div>
-          <figcaption><b>בדיקה ותיוק</b>Claude ממלא את השדות. אתה בודק ומתייק.</figcaption>
-        </figure>
-        <figure class="phone">
-          <div class="frame"><picture><source type="image/webp" srcset="/assets/screenshots/phone-activity-he.960554a3.webp"><img src="/assets/screenshots/phone-activity-he.28a94302.png" alt="רשימת פעילות אחרונה עם מסמכים והוצאות" width="585" height="1266" loading="lazy" decoding="async"></picture></div>
-          <figcaption><b>פעילות אחרונה</b>המסמכים וההוצאות האחרונים, עם סכום וסטטוס.</figcaption>
-        </figure>
-        <figure class="phone">
-          <div class="frame"><picture><source type="image/webp" srcset="/assets/screenshots/phone-dashboard-he.d72a5256.webp"><img src="/assets/screenshots/phone-dashboard-he.6d15a3d8.png" alt="לוח הבקרה בטלפון עם פעולות מהירות ופריטים באיחור" width="585" height="1266" loading="lazy" decoding="async"></picture></div>
-          <figcaption><b>לוח בקרה</b>פריטים פתוחים ובאיחור, תזרים ותקרת עוסק פטור.</figcaption>
-        </figure>
       </div>
     </div>
   </section>
@@ -447,78 +458,186 @@ section[id] { scroll-margin-top: 72px; }
     <div class="wrap">
       <div class="sec-head">
         <div class="eyebrow">מה היא עושה</div>
-        <h2>כל מה שעסק ישראלי קטן מפיק ומתייק</h2>
-        <p>לעוסק פטור היום ולעוסק מורשה מחר.</p>
+        <h2>כל מה שעסק קטן בישראל מפיק ומגיש</h2>
+        <p>לעוסק פטור היום, ולעוסק מורשה מחר.</p>
       </div>
-      <div class="features">
-        <div class="feat">
-          <div class="ico" aria-hidden="true">▤</div>
-          <h3>כל סוגי המסמכים</h3>
-          <p>הצעות מחיר, דרישות תשלום, קבלות וחשבוניות מס, בעברית או בעברית ואנגלית.</p>
+      <div class="cards">
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg></div>
+          <h3>חשבוניות וקבלות</h3>
+          <p>הצעות מחיר, דרישות תשלום, קבלות וחשבוניות מס, באנגלית או בעברית ובאנגלית.</p>
         </div>
-        <div class="feat">
-          <div class="ico" aria-hidden="true">#</div>
-          <h3>מספור שלא נשבר</h3>
-          <p>סדרות בלי חורים, מסמך סופי נעול ו-PDF חתום.</p>
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg></div>
+          <h3>לקוחות</h3>
+          <p>כל לקוח עם המסמכים שלו, היתרה הפתוחה וכרטסת, במקום אחד.</p>
         </div>
-        <div class="feat">
-          <div class="ico" aria-hidden="true">✓</div>
-          <h3>מספרי הקצאה</h3>
-          <p>API חשבוניות ישראל v2, עם תור ניסיונות חוזרים.</p>
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></div>
+          <h3>הוצאות עם AI</h3>
+          <p>מעבירים קבלה במייל, מצלמים, או מייבאים חודש שלם מ-Google Drive. Claude קורא אותה.</p>
         </div>
-        <div class="feat">
-          <div class="ico" aria-hidden="true">§</div>
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.5 17.5c1.5-2 2.5-2 3 0s1.5 1 3-1"/></svg></div>
           <h3>חוזים והזמנות עבודה</h3>
-          <p>הלקוח חותם בכל מסך. הזמנה חתומה הופכת לחשבון עסקה.</p>
+          <p>הלקוח חותם בכל מסך. הזמנת עבודה חתומה הופכת לחשבון עסקה.</p>
         </div>
-        <div class="feat">
-          <div class="ico" aria-hidden="true">◉</div>
-          <h3>הוצאות שה-AI קורא</h3>
-          <p>מעבירים קבלה במייל, מצלמים, או מייבאים חודש מ-Google Drive.</p>
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/></svg></div>
+          <h3>דוחות</h3>
+          <p>רווח והפסד, כרטסות לקוחות, מבנה אחיד וכניסה לרואה החשבון.</p>
         </div>
-        <div class="feat">
-          <div class="ico" aria-hidden="true">∑</div>
-          <h3>דוחות לרואה החשבון</h3>
-          <p>רווח והפסד, כרטסות, מבנה אחיד וכניסה לרואה החשבון.</p>
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></div>
+          <h3>עמידה בדרישות ומספרי הקצאה</h3>
+          <p>מספרי הקצאה מ-API החשבוניות של רשות המסים, עם תור ניסיונות חוזרים. כל שיעור נשמר עם התאריך שממנו הוא חל.</p>
         </div>
       </div>
       <p class="more-link"><a href="/features/">לכל היכולות</a></p>
     </div>
   </section>
+  <section id="screens">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">המוצר</div>
+        <h2>רואים לפני שמתקינים</h2>
+        <p>מסכים אמיתיים מהגרסה הנוכחית.</p>
+      </div>
+      <div class="showcase">
+        <figure><div class="browser"><div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i></div><picture><source type="image/webp" srcset="/assets/screenshots/dashboard-he.6532d5d5.webp"><img src="/assets/screenshots/dashboard-he.bbc90f9d.png" alt="לוח הבקרה. נתוני החודש, מה דורש טיפול ופעולות מהירות." width="1440" height="960" loading="lazy" decoding="async"></picture></div><figcaption><b>לוח הבקרה</b>נתוני החודש, מה דורש טיפול ופעולות מהירות.</figcaption></figure>
+        <figure><div class="browser"><div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i></div><picture><source type="image/webp" srcset="/assets/screenshots/document-new-he.59ca7bba.webp"><img src="/assets/screenshots/document-new-he.87e2a66a.png" alt="יצירת מסמך. בוחרים לקוח, מוסיפים שורות ותשלומים, ומפיקים עם המספר הבא." width="1440" height="960" loading="lazy" decoding="async"></picture></div><figcaption><b>יצירת מסמך</b>בוחרים לקוח, מוסיפים שורות ותשלומים, ומפיקים עם המספר הבא.</figcaption></figure>
+        <figure><div class="browser"><div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i></div><picture><source type="image/webp" srcset="/assets/screenshots/clients-he.973a88cd.webp"><img src="/assets/screenshots/clients-he.0fe5c74d.png" alt="לקוחות. כל הלקוחות, עם פרטי קשר ויתרות פתוחות." width="1440" height="960" loading="lazy" decoding="async"></picture></div><figcaption><b>לקוחות</b>כל הלקוחות, עם פרטי קשר ויתרות פתוחות.</figcaption></figure>
+        <figure><div class="browser"><div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i></div><picture><source type="image/webp" srcset="/assets/screenshots/expense-review-he.a2347b21.webp"><img src="/assets/screenshots/expense-review-he.b371f700.png" alt="בדיקת הוצאה. בודקים מה נקרא מהקבלה, ומתייקים." width="1440" height="960" loading="lazy" decoding="async"></picture></div><figcaption><b>בדיקת הוצאה</b>בודקים מה נקרא מהקבלה, ומתייקים.</figcaption></figure>
+        <figure><div class="browser"><div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i></div><picture><source type="image/webp" srcset="/assets/screenshots/reports-he.689e820c.webp"><img src="/assets/screenshots/reports-he.9e27da61.png" alt="דוחות. הדוחות שרואה החשבון מבקש, מוכנים לייצוא." width="1440" height="960" loading="lazy" decoding="async"></picture></div><figcaption><b>דוחות</b>הדוחות שרואה החשבון מבקש, מוכנים לייצוא.</figcaption></figure>
+        <figure><div class="phone-panel"><picture><source type="image/webp" srcset="/assets/screenshots/phone-quick-he.01d3575b.webp"><img src="/assets/screenshots/phone-quick-he.179e0cf2.png" alt="בטלפון. פעולות מהירות ומסמכים פתוחים, בנגיעה אחת." width="585" height="1266" loading="lazy" decoding="async"></picture></div><figcaption><b>בטלפון</b>פעולות מהירות ומסמכים פתוחים, בנגיעה אחת.</figcaption></figure>
+      </div>
+    </div>
+  </section>
+  <section id="ai">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">AI ואוטומציה</div>
+        <h2>Claude מקליד. את ההחלטה מקבלים אתם.</h2>
+        <p>אתם בודקים כל מה שה-AI ממלא. הוצאה ממתינה לבדיקה עד שמתייקים אותה.</p>
+      </div>
+      <ul class="rules"><li><b>קריאת קבלות</b><span>Claude קורא ספק, תאריך, סכום ומע&quot;מ מתמונה, מ-PDF או ממייל שהועבר.</span></li><li><b>קריאת מסמכים</b><span>מסמכי עבר ממערכת אחרת נקראים ומיובאים עם שער החליפין שמודפס עליהם.</span></li><li><b>קטגוריות הוצאה</b><span>הקטגוריה מתמלאת יחד עם שאר הקבלה. בודקים אותה לפני התיוק.</span></li><li><b>MCP</b><span>מחברים את Claude דרך MCP ושואלים על לקוחות, מסמכים והוצאות בשפה פשוטה.</span></li><li><b>API</b><span>כל אפליקציה מקבלת מפתח משלה. דרך ה-API שום מסמך לא מופק, נשלח או נמחק.</span></li></ul>
+    </div>
+  </section>
+  <section id="rules">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">עמידה בדרישות</div>
+        <h2>הכללים שהקוד אוכף</h2>
+        <p>עובדות על אופן פעולת המערכת, לא הבטחות.</p>
+      </div>
+      <ul class="rules"><li><b>מספור רציף</b><span>סדרה אחת בלי פערים לכל סוג מסמך. מספר אף פעם לא חוזר.</span></li><li><b>מסמך שהופק לא משתנה</b><span>מסמך סופי נעול בטריגרים של מסד הנתונים ובשרשרת גיבוב. מתקנים בביטול או בזיכוי.</span></li><li><b>PDF חתום</b><span>כל מסמך שהופק הוא PDF בחתימה דיגיטלית.</span></li><li><b>מספרי הקצאה</b><span>כשרשות המסים דורשת מספר הקצאה, ה-PDF של חשבונית המס ממתין לו.</span></li><li><b>מע&quot;מ ושערי חליפין היסטוריים</b><span>מע&quot;מ, תקרות ושערי בנק ישראל נשמרים עם התאריך שממנו הם חלים.</span></li><li><b>גיבויים ויומן ביקורת</b><span>גיבוי רבעוני ל-R2 ול-Google Drive. כל פעולה של רואה החשבון נרשמת ביומן הביקורת.</span></li></ul>
+    </div>
+  </section>
+  <section id="options">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">מחירים</div>
+        <h2>חינם מקוד המקור, התקנה עצמית, או הקמה עבורך</h2>
+      </div>
+      <div class="plans">
+        <div class="plan">
+          <h3>חינם מקוד המקור</h3>
+          <div class="price">חינם</div>
+          <ul>
+            <li>בלי דמי רישיון ובלי מגבלת שימוש</li>
+            <li>מדריך התקנה שלב אחר שלב</li>
+          </ul>
+          <a class="btn btn-ghost" href="https://github.com/matanlevanon/open-ledger-il/blob/main/docs/deploy.md" target="_blank" rel="noopener">למדריך ההתקנה</a>
+        </div>
+        <div class="plan plan-main">
+          <div class="promo">גרסת השקה: 50% הנחה לזמן מוגבל</div>
+          <h3>התקנה עצמית, מחוברת</h3>
+          <div class="price"><s class="was">₪199</s> ₪99 <span>חד פעמי</span></div>
+          <ul>
+            <li>תוכנת התקנה ל-Windows מקימה הכול בחשבון Cloudflare שלך</li>
+            <li>חיבור לרשות המסים דרך MTN, בלי אפליקציית API משלך</li>
+            <li>עדכונים בחינם: מריצים שוב את תוכנת ההתקנה והיא מעדכנת את הלדג'ר</li>
+            <li>מפתח רישיון אחד לעסק אחד</li>
+          </ul>
+          <a class="btn btn-primary" href="https://get.open-ledger.dev/buy?lang=he" target="_blank" rel="noopener">לרכישה והתקנה</a>
+        </div>
+        <div class="plan">
+          <div class="promo">גרסת השקה: 30% הנחה לזמן מוגבל</div>
+          <h3>הקמה עבורך</h3>
+          <div class="price"><s class="was">₪999</s> ₪699 <span>חד פעמי</span></div>
+          <ul>
+            <li>אנחנו פותחים עבורך את כל החשבונות, עם כתובות המייל שלך</li>
+            <li>רשות המסים: אפליקציית API משלך, או חיבור דרך MTN</li>
+            <li>נמסרת לך פועלת, עם שליטה מלאה בידיך</li>
+            <li>בלי מנוי. תוכנית אמצעית בתוכנת חשבוניות בתשלום עולה בערך ₪350 עד ₪900 בשנה, לפני מע"מ</li>
+          </ul>
+          <a class="btn btn-ghost" href="#setup-form">לתיאום שיחה</a>
+        </div>
+      </div>
+      <form class="setup-form" id="setup-form" novalidate>
+        <h3>לבקשת הקמה</h3>
+        <label>שם<input name="name" autocomplete="name" required></label>
+        <label>אימייל<input name="email" type="email" autocomplete="email" required></label>
+        <label>טלפון<input name="phone" type="tel" autocomplete="tel"></label>
+        <label>סוג העסק<select name="type"><option>עוסק פטור</option><option>עוסק מורשה</option><option>חברה בע"מ</option><option>אחר</option></select></label>
+        <label class="full">משהו שכדאי שאדע<textarea name="message" rows="4"></textarea></label>
+        <label class="hp" aria-hidden="true">Leave empty<input name="hp" tabindex="-1" autocomplete="off"></label>
+        <div class="full cf-turnstile" data-sitekey="0x4AAAAAAFfBiE9Ucglunw0l" data-size="flexible" data-appearance="interaction-only"></div>
+        <script>(function(){var d=false,f=document.querySelector(".setup-form");function go(){if(d)return;d=true;var s=document.createElement("script");s.src="https://challenges.cloudflare.com/turnstile/v0/api.js";s.async=true;document.head.appendChild(s);}if(!f||!("IntersectionObserver" in window)){go();return;}f.addEventListener("focusin",go,{once:true});new IntersectionObserver(function(e,o){if(e.some(function(x){return x.isIntersecting;})){go();o.disconnect();}},{rootMargin:"300px"}).observe(f);})();</script>
+        <div class="full"><button class="btn btn-primary" type="submit">שליחת בקשה</button></div>
+        <p class="status" role="status"></p>
+      </form>
+      <script>
+      (function () {
+        var f = document.getElementById('setup-form'); if (!f) return;
+        var st = f.querySelector('.status');
+        var t0 = Date.now();
+        f.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var d = new FormData(f);
+          if (d.get('hp')) return;
+          var email = String(d.get('email') || '').trim();
+          if (!d.get('name') || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { st.textContent = 'נא למלא שם ואימייל תקין.'; return; }
+          var btn = f.querySelector('button'); btn.disabled = true; st.textContent = 'שולח...';
+          var msg = 'טלפון: ' + (d.get('phone') || '-') + '\nסוג העסק: ' + d.get('type') + '\n\n' + (d.get('message') || '');
+          fetch('https://contact.matanlevanon.com/lead', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: d.get('name'), email: email, company: d.get('type'), message: msg, source: 'Open Ledger IL setup request (he)', elapsed_ms: Date.now() - t0, turnstile: String(d.get('cf-turnstile-response') || '') })
+          }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return r.ok && j.ok; }); })
+            .then(function (ok) { st.textContent = ok ? 'תודה. הבקשה הגיעה אליי, ואחזור אליך באימייל.' : 'הבקשה לא נשלחה. נסה שוב בעוד דקה.'; if (ok) { f.reset(); if (window.gtag) window.gtag('event', 'setup_request'); } })
+            .catch(function () { st.textContent = 'הבקשה לא נשלחה. נסה שוב בעוד דקה.'; })
+            .finally(function () { btn.disabled = false; if (window.turnstile) { try { window.turnstile.reset(); } catch (x) {} } });
+        });
+      })();
+      </script>
+      <p class="price-note">תשלום אחד, בלי מנוי. הקוד חינם לעסק שלך.</p>
+    </div>
+  </section>
+
+
   <section class="plain" id="key-facts">
     <div class="wrap"><div class="facts"><h2>עובדות עיקריות</h2><ul><li>Open Ledger IL רשומה ברשות המסים כתוכנה לניהול מערכת חשבונות ממוחשבת.</li><li>היא רצה בחשבון Cloudflare של בעל העסק, והנתונים נשארים במסד הנתונים שלו.</li><li>היא חינמית לעסק שלכם, ברישיון FSL-1.1.</li><li>תוכנת ההתקנה המחוברת, שמריצים לבד, עולה ₪99, חד פעמי. זה מחיר השקה, 50% הנחה מהמחיר הרגיל של ₪199, לזמן מוגבל.</li><li>הקמה עבורך עולה ₪699, חד פעמי, בלי מנוי. זה מחיר השקה, 30% הנחה מהמחיר הרגיל של ₪999, לזמן מוגבל.</li><li>היא תומכת בעוסק פטור ובעוסק מורשה.</li><li>היא מבקשת מרשות המסים מספרי הקצאה לחשבוניות המס שצריכות אותם.</li></ul></div></div>
   </section>
-  <section class="strip">
+  <section class="final-cta">
     <div class="wrap">
-      <div>
-        <h2>חינם מקוד המקור, או הקמה עבורך</h2>
-        <p>הקוד חינמי לעסק שלכם. התקנה עצמית עם תוכנת ההתקנה המחוברת ב-₪99 (גרסת השקה, 50% הנחה מ-₪199), או הקמה עבורך ב-₪699 (גרסת השקה, 30% הנחה מ-₪999). תשלום אחד, בלי מנוי.</p>
+      <h2>קחו שליטה על ניהול החשבונות של העסק.</h2>
+      <p>פתחו את ההדגמה עכשיו, או בחרו איך להתחיל.</p>
+      <div class="cta">
+        <a class="btn btn-inverse btn-lg" href="https://demo.open-ledger.dev" target="_blank" rel="noopener" data-demo>נסו את ההדגמה</a>
+        <a class="btn btn-outline-inverse btn-lg" href="/pricing/#options">איך מתחילים</a>
       </div>
-      <a class="btn btn-ghost btn-setup" href="/pricing/">למחירים ולאפשרויות ההתקנה</a>
-    </div>
-  </section>
-  <section class="demo-band" id="demo">
-    <div class="wrap">
-      <h2>קודם מנסים, אחר כך מתקינים</h2>
-      <ul class="points"><li>כל המבקרים רואים את אותם עסקי דוגמה: לקוחות, מסמכים, חוזים והוצאות.</li><li>יוצרים טיוטות משלכם. אף אחד אחר לא רואה אותן, והן נמחקות 30 דקות אחרי שיוצאים.</li><li>הפקה, שליחה, רישום תשלום וחתימה מציגים תצוגה מקדימה. ב-PDF לתצוגה מופיע המספר 0000 וסימן מים.</li></ul>
-      <div class="cta cta-demo"><a class="btn btn-primary btn-lg btn-demo" href="https://demo.open-ledger.dev" target="_blank" rel="noopener" data-demo>נסו את ההדגמה</a></div>
-      <p class="demo-note">בלי התקנה. נתוני דוגמה, נפתח תוך שניות.</p>
     </div>
   </section>
 </main>
 <footer>
-  <nav class="wrap foot-pages" aria-label="עמודים"><a href="/">בית</a><a href="/features/">יכולות</a><a href="/pricing/#how">איך זה עובד</a><a href="/pricing/">מחירים</a><a href="/guides/">מדריכים</a><a href="/firms/">לרואי חשבון</a><a href="/demo/">הדגמה</a><a href="/registration/">רישום</a><a href="/help/">עזרה</a></nav>
+  <div class="wrap foot-top">
+    <a class="brand" href="/"><img class="mark" src="/assets/brand/open-ledger-symbol.6585f6da.svg" alt="" width="30" height="30"><img class="word" src="/assets/brand/open-ledger-wordmark.81cb5050.svg" alt="" width="59" height="22"><span class="sr-only">Open Ledger IL</span></a>
+    <nav class="foot-main" aria-label="מוצר"><a href="/features/">יכולות</a><a href="/pricing/">מחירים</a><a href="/help/">תיעוד</a><a href="https://github.com/matanlevanon/open-ledger-il" target="_blank" rel="noopener">GitHub</a><a href="/license/">רישיון</a><a href="https://get.open-ledger.dev/contact?lang=he" target="_blank" rel="noopener">יצירת קשר</a><a href="https://get.open-ledger.dev/terms?lang=he" target="_blank" rel="noopener">תקנון</a></nav>
+  </div>
+  <nav class="wrap foot-pages" aria-label="עמודים"><a href="/">בית</a><a href="/features/">יכולות</a><a href="/pricing/#how">איך זה עובד</a><a href="/pricing/">מחירים</a><a href="/guides/">מדריכים</a><a href="/firms/">לרואי חשבון</a><a href="/demo/">הדגמה</a><a href="/registration/">רישום</a><a href="/help/">עזרה</a><a href="/changelog/">יומן שינויים</a></nav>
   <div class="wrap foot">
-    <div>
-      <a href="https://github.com/matanlevanon/open-ledger-il" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://github.com/matanlevanon/open-ledger-il/blob/main/docs/deploy.md" target="_blank" rel="noopener">מדריך פריסה</a>
-      <a href="https://github.com/matanlevanon/open-ledger-il/blob/main/docs/setup.md" target="_blank" rel="noopener">מדריך הגדרה</a>
-      <a href="/license/">רישיון FSL-1.1</a>
-      <a href="/changelog/">יומן שינויים</a>
-      <a href="https://get.open-ledger.dev/terms?lang=he" target="_blank" rel="noopener">תקנון ומדיניות ביטול</a>
-      <a href="https://get.open-ledger.dev/contact?lang=he" target="_blank" rel="noopener">יצירת קשר ופרטי המוכר</a>
-    </div>
-    <div>מאוחסן ב-Cloudflare Workers · קוד מקור גלוי ברישיון FSL-1.1 · לא קשור ל-Cloudflare או לרשות המסים</div>
+    <div>Open Ledger היא עצמאית ואינה קשורה ל-Cloudflare או לרשות המסים.</div>
+    <div>קוד מקור גלוי ברישיון FSL-1.1</div>
   </div>
 </footer>
 </body>

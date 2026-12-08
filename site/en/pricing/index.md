@@ -9,7 +9,6 @@ Pricing
 Free
 
 - No license fee, no usage limits
-- You register your own ITA API app
 - Step-by-step setup guide
 
 [Read the setup guide](https://github.com/matanlevanon/open-ledger-il/blob/main/docs/deploy.md)

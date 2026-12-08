@@ -1,46 +1,32 @@
-**Free** · Source available · Registered with the Israel Tax Authority · v1.8.1
+Registered with the Israel Tax Authority
 
-# Invoices, receipts and books for an Israeli business, on infrastructure you own.
+# Your business accounting. Your infrastructure. Your data.
 
-Quotes, receipts, tax invoices, contracts and expenses, with legal numbering and ITA allocation numbers. It runs in your own Cloudflare account. Your data stays yours.
+Invoices, receipts, expenses, contracts and reports for Israeli businesses. Source-available, and it runs on your own Cloudflare account.
 
-[Try the live demo](https://demo.open-ledger.dev)
+[Try the live demo](https://demo.open-ledger.dev) [Explore the features](https://open-ledger.dev/en/features/)
 
 No install. Sample data, opens in seconds.
 
-[Get the code](https://github.com/matanlevanon/open-ledger-il) [Read the deploy guide](https://open-ledger.dev/en/help/before-you-start/) [See setup options](https://open-ledger.dev/en/pricing/)
+Every screenshot on this page shows an invented demo business.
 
-All screenshots on this page use an invented demo business.
+Ownership
 
-Your data
+## Your books belong to you.
 
-## Your books live in your own Cloudflare account
+Open Ledger is software you own, not a service you rent.
 
-Open Ledger IL is software you own, not a service you rent. Every document, client and expense sits in your account.
+### Your database
 
-### In your own database
+Every document, client and expense sits in a D1 database in your Cloudflare account. Open it and you see every table.
 
-The data sits in a D1 database in your Cloudflare account. Open Cloudflare, then D1, and you see every table. Download a backup at any time.
+### Your infrastructure
 
-### At your own address
+The app runs as a Worker on your own Cloudflare account. It starts on the Workers Free plan.
 
-The Ledger runs as your own Worker at your own address. Nobody else runs it or can switch it off.
+### Your records
 
-### Safe from mistakes
-
-An issued document never changes. The PDF store is locked against deletion for 7 years, the period the law sets for keeping books.
-
-## Your books in your pocket
-
-Install it on your home screen. It opens ready for the next receipt.
-
-**Quick** Take a photo, pick from the gallery or start a document.
-
-**Review and file** Claude fills in the fields. You check them and file.
-
-**Recent activity** The latest documents and expenses, with amount and status.
-
-**Dashboard** Open and overdue items, cash flow and the פטור ceiling.
+Download a backup at any time. Quarterly backups go to R2 and Google Drive.
 
 What it does
 
@@ -48,31 +34,115 @@ What it does
 
 For a עוסק פטור today and a עוסק מורשה tomorrow.
 
-### Every Israeli document type
+### Invoices and receipts
 
-Quotes, payment requests, receipts and tax invoices, in English or Hebrew and English.
+Quotes, payment requests, receipts and tax invoices, in English or in Hebrew and English.
 
-### Numbering that cannot break
+### Clients
 
-Gapless series, locked final documents and signed PDFs.
+Each client with their documents, open balance and statement in one place.
 
-### ITA allocation numbers
+### Expenses with AI
 
-Israel Invoices API v2, with a retry queue.
+Forward a receipt by email, snap a photo, or import a month from Google Drive. Claude reads it.
 
 ### Contracts and work orders
 
 The client signs on any screen. A signed work order becomes a pro forma.
 
-### Expenses read by AI
+### Reports
 
-Forward a receipt by email, snap a photo, or import a month from Google Drive.
+Profit and loss, client ledgers, the unified file and a login for your accountant.
 
-### Reports for your accountant
+### Tax compliance and allocation numbers
 
-P&L, client ledgers, the unified file and an accountant login.
+Allocation numbers from the Israel Invoices API v2, with a retry queue. Rates carry the date they apply from.
 
 [See every feature](https://open-ledger.dev/en/features/)
+
+The product
+
+## See it before you install it
+
+Real screens from the current version.
+
+**The dashboard** Month figures, what needs attention and quick actions.
+
+**Creating a document** Pick the client, add lines and payments, then issue it with the next number.
+
+**Clients** Every client, with contact details and open balances.
+
+**Expense review** Check what was read from the receipt, then file it.
+
+**Reports** The reports your accountant asks for, ready to export.
+
+**On your phone** Quick actions and open documents, one tap away.
+
+AI and automation
+
+## Claude does the typing. You decide.
+
+You review what AI fills in. An expense waits in review until you file it.
+
+- **Receipt reading** Claude reads the supplier, date, amount and VAT from a photo, a PDF or a forwarded email.
+- **Document reading** Past documents from another system are read and imported with the exchange rate printed on them.
+- **Expense categories** The category is filled in with the rest of the receipt. You check it before filing.
+- **MCP** Connect Claude through MCP and ask about clients, documents and expenses in plain language.
+- **API** Each app gets its own key. Nothing finalizes, sends or deletes through the API.
+
+Compliance
+
+## The rules the code enforces
+
+Facts about how the system works, not promises.
+
+- **Sequential numbering** One gapless series per document type. A number is never reused.
+- **Issued documents never change** A final document is locked by database triggers and a hash chain. You fix it with a cancellation or a credit.
+- **Signed PDFs** Every issued document is a digitally signed PDF.
+- **Allocation numbers** When the Tax Authority requires a מספר הקצאה, the tax invoice PDF waits for it.
+- **Historical VAT and exchange rates** VAT, thresholds and Bank of Israel exchange rates are stored with the date they apply from.
+- **Backups and the audit log** Quarterly backups to R2 and Google Drive. Every accountant action is written to the audit log.
+
+Pricing
+
+## Free from source, installed by you, or set up for you
+
+### Free from source
+
+Free
+
+- No license fee, no usage limits
+- Step-by-step setup guide
+
+[Read the setup guide](https://github.com/matanlevanon/open-ledger-il/blob/main/docs/deploy.md)
+
+Launch release: 50% off for a limited time
+
+### Install it yourself, connected
+
+₪199 ₪99 one time
+
+- A Windows installer sets it up in your own Cloudflare account
+- Tax Authority connection through MTN, no ITA app of your own
+- Free updates: run the installer again and it updates your Ledger
+- One licence key for one business
+
+[Buy and install](https://get.open-ledger.dev/buy)
+
+Launch release: 30% off for a limited time
+
+### Set up for you
+
+₪999 ₪699 one time
+
+- We create every account for you, with your own emails
+- Tax Authority: your own ITA API app, or the connection through MTN
+- Handed over working, with full control to you
+- No subscription. A mid-tier plan of paid invoicing software costs about ₪350 to ₪900 a year, before VAT
+
+Book a call
+
+One payment, no subscription. The code is free for your own business.
 
 ## Key facts
 
@@ -84,20 +154,10 @@ P&L, client ledgers, the unified file and an accountant login.
 - It supports עוסק פטור and עוסק מורשה businesses.
 - It requests allocation numbers (מספרי הקצאה) from the Tax Authority for the tax invoices that need them.
 
-## Free from source, or set up for you
+## Take control of your business accounting.
 
-The code is free for your own business. Install it yourself with the connected installer for ₪99 (launch release, 50% off ₪199), or have it set up for you for ₪699 (launch release, 30% off ₪999). One payment, no subscription.
+Open the demo now, or pick how you want to start.
 
-[See pricing and setup](https://open-ledger.dev/en/pricing/)
-
-## Try it before you install it
-
-- Every visitor reads the same sample businesses: clients, documents, contracts and expenses.
-- Create your own drafts. Nobody else sees them, and they are deleted 30 minutes after you leave.
-- Issue, Send, Record payment and Sign show previews. A preview PDF carries the number 0000 and a watermark.
-
-[Try the live demo](https://demo.open-ledger.dev)
-
-No install. Sample data, opens in seconds.
+[Try the demo](https://demo.open-ledger.dev) [Get started](https://open-ledger.dev/en/pricing/#options)
 
 Source: https://open-ledger.dev/en/
