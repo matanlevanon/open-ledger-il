@@ -10,7 +10,7 @@ The live demo opens the real app on sample businesses. Nothing to install.
 
 [Try the live demo](https://demo.open-ledger.dev)
 
-No install. Sample data, opens in seconds.
+Demo with no install. Sample data, opens in seconds.
 
 ## Your books in your pocket
 

@@ -6,9 +6,7 @@
 
 [לאפשרויות ההתקנה](https://open-ledger.dev/pricing/#options) [נסו את ההדגמה](https://demo.open-ledger.dev) [למדריך ההתקנה](https://open-ledger.dev/help/before-you-start/)
 
-התקנה עצמית ₪199 **₪99** · הקמה עבורך ₪999 **₪699** · חינם מקוד המקור
-
-בלי התקנה. נתוני דוגמה, נפתח תוך שניות.
+הדגמה בלי התקנה. נתוני דוגמה, נפתח תוך שניות.
 
 כל צילומי המסך בעמוד הזה מציגים עסק דוגמה בדוי.
 
@@ -93,8 +91,6 @@ Open Ledger היא תוכנה שבבעלותך, לא שירות בשכירות.
 **דוחות** הדוחות שרואה החשבון מבקש, מוכנים לייצוא.
 
 [למחירים ולאפשרויות ההתקנה](https://open-ledger.dev/pricing/#options) [נסו את ההדגמה](https://demo.open-ledger.dev)
-
-התקנה עצמית ₪199 **₪99** · הקמה עבורך ₪999 **₪699** · חינם מקוד המקור
 
 AI ואוטומציה
 
@@ -643,7 +639,7 @@ Source: https://open-ledger.dev/registration/
 
 [נסו את ההדגמה](https://demo.open-ledger.dev)
 
-בלי התקנה. נתוני דוגמה, נפתח תוך שניות.
+הדגמה בלי התקנה. נתוני דוגמה, נפתח תוך שניות.
 
 ## ניהול החשבונות בכיס
 
@@ -1184,9 +1180,7 @@ Invoices, receipts, expenses, contracts and reports for Israeli businesses. Sour
 
 [See setup options](https://open-ledger.dev/en/pricing/#options) [Try the live demo](https://demo.open-ledger.dev) [Read the deploy guide](https://open-ledger.dev/en/help/before-you-start/)
 
-Install it yourself ₪199 **₪99** · Set up for you ₪999 **₪699** · Free from source
-
-No install. Sample data, opens in seconds.
+Demo with no install. Sample data, opens in seconds.
 
 Every screenshot on this page shows an invented demo business.
 
@@ -1271,8 +1265,6 @@ Real screens from the current version.
 **Reports** The reports your accountant asks for, ready to export.
 
 [See pricing and setup](https://open-ledger.dev/en/pricing/#options) [Try the live demo](https://demo.open-ledger.dev)
-
-Install it yourself ₪199 **₪99** · Set up for you ₪999 **₪699** · Free from source
 
 AI and automation
 
@@ -1821,7 +1813,7 @@ The live demo opens the real app on sample businesses. Nothing to install.
 
 [Try the live demo](https://demo.open-ledger.dev)
 
-No install. Sample data, opens in seconds.
+Demo with no install. Sample data, opens in seconds.
 
 ## Your books in your pocket
 

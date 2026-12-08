@@ -6,9 +6,7 @@ Invoices, receipts, expenses, contracts and reports for Israeli businesses. Sour
 
 [See setup options](https://open-ledger.dev/en/pricing/#options) [Try the live demo](https://demo.open-ledger.dev) [Read the deploy guide](https://open-ledger.dev/en/help/before-you-start/)
 
-Install it yourself ₪199 **₪99** · Set up for you ₪999 **₪699** · Free from source
-
-No install. Sample data, opens in seconds.
+Demo with no install. Sample data, opens in seconds.
 
 Every screenshot on this page shows an invented demo business.
 
@@ -93,8 +91,6 @@ Real screens from the current version.
 **Reports** The reports your accountant asks for, ready to export.
 
 [See pricing and setup](https://open-ledger.dev/en/pricing/#options) [Try the live demo](https://demo.open-ledger.dev)
-
-Install it yourself ₪199 **₪99** · Set up for you ₪999 **₪699** · Free from source
 
 AI and automation
 
