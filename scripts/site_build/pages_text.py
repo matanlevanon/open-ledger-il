@@ -92,8 +92,20 @@ PAGES = {
 }
 
 NAV = {
-    'en': [('features', 'Features'), ('pricing', 'Pricing'), ('registration', 'Registration'), ('demo', 'Demo'), ('firms', 'For firms'), ('guides', 'Guides'), ('help', 'Help')],
-    'he': [('features', 'יכולות'), ('pricing', 'מחירים'), ('registration', 'רישום'), ('demo', 'הדגמה'), ('firms', 'למשרדים'), ('guides', 'מדריכים'), ('help', 'עזרה')],
+    # R62: the header. "how" is the How it works section of the pricing page.
+    'en': [('features', 'Features'), ('how', 'How it works'), ('pricing', 'Pricing'), ('guides', 'Guides'), ('firms', 'For accountants')],
+    'he': [('features', 'יכולות'), ('how', 'איך זה עובד'), ('pricing', 'מחירים'), ('guides', 'מדריכים'), ('firms', 'לרואי חשבון')],
+}
+
+# Pages that left the header in R62. The footer and the phone menu still list them.
+NAV_MORE = {
+    'en': [('demo', 'Demo'), ('registration', 'Registration'), ('help', 'Help')],
+    'he': [('demo', 'הדגמה'), ('registration', 'רישום'), ('help', 'עזרה')],
+}
+
+NAV_CTA = {
+    'en': dict(demo='Try demo', start='Get started'),
+    'he': dict(demo='נסו את ההדגמה', start='איך מתחילים'),
 }
 
 UI = {

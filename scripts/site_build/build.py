@@ -14,10 +14,10 @@ from .config import (CLONE, CONFIG, DEMO_URL, DEPLOY, ITA_REG, ITA_REGISTRY, OUT
                     TURNSTILE_SITE_KEY, PRICES, with_prices)
 
 md.SPONSORED.append(FINANCY_URL)
-from .pages_text import NAV, PAGES, UI
+from .pages_text import NAV, NAV_CTA, NAV_MORE, PAGES, UI
 from .firms_text import FIRMS
 from .pricing_text import PRICING
-from .style import CSS, FAVICON, LOGO
+from .style import CSS, FAVICON
 from .text import EN, HE, OPTIONS_EN, OPTIONS_HE
 
 E = html.escape
@@ -31,7 +31,8 @@ REPORTS = ROOT / 'site-reports'
 PAGE_CSS = '''
 .skip { position: absolute; inset-inline-start: -9999px; }
 .skip:focus { inset-inline-start: 12px; top: 12px; z-index: 60; background: var(--surface); padding: 8px 12px; border-radius: 8px; }
-.nav-links a[aria-current=page] { color: var(--text); font-weight: 600; }
+.nav-links a[aria-current=page] { color: var(--primary); font-weight: 600; box-shadow: inset 0 -2px 0 var(--accent); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 .page { padding: 40px 22px 8px; }
 @media (max-width: 640px) { .page { padding: 24px 16px 4px; } .crumbs { margin-bottom: 10px; } }
 .page h1 { font-size: clamp(30px, 4.4vw, 46px); }
@@ -257,14 +258,22 @@ LATIN_RANGE = ('U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,
 
 
 def fonts_head(lang='en'):
-    """Heebo, self-hosted as two variable WOFF2 subsets (SIL OFL, site/assets/fonts/OFL.txt).
-    No call to Google Fonts. The page's own script is preloaded."""
-    he, en = ASSETS.url('fonts/heebo-hebrew.woff2'), ASSETS.url('fonts/heebo-latin.woff2')
-    face = ("@font-face{{font-family:Heebo;font-style:normal;font-weight:100 900;font-display:swap;"
-            "src:url({0}) format('woff2');unicode-range:{1}}}")
+    """Inter for Latin, Heebo for Hebrew (BRAND.md), each a self-hosted variable WOFF2 subset under the
+    SIL OFL (site/assets/fonts/Inter-OFL.txt, OFL.txt). No call to Google Fonts. The page's own script
+    is preloaded."""
+    he, en = ASSETS.url('fonts/heebo-hebrew.woff2'), ASSETS.url('fonts/inter-latin.woff2')
+    face = ("@font-face{{font-family:{0};font-style:normal;font-weight:100 900;font-display:swap;"
+            "src:url({1}) format('woff2');unicode-range:{2}}}")
     preload = he if lang == 'he' else en
     return (f'<link rel="preload" href="{preload}" as="font" type="font/woff2" crossorigin>\n'
-            f'<style>{face.format(he, HEBREW_RANGE)}{face.format(en, LATIN_RANGE)}</style>\n')
+            f'<style>{face.format("Heebo", he, HEBREW_RANGE)}{face.format("Inter", en, LATIN_RANGE)}</style>\n')
+
+
+def logo():
+    """The Open Ledger symbol and wordmark, from the brand files. The link text is the product name."""
+    return (f'<img class="mark" src="{ASSETS.url("brand/open-ledger-symbol.svg")}" alt="" width="30" height="30">'
+            f'<img class="word" src="{ASSETS.url("brand/open-ledger-wordmark.svg")}" alt="" width="59" height="22">'
+            '<span class="sr-only">Open Ledger IL</span>')
 
 
 def analytics_head():
@@ -284,34 +293,44 @@ def nav_items(lang):
     return [(k, label) for k, label in NAV[lang] if k != 'guides' or GUIDES_LIVE.get(lang, True)]
 
 
+def nav_href(lang, key):
+    return path_of(lang, 'pricing') + '#how' if key == 'how' else path_of(lang, key)
+
+
 def header(page):
     lang = page['lang']
     other = 'en' if lang == 'he' else 'he'
     links = []
     for key, label in nav_items(lang):
         current = ' aria-current="page"' if page['key'] == key or (page['key'] == 'guide' and key == 'guides') or (page['key'] == 'helpitem' and key == 'help') else ''
-        links.append(f'<a href="{path_of(lang, key)}"{current}>{E(label)}</a>')
+        links.append(f'<a href="{nav_href(lang, key)}"{current}>{E(label)}</a>')
+    def here(key):
+        return ' aria-current="page"' if page['key'] == key or (page['key'] == 'helpitem' and key == 'help') else ''
+    more = [f'<a href="{path_of(lang, key)}"{here(key)}>{E(label)}</a>' for key, label in NAV_MORE[lang]]
+    cta = NAV_CTA[lang]
+    start = path_of(lang, 'pricing') + '#options'
     switch_to = (page.get('pair') or {}).get(other) or path_of(other, 'home')
     menu_label = E('Menu' if lang == 'en' else 'תפריט')
     return f'''<header>
   <div class="wrap nav">
-    <a class="brand" href="{path_of(lang, 'home')}">
-      {LOGO}
-      Open Ledger IL
-    </a>
+    <a class="brand" href="{path_of(lang, 'home')}">{logo()}</a>
     <nav class="nav-links" aria-label="{E('Main' if lang == 'en' else 'ראשי')}">
       {''.join(links)}
     </nav>
     <div class="nav-end">
+      <a class="lang nav-gh" href="{REPO}">GitHub</a>
       <a class="lang" href="{switch_to}" hreflang="{other}" lang="{other}">{E(UI[lang]['switch'])}</a>
-      <a class="btn btn-ghost btn-sm" href="{REPO}">{E(TEXT[lang]['github'])}</a>
+      <a class="btn btn-ghost btn-sm nav-demo" href="{DEMO_URL}">{E(cta['demo'])}</a>
+      <a class="btn btn-primary btn-sm" href="{start}">{E(cta['start'])}</a>
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="{menu_label}"><span aria-hidden="true"></span></button>
     </div>
   </div>
   <nav class="mobile-nav" id="mobile-nav" aria-label="{menu_label}">
     {''.join(links)}
+    {''.join(more)}
     <a href="{switch_to}" hreflang="{other}" lang="{other}">{E(UI[lang]['switch'])}</a>
     <a href="{REPO}">{E(TEXT[lang]['github'])}</a>
+    <div class="mobile-cta"><a class="btn btn-ghost" href="{DEMO_URL}">{E(cta['demo'])}</a><a class="btn btn-primary" href="{start}">{E(cta['start'])}</a></div>
   </nav>
 </header>
 <script>
@@ -340,7 +359,8 @@ def footer(page):
         q = '?lang=he' if lang == 'he' else ''
         items += [(f'{SHOP_URL}/terms{q}', c['foot_terms']), (f'{SHOP_URL}/contact{q}', c['foot_contact'])]
     links = '\n      '.join(f'<a href="{u}">{E(t)}</a>' for u, t in items)
-    pages = ''.join(f'<a href="{path_of(lang, key)}">{E(label)}</a>' for key, label in [('home', 'Home' if lang == 'en' else 'בית')] + nav_items(lang))
+    pages = ''.join(f'<a href="{nav_href(lang, key)}">{E(label)}</a>'
+                    for key, label in [('home', 'Home' if lang == 'en' else 'בית')] + nav_items(lang) + NAV_MORE[lang])
     return f'''<footer>
   <nav class="wrap foot-pages" aria-label="{E('Pages' if lang == 'en' else 'עמודים')}">{pages}</nav>
   <div class="wrap foot">
