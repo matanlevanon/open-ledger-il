@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Me } from '../../api/client';
 import { App } from '../../App';
 import { ToastProvider } from '../../components/Toast';
-import { formatMinor, lineTotal, money, parseMilli, parseMinor } from './format';
+import { formatMinor, hasAmount, lineTotal, money, parseMilli, parseMinor, totalsText } from './format';
 
 const owner: Me = { email: 'owner@example.com', name: 'Sample Owner', role: 'owner', features: [], theme: null, locale: null };
 
@@ -80,6 +80,14 @@ describe('money helpers', () => {
     expect(lineTotal(333, 1000)).toBe(333);
     expect(lineTotal(1500, 3333)).toBe(5000);
   });
+
+  it('names the currency of a zero total and knows when a total is zero (LED-06)', () => {
+    expect(totalsText({}, 'ILS')).toBe('₪0.00');
+    expect(totalsText({ USD: 0 })).toBe('0.00');
+    expect(totalsText({ USD: 75000 }, 'ILS')).toBe('$750.00');
+    expect(hasAmount({})).toBe(false);
+    expect(hasAmount({ ILS: 0, USD: 100 })).toBe(true);
+  });
 });
 
 describe('income screens', () => {
@@ -100,6 +108,8 @@ describe('income screens', () => {
     expect(await screen.findByText('PR-0012')).toBeInTheDocument();
     expect(screen.getByText('Overdue', { selector: 'span' })).toBeInTheDocument();
     expect(screen.getAllByText('$750.00').length).toBeGreaterThan(0);
+    expect(screen.getByText('Due in 30 days').nextElementSibling).toHaveTextContent('₪0.00');
+    expect(screen.getByText('Due in 30 days').nextElementSibling).not.toHaveClass('text-danger');
     expect(calls.filter((c) => c.path.startsWith('/api/documents')).at(-1)?.path).toBe('/api/documents?tab=unpaid&type=PR');
     fireEvent.click(screen.getByRole('tab', { name: 'Draft' }));
     await waitFor(() => expect(calls.filter((c) => c.path.startsWith('/api/documents')).at(-1)?.path).toBe('/api/documents?tab=draft&type=PR'));

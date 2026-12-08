@@ -5,8 +5,9 @@
 ### Screens easier to read and use
 - On a phone, pinch zoom reaches 200%. No text sits under 12 px.
 - The income report shows the document number under Number and adds a Type column.
-- The Send step leads with Send by email, then Get WhatsApp link. The copies and Mark sent by print sit under More.
 - A document page marks its own list in the sidebar, for example Pro formas for a pro forma.
+- The Send step leads with Send by email, then Get WhatsApp link. The copies and Mark sent by print sit under More.
+- The Overdue tile turns red only above zero, and a zero tile shows its currency.
 
 ### Every Add has a Delete
 - Services, payment methods, work order services, contract templates, draft contracts, brands,

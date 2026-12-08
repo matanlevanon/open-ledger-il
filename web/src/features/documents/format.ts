@@ -93,11 +93,18 @@ export function lineTotal(quantityMilli: number, unitPriceMinor: number, discoun
   return Number(negative ? -q : q) - discountMinor;
 }
 
-export function totalsText(totals: Record<string, number>): string {
+export function totalsText(totals: Record<string, number>, zeroCurrency?: string): string {
   const parts = Object.entries(totals)
     .filter(([, v]) => v !== 0)
     .map(([c, v]) => money(v, c));
-  return parts.length ? parts.join(' · ') : '0.00';
+  if (parts.length) return parts.join(' · ');
+  // LED-06: a zero total names its currency when the caller gives one, for example "₪0.00".
+  return zeroCurrency ? money(0, zeroCurrency) : '0.00';
+}
+
+/** True when any currency in the totals is above or below zero. */
+export function hasAmount(totals: Record<string, number>): boolean {
+  return Object.values(totals).some((v) => v !== 0);
 }
 
 /** Message-catalog keys, not display text (R16 task 16): render with `t(STATE_LABEL_KEYS[state])`. */

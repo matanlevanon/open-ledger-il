@@ -6,7 +6,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { usePreferences } from '../../app/preferences';
 import { type MessageKey, useT } from '../../i18n';
 import { type DocListItem, docsApi } from './api';
-import { clientName, money, totalsText } from './format';
+import { clientName, hasAmount, money, totalsText } from './format';
 import { ImportedDocuments, type ImportedKind } from './ImportedDocuments';
 import { SortHeader, type SortState, useSort } from './sort';
 import { Card, ErrorNote, Loading, PageTitle, StatusChip, btnPrimary, input, useLoad } from './ui';
@@ -67,9 +67,10 @@ export function DocumentListPage({ title, types, newPath, newLabel, hasUnpaid = 
       {!issuing && <p className="-mt-3 mb-4 rounded-md bg-surface px-3 py-2 text-sm text-muted">{t('issuing.offNote')}</p>}
       {hasUnpaid && data && (
         <div className="mb-4 grid gap-3 sm:grid-cols-3">
-          <SummaryTile label={t('documents.list.overdueTile')} value={totalsText(data.summary.overdue)} tone="text-danger" />
-          <SummaryTile label={t('documents.list.dueSoonTile')} value={totalsText(data.summary.due_soon)} />
-          <SummaryTile label={t('documents.list.openTile')} value={totalsText(data.summary.open)} />
+          {/* LED-06: red only when something is overdue, and a zero shows its currency. */}
+          <SummaryTile label={t('documents.list.overdueTile')} value={totalsText(data.summary.overdue, 'ILS')} tone={hasAmount(data.summary.overdue) ? 'text-danger' : undefined} />
+          <SummaryTile label={t('documents.list.dueSoonTile')} value={totalsText(data.summary.due_soon, 'ILS')} />
+          <SummaryTile label={t('documents.list.openTile')} value={totalsText(data.summary.open, 'ILS')} />
         </div>
       )}
       {manyBrands(brands) && (
