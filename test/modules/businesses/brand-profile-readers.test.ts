@@ -23,6 +23,7 @@ const BRAND_LEVEL = [
 const ALLOWED: Record<string, string> = {
   'src/modules/businesses/brand-profile.ts': 'the one place brand values resolve and are written',
   'src/modules/ops/settings-service.ts': 'Settings > Business keeps its form fields, read and written through brand-profile',
+  'src/modules/businesses/brand-copy.ts': 'R57 Copy from another brand: copies brand-level values between brands, never resolves them for print',
   'src/modules/ops/routes.ts': 'serves the signature image named by getBusinessProfile, which reads the brand',
 };
 

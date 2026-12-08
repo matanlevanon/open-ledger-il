@@ -121,10 +121,9 @@ describe('clients', () => {
     expect((await ok('POST', '/clients', { nameEn: 'Quiet Co', autoReminders: false })).client.auto_reminders).toBe(0);
   });
 
-  /** R18 task 6: an active flag replaces archiving. A not-active client is never deleted and keeps full document access; it is only hidden from the default client list. */
+  /** R18 task 6: an active flag replaces archiving. A not-active client keeps full document access; it is only hidden from the default client list. Deleting an unused client (R57) is tested with the R57 delete rules. */
   it('deactivates instead of deleting; a not-active client still gets new documents', async () => {
     const id = await makeClient();
-    expect((await api('DELETE', `/clients/${id}`)).status).toBe(404);
     const deactivated = await ok('POST', `/clients/${id}/deactivate`);
     expect(deactivated.client.active).toBe(0);
     const list = await ok('GET', '/clients');
