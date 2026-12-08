@@ -639,6 +639,14 @@ Source: https://open-ledger.dev/help/
 
 ## Unreleased
 
+### Client groups fold into brands, one brand filter for clients
+
+- Migration 5500 moves each client group to the active brand of the same name. Case and spaces are ignored, and "Open Ledger" finds "Open Ledger IL". The counts per group stay in client_group_brand_log.
+- A group no brand matched shows in Settings, Brands, with three actions: create a brand with its name, move its clients to a brand, or drop the group.
+- The group field leaves the client form, the client page, the clients list, import and export. An import column named group or brand maps to the brand of that name, and an unmatched value is reported per row.
+- The clients list API takes brands, a comma separated list of brand ids. The MCP list_clients tool takes brand, a name or an id, and keeps group as an alias for one release. Client create and update take brandId, and a group resolves to a brand by name, with a warning when none matches.
+- One brand filter beside Clients in the sidebar and on the Clients page: tick brands to show or hide them, Only for one brand, Show all to clear. Both places share one state. The sidebar text filter and group dropdown are gone. A business with one brand sees no change.
+
 ### Brands as full identities
 
 - A brand carries its own logo, contact block, owner's signature image, email sender, Reply-To, blind copies, message texts, payment details and payment links. A value a brand leaves empty uses the default brand's. Migration 5400 copies today's values to the default brand.
@@ -1671,6 +1679,14 @@ Source: https://open-ledger.dev/en/help/
 Every release, newest first. The current version is 1.8.1.
 
 ## Unreleased
+
+### Client groups fold into brands, one brand filter for clients
+
+- Migration 5500 moves each client group to the active brand of the same name. Case and spaces are ignored, and "Open Ledger" finds "Open Ledger IL". The counts per group stay in client_group_brand_log.
+- A group no brand matched shows in Settings, Brands, with three actions: create a brand with its name, move its clients to a brand, or drop the group.
+- The group field leaves the client form, the client page, the clients list, import and export. An import column named group or brand maps to the brand of that name, and an unmatched value is reported per row.
+- The clients list API takes brands, a comma separated list of brand ids. The MCP list_clients tool takes brand, a name or an id, and keeps group as an alias for one release. Client create and update take brandId, and a group resolves to a brand by name, with a warning when none matches.
+- One brand filter beside Clients in the sidebar and on the Clients page: tick brands to show or hide them, Only for one brand, Show all to clear. Both places share one state. The sidebar text filter and group dropdown are gone. A business with one brand sees no change.
 
 ### Brands as full identities
 
@@ -4349,7 +4365,13 @@ Source: https://open-ledger.dev/help/before-you-start/
 
 בעדכון, הלדג'ר נותן לכל לקוח את המותג שרוב המסמכים וההסכמים שלו משתמשים בו. תיקו, או לקוח בלי פריטים, נשארים במותג ברירת המחדל.
 
-בראש **לקוחות** בוחרים מותג כדי לראות רק את הלקוחות שלו. **הכל** מציג את כולם. הלדג'ר זוכר את הבחירה. לקוח בלי מותג בית נספר במותג ברירת המחדל. ליד כל לקוח מופיעה תווית מותג קטנה, ברשימה ובעמוד שלו.
+ליד **לקוחות** בתפריט הצד, ובעמוד **לקוחות** ליד תיבת החיפוש, כפתור מותגים מראה אילו מותגים מוצגים. פותחים אותו ומסמנים או מבטלים מותגים כדי להציג או להסתיר את הלקוחות שלהם. **רק** מציג מותג אחד. **הצג הכל** מנקה את הסינון בלחיצה אחת. מותג אחד תמיד נשאר מסומן. תפריט הצד ועמוד הלקוחות חולקים את הבחירה, והלדג'ר זוכר אותה בדפדפן הזה. נקודה על הכפתור אומרת שחלק מהמותגים מוסתרים. מותג חדש מוצג מראש. לקוח בלי מותג בית נספר במותג ברירת המחדל. ליד כל לקוח מופיעה תווית מותג קטנה, ברשימה ובעמוד שלו. עסק עם מותג אחד לא רואה את הכפתור.
+
+### קבוצות הלקוחות הפכו למותגים
+
+קבוצות הלקוחות הוסרו. בעדכון, הלדג'ר מעביר כל לקוח בקבוצה למותג באותו שם. אותיות גדולות ורווחים לא משנים, ושם קצר מוצא את הארוך: "Open Ledger" מוצא את "Open Ledger IL". קבוצה בלי מותג בשמה מחכה ב**הגדרות > מותגים** תחת **קבוצות לקוחות בלי מותג**. לכל אחת בוחרים **יצירת מותג בשם הזה**, מעבירים את הלקוחות למותג עם **העברת הלקוחות**, או **מחיקת הקבוצה**. הלוח נעלם כשלא נשארה קבוצה.
+
+קובץ ייבוא עם עמודת קבוצה או מותג קובע את המותג של כל לקוח באותה דרך. ערך בלי מותג מתאים מדווח בשורה שלו, ושום מותג לא נוצר.
 
 גם ברשימת המסמכים יש מסנן **מותג**. בעמוד לקוח, הלשוניות של המסמכים, ההסכמים והחוזרים מציגות את המותג של כל פריט.
 
@@ -6289,7 +6311,13 @@ Each client has a home brand. Set it on the client form under **Home brand**. Ne
 
 When you update, the Ledger gives each client the brand most of its documents and contracts use. A tie, or a client with no items, stays on the default brand.
 
-At the top of **Clients**, pick a brand to see only its clients. **All** shows everyone. The Ledger remembers your choice. Clients with no home brand count as the default brand. Each client shows a small brand label in the list and on its page.
+Beside **Clients** in the side menu, and on the **Clients** page next to the search box, a brand button shows which brands you see. Open it and tick or untick brands to show or hide their clients. **Only** shows one brand. **Show all** clears the filter in one click. One brand always stays ticked. The side menu and the Clients page share the choice, and the Ledger remembers it in this browser. A dot on the button means some brands are hidden. A new brand shows by default. Clients with no home brand count as the default brand. Each client shows a small brand label in the list and on its page. A business with one brand sees no button.
+
+### Client groups became brands
+
+Client groups are gone. On update, the Ledger moves each client in a group to the brand of the same name. Case and spaces do not count, and a short name finds the longer one: "Open Ledger" finds "Open Ledger IL". A group with no brand of its name waits in **Settings > Brands** under **Client groups with no brand**. For each one, pick **Create a brand with this name**, move its clients to a brand with **Move the clients**, or **Drop the group**. The panel goes once no group is left.
+
+An import file with a group or brand column sets each client's brand the same way. A value with no matching brand is reported on its row, and no brand is created.
 
 The documents list has a **Brand** filter too. The documents, contracts and recurring tabs on a client page show each item's brand.
 

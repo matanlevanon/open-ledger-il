@@ -75,7 +75,13 @@ Each client has a home brand. Set it on the client form under **Home brand**. Ne
 
 When you update, the Ledger gives each client the brand most of its documents and contracts use. A tie, or a client with no items, stays on the default brand.
 
-At the top of **Clients**, pick a brand to see only its clients. **All** shows everyone. The Ledger remembers your choice. Clients with no home brand count as the default brand. Each client shows a small brand label in the list and on its page.
+Beside **Clients** in the side menu, and on the **Clients** page next to the search box, a brand button shows which brands you see. Open it and tick or untick brands to show or hide their clients. **Only** shows one brand. **Show all** clears the filter in one click. One brand always stays ticked. The side menu and the Clients page share the choice, and the Ledger remembers it in this browser. A dot on the button means some brands are hidden. A new brand shows by default. Clients with no home brand count as the default brand. Each client shows a small brand label in the list and on its page. A business with one brand sees no button.
+
+### Client groups became brands
+
+Client groups are gone. On update, the Ledger moves each client in a group to the brand of the same name. Case and spaces do not count, and a short name finds the longer one: "Open Ledger" finds "Open Ledger IL". A group with no brand of its name waits in **Settings > Brands** under **Client groups with no brand**. For each one, pick **Create a brand with this name**, move its clients to a brand with **Move the clients**, or **Drop the group**. The panel goes once no group is left.
+
+An import file with a group or brand column sets each client's brand the same way. A value with no matching brand is reported on its row, and no brand is created.
 
 The documents list has a **Brand** filter too. The documents, contracts and recurring tabs on a client page show each item's brand.
 

@@ -4,6 +4,14 @@ Every release, newest first. The current version is 1.8.1.
 
 ## Unreleased
 
+### Client groups fold into brands, one brand filter for clients
+
+- Migration 5500 moves each client group to the active brand of the same name. Case and spaces are ignored, and "Open Ledger" finds "Open Ledger IL". The counts per group stay in client_group_brand_log.
+- A group no brand matched shows in Settings, Brands, with three actions: create a brand with its name, move its clients to a brand, or drop the group.
+- The group field leaves the client form, the client page, the clients list, import and export. An import column named group or brand maps to the brand of that name, and an unmatched value is reported per row.
+- The clients list API takes brands, a comma separated list of brand ids. The MCP list_clients tool takes brand, a name or an id, and keeps group as an alias for one release. Client create and update take brandId, and a group resolves to a brand by name, with a warning when none matches.
+- One brand filter beside Clients in the sidebar and on the Clients page: tick brands to show or hide them, Only for one brand, Show all to clear. Both places share one state. The sidebar text filter and group dropdown are gone. A business with one brand sees no change.
+
 ### Brands as full identities
 
 - A brand carries its own logo, contact block, owner's signature image, email sender, Reply-To, blind copies, message texts, payment details and payment links. A value a brand leaves empty uses the default brand's. Migration 5400 copies today's values to the default brand.
