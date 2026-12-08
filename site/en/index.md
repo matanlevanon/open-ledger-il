@@ -131,7 +131,7 @@ Free
 
 - No license fee, no usage limits
 - Step-by-step setup guide
-- Does not include the Tax Authority connection through MTN
+- Does not include the Tax Authority connection through Open Ledger
 
 [Read the setup guide](https://github.com/matanlevanon/open-ledger-il/blob/main/docs/deploy.md)
 
@@ -142,7 +142,7 @@ Launch release: 50% off for a limited time
 ₪199 ₪99 one time
 
 - A Windows installer sets it up in your own Cloudflare account
-- Tax Authority connection through MTN, no ITA app of your own
+- Tax Authority connection through Open Ledger, no ITA app of your own
 - Free updates: run the installer again and it updates your Ledger
 - One licence key for one business
 
@@ -155,7 +155,7 @@ Launch release: 30% off for a limited time
 ₪999 ₪699 one time
 
 - We create every account for you, with your own emails
-- Tax Authority: your own ITA API app, or the connection through MTN
+- Tax Authority: your own ITA API app, or the connection through Open Ledger
 - Handed over working, with full control to you
 - No subscription. A mid-tier plan of paid invoicing software costs about ₪350 to ₪900 a year, before VAT
 

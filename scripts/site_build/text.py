@@ -498,7 +498,7 @@ OPTIONS_EN = r'''  <section id="options">
           <ul>
             <li>No license fee, no usage limits</li>
             <li>Step-by-step setup guide</li>
-            <li class="limit">Does not include the Tax Authority connection through MTN</li>
+            <li class="limit">Does not include the Tax Authority connection through Open Ledger</li>
           </ul>
           <a class="btn btn-ghost" href="__DEPLOY__" data-code data-placement="pricing">Read the setup guide</a>
 __CODE__        </div>
@@ -509,7 +509,7 @@ __CODE__        </div>
           <div class="price"><s class="was">₪__P_INSTALLER_WAS__</s> ₪__P_INSTALLER__ <span>one time</span></div>
           <ul>
             <li>A Windows installer sets it up in your own Cloudflare account</li>
-            <li>Tax Authority connection through MTN, no ITA app of your own</li>
+            <li>Tax Authority connection through Open Ledger, no ITA app of your own</li>
             <li>Free updates: run the installer again and it updates your Ledger</li>
             <li>One licence key for one business</li>
           </ul>
@@ -522,7 +522,7 @@ __CODE__        </div>
           <div class="price"><s class="was">₪__P_SETUP_WAS__</s> ₪__P_SETUP__ <span>one time</span></div>
           <ul>
             <li>We create every account for you, with your own emails</li>
-            <li>Tax Authority: your own ITA API app, or the connection through MTN</li>
+            <li>Tax Authority: your own ITA API app, or the connection through Open Ledger</li>
             <li>Handed over working, with full control to you</li>
             <li>No subscription. A mid-tier plan of paid invoicing software costs about ₪350 to ₪900 a year, before VAT</li>
           </ul>
@@ -581,7 +581,7 @@ OPTIONS_HE = r'''  <section id="options">
           <ul>
             <li>בלי דמי רישיון ובלי מגבלת שימוש</li>
             <li>מדריך התקנה שלב אחר שלב</li>
-            <li class="limit">לא כולל חיבור לרשות המסים דרך MTN</li>
+            <li class="limit">לא כולל חיבור לרשות המסים דרך Open Ledger</li>
           </ul>
           <a class="btn btn-ghost" href="__DEPLOY__" data-code data-placement="pricing">למדריך ההתקנה</a>
 __CODE__        </div>
@@ -592,7 +592,7 @@ __CODE__        </div>
           <div class="price"><s class="was">₪__P_INSTALLER_WAS__</s> ₪__P_INSTALLER__ <span>חד פעמי</span></div>
           <ul>
             <li>תוכנת התקנה ל-Windows מקימה הכול בחשבון Cloudflare שלך</li>
-            <li>חיבור לרשות המסים דרך MTN, בלי אפליקציית API משלך</li>
+            <li>חיבור לרשות המסים דרך Open Ledger, בלי אפליקציית API משלך</li>
             <li>עדכונים בחינם: מריצים שוב את תוכנת ההתקנה והיא מעדכנת את הלדג'ר</li>
             <li>מפתח רישיון אחד לעסק אחד</li>
           </ul>
@@ -605,7 +605,7 @@ __CODE__        </div>
           <div class="price"><s class="was">₪__P_SETUP_WAS__</s> ₪__P_SETUP__ <span>חד פעמי</span></div>
           <ul>
             <li>אנחנו פותחים עבורך את כל החשבונות, עם כתובות המייל שלך</li>
-            <li>רשות המסים: אפליקציית API משלך, או חיבור דרך MTN</li>
+            <li>רשות המסים: אפליקציית API משלך, או חיבור דרך Open Ledger</li>
             <li>נמסרת לך פועלת, עם שליטה מלאה בידיך</li>
             <li>בלי מנוי. תוכנית אמצעית בתוכנת חשבוניות בתשלום עולה בערך ₪350 עד ₪900 בשנה, לפני מע"מ</li>
           </ul>
