@@ -22,6 +22,7 @@ import {
 } from './api';
 import { showDate } from '../../lib/dates';
 import { AttachmentsSection } from './Attachments';
+import { blankCount, blankLabels, blanksFilled, blankTexts } from './blanks';
 import { UploadEditor } from './UploadEditor';
 import type { Attachment } from './api';
 
@@ -79,7 +80,30 @@ function MoneyInput({ value, onChange, ariaLabel }: { value: Money | null; onCha
   );
 }
 
-function ChoiceInput({ field, value, onChange, locale }: { field: FieldDef; value: ChoiceValue | null; onChange: (v: ChoiceValue) => void; locale: 'en' | 'he' }) {
+/** R68: one box per ___ in the option label, in order, each named by the words around its blank. */
+export function BlankInputs({ label: optionLabel, texts, onChange }: { label: string; texts: string[]; onChange: (texts: string[]) => void }) {
+  const n = Math.max(blankCount(optionLabel), 1);
+  const names = n > 1 ? blankLabels(optionLabel) : [optionLabel];
+  const set = (i: number, text: string) => onChange(Array.from({ length: n }, (_, j) => (j === i ? text : (texts[j] ?? ''))));
+  return (
+    <span className="flex flex-wrap gap-2" data-testid="choice-blanks">
+      {names.map((name, i) =>
+        n > 1 ? (
+          <span key={i} className="flex items-center gap-1.5 text-sm">
+            <input aria-label={name} className={`${input.replace('w-full ', '')} w-20`} dir="auto" value={texts[i] ?? ''} onChange={(e) => set(i, e.target.value)} />
+            <span aria-hidden dir="auto" className="whitespace-nowrap">
+              {name}
+            </span>
+          </span>
+        ) : (
+          <input key={i} aria-label={name} className={`${input} max-w-[14rem]`} dir="auto" value={texts[i] ?? ''} onChange={(e) => set(i, e.target.value)} />
+        ),
+      )}
+    </span>
+  );
+}
+
+export function ChoiceInput({ field, value, onChange, locale }: { field: FieldDef; value: ChoiceValue | null; onChange: (v: ChoiceValue) => void; locale: 'en' | 'he' }) {
   const t = useT();
   const v: ChoiceValue = value ?? { selected: [] };
   const picked = (opt: string) => v.selected.find((s) => s.value === opt);
@@ -96,14 +120,7 @@ function ChoiceInput({ field, value, onChange, locale }: { field: FieldDef; valu
             <input type={field.multiple ? 'checkbox' : 'radio'} name={field.key} checked={Boolean(picked(o.value))} onChange={(e) => toggle(o.value, e.target.checked)} />
             <bdi>{labelOf({ ...o, key: o.value }, locale)}</bdi>
           </label>
-          {o.freeText && picked(o.value) && (
-            <input
-              aria-label={labelOf({ ...o, key: o.value }, locale)}
-              className={`${input} max-w-[14rem]`}
-              value={picked(o.value)?.text ?? ''}
-              onChange={(e) => onChange({ ...v, selected: v.selected.map((s) => (s.value === o.value ? { ...s, text: e.target.value } : s)) })}
-            />
-          )}
+          {o.freeText && picked(o.value) && <BlankInputs label={labelOf({ ...o, key: o.value }, locale)} texts={blankTexts(picked(o.value)?.text)} onChange={(texts) => onChange({ ...v, selected: v.selected.map((s) => (s.value === o.value ? { ...s, text: texts } : s)) })} />}
         </div>
       ))}
       {field.allowOther && (
@@ -225,7 +242,15 @@ export function hiddenByDropped(bodies: string[], dropped: string[]): Set<string
 }
 
 /** True when a field you fill on this screen has no value yet: the same test the server's "Fill these fields first" makes. */
-export function isEmptyValue(v: unknown): boolean {
+export function isEmptyValue(v: unknown, field?: FieldDef): boolean {
+  // R68: a ticked option with blanks is empty until every blank has text.
+  const sel = (v as { selected?: { value: string; text?: string | string[] | null }[] } | null)?.selected;
+  if (field && Array.isArray(sel)) {
+    for (const s of sel) {
+      const o = field.options.find((x) => x.value === s.value);
+      if (o?.freeText && !blanksFilled(o, blankTexts(s.text))) return true;
+    }
+  }
   if (v === null || v === undefined) return true;
   if (typeof v === 'string') return v.trim() === '';
   if (typeof v === 'object') {
@@ -593,8 +618,8 @@ export function ContractEditor() {
                 OWNER_KINDS.includes(f.kind) ? (
                   <div
                     key={f.key}
-                    data-missing={showMissing && f.required && isEmptyValue(values[f.key]) ? 'true' : undefined}
-                    className={showMissing && f.required && isEmptyValue(values[f.key]) ? 'rounded-md p-1 ring-2 ring-danger' : undefined}
+                    data-missing={showMissing && f.required && isEmptyValue(values[f.key], f) ? 'true' : undefined}
+                    className={showMissing && f.required && isEmptyValue(values[f.key], f) ? 'rounded-md p-1 ring-2 ring-danger' : undefined}
                   >
                     <FieldInput field={f} value={values[f.key]} setValue={setValue(f.key)} services={brandServices} locale={locale} />
                   </div>

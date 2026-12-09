@@ -181,7 +181,8 @@ export interface ScopeEntry {
 }
 
 export interface ChoiceValue {
-  selected: { value: string; text?: string | null }[];
+  /** R68: one text per ___ in the option label. A single string is an older value, the first blank. */
+  selected: { value: string; text?: string | string[] | null }[];
   other?: string | null;
 }
 
