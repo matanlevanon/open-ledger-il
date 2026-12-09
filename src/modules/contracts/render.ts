@@ -2,6 +2,7 @@ import { type Currency, isCurrency } from '../../core/money';
 import { FONT_STACK, fontFaceCss } from '../pdf/fonts';
 import { currencySymbol, formatAmount, formatDate } from '../pdf/format';
 import { type RenderDesign, contractDesignCss, designFooterText } from '../design-hooks';
+import { blankTexts, fillBlanks } from './blanks';
 import { applySections, escapeHtml as esc, PAGE_BREAK_HTML, renderMarkdown } from './markdown';
 import {
   ATTACHMENTS_TOKEN,
@@ -167,16 +168,13 @@ export function formatMoney(v: MoneyValue): string {
 
 const pickLang = (en: string, he: string, lang: Lang) => (lang === 'he' ? he || en : en || he);
 
-/** A choice value as text: every picked option, ___ replaced by its free text. */
+/** A choice value as text: every picked option, each ___ replaced by its own text (R68). */
 export function choiceText(field: FieldDef, v: ChoiceValue | null | undefined, lang: Lang): string {
   if (!v) return '';
   const parts = v.selected.map((s) => {
     const option = field.options.find((o) => o.value === s.value);
     if (!option) return '';
-    const label = pickLang(option.labelEn, option.labelHe, lang);
-    const text = s.text?.trim() ?? '';
-    if (!text) return label;
-    return label.includes('___') ? label.replace('___', text) : `${label} ${text}`;
+    return fillBlanks(pickLang(option.labelEn, option.labelHe, lang), blankTexts(s.text));
   });
   if (v.other?.trim()) parts.push(`${WORDS[lang].other}: ${v.other.trim()}`);
   return parts.filter(Boolean).join('; ');

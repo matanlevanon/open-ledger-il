@@ -1,6 +1,7 @@
 import { all, first, todayIsrael } from '../../core/db';
 import { ValidationError } from '../../core/errors';
 import { isCurrency } from '../../core/money';
+import { blankTexts, blanksFilled } from './blanks';
 import { printedIdentity } from '../businesses/service';
 import type { ClientRow } from '../clients/service';
 import { applySections, tokensIn } from './markdown';
@@ -303,7 +304,14 @@ function isFilled(field: FieldDef, v: FieldValue | undefined): boolean {
   if (v === null || v === undefined) return false;
   if (isMoney(v)) return isCurrency(v.currency);
   if (isScope(v)) return v.services.length > 0;
-  if (isChoice(v)) return v.selected.length > 0 || Boolean(v.other?.trim());
+  if (isChoice(v)) {
+    // R68: a ticked option with blanks counts only when every blank has text.
+    const blanksDone = v.selected.every((s) => {
+      const option = field.options.find((o) => o.value === s.value);
+      return !option?.freeText || blanksFilled(option, blankTexts(s.text));
+    });
+    return (v.selected.length > 0 || Boolean(v.other?.trim())) && blanksDone;
+  }
   return valueText(field, v, 'en').trim() !== '';
 }
 

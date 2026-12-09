@@ -158,7 +158,11 @@ export type ScopeValue = z.infer<typeof scopeValue>;
 
 /** A `choice` field not bound to services: the picked options and their free text. */
 export const choiceValue = z.object({
-  selected: z.array(z.object({ value: z.string().max(40), text: z.string().trim().max(1000).nullish() })).max(40).default([]),
+  // R68: one text per blank of the option label, in order. A single string is an older value, the first blank.
+  selected: z
+    .array(z.object({ value: z.string().max(40), text: z.union([z.string().trim().max(1000), z.array(z.string().trim().max(1000)).max(20)]).nullish() }))
+    .max(40)
+    .default([]),
   other: z.string().trim().max(1000).nullish(),
 });
 export type ChoiceValue = z.infer<typeof choiceValue>;
