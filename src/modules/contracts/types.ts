@@ -198,6 +198,16 @@ export interface TemplateRow {
   brand_id?: number | null;
   /** R65: the reminder line for the Attachments section. */
   attachment_reminder?: string | null;
+  /** R67: 'pdf' for a saved PDF with its field layout. 'pdf_base' is the hidden template of fresh uploads. */
+  format?: 'text' | 'pdf' | 'pdf_base';
+  pdf_r2_key?: string | null;
+  pdf_sha256?: string | null;
+  pdf_file_name?: string | null;
+  pdf_size_bytes?: number | null;
+  pdf_page_count?: number | null;
+  pdf_pages_json?: string | null;
+  pdf_fields_json?: string | null;
+  pdf_doc_kind?: 'contract' | 'terms' | 'work_order' | null;
   created_at: string;
   updated_at: string;
 }
@@ -263,6 +273,16 @@ export interface ContractRow {
   origin: ContractOrigin;
   /** R60: 1 prints the work order before its included terms. 0 on contracts sent before R60. */
   work_order_first?: number;
+  /** R67: 'upload' for a contract made from the owner's own PDF. */
+  source?: 'template' | 'upload';
+  doc_kind?: 'contract' | 'terms' | 'work_order' | null;
+  upload_r2_key?: string | null;
+  upload_sha256?: string | null;
+  upload_file_name?: string | null;
+  upload_size_bytes?: number | null;
+  upload_page_count?: number | null;
+  upload_pages_json?: string | null;
+  upload_fields_json?: string;
 }
 
 export interface ContractEventRow {
@@ -327,3 +347,65 @@ export interface ContractAttachmentRow {
   created_at: string;
   updated_at: string;
 }
+
+// ---------------------------------------------------------------------------
+// R67: your own PDF for signature
+// ---------------------------------------------------------------------------
+
+export const CONTRACT_SOURCES = ['template', 'upload'] as const;
+export type ContractSource = (typeof CONTRACT_SOURCES)[number];
+
+/** What the owner calls an uploaded document. Terms are stored with kind 'contract'. */
+export const DOC_KINDS = ['contract', 'terms', 'work_order'] as const;
+export type DocKind = (typeof DOC_KINDS)[number];
+export const kindOfDoc = (d: DocKind): TemplateKind => (d === 'work_order' ? 'work_order' : 'contract');
+
+/** R67: the largest uploaded PDF and its most pages. */
+export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+export const MAX_UPLOAD_PAGES = 50;
+export const MAX_UPLOAD_FIELDS = 200;
+
+/** R67: what a placed field is. */
+export const UPLOAD_FIELD_KINDS = ['client_signature', 'client_name', 'date_signed', 'client_initials', 'text', 'my_signature'] as const;
+export type UploadFieldKind = (typeof UPLOAD_FIELD_KINDS)[number];
+
+const fraction = z.number().min(0).max(1);
+
+/**
+ * R67: one field placed on the uploaded PDF. Position and size are fractions of the page as shown
+ * (top-left origin, rotation applied), so they hold at any zoom.
+ */
+export const uploadField = z
+  .object({
+    id: z.string().regex(/^[a-z0-9]{1,16}$/, 'A field id uses lowercase letters and digits.'),
+    kind: z.enum(UPLOAD_FIELD_KINDS),
+    page: z.number().int().min(0).max(MAX_UPLOAD_PAGES - 1),
+    x: fraction,
+    y: fraction,
+    w: z.number().min(0.01).max(1),
+    h: z.number().min(0.005).max(1),
+    /** A text box: what the client sees above it on the signing page. */
+    label: z.string().trim().max(120).nullish(),
+    /** A text box: the client must fill it. */
+    required: z.boolean().default(false),
+  })
+  .refine((f) => f.x + f.w <= 1.0001 && f.y + f.h <= 1.0001, 'A field must sit inside its page.');
+export type UploadField = z.infer<typeof uploadField>;
+
+/** One page of an uploaded PDF as shown, in points. */
+export interface UploadPage {
+  w: number;
+  h: number;
+}
+
+/** R67: what the owner sets on a draft made from an upload. The PDF itself changes through its own route. */
+export const uploadDraftInput = z.object({
+  title: z.string().trim().min(1, 'Add a title.').max(200),
+  docKind: z.enum(DOC_KINDS),
+  language: z.enum(['en', 'he']).default('en'),
+  signer: z.object({ name: z.string().trim().max(200).nullish(), email: z.string().trim().max(200).nullish(), phone: z.string().trim().max(40).nullish() }).default({}),
+  linkDays: z.union([z.literal(7), z.literal(14), z.literal(30)]).default(DEFAULT_LINK_DAYS),
+  brandId: z.number().int().positive().nullish(),
+  fields: z.array(uploadField).max(MAX_UPLOAD_FIELDS).default([]),
+});
+export type UploadDraftInput = z.infer<typeof uploadDraftInput>;

@@ -185,6 +185,7 @@ export function buildOpenApi(origin: string) {
             title: { type: 'string' },
             status: { type: 'string', enum: ['draft', 'sent', 'viewed', 'signed', 'declined', 'expired', 'void'] },
             origin: { type: 'string', description: 'ledger, or external for a contract signed elsewhere and filed.' },
+            source: { type: 'string', enum: ['template', 'upload'], description: 'template, or upload for a contract made from your own PDF.' },
             clientId: { type: 'integer' },
             signerName: nullable('string'),
             signerEmail: nullable('string'),

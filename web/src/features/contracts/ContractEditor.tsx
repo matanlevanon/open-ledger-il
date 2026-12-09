@@ -22,6 +22,7 @@ import {
 } from './api';
 import { showDate } from '../../lib/dates';
 import { AttachmentsSection } from './Attachments';
+import { UploadEditor } from './UploadEditor';
 import type { Attachment } from './api';
 
 const CURRENCIES = ['ILS', 'USD', 'EUR', 'GBP'];
@@ -313,7 +314,8 @@ export function ContractEditor() {
   const attachmentsKey = attachments.map((a) => `${a.id}:${a.title}`).join('|');
   const loadedFor = useRef<string>('');
 
-  const active = useMemo(() => (templates.data?.templates ?? []).filter((x) => x.active), [templates.data]);
+  // R67: PDF templates start from Upload your own PDF, not here.
+  const active = useMemo(() => (templates.data?.templates ?? []).filter((x) => x.active && x.format !== 'pdf'), [templates.data]);
   const termsTemplates = useMemo(() => active.filter((x) => x.kind === 'contract'), [active]);
   const isWorkOrder = active.find((x) => x.id === templateId)?.kind === 'work_order';
   const picked = active.find((x) => x.id === templateId);
@@ -405,6 +407,9 @@ export function ContractEditor() {
   }, [bodyKey, fields.length, savedId, attachmentsKey]);
 
   if (!templates.data || !services.data || (editId && !existing.data)) return templates.error || existing.error ? <ErrorNote error={templates.error ?? existing.error} /> : <Loading />;
+
+  // R67: a contract made from your own PDF has its own editor: the pages, with fields placed on them.
+  if (existing.data?.contract.source === 'upload') return <UploadEditor data={existing.data} />;
 
   const ownerName = me.data?.name || me.data?.email || '';
   const isOwner = me.data?.role === 'owner';

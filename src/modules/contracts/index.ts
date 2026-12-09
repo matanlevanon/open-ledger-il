@@ -22,6 +22,9 @@ import dancingScript from './assets/DancingScript-Regular.woff2';
 import { createExternalContract, externalInput } from './external';
 import { addDocumentAttachment, addUploadedAttachment, attachmentCandidates, attachmentFile, attachmentRows, deleteAttachment, listAttachments, renameAttachment, reorderAttachments } from './attachments';
 import { runContractReminders } from './reminders';
+import { createFromPdfTemplate, createUploadContract, fromPdfTemplateInput, replaceUploadPdf, saveUploadAsTemplate, updateUploadDraft, uploadStartInput } from './uploads';
+import { layoutOf } from './upload-fields';
+import { uploadViewHtml } from './upload-view';
 import { addSignButtons } from './fields-pdf';
 import { closedPageHtml, type PageLang, signedPageHtml, signingPageHtml } from './public-page';
 import {
@@ -55,7 +58,7 @@ import {
   type ContractDeps,
 } from './service';
 import { createService, createTemplate, deleteService, deleteTemplate, duplicateTemplate, listServices, listTemplates, templateVersion, templateView, updateService, updateTemplate } from './templates';
-import { contractInput, LINK_DAYS, serviceCreateInput, serviceUpdateInput, templateInput, type FieldDef } from './types';
+import { contractInput, LINK_DAYS, serviceCreateInput, serviceUpdateInput, templateInput, uploadDraftInput, type FieldDef } from './types';
 
 export * from './service';
 export * from './external';
@@ -67,6 +70,10 @@ export { placeFields, readFields } from './fields-pdf';
 export * from './attachments';
 export { mergeAppendices, signatureWidgetPages } from './attachments-pdf';
 export { FakeContractPdfEngine } from './engine';
+export * from './uploads';
+export { layoutOf, uploadFieldDefs, uploadPlaces } from './upload-fields';
+export { appendPdf, fieldGeometry, loadUploadPdf, stampHtml, stampUpload, uploadFieldName } from './upload-pdf';
+export { uploadViewHtml } from './upload-view';
 
 export interface ContractsOptions {
   documentsOptions?: DocumentsModuleOptions;
@@ -124,6 +131,14 @@ const previewInput = contractInput.extend({ contractId: z.number().int().positiv
 const attachDocumentInput = z.object({ documentId: z.number().int().positive(), title: z.string().trim().max(200).nullish() });
 const renameAttachmentInput = z.object({ title: z.string().trim().min(1, 'Give the attachment a title.').max(200) });
 const orderInput = z.object({ ids: z.array(z.number().int().positive()).max(50) });
+const saveTemplateInput = z.object({ name: z.string().trim().min(1, 'Name the template.').max(200) });
+
+/** R67: the file of a multipart upload. */
+async function uploadedFile(c: Context<AppEnv>, form: Record<string, unknown>): Promise<{ name: string; bytes: Uint8Array }> {
+  const file = form.file;
+  if (!(file instanceof File)) throw new ValidationError('Choose a PDF.');
+  return { name: file.name, bytes: new Uint8Array(await file.arrayBuffer()) };
+}
 
 /** The 07:00 sweep shared with the ceiling alerts. No new cron trigger. */
 export const CONTRACTS_CRON = CEILING_ALERT_CRON;
@@ -246,6 +261,20 @@ export function createContractsModule(options: ContractsOptions = {}): ModuleDef
     return c.json({ contract: await contractDetail(c.env.DB, businessIdOf(c), id, c.get('user').role) }, 201);
   });
 
+  // R67: Upload your own PDF. A new draft with the PDF, then the fields are placed on it.
+  r.post('/upload', requireRole('owner', 'assistant'), async (c) => {
+    const form = await c.req.parseBody();
+    const text = (name: string) => (typeof form[name] === 'string' ? (form[name] as string) : undefined);
+    const input = uploadStartInput.parse({ clientId: text('clientId'), brandId: text('brandId'), docKind: text('docKind'), title: text('title'), language: text('language') });
+    const id = await createUploadContract(c.env, actorFrom(c), input, await uploadedFile(c, form));
+    return c.json({ contract: await contractDetail(c.env.DB, businessIdOf(c), id, c.get('user').role) }, 201);
+  });
+  // R67: a saved PDF template, for another client.
+  r.post('/from-pdf-template', requireRole('owner', 'assistant'), async (c) => {
+    const id = await createFromPdfTemplate(c.env, actorFrom(c), fromPdfTemplateInput.parse(await jsonBody(c)));
+    return c.json({ contract: await contractDetail(c.env.DB, businessIdOf(c), id, c.get('user').role) }, 201);
+  });
+
   r.get('/:id', requireFeature('contracts'), async (c) => {
     const businessId = businessIdOf(c);
     const detail = await contractDetail(c.env.DB, businessId, idParam(c), c.get('user').role);
@@ -264,6 +293,27 @@ export function createContractsModule(options: ContractsOptions = {}): ModuleDef
     await updateContractDraft(c.env.DB, c.env, actorFrom(c), idParam(c), contractInput.parse(await jsonBody(c)));
     return c.json({ contract: await contractDetail(c.env.DB, businessIdOf(c), idParam(c), c.get('user').role) });
   });
+
+  // R67: a draft made from your own PDF. Its fields, its PDF and Save as template.
+  r.put('/:id/upload', requireRole('owner', 'assistant'), async (c) => {
+    await updateUploadDraft(c.env, actorFrom(c), idParam(c), uploadDraftInput.parse(await jsonBody(c)));
+    return c.json({ contract: await contractDetail(c.env.DB, businessIdOf(c), idParam(c), c.get('user').role) });
+  });
+  r.post('/:id/upload/pdf', requireRole('owner', 'assistant'), async (c) => {
+    // The contract is checked before the file, so another business's id never reaches the file checks.
+    await getVisibleContract(c.env.DB, businessIdOf(c), idParam(c), c.get('user').role);
+    const { cleared } = await replaceUploadPdf(c.env, actorFrom(c), idParam(c), await uploadedFile(c, await c.req.parseBody()));
+    return c.json({ cleared, contract: await contractDetail(c.env.DB, businessIdOf(c), idParam(c), c.get('user').role) });
+  });
+  r.get('/:id/upload/file', requireFeature('contracts'), async (c) => {
+    const row = await getVisibleContract(c.env.DB, businessIdOf(c), idParam(c), c.get('user').role);
+    const object = row.upload_r2_key ? await c.env.FILES.get(row.upload_r2_key) : null;
+    if (!object) return c.json({ error: { code: 'not_found', message: 'This contract has no uploaded PDF.' } }, 404);
+    return pdfResponse(object, row.upload_file_name ?? 'document.pdf', c.req.query('download') === '1');
+  });
+  r.post('/:id/save-template', requireRole('owner'), async (c) =>
+    c.json({ template: await saveUploadAsTemplate(c.env, actorFrom(c), idParam(c), saveTemplateInput.parse(await jsonBody(c)).name) }, 201),
+  );
 
   r.post('/:id/send', requireRole('owner', 'assistant'), async (c) => {
     const input = sendInput.parse(await jsonBody(c));
@@ -431,6 +481,18 @@ export function createContractsPublicModule(options: ContractsOptions = {}): Mod
     const lang = pageLang(c, link.row.language);
     const page = `${baseUrl(c)}${SIGN_PATH}${c.req.param('token')}?lang=${lang}#signature`;
     const files = `${baseUrl(c)}${SIGN_PATH}${c.req.param('token')}/attachment/`;
+    // R67: your own PDF shows as its pages, with the client's fields on top.
+    if (link.row.source === 'upload') {
+      const html = uploadViewHtml({
+        title: link.row.title,
+        lang: lang === 'he' ? 'he' : 'en',
+        pdfUrl: `${baseUrl(c)}${SIGN_PATH}${c.req.param('token')}/pdf?plain=1`,
+        signUrl: page,
+        fields: layoutOf(link.row).fields,
+        pageCount: link.row.upload_page_count ?? 0,
+      });
+      return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'private, no-store' } });
+    }
     const html = await viewHtml(c.env, link.row, page, lang === 'he' ? 'he' : 'en', (n) => `${files}${n}`);
     return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'private, no-store' } });
   });
@@ -441,7 +503,8 @@ export function createContractsPublicModule(options: ContractsOptions = {}): Mod
     const object = await publicPdf(c.env, link.row);
     const name = fileName(link.row.title, link.state === 'signed');
     const download = c.req.query('download') === '1';
-    if (link.state !== 'open') return pdfResponse(object, name, download);
+    // R67: plain=1 is the copy the page viewer draws: the sent PDF as stored, no buttons drawn in.
+    if (link.state !== 'open' || c.req.query('plain') === '1') return pdfResponse(object, name, download);
     // Before signing: a Sign button in the client's signature box, linked back to the signing page.
     const row = link.row;
     const clientSigs = (await rowParts(c.env.DB, row)).fields.filter((f) => f.kind === 'signature' && f.party === 'client').map((f) => f.key);

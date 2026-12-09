@@ -99,6 +99,8 @@ export interface EvidenceView {
   events: EvidenceEvent[];
   /** R26: the demo's code was shown on screen, not emailed. */
   demo?: boolean;
+  /** R67: the owner's own PDF, in place of a template: its file name, page count and SHA-256 at send. */
+  upload?: { fileName: string; pages: number; sha256: string } | null;
 }
 
 export interface ContractRenderInput {
@@ -352,7 +354,12 @@ function evidenceHtml(e: EvidenceView): string {
 <p>A simple electronic signature with an evidence trail. The certificate signature on this file marks any change made after signing.</p>
 <table class="ev-meta"><tbody>
 <tr><th>Document</th><td>${esc(e.title)} (contract ${e.contractId})</td></tr>
-<tr><th>Template</th><td>${esc(e.templateName)}, version ${e.templateVersion}</td></tr>${
+${
+    e.upload
+      ? `<tr><th>Uploaded PDF</th><td><span dir="auto">${esc(e.upload.fileName)}</span>, ${e.upload.pages} ${e.upload.pages === 1 ? 'page' : 'pages'}</td></tr>
+<tr><th>Uploaded PDF SHA-256</th><td class="hash">${esc(e.upload.sha256)}</td></tr>`
+      : `<tr><th>Template</th><td>${esc(e.templateName)}, version ${e.templateVersion}</td></tr>`
+  }${
     e.includedTemplate ? `<tr><th>Included template</th><td>${esc(e.includedTemplate.name)}, version ${e.includedTemplate.version}</td></tr>` : ''
   }
 <tr><th>Sent PDF SHA-256</th><td class="hash">${esc(e.sentSha256)}</td></tr>
@@ -448,6 +455,22 @@ function sectionsFor(language: ContractLanguage, bodyEn: string, bodyHe: string)
   if (en) out.push({ lang: 'en', body: bodyEn });
   if (he) out.push({ lang: 'he', body: bodyHe });
   return out;
+}
+
+/**
+ * R67: the pages that follow an uploaded PDF: a cover per appendix, then the evidence page when
+ * signed. Null when there is nothing to add. The uploaded pages themselves are never rendered.
+ */
+export function renderTrailingPages(input: { title: string; language: 'en' | 'he'; attachments: RenderAttachment[]; evidence?: EvidenceView | null }): string | null {
+  if (input.attachments.length === 0 && !input.evidence) return null;
+  const covers = appendixCovers(
+    { title: input.title, kind: 'contract', language: input.language, bodyEn: '', bodyHe: '', fields: [], values: {}, identity: { nameEn: '', nameHe: '' }, mode: 'pdf', attachments: input.attachments },
+    [input.language],
+  );
+  const css = styles('pdf') + (covers ? APPENDIX_CSS : '');
+  return `<!doctype html><html lang="${input.language}"><head><meta charset="utf-8"><title>${esc(input.title)}</title><style>${css}</style></head><body>${covers}${
+    input.evidence ? evidenceHtml(input.evidence) : ''
+  }</body></html>`;
 }
 
 /** Renders the contract. Returns the HTML and every field box in it. */

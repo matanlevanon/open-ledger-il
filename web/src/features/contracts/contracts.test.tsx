@@ -131,7 +131,7 @@ describe('R25 Screen A, client contracts tab', () => {
     expect(await screen.findByText('2 contracts')).toBeInTheDocument();
     expect(screen.getByText('Signed 13/10/2026')).toBeInTheDocument();
     expect(screen.getByText('Viewed, not signed')).toBeInTheDocument();
-    expect(await screen.findByRole('link', { name: 'New contract or work order' })).toHaveAttribute('href', '/contracts/new?clientId=7');
+    expect(await screen.findByRole('link', { name: 'New contract or work order' })).toHaveAttribute('href', '/contracts/start?clientId=7');
     fireEvent.click(screen.getByRole('button', { name: 'Remind' }));
     expect(calls.some((c) => c.key === 'POST /api/contracts/8/remind')).toBe(false);
     fireEvent.click(screen.getByRole('button', { name: 'Remind by email' }));

@@ -214,6 +214,10 @@ export interface TemplateView {
   brandId: number | null;
   /** R65: the reminder line for the Attachments section of its contracts. */
   attachmentReminder: string | null;
+  /** R67: 'pdf' for a saved PDF with its field layout. */
+  format: 'text' | 'pdf';
+  /** R67: the PDF of a PDF template. Null for a text template. */
+  pdf: { fileName: string; pageCount: number; sha256: string; docKind: 'contract' | 'terms' | 'work_order'; fieldCount: number } | null;
 }
 
 /** R50: the sections of a template, from both texts, each key once. */
@@ -240,6 +244,24 @@ function toView(t: TemplateRow, v: TemplateVersionRow, usedCount: number): Templ
     sections: templateSections(v.body_en, v.body_he),
     brandId: t.brand_id ?? null,
     attachmentReminder: t.attachment_reminder ?? null,
+    format: t.format === 'pdf' ? 'pdf' : 'text',
+    pdf: t.format === 'pdf' ? pdfInfo(t) : null,
+  };
+}
+
+function pdfInfo(t: TemplateRow): NonNullable<TemplateView['pdf']> {
+  let fieldCount = 0;
+  try {
+    fieldCount = (JSON.parse(t.pdf_fields_json ?? '[]') as unknown[]).length;
+  } catch {
+    fieldCount = 0;
+  }
+  return {
+    fileName: t.pdf_file_name ?? '',
+    pageCount: t.pdf_page_count ?? 0,
+    sha256: t.pdf_sha256 ?? '',
+    docKind: t.pdf_doc_kind ?? (t.kind === 'work_order' ? 'work_order' : 'contract'),
+    fieldCount,
   };
 }
 
@@ -249,7 +271,7 @@ export async function listTemplates(db: D1Database, businessId: number): Promise
     db,
     `SELECT t.*, v.id AS v_id, (SELECT COUNT(*) FROM contracts c WHERE (c.template_id = t.id OR c.included_template_id = t.id) AND c.status <> 'draft') AS used
      FROM contract_templates t JOIN contract_template_versions v ON v.template_id = t.id AND v.version = t.current_version
-     WHERE t.business_id = ? AND t.origin = 'ledger' ORDER BY t.active DESC, t.id`,
+     WHERE t.business_id = ? AND t.origin = 'ledger' AND t.format <> 'pdf_base' ORDER BY t.active DESC, t.id`,
     businessId,
   );
   const out: TemplateView[] = [];
@@ -269,7 +291,7 @@ export async function getTemplate(db: D1Database, businessId: number, id: number
 /** A template the owner manages and sends from. The hidden template of contracts signed elsewhere reads as not found. */
 export async function getLedgerTemplate(db: D1Database, businessId: number, id: number): Promise<TemplateRow> {
   const row = await getTemplate(db, businessId, id);
-  if (row.origin !== 'ledger') throw new NotFoundError('Template', id);
+  if (row.origin !== 'ledger' || row.format === 'pdf_base') throw new NotFoundError('Template', id);
   return row;
 }
 
@@ -349,12 +371,24 @@ export async function duplicateTemplate(db: D1Database, actor: AuditActor, id: n
   const res = await transaction(db, [
     stmt(
       db,
-      'INSERT INTO contract_templates (business_id, name, kind, current_version, active, brand_id, attachment_reminder) VALUES (?, ?, ?, 1, 1, ?, ?)',
+      `INSERT INTO contract_templates (business_id, name, kind, current_version, active, brand_id, attachment_reminder,
+         format, pdf_r2_key, pdf_sha256, pdf_file_name, pdf_size_bytes, pdf_page_count, pdf_pages_json, pdf_fields_json, pdf_doc_kind)
+       VALUES (?, ?, ?, 1, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       businessId,
       name,
       t.kind,
       t.brand_id ?? null,
       t.attachment_reminder ?? null,
+      // R67: a PDF template duplicates with its PDF and its field layout.
+      t.format === 'pdf' ? 'pdf' : 'text',
+      t.pdf_r2_key ?? null,
+      t.pdf_sha256 ?? null,
+      t.pdf_file_name ?? null,
+      t.pdf_size_bytes ?? null,
+      t.pdf_page_count ?? null,
+      t.pdf_pages_json ?? null,
+      t.pdf_fields_json ?? null,
+      t.pdf_doc_kind ?? null,
     ),
     stmt(
       db,
@@ -382,6 +416,15 @@ export async function updateTemplate(db: D1Database, actor: AuditActor, id: numb
   const businessId = actorBiz(actor);
   const t = await getLedgerTemplate(db, businessId, id);
   if (input.kind !== t.kind) throw new ValidationError('A template keeps its kind. Make a new template instead.');
+  // R67: a PDF template keeps its PDF and its fields. Its name, brand and switch change.
+  if (t.format === 'pdf') {
+    const pdfBrand = input.brandId === undefined ? (t.brand_id ?? null) : input.brandId === null ? null : await templateBrand(db, businessId, input.brandId);
+    await transaction(db, [
+      stmt(db, 'UPDATE contract_templates SET name = ?, active = ?, brand_id = ?, updated_at = ? WHERE id = ?', input.name, input.active ? 1 : 0, pdfBrand, nowIso(), id),
+      auditStatement(db, actor, 'contract_template.update', 'contract_template', id, { format: 'pdf', brandId: pdfBrand }),
+    ]);
+    return templateView(db, businessId, id);
+  }
   const fields = checkFields(input.fields, [input.bodyEn, input.bodyHe]);
   // R53: the brand is not part of the text, so it changes without a new version. Absent: unchanged.
   const brandId = input.brandId === undefined ? (t.brand_id ?? null) : input.brandId === null ? null : await templateBrand(db, businessId, input.brandId);

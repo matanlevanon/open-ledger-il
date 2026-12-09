@@ -83,7 +83,7 @@ export function ClientContracts({ clientId, canCreate: issuing }: { clientId: nu
             <button type="button" className={btnSecondary} onClick={() => setAdding(true)}>
               {t('contracts.external.add')}
             </button>
-            <Link to={`/contracts/new?clientId=${clientId}`} className={btnPrimary}>
+            <Link to={`/contracts/start?clientId=${clientId}`} className={btnPrimary}>
               {t('contracts.new')}
             </Link>
           </span>

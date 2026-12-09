@@ -491,16 +491,28 @@ export function ContractTemplatesTab({ brandId }: { brandId?: number | null } = 
               {(brandId ? ofBrand(data.templates, brandId, defaultBrand(brands)?.id ?? null) : data.templates).map((tpl) => (
                 <tr key={tpl.id} className={`border-b border-line ${tpl.active ? '' : 'opacity-60'}`}>
                   <td className="py-2">
-                    <bdi>{tpl.name}</bdi> <span className="text-xs text-muted">· {t(`contracts.templates.kind.${tpl.kind}`)} · v{tpl.version}</span>{' '}
+                    <bdi>{tpl.name}</bdi>{' '}
+                    {tpl.format === 'pdf' && (
+                      <span className="rounded bg-tile-red px-1.5 py-0.5 text-[10px] font-bold uppercase text-danger" data-testid="pdf-badge">
+                        {t('contracts.upload.pdfBadge')}
+                      </span>
+                    )}{' '}
+                    <span className="text-xs text-muted">
+                      · {t(`contracts.templates.kind.${tpl.kind}`)}
+                      {tpl.format === 'pdf' && tpl.pdf ? ` · ${t('contracts.upload.pages', { n: tpl.pdf.pageCount })}` : ` · v${tpl.version}`}
+                    </span>{' '}
                     <BrandChip brands={brands} brandId={tpl.brandId} />
                   </td>
-                  <td className="py-2 ltr-nums">{tpl.fieldCount}</td>
+                  <td className="py-2 ltr-nums">{tpl.format === 'pdf' ? (tpl.pdf?.fieldCount ?? 0) : tpl.fieldCount}</td>
                   <td className="py-2 ltr-nums">{tpl.usedCount}</td>
                   <td className="py-2 text-end">
                     <span className="inline-flex gap-2">
-                      <button type="button" className={btnSecondary} onClick={() => setEditing(tpl.id)}>
-                        {t('contracts.templates.edit')}
-                      </button>
+                      {/* R67: a PDF template's fields are placed on a draft, then saved again as a template. */}
+                      {tpl.format !== 'pdf' && (
+                        <button type="button" className={btnSecondary} onClick={() => setEditing(tpl.id)}>
+                          {t('contracts.templates.edit')}
+                        </button>
+                      )}
                       <button type="button" className={btnSecondary} aria-label={t('contracts.templates.duplicateLabel', { name: tpl.name })} onClick={() => void duplicate(tpl.id)}>
                         {t('contracts.templates.duplicate')}
                       </button>

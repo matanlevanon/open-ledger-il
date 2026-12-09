@@ -78,6 +78,24 @@ A PDF agreed earlier, like an accepted quote, can be part of the package, so the
 
 How the merge finds its place: each cover heading is a link to `https://appendix.ledger.invalid/<n>`. After the fields are placed, the Ledger finds the cover page by that link, drops the link's action, and inserts the attachment's pages after it, last appendix first.
 
+## Your own PDF (R67)
+
+New contract offers two starts: From a template, and Upload your own PDF.
+
+- **Upload.** A PDF up to 10 MB and 50 pages. A locked or encrypted PDF is refused with a plain message. The file is stored write-once in the files bucket under its SHA-256. You pick the client, the brand, the kind (contract, terms or work order), the title and the language of the signing page.
+- **Place the fields.** The editor shows every page through pdf.js. Choose a field kind and click Add field, then click a page, or drag the button onto a page. Drag a field to move it, drag its corner to resize it, or use the arrow keys. Delete removes it. The list beside the pages names each field and its page, and a click jumps to the page.
+- **Field kinds.** Client signature, client name, date signed, client initials, a text box the client fills (with its label and Required), and My signature, your saved signature for the brand, stamped at send.
+- **Send.** Send stays off until at least one client signature field is placed. Reminders, expiry, status, attachments and the R60 API work as for a template contract. The API reports `source: "upload"`.
+- **Desktop only.** On a phone the editor asks you to use a computer. The client signs on any phone.
+- **Replace PDF.** A draft can take a new PDF. Fields on pages the new PDF does not have are removed, and the editor says how many.
+- **Save as template.** The owner saves the PDF and its field layout as a template. It shows under templates with a PDF badge and can be duplicated, switched off and deleted. Its text cannot be edited, since it has none. To change the fields, start a draft from it and save again.
+
+After send, the PDF and its fields are fixed. D1 triggers refuse any change to them.
+
+**The signed PDF.** The original pages stay as they were. Each value is stamped into its field: text is laid out by the PDF engine, so Hebrew reads correctly, and signatures go into signature fields. Attachments follow as appendices, then the certificate page. The certificate holds the uploaded file's name, page count and SHA-256 at send, the sent and signed PDF hashes, the signer, time, IP and device, and the hash of each signature. Sign all places applies when there is more than one signature or initials field.
+
+pdf.js is served from the app at `/vendor/pdfjs/`. The web build copies it from `node_modules/pdfjs-dist` (the legacy build), so it is never checked in.
+
 ## The PDF fields
 
 Every filled value and every signature sits in a named PDF form field, so other PDF readers show them as fields. Field names are the template keys. A ticked scope item is a field named `<key>_<service>_<item>`.

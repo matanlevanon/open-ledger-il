@@ -65,6 +65,51 @@ export interface Template {
   brandId?: number | null;
   /** R65: a reminder line for the Attachments section. No files on templates. */
   attachmentReminder?: string | null;
+  /** R67: 'pdf' for a saved PDF with its field layout. Older servers leave it out. */
+  format?: 'text' | 'pdf';
+  pdf?: { fileName: string; pageCount: number; sha256: string; docKind: DocKind; fieldCount: number } | null;
+}
+
+/** R67: what an uploaded PDF is. Terms sign as a contract. */
+export type DocKind = 'contract' | 'terms' | 'work_order';
+export const DOC_KINDS: DocKind[] = ['contract', 'terms', 'work_order'];
+
+export type UploadFieldKind = 'client_signature' | 'client_name' | 'date_signed' | 'client_initials' | 'text' | 'my_signature';
+export const UPLOAD_FIELD_KINDS: UploadFieldKind[] = ['client_signature', 'client_name', 'date_signed', 'client_initials', 'text', 'my_signature'];
+
+/** R67: a field placed on an uploaded PDF. Position and size are fractions of the page as shown. */
+export interface UploadField {
+  id: string;
+  kind: UploadFieldKind;
+  /** From 0. */
+  page: number;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  label?: string | null;
+  required: boolean;
+}
+
+export interface UploadInfo {
+  docKind: DocKind;
+  fileName: string;
+  sizeBytes: number;
+  pageCount: number;
+  sha256: string;
+  /** Each page's shown size in points. */
+  pages: { w: number; h: number }[];
+  fields: UploadField[];
+}
+
+export interface UploadDraftInput {
+  title: string;
+  docKind: DocKind;
+  language: 'en' | 'he';
+  signer: { name?: string | null; email?: string | null; phone?: string | null };
+  linkDays: 7 | 14 | 30;
+  brandId?: number | null;
+  fields: UploadField[];
 }
 
 export interface TemplateInput {
@@ -215,6 +260,9 @@ export interface ContractDetail extends ContractSummary {
   attachments?: Attachment[];
   /** R65: the template's reminder line, like "Attach the accepted quote". */
   attachmentReminder?: string | null;
+  /** R67: 'upload' for your own PDF. Older servers leave it out. */
+  source?: 'template' | 'upload';
+  upload?: UploadInfo | null;
 }
 
 /** R65: a PDF agreed earlier, attached to the package as an appendix. */
@@ -324,6 +372,26 @@ export const contractsApi = {
   reorderAttachments: (id: number, ids: number[]) => apiSend<{ attachments: Attachment[] }>('PUT', `/contracts/${id}/attachments/order`, { ids }),
   removeAttachment: (id: number, aid: number) => apiSend<{ attachments: Attachment[] }>('DELETE', `/contracts/${id}/attachments/${aid}`),
   attachmentUrl: (id: number, aid: number) => `/api/contracts/${id}/attachments/${aid}/file`,
+  // R67: your own PDF.
+  startUpload: (input: { clientId: number; brandId: number | null; docKind: DocKind; title: string; language: 'en' | 'he'; file: File }) => {
+    const form = new FormData();
+    form.append('clientId', String(input.clientId));
+    if (input.brandId) form.append('brandId', String(input.brandId));
+    form.append('docKind', input.docKind);
+    form.append('title', input.title);
+    form.append('language', input.language);
+    form.append('file', input.file);
+    return postForm<{ contract: ContractDetail }>('/contracts/upload', form);
+  },
+  fromPdfTemplate: (clientId: number, templateId: number) => apiSend<{ contract: ContractDetail }>('POST', '/contracts/from-pdf-template', { clientId, templateId }),
+  saveUpload: (id: number, input: UploadDraftInput) => apiSend<{ contract: ContractDetail }>('PUT', `/contracts/${id}/upload`, input),
+  replacePdf: (id: number, file: File) => {
+    const form = new FormData();
+    form.append('file', file);
+    return postForm<{ cleared: number; contract: ContractDetail }>(`/contracts/${id}/upload/pdf`, form);
+  },
+  uploadFileUrl: (id: number) => `/api/contracts/${id}/upload/file`,
+  saveAsTemplate: (id: number, name: string) => apiSend<{ template: Template }>('POST', `/contracts/${id}/save-template`, { name }),
 };
 
 /** A multipart POST. The JSON client sets a JSON content type, so the upload goes direct. */

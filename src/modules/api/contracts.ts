@@ -7,6 +7,7 @@ import { scopeFees } from '../contracts/values';
  * R60: contracts and work orders on the public API and MCP, read only. Enough for a CRM to follow
  * a contract's status: no field values beyond the fee total, no PDF, no signature images.
  * R65: the attachments' titles, sources and hashes, never their files.
+ * R67: source says whether it was made from a template or from the owner's own PDF.
  */
 
 interface ContractListRow {
@@ -15,6 +16,7 @@ interface ContractListRow {
   title: string;
   status: string;
   origin: string;
+  source: string | null;
   client_id: number;
   signer_name: string | null;
   signer_email: string | null;
@@ -38,7 +40,7 @@ const STATUS_CHANGED_AT = `CASE c.status
   WHEN 'void' THEN c.void_at
   ELSE NULL END`;
 
-const SELECT = `SELECT c.id, c.kind, c.title, c.status, c.origin, c.client_id, c.signer_name, c.signer_email, c.brand_id,
+const SELECT = `SELECT c.id, c.kind, c.title, c.status, c.origin, c.source, c.client_id, c.signer_name, c.signer_email, c.brand_id,
     c.included_template_id, c.field_values_json, c.created_at, c.sent_at, c.signed_at,
     COALESCE(${STATUS_CHANGED_AT}, c.created_at) AS status_changed_at,
     v.fields_json
@@ -82,6 +84,8 @@ function contractOut(row: ContractListRow, defaultBrandId: number | null, attach
     title: row.title,
     status: row.status,
     origin: row.origin,
+    // R67: 'upload' for a contract made from the owner's own PDF, 'template' otherwise.
+    source: row.source ?? 'template',
     clientId: row.client_id,
     signerName: row.signer_name,
     signerEmail: row.signer_email,
