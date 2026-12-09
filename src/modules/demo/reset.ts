@@ -157,7 +157,11 @@ export async function purge(db: D1Database, files: R2Bucket, scope: PurgeScope, 
   if (opts.keepMasters.length) {
     for (const t of info) {
       if (!t.columns.includes('business_id') || KEEP.has(t.name)) continue;
-      const cols = t.columns.map((c) => `quote("${c}")`).join(" || ',' || ");
+      // One flat json_array per 50 columns, not a chain of ||: a chain nests one level per column,
+      // and a wide table (contracts, after 6200) passed SQLite's expression depth limit of 100.
+      const chunks: string[] = [];
+      for (let i = 0; i < t.columns.length; i += 50) chunks.push(`json_array(${t.columns.slice(i, i + 50).map((c) => `quote("${c}")`).join(', ')})`);
+      const cols = chunks.length === 1 ? chunks[0]! : `json_array(${chunks.join(', ')})`;
       const removed = condOf.get(t.name);
       const where = `business_id IN (${masterList})${removed ? ` AND COALESCE((${removed}), 0) = 0` : ''}`;
       const sql = `SELECT COALESCE(group_concat(r, '|'), '') AS s FROM (SELECT ${cols} AS r FROM "${t.name}" WHERE ${where} ORDER BY rowid)`;
