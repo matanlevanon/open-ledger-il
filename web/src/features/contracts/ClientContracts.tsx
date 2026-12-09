@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { fetchMe } from '../../api/client';
 import { usePreferences } from '../../app/preferences';
 import { BrandChip, useBrands } from '../../components/brands';
+import { DeleteButton } from '../../components/DeleteButton';
 import { useT } from '../../i18n';
 import { btnPrimary, btnSecondary, ErrorNote, errorText, Loading, useLoad } from '../documents/ui';
 import { contractsApi, type ContractStatus, type ContractSummary } from './api';
@@ -144,9 +145,12 @@ export function ClientContracts({ clientId, canCreate: issuing }: { clientId: nu
                         </button>
                       )
                     ) : (
-                      <Link to={c.status === 'draft' ? `/contracts/${c.id}/edit` : `/contracts/${c.id}`} className={btnSecondary}>
-                        {c.status === 'draft' ? t('contracts.edit') : t('contracts.open')}
-                      </Link>
+                      <span className="inline-flex gap-2">
+                        <Link to={c.status === 'draft' ? `/contracts/${c.id}/edit` : `/contracts/${c.id}`} className={btnSecondary}>
+                          {c.status === 'draft' ? t('contracts.edit') : t('contracts.open')}
+                        </Link>
+                        {c.status === 'draft' && <DeleteButton name={c.title} className={btnSecondary} onDelete={() => contractsApi.remove(c.id)} onDone={reload} />}
+                      </span>
                     )}
                   </td>
                 </tr>

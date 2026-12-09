@@ -1,13 +1,14 @@
 import { announceDemoSend, openDemoSigningPage, useDemoLocked } from '../../app/demo';
 import { BackLink, contractParent } from '../../components/BackLink';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useLocation, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { fetchMe } from '../../api/client';
 import { usePreferences } from '../../app/preferences';
 import { BrandSelect, defaultBrand, manyBrands, ofBrand, useBrands } from '../../components/brands';
+import { DeleteButton } from '../../components/DeleteButton';
 import { useT } from '../../i18n';
 import { formatMinor } from '../../lib/money';
-import { btnPrimary, btnSecondary, Card, ErrorNote, errorText, input, label, Loading, PageTitle, useLoad } from '../documents/ui';
+import { btnDanger, btnPrimary, btnSecondary, Card, ErrorNote, errorText, input, label, Loading, PageTitle, useLoad } from '../documents/ui';
 import {
   type ChoiceValue,
   type ContractInput,
@@ -334,6 +335,7 @@ export function ContractEditor() {
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState<SendResult | null>(null);
   const [savedId, setSavedId] = useState<number | null>(editId);
+  const navigate = useNavigate();
   // R65: the appendices of the saved draft. The preview shows them, so it reloads when they change.
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const attachmentsKey = attachments.map((a) => `${a.id}:${a.title}`).join('|');
@@ -528,6 +530,11 @@ export function ContractEditor() {
     <section aria-labelledby="page-title" className="mx-auto max-w-6xl">
       {clientId > 0 && <BackLink to={contractParent(clientId)} />}
       <PageTitle subtitle={t('contracts.editor.sub')}>{editId ? t('contracts.editor.titleEdit') : t('contracts.editor.titleNew')}</PageTitle>
+      {editId && existing.data?.contract.status === 'draft' && (
+        <div className="mb-4 flex justify-end">
+          <DeleteButton name={existing.data.contract.title} className={btnDanger} onDelete={() => contractsApi.remove(editId)} onDone={() => navigate(contractParent(clientId))} />
+        </div>
+      )}
       <ErrorNote error={error} />
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
