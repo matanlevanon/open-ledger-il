@@ -2,6 +2,20 @@
 
 Every release, newest first. The current version is 1.8.1.
 
+## Unreleased
+
+### Contracts
+
+- A contract or work order takes attachments: PDFs agreed earlier, like an accepted quote. Upload a PDF up to 10 MB, or pick a final document of the same client.
+- Attachments print after the work order and the terms as Appendix A, B, C, each with its title on a cover page. Their pages are merged as they are, never redrawn.
+- The preview, the sent PDF, the signing page and the signed PDF all hold the attachments. The signature covers them.
+- Each attachment has a title you can change and a place you can move. Delete works while the contract is a draft. Once sent, the attachments lock.
+- The SHA-256 of each attachment is stored at send and printed on the evidence page.
+- A template can carry a reminder of what to attach. The `{{attachments}}` token lists the appendices in the text.
+- The API and the MCP server list each contract's attachments: title, source and SHA-256.
+- With more than one signature place, the signing page asks "Use this signature in all N signature places". Ticked, one signature fills every place. Unticked, the client signs each place in order, listed by part and page.
+- The evidence page records the signing mode and the SHA-256 of each signature image.
+
 ## 1.8.1 (2026-11-12, updated 2026-12-09)
 
 Approved by the Israel Tax Authority in December 2026. Nothing in the core of the program changed since the filing, so this update keeps the version number 1.8.1.
