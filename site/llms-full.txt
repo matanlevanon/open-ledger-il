@@ -604,7 +604,7 @@ Source: https://open-ledger.dev/firms/
 
 # רשומה ברשות המסים
 
-חשבונאות פתוחה (Open Ledger IL) רשומה ברשות המסים כתוכנה לניהול מערכת חשבונות ממוחשבת. כל מהדורה מקבלת תעודת רישום משלה, וכל מהדורה חדשה מוגשת לאישור. המהדורה הנוכחית היא 1.8.1. [2]
+חשבונאות פתוחה (Open Ledger IL) רשומה ברשות המסים כתוכנה לניהול מערכת חשבונות ממוחשבת. כל מהדורה מקבלת תעודת רישום משלה, וכל מהדורה חדשה מוגשת לאישור. המהדורה הרשומה היא 1.8.1, תעודה 00281803. הגרסה הנוכחית היא 1.8.2. [2]
 
 רשות המסים מחייבת רישום תוכנה מיצרני תוכנות לניהול מערכת חשבונות המיועדות למכירה, להשכרה או לשימושם של אחרים, כולל שימוש בחינם. [1]
 
@@ -708,11 +708,13 @@ Source: https://open-ledger.dev/help/
 
 # יומן שינויים
 
-כל הגרסאות, מהחדשה לישנה. הגרסה הנוכחית היא 1.8.1.
+כל הגרסאות, מהחדשה לישנה. הגרסה הנוכחית היא 1.8.2.
 
 יומן השינויים נכתב באנגלית.
 
-## Unreleased
+## 1.8.2 (2026-12-09)
+
+Contracts and signing only. Unified File exports keep reporting the registered version 1.8.1 (certificate 00281803).
 
 ### Contracts
 
@@ -1801,7 +1803,7 @@ Source: https://open-ledger.dev/en/firms/
 
 # Registered with the Israel Tax Authority
 
-Open Ledger IL (חשבונאות פתוחה) is registered with the Israel Tax Authority as software for a computerized accounting system. Each version gets its own registration certificate, and every new version is filed for approval. The current version is 1.8.1. [2]
+Open Ledger IL (חשבונאות פתוחה) is registered with the Israel Tax Authority as software for a computerized accounting system. Each version gets its own registration certificate, and every new version is filed for approval. The registered version is 1.8.1, certificate 00281803. The current release is 1.8.2. [2]
 
 The Israel Tax Authority requires software registration from producers of accounting software meant for sale, for rent or for use by others, free use included. [1]
 
@@ -1905,9 +1907,11 @@ Source: https://open-ledger.dev/en/help/
 
 # Changelog
 
-Every release, newest first. The current version is 1.8.1.
+Every release, newest first. The current version is 1.8.2.
 
-## Unreleased
+## 1.8.2 (2026-12-09)
+
+Contracts and signing only. Unified File exports keep reporting the registered version 1.8.1 (certificate 00281803).
 
 ### Contracts
 

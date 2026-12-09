@@ -1,10 +1,12 @@
 # יומן שינויים
 
-כל הגרסאות, מהחדשה לישנה. הגרסה הנוכחית היא 1.8.1.
+כל הגרסאות, מהחדשה לישנה. הגרסה הנוכחית היא 1.8.2.
 
 יומן השינויים נכתב באנגלית.
 
-## Unreleased
+## 1.8.2 (2026-12-09)
+
+Contracts and signing only. Unified File exports keep reporting the registered version 1.8.1 (certificate 00281803).
 
 ### Contracts
 

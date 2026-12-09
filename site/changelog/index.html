@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>יומן שינויים של Open Ledger IL: מה חדש בכל גרסה</title>
-<meta name="description" content="כל הגרסאות של Open Ledger IL ומה השתנה בכל אחת, מהחדשה לישנה. הגרסה הנוכחית היא 1.8.1.">
+<meta name="description" content="כל הגרסאות של Open Ledger IL ומה השתנה בכל אחת, מהחדשה לישנה. הגרסה הנוכחית היא 1.8.2.">
 <link rel="canonical" href="https://open-ledger.dev/changelog/">
 <link rel="alternate" hreflang="he" href="https://open-ledger.dev/changelog/">
 <link rel="alternate" hreflang="en" href="https://open-ledger.dev/en/changelog/">
@@ -12,7 +12,7 @@
 <link rel="alternate" type="text/markdown" href="/changelog/index.md">
 <meta property="og:site_name" content="Open Ledger IL">
 <meta property="og:title" content="יומן שינויים של Open Ledger IL: מה חדש בכל גרסה">
-<meta property="og:description" content="כל הגרסאות של Open Ledger IL ומה השתנה בכל אחת, מהחדשה לישנה. הגרסה הנוכחית היא 1.8.1.">
+<meta property="og:description" content="כל הגרסאות של Open Ledger IL ומה השתנה בכל אחת, מהחדשה לישנה. הגרסה הנוכחית היא 1.8.2.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://open-ledger.dev/changelog/">
 <meta property="og:image" content="https://open-ledger.dev/assets/og/he-changelog.png?v=0a6b294a9d">
@@ -21,7 +21,7 @@
 <meta property="og:locale" content="he_IL">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="יומן שינויים של Open Ledger IL: מה חדש בכל גרסה">
-<meta name="twitter:description" content="כל הגרסאות של Open Ledger IL ומה השתנה בכל אחת, מהחדשה לישנה. הגרסה הנוכחית היא 1.8.1.">
+<meta name="twitter:description" content="כל הגרסאות של Open Ledger IL ומה השתנה בכל אחת, מהחדשה לישנה. הגרסה הנוכחית היא 1.8.2.">
 <meta name="twitter:image" content="https://open-ledger.dev/assets/og/he-changelog.png?v=0a6b294a9d">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/heebo-hebrew.7fec3b95.woff2" as="font" type="font/woff2" crossorigin>
@@ -455,10 +455,11 @@ section[id] { scroll-margin-top: 72px; }
   <div class="wrap page">
     <nav class="crumbs" aria-label="פירורי לחם"><ol><li><a href="/">דף הבית</a></li><li aria-current="page">יומן שינויים</li></ol></nav>
     <h1>יומן שינויים</h1>
-    <p class="lead">כל הגרסאות, מהחדשה לישנה. הגרסה הנוכחית היא 1.8.1.</p>
+    <p class="lead">כל הגרסאות, מהחדשה לישנה. הגרסה הנוכחית היא 1.8.2.</p>
   </div>
   <section class="plain">
-    <div class="wrap"><p>יומן השינויים נכתב באנגלית.</p><div class="prose changelog" lang="en"><h2 id="unreleased">Unreleased</h2>
+    <div class="wrap"><p>יומן השינויים נכתב באנגלית.</p><div class="prose changelog" lang="en"><h2 id="1-8-2-2026-12-09">1.8.2 (2026-12-09)</h2>
+<p>Contracts and signing only. Unified File exports keep reporting the registered version 1.8.1 (certificate 00281803).</p>
 <h3 id="contracts">Contracts</h3>
 <ul><li>A contract or work order takes attachments: PDFs agreed earlier, like an accepted quote. Upload a PDF up to 10 MB, or pick a final document of the same client.</li><li>Attachments print after the work order and the terms as Appendix A, B, C, each with its title on a cover page. Their pages are merged as they are, never redrawn.</li><li>The preview, the sent PDF, the signing page and the signed PDF all hold the attachments. The signature covers them.</li><li>Each attachment has a title you can change and a place you can move. Delete works while the contract is a draft. Once sent, the attachments lock.</li><li>The SHA-256 of each attachment is stored at send and printed on the evidence page.</li><li>A template can carry a reminder of what to attach. The <code>{{attachments}}</code> token lists the appendices in the text.</li><li>The API and the MCP server list each contract's attachments: title, source and SHA-256.</li><li>With more than one signature place, the signing page asks "Use this signature in all N signature places". Ticked, one signature fills every place. Unticked, the client signs each place in order, listed by part and page.</li><li>The evidence page records the signing mode and the SHA-256 of each signature image.</li><li>New contract offers two starts: From a template, or Upload your own PDF. The PDF goes up to 10 MB and 50 pages. A locked PDF is refused in plain words.</li><li>On your own PDF you place the fields on its pages: client signature, client name, date signed, client initials, a text box the client fills, and My signature. Place by click or drag, move, resize and delete. A list beside the pages jumps to each field's page.</li><li>Send stays off until a client signature field is placed. Reminders, expiry, status and attachments work as for a template contract. The API reports <code>source: &quot;upload&quot;</code>.</li><li>The signing page shows the PDF pages with the fields in place, on a phone too. The signed PDF keeps the original pages and stamps each value into its field, then the certificate with the uploaded file's SHA-256.</li><li>A draft can replace its PDF. Fields on pages the new PDF does not have are removed, and the screen says how many. After send the PDF and its fields lock.</li><li>Save as template keeps the PDF and its field layout. PDF templates show with a PDF badge and can be duplicated and deleted.</li><li>The field editor needs a computer. On a phone it says so.</li><li>A choice option with more than one blank, like "Build: ___% at signing, ___% at acceptance", shows one box per blank, each named by its words. Each blank prints its own text. A blank left empty prints as ___, and a required field with an empty blank blocks Send. Contracts sent before print as they did.</li></ul>
 <h2 id="1-8-1-2026-11-12-updated-2026-12-09">1.8.1 (2026-11-12, updated 2026-12-09)</h2>

@@ -3,6 +3,7 @@ The site config. Every address the site links to lives in site.config.json at th
 so a fork changes one file.
 """
 import json, os, sys
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -50,6 +51,11 @@ ITA_REG = 'https://www.gov.il/he/service/registration-software-designed-managing
 CLONE = f'git clone {REPO_URL}.git'
 # The version shown on the site comes from package.json, so a release bump updates it.
 VERSION = json.loads((ROOT / 'package.json').read_text(encoding='utf-8'))['version']
+# The version and certificate registered with the Tax Authority, from wrangler.toml [vars]. A release
+# can be newer than the registered version (1.8.2 changes contracts only), so the site names both.
+_WR = (ROOT / 'wrangler.toml').read_text(encoding='utf-8')
+ITA_VERSION = re.search(r'^SOFTWARE_VERSION = "([^"]+)"', _WR, re.M).group(1)
+ITA_CERT = re.search(r'^SOFTWARE_REGISTRATION_NUMBER = "([^"]*)"', _WR, re.M).group(1)
 
 # R62: every price on the site comes from site.config.json "prices", in shekels, paid once.
 # Text modules write __P_INSTALLER__, __P_INSTALLER_WAS__, __P_SETUP__ and __P_SETUP_WAS__, and

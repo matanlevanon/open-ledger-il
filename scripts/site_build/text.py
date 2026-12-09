@@ -2,14 +2,14 @@
 The product site's text, English and Hebrew. Moved from scripts/build-site.py in R32, unchanged,
 then extended with the inner pages. Every address comes from site.config.json (config.py).
 """
-from .config import DEPLOY, ITA_REG, ITA_REGISTRY, SETUP, VERSION
+from .config import DEPLOY, ITA_CERT, ITA_REG, ITA_REGISTRY, ITA_VERSION, SETUP, VERSION
 
 EN = dict(
     lang='en', dir='ltr', file='index.html', other='he.html', other_label='עברית',
     title='Open Ledger IL - invoices and books for an Israeli business, on your own Cloudflare',
     desc='Source-available invoicing, receipts, expenses and bookkeeping for עוסק פטור and עוסק מורשה. Legal numbering, signed PDFs, ITA allocation numbers. Runs on your own Cloudflare account.',
     nav=['Features', 'Screenshots', 'How it works', 'Pricing'], github='View on GitHub',
-    badge='<b>Free</b> · Source available · Registered with the Israel Tax Authority · v' + VERSION,
+    badge='<b>Free</b> · Source available · Registered with the Israel Tax Authority · v' + ITA_VERSION,
     h1='Invoices, receipts and books for an Israeli business,<br>on infrastructure you own.',
     lead='Quotes, receipts, tax invoices, contracts and expenses, with legal numbering and ITA allocation numbers. It runs in your own Cloudflare account. Your data stays yours.',
     cta=['Get the code', 'Read the deploy guide', 'See setup options'], copy='Copy', copied='Copied',
@@ -213,7 +213,7 @@ EN = dict(
     ],
     reg_title='Do you need to register the software with the Tax Authority?',
     reg_p=[
-        'Open Ledger IL (חשבונאות פתוחה) is registered with the Israel Tax Authority as software for a computerized accounting system. Each version gets its own registration certificate, and every new version is filed for approval. The current version is ' + VERSION + '.',
+        'Open Ledger IL (חשבונאות פתוחה) is registered with the Israel Tax Authority as software for a computerized accounting system. Each version gets its own registration certificate, and every new version is filed for approval. The registered version is ' + ITA_VERSION + ', certificate ' + ITA_CERT + '. The current release is ' + VERSION + '.',
         'The Israel Tax Authority requires software registration from producers of accounting software meant for sale, for rent or for use by others, free use included.',
         'You deploy your own copy and run it for your own business only. You do not sell it, rent it or run it for anyone else, so that registration does not apply to you. Run it for another business, for example your clients\u2019 books, and you register first.',
         'Prefer to stay on your current system? Keep issuing invoices and receipts there and turn issuing off in Settings > Issuing. The Ledger then issues no documents, and you use it to import them, track clients, file expenses and run reports.',
@@ -248,7 +248,7 @@ HE = dict(
     title='Open Ledger IL: ניהול חשבונות והפקת מסמכים, בענן Cloudflare שלך',
     desc='מערכת בקוד מקור גלוי לחשבוניות, קבלות, הוצאות וניהול חשבונות לעוסק פטור ולעוסק מורשה. מספור חוקי, PDF חתום ומספרי הקצאה מרשות המסים. רצה בחשבון Cloudflare שלך.',
     nav=['יכולות', 'צילומי מסך', 'איך זה עובד', 'מחירים'], github='לקוד ב-GitHub',
-    badge='<b>חינם</b> · קוד מקור גלוי · רשומה ברשות המסים · גרסה ' + VERSION,
+    badge='<b>חינם</b> · קוד מקור גלוי · רשומה ברשות המסים · מהדורה ' + ITA_VERSION,
     h1='חשבוניות, קבלות וניהול חשבונות לעסק ישראלי,<br>על תשתית שבבעלותך.',
     lead='הצעות מחיר, קבלות, חשבוניות מס, חוזים והוצאות, עם מספור חוקי ומספרי הקצאה מרשות המסים. המערכת רצה בחשבון Cloudflare שלך, והמידע נשאר שלך.',
     cta=['לקוד', 'למדריך ההתקנה', 'לאפשרויות ההתקנה'], copy='העתקה', copied='הועתק',
@@ -452,7 +452,7 @@ HE = dict(
     ],
     reg_title='צריך לרשום את התוכנה ברשות המסים?',
     reg_p=[
-        'חשבונאות פתוחה (Open Ledger IL) רשומה ברשות המסים כתוכנה לניהול מערכת חשבונות ממוחשבת. כל מהדורה מקבלת תעודת רישום משלה, וכל מהדורה חדשה מוגשת לאישור. המהדורה הנוכחית היא ' + VERSION + '.',
+        'חשבונאות פתוחה (Open Ledger IL) רשומה ברשות המסים כתוכנה לניהול מערכת חשבונות ממוחשבת. כל מהדורה מקבלת תעודת רישום משלה, וכל מהדורה חדשה מוגשת לאישור. המהדורה הרשומה היא ' + ITA_VERSION + ', תעודה ' + ITA_CERT + '. הגרסה הנוכחית היא ' + VERSION + '.',
         'רשות המסים מחייבת רישום תוכנה מיצרני תוכנות לניהול מערכת חשבונות המיועדות למכירה, להשכרה או לשימושם של אחרים, כולל שימוש בחינם.',
         'אתה פורס עותק משלך ומריץ אותו לעסק שלך בלבד. אתה לא מוכר, לא משכיר ולא מריץ אותו בשביל אחרים, ולכן חובת הרישום הזאת לא חלה עליך. אם תריץ אותו לעסק אחר, למשל ספרים של לקוחות, תרשום אותו קודם.',
         'מעדיף להישאר במערכת הנוכחית? המשך להפיק בה חשבוניות וקבלות, וכבה את הפקת המסמכים בהגדרות > הפקת מסמכים. המערכת לא תפיק מסמכים, ותשתמש בה לייבוא המסמכים, לניהול לקוחות, להוצאות ולדוחות.',
