@@ -63,6 +63,8 @@ export interface Template {
   updatedAt: string;
   /** R53: the brand its contracts start with. Null: the default brand. Older servers leave it out. */
   brandId?: number | null;
+  /** R65: a reminder line for the Attachments section. No files on templates. */
+  attachmentReminder?: string | null;
 }
 
 export interface TemplateInput {
@@ -74,6 +76,8 @@ export interface TemplateInput {
   active: boolean;
   /** R53: null is the default brand. Absent: unchanged. */
   brandId?: number | null;
+  /** R65: the reminder line. Absent: unchanged. */
+  attachmentReminder?: string | null;
 }
 
 export interface ServiceItem {
@@ -207,6 +211,39 @@ export interface ContractDetail extends ContractSummary {
   linkedDocumentId: number | null;
   events: ContractEvent[];
   external?: ExternalRecord | null;
+  /** R65: the appendices, in order. Older servers leave it out. */
+  attachments?: Attachment[];
+  /** R65: the template's reminder line, like "Attach the accepted quote". */
+  attachmentReminder?: string | null;
+}
+
+/** R65: a PDF agreed earlier, attached to the package as an appendix. */
+export interface Attachment {
+  id: number;
+  position: number;
+  /** "Appendix A". */
+  name: string;
+  /** "נספח א". */
+  nameHe: string;
+  title: string;
+  source: 'upload' | 'document';
+  documentId: number | null;
+  fileName: string | null;
+  sizeBytes: number;
+  pageCount: number;
+  sha256: string;
+}
+
+/** R65: a final document of the same client, for the picker. */
+export interface AttachmentCandidate {
+  id: number;
+  type: string;
+  typeName: string;
+  number: number | null;
+  date: string;
+  totalMinor: number;
+  currency: string;
+  ready: boolean;
 }
 
 export interface ContractInput {
@@ -274,6 +311,19 @@ export const contractsApi = {
   proforma: (id: number) => apiSend<{ documentId: number }>('POST', `/contracts/${id}/proforma`, {}),
   uploadExternal: (form: FormData) => postForm<{ contract: ContractDetail }>('/contracts/external', form),
   pdfUrl: (id: number, which: 'sent' | 'signed', download = false) => `/api/contracts/${id}/pdf?which=${which}${download ? '&download=1' : ''}`,
+  // R65: attachments.
+  attachments: (id: number) => apiGet<{ attachments: Attachment[] }>(`/contracts/${id}/attachments`),
+  attachmentCandidates: (id: number) => apiGet<{ documents: AttachmentCandidate[] }>(`/contracts/${id}/attachments/candidates`),
+  uploadAttachment: (id: number, file: File) => {
+    const form = new FormData();
+    form.append('file', file);
+    return postForm<{ attachments: Attachment[] }>(`/contracts/${id}/attachments`, form);
+  },
+  attachDocument: (id: number, documentId: number) => apiSend<{ attachments: Attachment[] }>('POST', `/contracts/${id}/attachments`, { documentId }),
+  renameAttachment: (id: number, aid: number, title: string) => apiSend<{ attachments: Attachment[] }>('PUT', `/contracts/${id}/attachments/${aid}`, { title }),
+  reorderAttachments: (id: number, ids: number[]) => apiSend<{ attachments: Attachment[] }>('PUT', `/contracts/${id}/attachments/order`, { ids }),
+  removeAttachment: (id: number, aid: number) => apiSend<{ attachments: Attachment[] }>('DELETE', `/contracts/${id}/attachments/${aid}`),
+  attachmentUrl: (id: number, aid: number) => `/api/contracts/${id}/attachments/${aid}/file`,
 };
 
 /** A multipart POST. The JSON client sets a JSON content type, so the upload goes direct. */
@@ -287,8 +337,10 @@ async function postForm<T>(path: string, form: FormData): Promise<T> {
 }
 
 /** The preview is HTML, so it skips the JSON client. */
-export async function fetchPreview(input: ContractInput): Promise<string> {
-  const res = await fetch('/api/contracts/preview', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'text/html' }, body: JSON.stringify(input) });
+export async function fetchPreview(input: ContractInput, contractId: number | null = null): Promise<string> {
+  // R65: a saved draft previews with its attachments.
+  const body = contractId ? { ...input, contractId } : input;
+  const res = await fetch('/api/contracts/preview', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'text/html' }, body: JSON.stringify(body) });
   if (!res.ok) {
     const body = (await res.json().catch(() => null)) as { error?: { message?: string } } | null;
     throw new Error(body?.error?.message ?? 'The preview failed.');

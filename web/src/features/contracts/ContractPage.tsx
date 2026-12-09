@@ -6,6 +6,7 @@ import { usePreferences } from '../../app/preferences';
 import { BrandChip, useBrands } from '../../components/brands';
 import { DeleteButton } from '../../components/DeleteButton';
 import { useT } from '../../i18n';
+import { AttachmentsSection } from './Attachments';
 import { btnDanger, btnPrimary, btnSecondary, Card, ErrorNote, errorText, input, label, Loading, PageTitle, useLoad } from '../documents/ui';
 import { contractsApi, type ContractOverview, type ExternalRecord } from './api';
 import { ContractChip } from './ClientContracts';
@@ -280,6 +281,13 @@ export function ContractPage() {
       {open && c.expiresAt && <p className="mb-3 text-sm text-muted">{t('contracts.detail.expires', { date: showDate(c.expiresAt) })}</p>}
 
       {external && c.external ? <ExternalOverview x={c.external} /> : c.overview && <Overview o={c.overview} status={c.status} locale={locale} />}
+
+      {/* R65: the appendices. Locked once sent, like the text. */}
+      {!external && (c.attachments?.length ?? 0) > 0 && (
+        <div className="my-4">
+          <AttachmentsSection contractId={c.id} locked={c.status !== 'draft'} reminder={null} attachments={c.attachments ?? []} />
+        </div>
+      )}
 
       {external ? (
         <RecordCard count={c.events.length}>

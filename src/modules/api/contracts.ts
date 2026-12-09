@@ -6,6 +6,7 @@ import { scopeFees } from '../contracts/values';
 /**
  * R60: contracts and work orders on the public API and MCP, read only. Enough for a CRM to follow
  * a contract's status: no field values beyond the fee total, no PDF, no signature images.
+ * R65: the attachments' titles, sources and hashes, never their files.
  */
 
 interface ContractListRow {
@@ -60,7 +61,21 @@ function feeTotals(row: ContractListRow): { currency: string; amountMinor: numbe
   return [...totals].map(([currency, amountMinor]) => ({ currency, amountMinor }));
 }
 
-function contractOut(row: ContractListRow, defaultBrandId: number | null) {
+/** R65: each contract's attachments in order: title, source and the SHA-256 of the PDF. No files. */
+async function attachmentsOf(db: D1Database, businessId: number, ids: number[]): Promise<Map<number, { title: string; source: string; sha256: string }[]>> {
+  const out = new Map<number, { title: string; source: string; sha256: string }[]>();
+  if (ids.length === 0) return out;
+  const rows = await all<{ contract_id: number; title: string; source: string; sha256: string }>(
+    db,
+    `SELECT contract_id, title, source, sha256 FROM contract_attachments WHERE business_id = ? AND contract_id IN (${ids.map(() => '?').join(',')}) ORDER BY contract_id, position, id`,
+    businessId,
+    ...ids,
+  );
+  for (const r of rows) out.set(r.contract_id, [...(out.get(r.contract_id) ?? []), { title: r.title, source: r.source, sha256: r.sha256 }]);
+  return out;
+}
+
+function contractOut(row: ContractListRow, defaultBrandId: number | null, attachments: { title: string; source: string; sha256: string }[] = []) {
   return {
     id: row.id,
     kind: row.kind,
@@ -79,6 +94,7 @@ function contractOut(row: ContractListRow, defaultBrandId: number | null) {
     fees: feeTotals(row),
     // R25b: the terms ride inside the work order as an included template, not as a second contract.
     includedTemplateId: row.included_template_id,
+    attachments,
   };
 }
 
@@ -103,11 +119,12 @@ export async function contractsList(db: D1Database, businessId: number, q: { upd
   const more = rows.length > q.limit;
   const kept = more ? rows.slice(0, q.limit) : rows;
   const def = await defaultBrand(db, businessId);
-  return { data: kept.map((r) => contractOut(r, def)), hasMore: more };
+  const attachments = await attachmentsOf(db, businessId, kept.map((r) => r.id));
+  return { data: kept.map((r) => contractOut(r, def, attachments.get(r.id))), hasMore: more };
 }
 
 export async function contractById(db: D1Database, businessId: number, id: number) {
   const row = await first<ContractListRow>(db, `${SELECT} WHERE c.business_id = ? AND c.id = ?`, businessId, id);
   if (!row) throw new NotFoundError('Contract', id);
-  return contractOut(row, await defaultBrand(db, businessId));
+  return contractOut(row, await defaultBrand(db, businessId), (await attachmentsOf(db, businessId, [row.id])).get(row.id));
 }

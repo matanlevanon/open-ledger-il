@@ -141,8 +141,8 @@ function TemplateForm({ initial, onDone, onCancel }: { initial: Template | null;
   const t = useT();
   const [form, setForm] = useState<TemplateInput>(
     initial
-      ? { name: initial.name, kind: initial.kind, bodyEn: initial.bodyEn, bodyHe: initial.bodyHe, fields: initial.fields, active: initial.active, brandId: initial.brandId ?? null }
-      : { name: '', kind: 'contract', bodyEn: '', bodyHe: '', fields: [], active: true, brandId: null },
+      ? { name: initial.name, kind: initial.kind, bodyEn: initial.bodyEn, bodyHe: initial.bodyHe, fields: initial.fields, active: initial.active, brandId: initial.brandId ?? null, attachmentReminder: initial.attachmentReminder ?? '' }
+      : { name: '', kind: 'contract', bodyEn: '', bodyHe: '', fields: [], active: true, brandId: null, attachmentReminder: '' },
   );
   const brands = useBrands();
   const [error, setError] = useState<string | null>(null);
@@ -192,6 +192,12 @@ function TemplateForm({ initial, onDone, onCancel }: { initial: Template | null;
           <textarea className={`${input} font-mono`} rows={14} dir="rtl" value={form.bodyHe} onChange={(e) => setForm({ ...form, bodyHe: e.target.value })} />
         </label>
       </div>
+      {/* R65: a reminder line, no files. */}
+      <label className="block">
+        <span className={label}>{t('contracts.templates.attachmentReminder')}</span>
+        <input className={input} dir="auto" maxLength={300} value={form.attachmentReminder ?? ''} onChange={(e) => setForm({ ...form, attachmentReminder: e.target.value })} />
+        <span className="text-xs text-muted">{t('contracts.templates.attachmentReminderHint')}</span>
+      </label>
       <div className="flex items-center justify-between">
         <span className={label}>{t('contracts.templates.fields')}</span>
         <button type="button" className={btnSecondary} onClick={() => setForm({ ...form, fields: [...form.fields, blankField(form.fields.length + 1)] })}>

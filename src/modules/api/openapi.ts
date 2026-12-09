@@ -195,6 +195,11 @@ export function buildOpenApi(origin: string) {
             statusChangedAt: { type: 'string', format: 'date-time' },
             fees: { type: 'array', description: 'A work order: the fee total of the ticked services per currency.', items: { type: 'object', properties: { currency: { type: 'string' }, amountMinor: { type: 'integer' } } } },
             includedTemplateId: nullable('integer'),
+            attachments: {
+              type: 'array',
+              description: 'The appendices in order, A first: title, upload or document, and the SHA-256 of the PDF. No files.',
+              items: { type: 'object', properties: { title: { type: 'string' }, source: { type: 'string', enum: ['upload', 'document'] }, sha256: { type: 'string' } } },
+            },
           },
         },
         ClientInput: clientBody,

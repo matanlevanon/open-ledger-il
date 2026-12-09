@@ -7,6 +7,7 @@ import { type SectionDef, sectionProblem, sectionsIn, tokensIn } from './markdow
 import { seedFor } from './seed';
 import { brandsForCreate } from '../services/service';
 import {
+  ATTACHMENTS_TOKEN,
   BUSINESS_SOURCES,
   CLIENT_SOURCES,
   type FieldDef,
@@ -186,7 +187,7 @@ export function checkFields(fields: FieldDef[], bodies: string[]): FieldDef[] {
     if (problem) throw new ValidationError(problem);
   }
   const used = bodies.flatMap((b) => tokensIn(b));
-  const unknown = used.filter((k) => !keys.has(k));
+  const unknown = used.filter((k) => !keys.has(k) && k !== ATTACHMENTS_TOKEN);
   if (unknown.length > 0) throw new ValidationError(`The text uses fields that are not in the list: ${[...new Set(unknown)].join(', ')}.`);
   return parsed;
 }
@@ -211,6 +212,8 @@ export interface TemplateView {
   sections: SectionDef[];
   /** R53: the brand its contracts start with. Null: the default brand. */
   brandId: number | null;
+  /** R65: the reminder line for the Attachments section of its contracts. */
+  attachmentReminder: string | null;
 }
 
 /** R50: the sections of a template, from both texts, each key once. */
@@ -236,6 +239,7 @@ function toView(t: TemplateRow, v: TemplateVersionRow, usedCount: number): Templ
     updatedAt: t.updated_at,
     sections: templateSections(v.body_en, v.body_he),
     brandId: t.brand_id ?? null,
+    attachmentReminder: t.attachment_reminder ?? null,
   };
 }
 
@@ -303,7 +307,16 @@ export async function createTemplate(db: D1Database, actor: AuditActor, input: T
   const fields = checkFields(input.fields, [input.bodyEn, input.bodyHe]);
   const brandId = input.brandId ? await templateBrand(db, businessId, input.brandId) : null;
   const res = await transaction(db, [
-    stmt(db, 'INSERT INTO contract_templates (business_id, name, kind, current_version, active, brand_id) VALUES (?, ?, ?, 1, ?, ?)', businessId, input.name, input.kind, input.active ? 1 : 0, brandId),
+    stmt(
+      db,
+      'INSERT INTO contract_templates (business_id, name, kind, current_version, active, brand_id, attachment_reminder) VALUES (?, ?, ?, 1, ?, ?, ?)',
+      businessId,
+      input.name,
+      input.kind,
+      input.active ? 1 : 0,
+      brandId,
+      input.attachmentReminder?.trim() || null,
+    ),
     stmt(
       db,
       `INSERT INTO contract_template_versions (template_id, business_id, version, name, kind, body_en, body_he, fields_json, created_by)
@@ -334,7 +347,15 @@ export async function duplicateTemplate(db: D1Database, actor: AuditActor, id: n
   const suffix = ' (copy)';
   const name = `${t.name.slice(0, 200 - suffix.length)}${suffix}`;
   const res = await transaction(db, [
-    stmt(db, 'INSERT INTO contract_templates (business_id, name, kind, current_version, active, brand_id) VALUES (?, ?, ?, 1, 1, ?)', businessId, name, t.kind, t.brand_id ?? null),
+    stmt(
+      db,
+      'INSERT INTO contract_templates (business_id, name, kind, current_version, active, brand_id, attachment_reminder) VALUES (?, ?, ?, 1, 1, ?, ?)',
+      businessId,
+      name,
+      t.kind,
+      t.brand_id ?? null,
+      t.attachment_reminder ?? null,
+    ),
     stmt(
       db,
       `INSERT INTO contract_template_versions (template_id, business_id, version, name, kind, body_en, body_he, fields_json, created_by)
@@ -401,7 +422,18 @@ export async function updateTemplate(db: D1Database, actor: AuditActor, id: numb
     );
   }
   statements.push(
-    stmt(db, 'UPDATE contract_templates SET name = ?, active = ?, current_version = ?, brand_id = ?, updated_at = ? WHERE id = ?', input.name, input.active ? 1 : 0, version, brandId, now, id),
+    stmt(
+      db,
+      'UPDATE contract_templates SET name = ?, active = ?, current_version = ?, brand_id = ?, attachment_reminder = ?, updated_at = ? WHERE id = ?',
+      input.name,
+      input.active ? 1 : 0,
+      version,
+      brandId,
+      // R65: the reminder is not part of the text either. Absent: unchanged.
+      input.attachmentReminder === undefined ? (t.attachment_reminder ?? null) : input.attachmentReminder?.trim() || null,
+      now,
+      id,
+    ),
     auditStatement(db, actor, 'contract_template.update', 'contract_template', id, { version, newVersion: Boolean(used), brandId }),
   );
   await transaction(db, statements);

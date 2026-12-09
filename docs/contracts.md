@@ -62,6 +62,22 @@ A work order template marks its terms date field with the role `terms_date`. The
 
 Create pro forma works the same on a combined work order. It reads the work order's fields only.
 
+## Attachments
+
+A PDF agreed earlier, like an accepted quote, can be part of the package, so the signature covers it (R65).
+
+- On a draft, the Attachments section has two ways to add one: Upload a PDF (PDF only, up to 10 MB each, stored write-once in the files bucket), or Pick a document. The picker lists the final documents of the same client: a quote, a payment request, a pro forma, any final document. Its stored PDF is used as is. A document with no stored PDF yet, or a tax invoice still waiting for its allocation number, cannot be picked.
+- Each attachment has a title, the file or document name at first, and a place in the list. The draft renames, moves up and down, and deletes. A contract holds up to 20.
+- Once sent, the attachments are locked with the contract, like its text. D1 triggers refuse an insert, change or delete while the contract is not a draft.
+- The package prints the work order, the terms, then each attachment in list order. Each starts with a cover page, "Appendix A" (he: נספח א) and its title, then the attachment's own pages. The pages are merged into the PDF, never re-rendered.
+- The work order text can use `{{attachments}}`. It prints the appendix letters and titles: a list on its own line, a sentence inside one. It needs no field definition.
+- The preview shows each cover and the page count. The signing page shows each appendix with its PDF in the page and an "Open Appendix A (PDF)" link, which opens on any phone. The sent and signed PDFs hold the pages.
+- At send, each attachment's bytes must still match the SHA-256 taken when it was added. The sent event lists each title and SHA-256. The evidence page prints each appendix with its title and SHA-256.
+- A template carries no files. It can carry a reminder line, like "Attach the accepted quote", shown in the Attachments section.
+- `GET /v1/contracts` and `list_contracts` list each contract's attachments: title, source (upload or document) and SHA-256. No files, and no upload over the API.
+
+How the merge finds its place: each cover heading is a link to `https://appendix.ledger.invalid/<n>`. After the fields are placed, the Ledger finds the cover page by that link, drops the link's action, and inserts the attachment's pages after it, last appendix first.
+
 ## The PDF fields
 
 Every filled value and every signature sits in a named PDF form field, so other PDF readers show them as fields. Field names are the template keys. A ticked scope item is a field named `<key>_<service>_<item>`.

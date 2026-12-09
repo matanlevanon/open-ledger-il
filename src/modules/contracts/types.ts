@@ -91,6 +91,8 @@ export const templateInput = z.object({
   active: z.boolean().default(true),
   /** R53: the brand this template's contracts start with. Null: the default brand. Absent: unchanged. */
   brandId: z.number().int().positive().nullish(),
+  /** R65: a reminder line shown in the Attachments section, like "Attach the accepted quote". No files. Absent: unchanged. */
+  attachmentReminder: z.string().trim().max(300).nullish(),
 });
 export type TemplateInput = z.infer<typeof templateInput>;
 
@@ -194,6 +196,8 @@ export interface TemplateRow {
   origin: ContractOrigin;
   /** R53: the brand its contracts start with. Null: the default brand. */
   brand_id?: number | null;
+  /** R65: the reminder line for the Attachments section. */
+  attachment_reminder?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -296,3 +300,30 @@ export const UNSIGNED_AFTER_DAYS = 7;
 export const EXPIRING_WITHIN_DAYS = 2;
 /** Largest signature image accepted from the signing page. */
 export const MAX_SIGNATURE_BYTES = 400_000;
+
+/** R65: the token that prints the list of appendices. Not a field: it needs no field definition. */
+export const ATTACHMENTS_TOKEN = 'attachments';
+/** R65: largest PDF accepted as an attachment, and the most attachments on one contract. */
+export const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
+export const MAX_ATTACHMENTS = 20;
+/** R65: how the client signed a package with more than one signature place. */
+export const SIGNATURE_MODES = ['all', 'each'] as const;
+export type SignatureMode = (typeof SIGNATURE_MODES)[number];
+
+export interface ContractAttachmentRow {
+  id: number;
+  contract_id: number;
+  business_id: number;
+  position: number;
+  title: string;
+  source: 'upload' | 'document';
+  document_id: number | null;
+  r2_key: string;
+  file_name: string | null;
+  size_bytes: number;
+  page_count: number;
+  sha256: string;
+  created_by: number | null;
+  created_at: string;
+  updated_at: string;
+}

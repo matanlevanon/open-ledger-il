@@ -20,6 +20,7 @@ import { type Mailer, ResendMailer } from '../sending/mailer';
 import amaticHebrew from './assets/AmaticSC-Hebrew-Bold.woff2';
 import dancingScript from './assets/DancingScript-Regular.woff2';
 import { createExternalContract, externalInput } from './external';
+import { addDocumentAttachment, addUploadedAttachment, attachmentCandidates, attachmentFile, attachmentRows, deleteAttachment, listAttachments, renameAttachment, reorderAttachments } from './attachments';
 import { runContractReminders } from './reminders';
 import { addSignButtons } from './fields-pdf';
 import { closedPageHtml, type PageLang, signedPageHtml, signingPageHtml } from './public-page';
@@ -48,6 +49,7 @@ import {
   viewHtml,
   voidContract,
   deleteDraftContract,
+  getVisibleContract,
   type ContractDeps,
 } from './service';
 import { createService, createTemplate, deleteService, deleteTemplate, duplicateTemplate, listServices, listTemplates, templateVersion, templateView, updateService, updateTemplate } from './templates';
@@ -60,6 +62,8 @@ export * from './templates';
 export * from './types';
 export { renderContract } from './render';
 export { placeFields, readFields } from './fields-pdf';
+export * from './attachments';
+export { mergeAppendices, signatureWidgetPages } from './attachments-pdf';
 export { FakeContractPdfEngine } from './engine';
 
 export interface ContractsOptions {
@@ -110,6 +114,11 @@ const signInput = z.object({
   consent: z.boolean(),
 });
 const declineInput = z.object({ reason: z.string().trim().max(1000).nullish() });
+/** R65: the preview of a saved draft shows its attachments. */
+const previewInput = contractInput.extend({ contractId: z.number().int().positive().nullish() });
+const attachDocumentInput = z.object({ documentId: z.number().int().positive(), title: z.string().trim().max(200).nullish() });
+const renameAttachmentInput = z.object({ title: z.string().trim().min(1, 'Give the attachment a title.').max(200) });
+const orderInput = z.object({ ids: z.array(z.number().int().positive()).max(50) });
 
 /** The 07:00 sweep shared with the ceiling alerts. No new cron trigger. */
 export const CONTRACTS_CRON = CEILING_ALERT_CRON;
@@ -198,7 +207,10 @@ export function createContractsModule(options: ContractsOptions = {}): ModuleDef
     });
   });
 
-  r.post('/preview', requireRole('owner', 'assistant'), async (c) => c.html(await previewHtml(c.env, actorFrom(c), contractInput.parse(await jsonBody(c)))));
+  r.post('/preview', requireRole('owner', 'assistant'), async (c) => {
+    const { contractId, ...input } = previewInput.parse(await jsonBody(c));
+    return c.html(await previewHtml(c.env, actorFrom(c), input, contractId ?? null));
+  });
 
   r.post('/', requireRole('owner', 'assistant'), async (c) => {
     const id = await createContractDraft(c.env.DB, c.env, actorFrom(c), contractInput.parse(await jsonBody(c)));
@@ -278,6 +290,38 @@ export function createContractsModule(options: ContractsOptions = {}): ModuleDef
     return pdfResponse(object, fileName(row.title, which === 'signed'), download);
   });
 
+  // R65: attachments. A draft adds, renames, reorders and deletes. Sent: locked with the contract.
+  r.get('/:id/attachments', requireFeature('contracts'), async (c) => {
+    const businessId = businessIdOf(c);
+    await getVisibleContract(c.env.DB, businessId, idParam(c), c.get('user').role);
+    return c.json({ attachments: await listAttachments(c.env.DB, businessId, idParam(c)) });
+  });
+  r.get('/:id/attachments/candidates', requireRole('owner', 'assistant'), async (c) => c.json({ documents: await attachmentCandidates(c.env.DB, businessIdOf(c), idParam(c)) }));
+  r.post('/:id/attachments', requireRole('owner', 'assistant'), async (c) => {
+    const type = c.req.header('content-type') ?? '';
+    if (type.includes('multipart/form-data')) {
+      const form = await c.req.parseBody();
+      const file = form.file;
+      if (!(file instanceof File)) throw new ValidationError('Choose a PDF.');
+      const title = typeof form.title === 'string' ? form.title : null;
+      return c.json({ attachments: await addUploadedAttachment(c.env, actorFrom(c), idParam(c), { name: file.name, bytes: new Uint8Array(await file.arrayBuffer()) }, title) }, 201);
+    }
+    const input = attachDocumentInput.parse(await jsonBody(c));
+    return c.json({ attachments: await addDocumentAttachment(c.env, actorFrom(c), idParam(c), input.documentId, input.title ?? null) }, 201);
+  });
+  r.put('/:id/attachments/order', requireRole('owner', 'assistant'), async (c) =>
+    c.json({ attachments: await reorderAttachments(c.env.DB, actorFrom(c), idParam(c), orderInput.parse(await jsonBody(c)).ids) }),
+  );
+  r.put('/:id/attachments/:aid', requireRole('owner', 'assistant'), async (c) =>
+    c.json({ attachments: await renameAttachment(c.env.DB, actorFrom(c), idParam(c), idParam(c, 'aid'), renameAttachmentInput.parse(await jsonBody(c)).title) }),
+  );
+  r.delete('/:id/attachments/:aid', requireRole('owner', 'assistant'), async (c) => c.json({ attachments: await deleteAttachment(c.env, actorFrom(c), idParam(c), idParam(c, 'aid')) }));
+  r.get('/:id/attachments/:aid/file', requireFeature('contracts'), async (c) => {
+    const businessId = businessIdOf(c);
+    await getVisibleContract(c.env.DB, businessId, idParam(c), c.get('user').role);
+    const { row, object } = await attachmentFile(c.env, businessId, idParam(c), idParam(c, 'aid'));
+    return pdfResponse(object, `${row.title.replace(/[^\w֐-׿.-]+/g, '-').slice(0, 80)}.pdf`, c.req.query('download') === '1');
+  });
   r.post('/:id/proforma', requireRole('owner', 'assistant'), async (c) => {
     const ctx = { db: c.env.DB, actor: actorFrom(c), user: c.get('user'), services: buildDocumentsServices(docOptions, c.env) };
     const documentId = await createProformaFromContract(ctx, actorFrom(c), idParam(c));
@@ -378,7 +422,8 @@ export function createContractsPublicModule(options: ContractsOptions = {}): Mod
     if (link.state !== 'open') return c.redirect(`${baseUrl(c)}${SIGN_PATH}${c.req.param('token')}/pdf`);
     const lang = pageLang(c, link.row.language);
     const page = `${baseUrl(c)}${SIGN_PATH}${c.req.param('token')}?lang=${lang}#signature`;
-    const html = await viewHtml(c.env, link.row, page, lang === 'he' ? 'he' : 'en');
+    const files = `${baseUrl(c)}${SIGN_PATH}${c.req.param('token')}/attachment/`;
+    const html = await viewHtml(c.env, link.row, page, lang === 'he' ? 'he' : 'en', (n) => `${files}${n}`);
     return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'private, no-store' } });
   });
 
@@ -395,6 +440,19 @@ export function createContractsPublicModule(options: ContractsOptions = {}): Mod
     const page = `${baseUrl(c)}${SIGN_PATH}${c.req.param('token')}?lang=${pageLang(c, row.language)}#signature`;
     const bytes = await addSignButtons(new Uint8Array(await object.arrayBuffer()), clientSigs, page);
     return pdfBytesResponse(bytes, name, download);
+  });
+
+  // R65: one appendix as its own PDF, so a phone opens it in its viewer. Open or signed links only.
+  r.get('/:token/attachment/:n', manual, async (c) => {
+    const link = await contractFromToken(lightDeps(c), c.req.param('token'));
+    if (link.state === 'closed') return c.html(closedPageHtml(pageLang(c, link.row?.language ?? 'en'), link.message), 410);
+    const n = Number(c.req.param('n'));
+    const rows = await attachmentRows(c.env.DB, link.row.business_id, link.row.id);
+    const row = Number.isInteger(n) && n >= 1 ? rows[n - 1] : undefined;
+    if (!row) return c.text('Not found', 404);
+    const object = await c.env.FILES.get(row.r2_key);
+    if (!object) return c.text('Not found', 404);
+    return pdfResponse(object, `${row.title.replace(/[^\w֐-׿.-]+/g, '-').slice(0, 80)}.pdf`, c.req.query('download') === '1');
   });
 
   r.post('/:token/code', manual, async (c) => {

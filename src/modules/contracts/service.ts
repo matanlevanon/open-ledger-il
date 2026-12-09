@@ -20,8 +20,10 @@ import { brandProfile } from '../businesses/brand-profile';
 import { signSendToken, verifySendToken } from '../sending/tokens';
 import { signPdf } from '../signing';
 import { placeFields } from './fields-pdf';
+import { type AttachmentView, attachmentBytes, attachmentRows, toAttachmentView } from './attachments';
+import { mergeAppendices } from './attachments-pdf';
 import { type DesignSnapshot, type RenderDesign, loadRenderDesign, loadSnapshotDesign } from '../design-hooks';
-import { deviceOf, type EvidenceEvent, FIELD_LINK_PREFIX, type FieldBox, formatMoney, isMoney, isScope, renderContract, valueText } from './render';
+import { APPENDIX_LINK_PREFIX, deviceOf, type EvidenceEvent, FIELD_LINK_PREFIX, type FieldBox, formatMoney, isMoney, isScope, renderContract, valueText } from './render';
 import { getLedgerTemplate, getTemplate, templateVersion } from './templates';
 import {
   CODE_MAX_TRIES,
@@ -292,6 +294,10 @@ export interface ContractDetail extends ContractSummary {
   overview: ContractOverview;
   /** R28: what the owner entered for a contract signed outside the Ledger. Null for a Ledger contract. */
   external: ExternalRecord | null;
+  /** R65: the appendices, in order. Locked once sent. */
+  attachments: AttachmentView[];
+  /** R65: the template's reminder line for the Attachments section, like "Attach the accepted quote". */
+  attachmentReminder: string | null;
 }
 
 /** The details of a contract signed elsewhere, as entered at upload. */
@@ -420,6 +426,8 @@ export async function contractDetail(db: D1Database, businessId: number, id: num
     origin: row.origin,
     brandId: row.brand_id ?? null,
     external: externalRecord(row, values),
+    attachments: (await attachmentRows(db, businessId, row.id)).map(toAttachmentView),
+    attachmentReminder: template.attachment_reminder ?? null,
   };
 }
 
@@ -633,7 +641,7 @@ export async function ownerSignatureImage(env: Env, businessId: number, brandId:
 }
 
 /** The live preview: the HTML the PDF uses, with the field boxes tinted. Nothing is stored. */
-export async function previewHtml(env: Env, actor: AuditActor, input: ContractInput): Promise<string> {
+export async function previewHtml(env: Env, actor: AuditActor, input: ContractInput, contractId: number | null = null): Promise<string> {
   const businessId = actorBiz(actor);
   const client = await getClient(env.DB, input.clientId, businessId);
   const main = await getLedgerTemplate(env.DB, businessId, input.templateId);
@@ -642,6 +650,8 @@ export async function previewHtml(env: Env, actor: AuditActor, input: ContractIn
   const brandId = await contractBrand(env.DB, businessId, input.brandId, main, client);
   const values = await draftValues(env.DB, env, businessId, client, fields, input.values, brandId);
   const owner = input.ownerSign ? await ownerSignatureImage(env, businessId, brandId) : null;
+  // R65: a saved draft previews with its attachments, each a cover page with its page count.
+  const attachments = contractId ? await attachmentRows(env.DB, businessId, contractId) : [];
   return renderContract({
     title: input.title?.trim() || version.name,
     kind: version.kind,
@@ -656,6 +666,7 @@ export async function previewHtml(env: Env, actor: AuditActor, input: ContractIn
     mode: 'preview',
     signatureImages: owner ? { owner: owner.dataUri } : {},
     design: await contractDesignNow(env, businessId, brandId),
+    attachments: attachments.map((a) => ({ title: a.title, pages: a.page_count })),
   }).html;
 }
 
@@ -672,10 +683,12 @@ async function renderPdfWithFields(
   boxes: FieldBox[],
   lock: (box: FieldBox) => boolean,
   signatureImages: Record<string, Uint8Array>,
+  attachments: Uint8Array[] = [],
 ): Promise<Uint8Array> {
   const raw = new Uint8Array(await deps.engine.renderPdf(html));
   const { bytes } = await placeFields(raw, boxes, { lock, signatureImages });
-  return bytes;
+  // R65: the attachment pages after their cover pages, merged as they are.
+  return mergeAppendices(bytes, attachments);
 }
 
 async function storeWriteOnce(env: Env, businessId: number, bytes: Uint8Array): Promise<{ key: string; sha256: string }> {
@@ -767,6 +780,9 @@ export async function sendContract(deps: ContractDeps, actor: AuditActor & { nam
   }
 
   const design = await contractDesignNow(env, businessId, row.brand_id ?? null);
+  // R65: every attachment must still match the SHA-256 taken when it was added.
+  const attachRows = await attachmentRows(db, businessId, row.id);
+  const attachFiles = await attachmentBytes(env, attachRows);
   const rendered = renderContract({
     title: row.title,
     kind: row.kind,
@@ -780,12 +796,13 @@ export async function sendContract(deps: ContractDeps, actor: AuditActor & { nam
     identity: await identityFor(env, businessId, row.brand_id ?? null),
     mode: 'pdf',
     design,
+    attachments: attachRows.map((a) => ({ title: a.title })),
   });
   const images: Record<string, Uint8Array> = {};
   if (ownerImage) for (const f of fields) if (f.kind === 'signature' && f.party === 'owner') images[f.key] = ownerImage;
   // Values the owner filled lock now. Signer fields stay open in the sent copy. The owner's
   // signature field locks once the owner signed.
-  const pdf = await renderPdfWithFields(deps, rendered.html, rendered.boxes, (b) => b.group === 'owner' || (b.group === 'owner_signature' && ownerSigns), images);
+  const pdf = await renderPdfWithFields(deps, rendered.html, rendered.boxes, (b) => b.group === 'owner' || (b.group === 'owner_signature' && ownerSigns), images, attachFiles);
   const stored = await storeWriteOnce(env, businessId, pdf);
 
   const sentAt = now.toISOString();
@@ -811,8 +828,21 @@ export async function sendContract(deps: ContractDeps, actor: AuditActor & { nam
   ];
   if (ownerSigns) statements.push(eventStatement(db, row, 'owner_signed', ev, { name: actor.name || actor.email }, sentAt));
   statements.push(
-    eventStatement(db, row, 'sent', ev, { channel: opts.channel, to: opts.channel === 'email' ? row.signer_email : null, sha256: stored.sha256, expiresAt }, sentAt),
-    auditStatement(db, actor, 'contract.send', 'contract', row.id, { channel: opts.channel, sha256: stored.sha256, ownerSigned: ownerSigns, templateVersion: row.template_version, ...(included ? { includedTemplateId: included.template_id, includedVersion: included.version } : {}) }),
+    eventStatement(
+      db,
+      row,
+      'sent',
+      ev,
+      {
+        channel: opts.channel,
+        to: opts.channel === 'email' ? row.signer_email : null,
+        sha256: stored.sha256,
+        expiresAt,
+        ...(attachRows.length ? { attachments: attachRows.map((a) => ({ title: a.title, sha256: a.sha256 })) } : {}),
+      },
+      sentAt,
+    ),
+    auditStatement(db, actor, 'contract.send', 'contract', row.id, { channel: opts.channel, sha256: stored.sha256, ownerSigned: ownerSigns, templateVersion: row.template_version, attachments: attachRows.length, ...(included ? { includedTemplateId: included.template_id, includedVersion: included.version } : {}) }),
   );
   await transaction(db, statements);
 
@@ -1070,6 +1100,9 @@ export async function signContract(deps: ContractDeps, row: ContractRow, req: Pu
   // R25b: the signing names both templates, in the event and on the evidence page.
   const templates = includedTemplate && included ? `${template.name} v${row.template_version} and ${includedTemplate.name} v${included.version}` : null;
   const events = await contractEvents(db, row.id);
+  // R65: the attachments as sent. The triggers kept them since, and the bytes must still match.
+  const attachRows = await attachmentRows(db, row.business_id, row.id);
+  const attachFiles = await attachmentBytes(env, attachRows);
   const evidenceEvents: EvidenceEvent[] = [
     ...events.map((e) => ({ at: e.at, label: e.label, actor: e.actor, ip: e.ip, userAgent: e.userAgent })),
     {
@@ -1105,7 +1138,9 @@ export async function signContract(deps: ContractDeps, row: ContractRow, req: Pu
       signerEmail: row.signer_email,
       events: evidenceEvents,
       demo: deps.demoCodes ?? false,
+      attachments: attachRows.map((a) => ({ title: a.title, sha256: a.sha256 })),
     },
+    attachments: attachRows.map((a) => ({ title: a.title })),
   });
   const images: Record<string, Uint8Array> = {};
   const owner = row.owner_signed_at ? await ownerSignatureImage(env, row.business_id, row.brand_id ?? null) : null;
@@ -1114,7 +1149,7 @@ export async function signContract(deps: ContractDeps, row: ContractRow, req: Pu
     if (f.party === 'client') images[f.key] = signature;
     else if (owner) images[f.key] = owner.bytes;
   }
-  let pdf = await renderPdfWithFields(deps, rendered.html, rendered.boxes, () => true, images);
+  let pdf = await renderPdfWithFields(deps, rendered.html, rendered.boxes, () => true, images, attachFiles);
   const signing = await resolveSigningIdentity(db, env, row.business_id);
   if (signing) {
     pdf = await signPdf(pdf, {
@@ -1194,8 +1229,10 @@ export async function declineContract(deps: ContractDeps, row: ContractRow, req:
  * Same template version and frozen values as the sent PDF. The client's signature box is a Sign
  * button that scrolls the signing page to the signature step. The PDF stays the signed record.
  */
-export async function viewHtml(env: Env, row: ContractRow, signUrl: string, lang: 'en' | 'he'): Promise<string> {
+export async function viewHtml(env: Env, row: ContractRow, signUrl: string, lang: 'en' | 'he', attachmentUrl: (n: number) => string = () => ''): Promise<string> {
   const { version, included, fields } = await rowParts(env.DB, row);
+  // R65: each appendix shows in the page, with a link that opens its PDF on any phone.
+  const attachments = (await attachmentRows(env.DB, row.business_id, row.id)).map((a, i) => ({ title: a.title, viewUrl: attachmentUrl(i + 1) || null }));
   const values = JSON.parse(row.field_values_json) as FieldValues;
   let html = renderContract({
     title: row.title,
@@ -1210,7 +1247,9 @@ export async function viewHtml(env: Env, row: ContractRow, signUrl: string, lang
     identity: await identityFor(env, row.business_id, row.brand_id ?? null),
     mode: 'pdf',
     design: await contractDesignOf(env, row),
+    attachments,
   }).html;
+  html = html.replace(new RegExp(` href="${APPENDIX_LINK_PREFIX.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}\\d+"`, 'g'), '');
   const prefix = FIELD_LINK_PREFIX.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
   const owner = row.owner_sign === 1 ? await ownerSignatureImage(env, row.business_id, row.brand_id ?? null) : null;
   const label = lang === 'he' ? 'לחתימה' : 'Sign';
@@ -1402,6 +1441,7 @@ export async function deleteDraftContract(db: D1Database, actor: AuditActor, id:
     refs: [],
     deletes: [
       stmt(db, 'DELETE FROM contract_codes WHERE contract_id = ?', id),
+      stmt(db, 'DELETE FROM contract_attachments WHERE contract_id = ? AND business_id = ?', id, businessId),
       stmt(db, 'DELETE FROM contract_events WHERE contract_id = ? AND business_id = ?', id, businessId),
       stmt(db, "DELETE FROM contracts WHERE id = ? AND business_id = ? AND status = 'draft'", id, businessId),
     ],

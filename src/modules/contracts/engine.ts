@@ -1,6 +1,6 @@
 import { PDFDocument, PDFName, PDFString, StandardFonts } from 'pdf-lib';
 import type { PdfEngine } from '../pdf/engine';
-import { FIELD_LINK_PREFIX } from './render';
+import { APPENDIX_LINK_PREFIX, FIELD_LINK_PREFIX } from './render';
 
 /**
  * R25, tests only: a stand-in for Browser Rendering that returns a real PDF. Each field link in the
@@ -20,15 +20,16 @@ export class FakeContractPdfEngine implements PdfEngine {
     page.drawText(title.replace(/[^\x20-\x7e]/g, '?').slice(0, 80), { x: 40, y: 810, size: 11, font });
     // R25b: a section marked part-break starts a new page, as break-before: page does in Chrome.
     // R50: so does a ---page--- break.
-    for (const m of html.matchAll(/<a class="f ([^"]*)" dir="auto" href="([^"]+)"|<section class="body part-break"|<div class="page-break">/g)) {
+    // R65: an appendix cover starts a new page, and its heading link marks the page.
+    for (const m of html.matchAll(/<a class="f ([^"]*)" dir="auto" href="([^"]+)"|<a class="ax" href="([^"]+)"|<section class="body part-break"|<section class="appendix-cover"|<div class="page-break">/g)) {
       if (m[0].startsWith('<section') || m[0].startsWith('<div')) {
         page = doc.addPage([595, 842]);
         y = 800;
         continue;
       }
-      const href = m[2]!;
-      if (!href.startsWith(FIELD_LINK_PREFIX)) continue;
-      const height = m[1]!.includes('f-sig') ? 50 : 14;
+      const href = m[2] ?? m[3]!;
+      if (!href.startsWith(FIELD_LINK_PREFIX) && !href.startsWith(APPENDIX_LINK_PREFIX)) continue;
+      const height = m[1]?.includes('f-sig') ? 50 : 14;
       if (y - height < 40) {
         page = doc.addPage([595, 842]);
         y = 800;

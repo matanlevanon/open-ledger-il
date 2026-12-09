@@ -267,7 +267,7 @@ export async function loadRenderDocument(
 }
 
 /** The latest stored render of this variant, read back from R2. Null when none is stored or the object is gone. */
-async function latestStored(db: D1Database, files: R2Bucket, documentId: number, variant: RenderVariant): Promise<{ key: string; bytes: Uint8Array } | null> {
+export async function latestStored(db: D1Database, files: R2Bucket, documentId: number, variant: RenderVariant): Promise<{ key: string; bytes: Uint8Array } | null> {
   const row = await first<{ pdf_hashes: string | null }>(db, 'SELECT pdf_hashes FROM documents WHERE id = ?', documentId);
   if (!row) throw new NotFoundError('Document', documentId);
   const entry = parsePdfHashes(row.pdf_hashes).filter((h) => h.variant === variant && h.key).at(-1);

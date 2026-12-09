@@ -21,6 +21,8 @@ import {
   type Service,
 } from './api';
 import { showDate } from '../../lib/dates';
+import { AttachmentsSection } from './Attachments';
+import type { Attachment } from './api';
 
 const CURRENCIES = ['ILS', 'USD', 'EUR', 'GBP'];
 
@@ -306,6 +308,9 @@ export function ContractEditor() {
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState<SendResult | null>(null);
   const [savedId, setSavedId] = useState<number | null>(editId);
+  // R65: the appendices of the saved draft. The preview shows them, so it reloads when they change.
+  const [attachments, setAttachments] = useState<Attachment[]>([]);
+  const attachmentsKey = attachments.map((a) => `${a.id}:${a.title}`).join('|');
   const loadedFor = useRef<string>('');
 
   const active = useMemo(() => (templates.data?.templates ?? []).filter((x) => x.active), [templates.data]);
@@ -343,6 +348,7 @@ export function ContractEditor() {
     setBrandId(c.brandId ?? null);
     setOwnerSignature(d.ownerSignature);
     setEmailReady(d.emailReady);
+    setAttachments(c.attachments ?? []);
     loadedFor.current = `${c.clientId}:${c.templateId}:${c.includedTemplate?.id ?? 0}`;
     loadedTemplate.current = c.templateId;
   }, [existing.data]);
@@ -391,12 +397,12 @@ export function ContractEditor() {
   useEffect(() => {
     if (!body || fields.length === 0) return;
     const timer = setTimeout(() => {
-      fetchPreview(body)
+      fetchPreview(body, savedId)
         .then(setPreview)
         .catch(() => undefined);
     }, 500);
     return () => clearTimeout(timer);
-  }, [bodyKey, fields.length]);
+  }, [bodyKey, fields.length, savedId, attachmentsKey]);
 
   if (!templates.data || !services.data || (editId && !existing.data)) return templates.error || existing.error ? <ErrorNote error={templates.error ?? existing.error} /> : <Loading />;
 
@@ -626,6 +632,16 @@ export function ContractEditor() {
           <iframe title={t('contracts.editor.preview')} data-testid="contract-preview" className="h-[640px] w-full rounded-md border border-line bg-white" srcDoc={preview} sandbox="" />
           <p className="mt-2 text-xs text-muted">{t('contracts.editor.previewNote')}</p>
         </Card>
+      </div>
+      <div className="mt-4">
+        <AttachmentsSection
+          contractId={savedId}
+          ensureSaved={save}
+          locked={false}
+          reminder={existing.data?.contract.attachmentReminder ?? picked?.attachmentReminder ?? null}
+          attachments={attachments}
+          onChange={setAttachments}
+        />
       </div>
       {/* The same notice as at the top, next to the buttons that raised it. */}
       <div className="mt-4">
