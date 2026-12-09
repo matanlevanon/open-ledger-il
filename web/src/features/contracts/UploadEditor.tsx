@@ -23,6 +23,7 @@ import {
   UPLOAD_FIELD_KINDS,
 } from './api';
 import { openPdf, type PdfDoc } from './pdfjs';
+import { MAX_UPLOAD_MB } from './uploadLimits';
 
 /** The size a new field starts at, as fractions of the page. */
 const START_SIZE: Record<UploadFieldKind, { w: number; h: number }> = {
@@ -98,11 +99,17 @@ function PageView({
   useEffect(() => {
     if (!doc || !canvas.current) return;
     let live = true;
-    void doc.page(index + 1).then((p) => {
-      if (!live || !canvas.current) return;
-      const width = box.current?.clientWidth || 800;
-      return p.render(canvas.current, (width / p.width) * Math.min(window.devicePixelRatio || 1, 2));
-    });
+    doc
+      .page(index + 1)
+      .then((p) => {
+        if (!live || !canvas.current) return;
+        const width = box.current?.clientWidth || 800;
+        return p.render(canvas.current, (width / p.width) * Math.min(window.devicePixelRatio || 1, 2));
+      })
+      // A page still drawing when its document closes fails, and that is fine.
+      .catch((e: unknown) => {
+        if (live) console.error('PDF page failed to draw', e);
+      });
     return () => {
       live = false;
     };
@@ -221,11 +228,14 @@ export function UploadEditor({ data }: { data: { contract: ContractDetail; email
   const [selected, setSelected] = useState<string | null>(null);
   const [armed, setArmed] = useState<UploadFieldKind | null>(null);
   const [addKind, setAddKind] = useState<UploadFieldKind>('client_signature');
-  const [doc, setDoc] = useState<PdfDoc | null>(null);
+  // The open document with the SHA of its file, so the pages of a new PDF never draw from the old one.
+  const [opened, setOpened] = useState<{ sha: string; doc: PdfDoc } | null>(null);
   const [viewError, setViewError] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [replacing, setReplacing] = useState(false);
+  const [replaceMsg, setReplaceMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [sent, setSent] = useState<SendResult | null>(null);
   const [templateName, setTemplateName] = useState<string | null>(null);
   const drag = useRef<Drag | null>(null);
@@ -235,22 +245,25 @@ export function UploadEditor({ data }: { data: { contract: ContractDetail; email
   const hasClientSignature = fields.some((f) => f.kind === 'client_signature');
   const kinds = UPLOAD_FIELD_KINDS.filter((k) => k !== 'my_signature' || data.ownerSignature);
 
+  const doc = opened?.sha === upload.sha256 ? opened.doc : null;
+  const loadingPages = replacing || (!doc && !viewError);
+
   // The PDF, through pdf.js. The SHA in the address makes a replaced PDF load fresh.
   useEffect(() => {
     let live = true;
-    let opened: PdfDoc | null = null;
-    setDoc(null);
+    let mine: PdfDoc | null = null;
+    setOpened(null);
     setViewError(false);
     openPdf(`${contractsApi.uploadFileUrl(id)}?v=${upload.sha256.slice(0, 12)}`)
       .then((d) => {
-        opened = d;
-        if (live) setDoc(d);
-        else d.destroy();
+        if (!live) return d.destroy();
+        mine = d;
+        setOpened({ sha: upload.sha256, doc: d });
       })
       .catch(() => live && setViewError(true));
     return () => {
       live = false;
-      opened?.destroy();
+      mine?.destroy();
     };
   }, [id, upload.sha256]);
 
@@ -352,9 +365,18 @@ export function UploadEditor({ data }: { data: { contract: ContractDetail; email
 
   async function onReplace(file: File | null) {
     if (!file) return;
-    setBusy(true);
     setError(null);
     setNote(null);
+    setReplaceMsg(null);
+    if (file.size > MAX_UPLOAD_MB * 1024 * 1024) {
+      setReplaceMsg({ ok: false, text: t('contracts.upload.tooBig', { mb: MAX_UPLOAD_MB }) });
+      if (replaceRef.current) replaceRef.current.value = '';
+      return;
+    }
+    setBusy(true);
+    setReplacing(true);
+    setArmed(null);
+    drag.current = null;
     try {
       // The layout on screen is saved first, so the server clears from what you see.
       if (await save()) {
@@ -364,11 +386,13 @@ export function UploadEditor({ data }: { data: { contract: ContractDetail; email
           setFields(res.contract.upload.fields);
         }
         setSelected(null);
-        setNote(res.cleared > 0 ? t('contracts.upload.replacedCleared', { n: res.cleared }) : t('contracts.upload.replaced'));
+        setReplaceMsg({ ok: true, text: res.cleared > 0 ? t('contracts.upload.replacedCleared', { n: res.cleared }) : t('contracts.upload.replaced') });
       }
     } catch (e) {
-      setError(errorText(e, t));
+      // Refused: the old PDF and its fields stay, with the reason by the button.
+      setReplaceMsg({ ok: false, text: errorText(e, t) });
     }
+    setReplacing(false);
     if (replaceRef.current) replaceRef.current.value = '';
     setBusy(false);
   }
@@ -421,19 +445,21 @@ export function UploadEditor({ data }: { data: { contract: ContractDetail; email
   }
 
   const ordered = inOrder(fields);
+  // While a replace runs nothing on the old PDF takes a click or a key. React 18 has no typed `inert`.
+  const off = (replacing ? { inert: '' } : {}) as Record<string, string>;
 
   return (
     <section aria-labelledby="page-title" className="mx-auto max-w-7xl">
       <BackLink to={contractParent(c.clientId)} />
       <PageTitle subtitle={t('contracts.upload.sub', { file: upload.fileName, n: upload.pageCount })}>{t('contracts.upload.title')}</PageTitle>
       {/* A draft from an uploaded PDF deletes like any draft, on the phone too. */}
-      <div className="mb-4 flex justify-end">
+      <div className="mb-4 flex justify-end" {...off}>
         <DeleteButton name={c.title} className={btnDanger} onDelete={() => contractsApi.remove(c.id)} onDone={() => navigate(contractParent(c.clientId))} />
       </div>
       <p className="rounded-md border border-line bg-surface p-4 text-sm lg:hidden" data-testid="phone-note">
         {t('contracts.upload.useComputer')}
       </p>
-      <div className="hidden lg:block" data-testid="upload-editor" onKeyDown={onKey}>
+      <div className="hidden lg:block" data-testid="upload-editor" aria-busy={replacing} onKeyDown={onKey} {...off}>
         <ErrorNote error={error} />
         <div className="grid grid-cols-[minmax(0,1fr)_22rem] gap-4">
           <div className="flex flex-col gap-3">
@@ -465,6 +491,11 @@ export function UploadEditor({ data }: { data: { contract: ContractDetail; email
                   <a className="underline" href={contractsApi.uploadFileUrl(id)} target="_blank" rel="noreferrer">
                     {t('contracts.upload.openPdf')}
                   </a>
+                </p>
+              )}
+              {loadingPages && (
+                <p role="status" className="sticky top-16 z-10 self-center rounded-md border border-line bg-canvas px-4 py-2 text-sm" data-testid="pages-loading">
+                  {t(replacing ? 'contracts.upload.replacing' : 'contracts.upload.loadingPages')}
                 </p>
               )}
               {upload.pages.map((size, i) => (
@@ -579,8 +610,8 @@ export function UploadEditor({ data }: { data: { contract: ContractDetail; email
                 </label>
                 {!data.ownerSignature && <p className="text-xs text-muted">{t('contracts.upload.noMySignature')}</p>}
                 <div className="flex flex-wrap gap-2">
-                  <label className={`${btnSecondary} cursor-pointer`}>
-                    {t('contracts.upload.replace')}
+                  <label className={`${btnSecondary} ${busy ? 'cursor-default opacity-50' : 'cursor-pointer'}`} aria-busy={replacing}>
+                    {t(replacing ? 'contracts.upload.replacing' : 'contracts.upload.replace')}
                     <input ref={replaceRef} type="file" accept="application/pdf,.pdf" className="sr-only" disabled={busy} onChange={(e) => void onReplace(e.target.files?.[0] ?? null)} />
                   </label>
                   {isOwner && templateName === null && (
@@ -589,6 +620,11 @@ export function UploadEditor({ data }: { data: { contract: ContractDetail; email
                     </button>
                   )}
                 </div>
+                {replaceMsg && (
+                  <p role={replaceMsg.ok ? 'status' : 'alert'} className={`text-sm ${replaceMsg.ok ? 'text-muted' : 'text-danger'}`} data-testid="replace-message">
+                    {replaceMsg.text}
+                  </p>
+                )}
                 {isOwner && templateName !== null && (
                   <div className="flex flex-col gap-2 rounded-md border border-line p-2">
                     <label className="block">

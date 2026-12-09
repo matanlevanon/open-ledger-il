@@ -6,6 +6,7 @@ import { resetBrandCache } from '../../components/brands';
 import { ToastProvider } from '../../components/Toast';
 import type { ContractDetail, UploadField } from './api';
 import { StartContract } from './StartContract';
+import { openPdf } from './pdfjs';
 import { fitField, UploadEditor } from './UploadEditor';
 
 /**
@@ -62,6 +63,7 @@ function contract(fields: UploadField[]): ContractDetail {
 
 const calls: { method: string; url: string; body?: any }[] = [];
 let role = 'owner';
+let replaceReply: () => Promise<{ status: number; body: unknown }>;
 
 beforeEach(() => {
   calls.length = 0;
@@ -76,6 +78,10 @@ beforeEach(() => {
       const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { 'content-type': 'application/json' } });
       if (url === '/api/me') return json({ user: { email: 'owner@example.com', name: 'Owner', role } });
       if (url === '/api/contracts/9/upload' && method === 'PUT') return json({ contract: contract(body.fields) });
+      if (url === '/api/contracts/9/upload/pdf') {
+        const r = await replaceReply();
+        return json(r.body, r.status);
+      }
       if (url === '/api/contracts/9/send') return json({ url: 'https://ledger.test/sending/public/c/abc', whatsappUrl: 'https://wa.me/?text=x', expiresAt: '2026-12-23', emailed: true, sha256: 'cd'.repeat(32) });
       if (url === '/api/contracts/9/save-template') return json({ template: { id: 30, name: body.name, format: 'pdf' } }, 201);
       if (url === '/api/contracts/templates')
@@ -180,6 +186,92 @@ describe('R67 field editor', () => {
     expect(screen.getByTestId('phone-note').textContent).toContain('Place fields on a computer.');
     expect(screen.getByTestId('phone-note').className).toContain('lg:hidden');
     expect(editor().className).toContain('hidden lg:block');
+  });
+});
+
+describe('R69 replace PDF', () => {
+  /** The draft after a replace: this many pages, another file unless `sha` says otherwise. */
+  const replaced = (pageCount: number, fields: UploadField[], sha = 'cd'.repeat(32)) => {
+    const c = contract(fields);
+    return { ...c, upload: { ...c.upload!, fileName: 'new.pdf', sha256: sha, pageCount, pages: Array.from({ length: pageCount }, () => ({ w: 612, h: 792 })) } };
+  };
+  const ok = (cleared: number, c: ContractDetail) => async () => ({ status: 200, body: { cleared, contract: c } });
+  const pick = (size = 10) => {
+    const file = new File(['%PDF-1.7'], 'new.pdf', { type: 'application/pdf' });
+    Object.defineProperty(file, 'size', { value: size });
+    fireEvent.change(screen.getByLabelText('Replace PDF'), { target: { files: [file] } });
+  };
+  const message = () => screen.findByTestId('replace-message');
+  const pages = () => screen.queryAllByTestId(/^page-\d+$/).length;
+
+  it('takes a PDF with more pages, keeps the fields and never asks the old document for a new page', async () => {
+    const opens: { url: string; asked: number[]; closed: boolean }[] = [];
+    vi.mocked(openPdf).mockImplementation(async (url) => {
+      const o = { url, asked: [] as number[], closed: false };
+      opens.push(o);
+      return { numPages: 2, page: async (n) => (o.asked.push(n), { width: 612, height: 792, render: async () => undefined }), destroy: () => void (o.closed = true) };
+    });
+    renderEditor([sig('s1', 0)]);
+    await waitFor(() => expect(opens[0]?.asked).toEqual([1, 2]));
+    replaceReply = ok(0, replaced(4, [sig('s1', 0)]));
+    pick();
+    expect((await message()).textContent).toBe('The PDF is replaced. Your fields stay in place.');
+    expect(pages()).toBe(4);
+    expect(screen.getByTestId('field-s1')).toBeTruthy();
+    await waitFor(() => expect(opens[1]?.asked).toEqual([1, 2, 3, 4]));
+    expect(opens[0]).toMatchObject({ asked: [1, 2], closed: true });
+  });
+
+  it('takes a PDF with fewer pages, clears the fields it has no page for and says how many', async () => {
+    renderEditor([sig('s1', 0), sig('s2', 1)]);
+    replaceReply = ok(1, replaced(1, [sig('s1', 0)]));
+    pick();
+    expect((await message()).textContent).toContain('1 fields sat on pages');
+    expect(pages()).toBe(1);
+    expect(screen.queryByTestId('field-s2')).toBeNull();
+  });
+
+  it('takes the same file again', async () => {
+    renderEditor([sig('s1', 1)]);
+    replaceReply = ok(0, replaced(2, [sig('s1', 1)], 'ab'.repeat(32)));
+    pick();
+    expect((await message()).textContent).toBe('The PDF is replaced. Your fields stay in place.');
+    expect(pages()).toBe(2);
+    await waitFor(() => expect(screen.queryByTestId('pages-loading')).toBeNull());
+  });
+
+  it('shows busy and takes no clicks while a replace runs', async () => {
+    let go!: () => void;
+    const gate = new Promise<void>((z) => (go = z));
+    replaceReply = async () => {
+      await gate;
+      return { status: 200, body: { cleared: 0, contract: replaced(2, [sig('s1', 0)]) } };
+    };
+    renderEditor([sig('s1', 0)]);
+    pick();
+    expect(screen.getByTestId('pages-loading').textContent).toBe('Replacing the PDF');
+    expect(editor().hasAttribute('inert')).toBe(true);
+    expect(sendButton()).toHaveProperty('disabled', true);
+    go();
+    await message();
+    expect(editor().hasAttribute('inert')).toBe(false);
+  });
+
+  it('a refused file keeps the old PDF and its fields and shows the reason', async () => {
+    renderEditor([sig('s1', 1)]);
+    replaceReply = async () => ({ status: 400, body: { error: { code: 'validation', message: 'Upload a PDF file.' } } });
+    pick();
+    expect((await message()).textContent).toBe('Upload a PDF file.');
+    expect(pages()).toBe(2);
+    expect(screen.getByTestId('field-s1')).toBeTruthy();
+    expect(screen.getByText(/agreement\.pdf/)).toBeTruthy();
+  });
+
+  it('refuses a file over 10 MB before sending it', async () => {
+    renderEditor([sig('s1', 1)]);
+    pick(11 * 1024 * 1024);
+    expect((await message()).textContent).toBe('This file is larger than 10 MB. Upload a smaller PDF.');
+    expect(calls.some((c) => c.method !== 'GET')).toBe(false);
   });
 });
 

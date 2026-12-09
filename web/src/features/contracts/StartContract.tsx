@@ -6,9 +6,7 @@ import { BrandSelect, useBrands } from '../../components/brands';
 import { useT } from '../../i18n';
 import { btnPrimary, btnSecondary, Card, ErrorNote, errorText, input, label, PageTitle, useLoad } from '../documents/ui';
 import { contractsApi, DOC_KINDS, type DocKind } from './api';
-
-/** The limits the server checks, checked here first so a large file is not sent for nothing. */
-export const MAX_UPLOAD_MB = 10;
+import { MAX_UPLOAD_MB } from './uploadLimits';
 
 /**
  * R67: a new contract starts from a template, or from your own PDF. The PDF route uploads the file,

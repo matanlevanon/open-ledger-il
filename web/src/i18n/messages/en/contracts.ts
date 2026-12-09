@@ -293,6 +293,8 @@ export const contracts = {
   'contracts.upload.keysHint': 'Drag a field to move it. Drag its corner to resize it. Arrow keys move the chosen field. Delete removes it.',
   'contracts.upload.noMySignature': 'Save your signature in Settings to add a My signature field.',
   'contracts.upload.replace': 'Replace PDF',
+  'contracts.upload.replacing': 'Replacing the PDF',
+  'contracts.upload.loadingPages': 'Loading the pages',
   'contracts.upload.replaced': 'The PDF is replaced. Your fields stay in place.',
   'contracts.upload.replacedCleared': 'The PDF is replaced. {n} fields sat on pages the new PDF does not have and were removed.',
   'contracts.upload.saveTemplate': 'Save as template',

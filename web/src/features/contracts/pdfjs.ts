@@ -19,17 +19,17 @@ export interface PdfDoc {
   destroy(): void;
 }
 
-interface PdfJsModule {
+export interface PdfJsModule {
   GlobalWorkerOptions: { workerSrc: string };
-  getDocument(src: { url: string; withCredentials?: boolean }): {
+  getDocument(src: { url: string; withCredentials?: boolean } | { data: Uint8Array }): {
     promise: Promise<{
       numPages: number;
       getPage(n: number): Promise<{
         getViewport(o: { scale: number }): { width: number; height: number };
         render(o: { canvasContext: CanvasRenderingContext2D; canvas: HTMLCanvasElement; viewport: unknown }): { promise: Promise<void> };
       }>;
-      destroy(): Promise<void>;
     }>;
+    destroy(): Promise<void>;
   };
 }
 
@@ -44,8 +44,13 @@ function pdfjs(): Promise<PdfJsModule> {
 }
 
 export async function openPdf(url: string): Promise<PdfDoc> {
-  const lib = await pdfjs();
-  const doc = await lib.getDocument({ url, withCredentials: true }).promise;
+  return openWith(await pdfjs(), { url, withCredentials: true });
+}
+
+/** R69: pdf.js 6 closes a document through its loading task. The document itself has no destroy. */
+export async function openWith(lib: Pick<PdfJsModule, 'getDocument'>, src: Parameters<PdfJsModule['getDocument']>[0]): Promise<PdfDoc> {
+  const task = lib.getDocument(src);
+  const doc = await task.promise;
   return {
     numPages: doc.numPages,
     async page(n) {
@@ -65,7 +70,7 @@ export async function openPdf(url: string): Promise<PdfDoc> {
       };
     },
     destroy() {
-      void doc.destroy();
+      task.destroy().catch(() => undefined);
     },
   };
 }

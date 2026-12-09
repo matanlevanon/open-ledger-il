@@ -294,6 +294,8 @@ export const contracts: Record<keyof typeof en, string> = {
   'contracts.upload.keysHint': 'גוררים שדה כדי להזיז אותו, ואת הפינה שלו כדי לשנות גודל. החצים מזיזים את השדה שנבחר. Delete מוחק אותו.',
   'contracts.upload.noMySignature': 'שמרו את החתימה שלכם בהגדרות כדי להוסיף שדה של החתימה שלי.',
   'contracts.upload.replace': 'החלפת ה-PDF',
+  'contracts.upload.replacing': 'מחליפים את ה-PDF',
+  'contracts.upload.loadingPages': 'טוענים את העמודים',
   'contracts.upload.replaced': 'ה-PDF הוחלף. השדות נשארו במקומם.',
   'contracts.upload.replacedCleared': 'ה-PDF הוחלף. {n} שדות היו בעמודים שאין ב-PDF החדש, והם נמחקו.',
   'contracts.upload.saveTemplate': 'שמירה כתבנית',
