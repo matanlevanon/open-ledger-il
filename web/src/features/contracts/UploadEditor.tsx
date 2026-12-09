@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type DragEvent, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { fetchMe } from '../../api/client';
 import { announceDemoSend, openDemoSigningPage, useDemoLocked } from '../../app/demo';
 import { usePreferences } from '../../app/preferences';
 import { BackLink, contractParent } from '../../components/BackLink';
 import { BrandSelect, useBrands } from '../../components/brands';
+import { DeleteButton } from '../../components/DeleteButton';
 import { useT } from '../../i18n';
 import { showDate } from '../../lib/dates';
 import { btnDanger, btnPrimary, btnSecondary, Card, ErrorNote, errorText, input, label, PageTitle, useLoad } from '../documents/ui';
@@ -205,6 +206,7 @@ export function UploadEditor({ data }: { data: { contract: ContractDetail; email
   const demoLocked = useDemoLocked();
   const me = useLoad(() => fetchMe(), []);
   const brands = useBrands();
+  const navigate = useNavigate();
   const c = data.contract;
   const id = c.id;
   const [upload, setUpload] = useState(c.upload!);
@@ -424,6 +426,10 @@ export function UploadEditor({ data }: { data: { contract: ContractDetail; email
     <section aria-labelledby="page-title" className="mx-auto max-w-7xl">
       <BackLink to={contractParent(c.clientId)} />
       <PageTitle subtitle={t('contracts.upload.sub', { file: upload.fileName, n: upload.pageCount })}>{t('contracts.upload.title')}</PageTitle>
+      {/* A draft from an uploaded PDF deletes like any draft, on the phone too. */}
+      <div className="mb-4 flex justify-end">
+        <DeleteButton name={c.title} className={btnDanger} onDelete={() => contractsApi.remove(c.id)} onDone={() => navigate(contractParent(c.clientId))} />
+      </div>
       <p className="rounded-md border border-line bg-surface p-4 text-sm lg:hidden" data-testid="phone-note">
         {t('contracts.upload.useComputer')}
       </p>
