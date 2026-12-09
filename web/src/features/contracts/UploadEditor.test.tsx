@@ -3,6 +3,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PreferencesProvider } from '../../app/preferences';
 import { resetBrandCache } from '../../components/brands';
+import { ToastProvider } from '../../components/Toast';
 import type { ContractDetail, UploadField } from './api';
 import { StartContract } from './StartContract';
 import { fitField, UploadEditor } from './UploadEditor';
@@ -96,7 +97,9 @@ function renderEditor(fields: UploadField[], ownerSignature = true) {
   return render(
     <PreferencesProvider persist={() => undefined}>
       <MemoryRouter>
-        <UploadEditor data={{ contract: contract(fields), emailReady: true, ownerSignature }} />
+        <ToastProvider>
+          <UploadEditor data={{ contract: contract(fields), emailReady: true, ownerSignature }} />
+        </ToastProvider>
       </MemoryRouter>
     </PreferencesProvider>,
   );
