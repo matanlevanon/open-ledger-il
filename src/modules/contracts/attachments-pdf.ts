@@ -107,5 +107,6 @@ export async function signatureWidgetPages(pdf: Uint8Array, names: string[]): Pr
     const widgets = kids instanceof PDFArray ? kids.asArray().map((k) => doc.context.lookup(k) as PDFDict) : [dict];
     for (const w of widgets) out.push({ name, page: pages.findIndex((p) => p.ref === w.get(PDFName.of('P'))) });
   }
-  return out;
+  // The field step keeps a field's widgets later pages first. Page order, the order within a page kept.
+  return out.sort((a, b) => a.page - b.page);
 }

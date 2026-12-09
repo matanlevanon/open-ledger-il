@@ -96,6 +96,7 @@ The client opens the link on a phone or a computer. No account, no app. English 
 - The client types the details the template asks for.
 - With email set up, the client asks for a 6-digit code by email. It works for 15 minutes. A new code waits a minute after the last one, and earlier codes keep working until they expire, because emails can arrive late or out of order. 5 wrong tries lock every open code, and then the client asks for a new one. Without email, there is no code, and the evidence page says "Identity confirmed by link only".
 - The client draws or types a signature. Typed signatures use Dancing Script, with Amatic SC for Hebrew letters. Both fonts are under the SIL Open Font License and ship with the Ledger.
+- With more than one signature place, a checkbox reads "Use this signature in all N signature places". It is ticked by default, and one signature fills every place. Unticked, the page lists each place by part and page. The client signs each in order, and Sign stays off until every place is signed. The evidence records the mode and the SHA-256 of each image. One place shows no checkbox. Initials have no field of their own yet, so the count covers signature places only.
 - The client ticks the consent box and signs, or declines with an optional reason.
 
 The link works only while its signature, its end date and the contract row agree. A signed, declined, void or ended contract shows a page that says so.

@@ -32,6 +32,8 @@ export interface PlaceOptions {
   lock: (box: FieldBox) => boolean;
   /** Signature images by field key, PNG or JPEG bytes. Drawn as the appearance of that signature field. */
   signatureImages?: Record<string, Uint8Array>;
+  /** R65: a different image per place, by field key and the place's order among that field's widgets. Wins over signatureImages. */
+  placeImages?: Record<string, (Uint8Array | undefined)[]>;
 }
 
 export interface PlacedField {
@@ -171,8 +173,11 @@ export async function placeFields(pdf: Uint8Array, boxes: FieldBox[], options: P
     if (options.lock(box)) fieldDict.set(PDFName.of('Ff'), PDFNumber.of(1));
     const fieldRef = doc.context.register(fieldDict);
     const kids = fieldDict.lookup(PDFName.of('Kids'), PDFArray);
-    const image = options.signatureImages?.[box.key];
+    // R65: a place's number among this field's widgets counts in page order. The spots list holds
+    // later pages first (takeFieldLinks), so rank them by page, keeping the order within a page.
+    const ranked = [...spots].sort((a, b) => pageIndex(a.page) - pageIndex(b.page));
     for (const spot of spots) {
+      const image = options.placeImages?.[box.key]?.[ranked.indexOf(spot)] ?? options.signatureImages?.[box.key];
       const [x1, y1, x2, y2] = spot.rect;
       const widget = doc.context.obj({ Type: 'Annot', Subtype: 'Widget', Rect: [x1, y1, x2, y2], F: 4, P: spot.page.ref, Parent: fieldRef });
       if (image) widget.set(PDFName.of('AP'), doc.context.obj({ N: await imageAppearance(doc, image, x2 - x1, y2 - y1) }));

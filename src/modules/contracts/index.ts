@@ -50,6 +50,8 @@ import {
   voidContract,
   deleteDraftContract,
   getVisibleContract,
+  placeLabel,
+  signaturePlaces,
   type ContractDeps,
 } from './service';
 import { createService, createTemplate, deleteService, deleteTemplate, duplicateTemplate, listServices, listTemplates, templateVersion, templateView, updateService, updateTemplate } from './templates';
@@ -110,8 +112,11 @@ const voidInput = z.object({ reason: z.string().trim().max(500).nullish() });
 const signInput = z.object({
   values: z.record(z.string(), z.string().max(500)).default({}),
   code: z.string().trim().max(12).nullish(),
-  signaturePng: z.string().max(600_000),
+  signaturePng: z.string().max(600_000).nullish(),
   consent: z.boolean(),
+  // R65: 'each' signs every place on its own, one image per place in page order.
+  signatureMode: z.enum(['all', 'each']).default('all'),
+  placeSignatures: z.array(z.string().max(600_000)).max(30).nullish(),
 });
 const declineInput = z.object({ reason: z.string().trim().max(1000).nullish() });
 /** R65: the preview of a saved draft shows its attachments. */
@@ -400,6 +405,8 @@ export function createContractsPublicModule(options: ContractsOptions = {}): Mod
     if (link.state === 'signed') return c.html(signedPageHtml(pageLang(c, row.language), base, sender, row.title, row.signed_at ?? ''));
     await markViewed(c.env.DB, row, requestOf(c));
     const { fields } = await rowParts(c.env.DB, row);
+    const lang = pageLang(c, row.language);
+    const places = await signaturePlaces(c.env, row);
     return c.html(
       signingPageHtml({
         lang: pageLang(c, row.language),
@@ -412,6 +419,7 @@ export function createContractsPublicModule(options: ContractsOptions = {}): Mod
         fields,
         codeRequired: (options.mailerFor ?? defaultMailer)(c.env) !== null || isDemo(c.env),
         today: todayIsrael(options.now ? options.now() : new Date()),
+        places: places.map((p) => placeLabel(p, lang)),
       }),
     );
   });
@@ -465,7 +473,7 @@ export function createContractsPublicModule(options: ContractsOptions = {}): Mod
     const link = await contractFromToken(lightDeps(c), c.req.param('token'));
     if (link.state !== 'open') return c.json({ error: { code: 'link_closed', message: link.state === 'signed' ? 'This document is already signed.' : link.message } }, 410);
     const input = signInput.parse(await jsonBody(c));
-    return c.json(await signContract(deps(c), link.row, requestOf(c), { ...input, code: input.code ?? null }));
+    return c.json(await signContract(deps(c), link.row, requestOf(c), { ...input, code: input.code ?? null, placeSignatures: input.placeSignatures ?? null }));
   });
 
   r.post('/:token/decline', manual, async (c) => {

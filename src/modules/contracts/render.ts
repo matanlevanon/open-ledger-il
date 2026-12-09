@@ -92,6 +92,8 @@ export interface EvidenceView {
   signedContentSha256: string;
   /** R65: every attachment, with the SHA-256 of its PDF taken at send. */
   attachments?: { title: string; sha256: string }[];
+  /** R65: how the client signed: one signature in every place, or each place on its own, and each image's SHA-256. */
+  signing?: { mode: 'all' | 'each'; places: { label: string; sha256: string }[] } | null;
   identity: 'email_code' | 'link_only';
   signerEmail: string | null;
   events: EvidenceEvent[];
@@ -126,6 +128,8 @@ export interface ContractRenderInput {
 export interface ContractRenderResult {
   html: string;
   boxes: FieldBox[];
+  /** R65: the client's signature places in print order. */
+  signaturePlaces: SignaturePlace[];
 }
 
 type Lang = 'en' | 'he';
@@ -194,8 +198,17 @@ function groupOf(field: FieldDef): BoxGroup {
   return 'owner';
 }
 
+/** R65: one place the client signs, in print order: which signature field and which part it prints in. */
+export interface SignaturePlace {
+  key: string;
+  part: 'main' | 'included';
+}
+
 class BoxCollector {
   readonly boxes = new Map<string, FieldBox>();
+  /** R65: every client signature box in print order, one per place it prints. */
+  readonly places: SignaturePlace[] = [];
+  part: 'main' | 'included' = 'main';
   add(box: FieldBox): void {
     if (!this.boxes.has(box.name)) this.boxes.set(box.name, box);
   }
@@ -217,6 +230,7 @@ function textBox(c: BoxCollector, field: FieldDef, name: string, text: string, l
 function signatureBox(c: BoxCollector, field: FieldDef, lang: Lang, input: ContractRenderInput): string {
   const party: Party = field.party === 'owner' ? 'owner' : 'client';
   c.add({ name: field.key, key: field.key, kind: 'signature', group: groupOf(field), value: '' });
+  if (party === 'client') c.places.push({ key: field.key, part: c.part });
   const image = input.mode === 'preview' ? input.signatureImages?.[party] : null;
   const inner = image ? `<img src="${esc(image)}" alt="">` : input.mode === 'preview' ? esc(WORDS[lang].signatureOf[party]) : '';
   return `${linkOpen(field.key, 'f-sig', null)}${inner}</a>`;
@@ -315,6 +329,18 @@ export function deviceOf(ua: string | null): string {
   return [os, browser].filter(Boolean).join(' ') || ua.slice(0, 40);
 }
 
+/** R65: the signature rows of the evidence page. */
+function signingRows(s: NonNullable<EvidenceView['signing']>): string {
+  const n = s.places.length;
+  const how =
+    n <= 1 ? 'One signature place.' : s.mode === 'all' ? `One signature, used in all ${n} signature places.` : `Signed each of the ${n} signature places on its own.`;
+  const hashes =
+    s.mode === 'all' || n <= 1
+      ? `<tr><th>Signature image SHA-256</th><td class="hash">${esc(s.places[0]?.sha256 ?? '')}</td></tr>`
+      : s.places.map((p, i) => `<tr><th>Signature ${i + 1} SHA-256</th><td>${esc(p.label)}<br><span class="hash">${esc(p.sha256)}</span></td></tr>`).join('');
+  return `<tr><th>Signature</th><td>${esc(how)}</td></tr>${hashes}`;
+}
+
 function evidenceHtml(e: EvidenceView): string {
   const identity = e.demo
     ? 'Demo: identity confirmed by a one-time code shown on screen. In a real Ledger the code goes to the signer by email.'
@@ -333,7 +359,7 @@ function evidenceHtml(e: EvidenceView): string {
 <tr><th>Signed content SHA-256</th><td class="hash">${esc(e.signedContentSha256)}</td></tr>${(e.attachments ?? [])
     .map((a, i) => `<tr><th>${esc(appendixName(i, 'en'))} SHA-256</th><td><span dir="auto">${esc(a.title)}</span><br><span class="hash">${esc(a.sha256)}</span></td></tr>`)
     .join('')}
-<tr><th>Identity</th><td>${identity}</td></tr>
+<tr><th>Identity</th><td>${identity}</td></tr>${e.signing ? signingRows(e.signing) : ''}
 </tbody></table>
 <p class="ev-note">Signed content SHA-256 covers the sent PDF hash, the details the signer typed and the signature images. The hash of this whole file is kept in the Ledger.</p>
 <h3>Events (times in UTC)</h3>
@@ -431,11 +457,15 @@ export function renderContract(input: ContractRenderInput): ContractRenderResult
   // R60: workOrderFirst turns it round. The work order prints first, the terms from a new page.
   const included = input.included ? sectionsFor(input.language, input.included.bodyEn, input.included.bodyHe) : [];
   const mainRaw = sectionsFor(input.language, input.bodyEn, input.bodyHe);
-  const sections: { lang: Lang; body: string; breakBefore?: boolean }[] = input.workOrderFirst
-    ? [...mainRaw, ...included.map((s, i) => ({ ...s, breakBefore: i === 0 && mainRaw.length > 0 }))]
-    : [...included, ...mainRaw.map((s, i) => ({ ...s, breakBefore: i === 0 && included.length > 0 }))];
+  const tagged = <T>(list: T[], part: 'main' | 'included') => list.map((s) => ({ ...s, part }));
+  const sections: { lang: Lang; body: string; part: 'main' | 'included'; breakBefore?: boolean }[] = input.workOrderFirst
+    ? [...tagged(mainRaw, 'main'), ...tagged(included, 'included').map((s, i) => ({ ...s, breakBefore: i === 0 && mainRaw.length > 0 }))]
+    : [...tagged(included, 'included'), ...tagged(mainRaw, 'main').map((s, i) => ({ ...s, breakBefore: i === 0 && included.length > 0 }))];
   const bodies = sections
-    .map((s) => `<section class="body${s.breakBefore ? ' part-break' : ''}" dir="${s.lang === 'he' ? 'rtl' : 'ltr'}" lang="${s.lang}">${renderBody(s.body, s.lang, input, c)}</section>`)
+    .map((s) => {
+      c.part = s.part;
+      return `<section class="body${s.breakBefore ? ' part-break' : ''}" dir="${s.lang === 'he' ? 'rtl' : 'ltr'}" lang="${s.lang}">${renderBody(s.body, s.lang, input, c)}</section>`;
+    })
     .join('\n');
   const covers = input.attachments?.length ? appendixCovers(input, [...new Set(sections.map((x) => x.lang))]) : '';
   const name = input.identity.nameEn || input.identity.nameHe;
@@ -453,5 +483,5 @@ ${contractDesignCss(input.design)}` : '');
   const html = `<!doctype html><html lang="${sections[0]?.lang ?? 'en'}"><head><meta charset="utf-8"><title>${esc(input.title)}</title><style>${css}</style></head><body>${head}${bodies}${covers ? `\n${covers}` : ''}${footer}${
     input.evidence ? evidenceHtml(input.evidence) : ''
   }</body></html>`;
-  return { html, boxes: [...c.boxes.values()] };
+  return { html, boxes: [...c.boxes.values()], signaturePlaces: c.places };
 }

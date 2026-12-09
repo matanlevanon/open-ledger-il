@@ -21,7 +21,7 @@ import { signSendToken, verifySendToken } from '../sending/tokens';
 import { signPdf } from '../signing';
 import { placeFields } from './fields-pdf';
 import { type AttachmentView, attachmentBytes, attachmentRows, toAttachmentView } from './attachments';
-import { mergeAppendices } from './attachments-pdf';
+import { mergeAppendices, signatureWidgetPages } from './attachments-pdf';
 import { type DesignSnapshot, type RenderDesign, loadRenderDesign, loadSnapshotDesign } from '../design-hooks';
 import { APPENDIX_LINK_PREFIX, deviceOf, type EvidenceEvent, FIELD_LINK_PREFIX, type FieldBox, formatMoney, isMoney, isScope, renderContract, valueText } from './render';
 import { getLedgerTemplate, getTemplate, templateVersion } from './templates';
@@ -34,6 +34,7 @@ import {
   type ContractInput,
   type ContractRow,
   type ContractStatus,
+  type SignatureMode,
   EXPIRING_WITHIN_DAYS,
   type FieldDef,
   type FieldValues,
@@ -684,9 +685,10 @@ async function renderPdfWithFields(
   lock: (box: FieldBox) => boolean,
   signatureImages: Record<string, Uint8Array>,
   attachments: Uint8Array[] = [],
+  placeImages: Record<string, Uint8Array[]> = {},
 ): Promise<Uint8Array> {
   const raw = new Uint8Array(await deps.engine.renderPdf(html));
-  const { bytes } = await placeFields(raw, boxes, { lock, signatureImages });
+  const { bytes } = await placeFields(raw, boxes, { lock, signatureImages, placeImages });
   // R65: the attachment pages after their cover pages, merged as they are.
   return mergeAppendices(bytes, attachments);
 }
@@ -1054,8 +1056,62 @@ function decodePngDataUri(dataUri: string): Uint8Array {
 export interface SignInput {
   values: Record<string, string>;
   code?: string | null;
-  signaturePng: string;
+  /** The one signature, for mode 'all'. */
+  signaturePng?: string | null;
   consent: boolean;
+  /** R65: 'all' puts one signature in every place. 'each' signs every place on its own. */
+  signatureMode?: SignatureMode;
+  /** R65, mode 'each': one image per place, in the order signaturePlaces gives. */
+  placeSignatures?: string[] | null;
+}
+
+/** R65: one place the client signs in the sent package. */
+export interface SignPlace {
+  key: string;
+  /** Its order among the widgets of that signature field. */
+  index: number;
+  part: 'main' | 'included';
+  /** The template name of its part: the work order or the terms. */
+  partName: string;
+  /** Page number, from 1. */
+  page: number;
+}
+
+/**
+ * R65: every place the client signs, in page order: its signature field, the part it prints in and
+ * its page. The parts come from the render, the pages from the sent PDF the client signs.
+ */
+export async function signaturePlaces(env: Env, row: ContractRow): Promise<SignPlace[]> {
+  const { version, included, fields } = await rowParts(env.DB, row);
+  const rendered = renderContract({
+    title: row.title,
+    kind: row.kind,
+    language: row.language,
+    bodyEn: version.body_en,
+    bodyHe: version.body_he,
+    included: included ? { bodyEn: included.body_en, bodyHe: included.body_he } : null,
+    workOrderFirst: row.work_order_first === 1,
+    fields,
+    values: JSON.parse(row.field_values_json) as FieldValues,
+    identity: { nameEn: '', nameHe: '' },
+    mode: 'pdf',
+  });
+  const clientKeys = [...new Set(rendered.signaturePlaces.map((p) => p.key))];
+  const object = row.sent_pdf_r2_key ? await env.FILES.get(row.sent_pdf_r2_key) : null;
+  const widgets = object ? await signatureWidgetPages(new Uint8Array(await object.arrayBuffer()), clientKeys) : [];
+  const seen = new Map<string, number>();
+  const places = rendered.signaturePlaces.map((p, order) => {
+    const index = seen.get(p.key) ?? 0;
+    seen.set(p.key, index + 1);
+    const page = widgets.filter((w) => w.name === p.key)[index]?.page ?? -1;
+    return { key: p.key, index, part: p.part, partName: p.part === 'included' ? (included?.name ?? '') : version.name, page: page + 1, order };
+  });
+  return places.sort((a, b) => a.page - b.page || a.order - b.order).map(({ order: _order, ...p }) => p);
+}
+
+/** "Work Order, page 2" or "הזמנת עבודה, עמוד 2". */
+export function placeLabel(p: SignPlace, lang: 'en' | 'he'): string {
+  return lang === 'he' ? `${p.partName}, עמוד ${p.page}` : `${p.partName}, page ${p.page}`;
 }
 
 /**
@@ -1075,7 +1131,20 @@ export async function signContract(deps: ContractDeps, row: ContractRow, req: Pu
     if (f.required && !v) throw new ValidationError(`Fill in ${f.labelEn || f.key}.`);
     signerValues[f.key] = v;
   }
-  const signature = decodePngDataUri(input.signaturePng);
+  // R65: one signature in every place, or every place on its own. One place has no choice.
+  const places = await signaturePlaces(env, row);
+  const mode: SignatureMode = places.length > 1 && input.signatureMode === 'each' ? 'each' : 'all';
+  let placeImages: Uint8Array[];
+  if (mode === 'each') {
+    const list = input.placeSignatures ?? [];
+    if (list.length !== places.length) throw new ValidationError(`Sign all ${places.length} signature places.`);
+    placeImages = list.map((png) => decodePngDataUri(png));
+  } else {
+    const one = decodePngDataUri(input.signaturePng ?? '');
+    placeImages = places.length > 0 ? places.map(() => one) : [one];
+  }
+  const signature = placeImages[0]!;
+  const placeHashes = await Promise.all(placeImages.map((b) => sha256Hex(b)));
 
   const identityMethod: 'email_code' | 'link_only' = deps.mailer || deps.demoCodes ? 'email_code' : 'link_only';
   if (deps.mailer || deps.demoCodes) {
@@ -1093,7 +1162,13 @@ export async function signContract(deps: ContractDeps, row: ContractRow, req: Pu
   const signerName = signerValues[fields.find((f) => f.kind === 'signer_input' && f.inputType === 'name')?.key ?? ''] || row.signer_name || '';
   const signerRole = signerValues[fields.find((f) => f.kind === 'signer_input' && f.inputType === 'role')?.key ?? ''] || '';
   const signedContentSha256 = await sha256Hex(
-    JSON.stringify({ sentPdfSha256: row.sent_pdf_sha256, signerValues, signatureSha256: await sha256Hex(signature), signedAt }),
+    JSON.stringify({
+      sentPdfSha256: row.sent_pdf_sha256,
+      signerValues,
+      signatureSha256: placeHashes[0],
+      ...(places.length > 1 ? { signatureMode: mode, signatureSha256s: placeHashes } : {}),
+      signedAt,
+    }),
   );
   const template = await getTemplate(db, row.business_id, row.template_id);
   const includedTemplate = included ? await getTemplate(db, row.business_id, included.template_id) : null;
@@ -1139,6 +1214,7 @@ export async function signContract(deps: ContractDeps, row: ContractRow, req: Pu
       events: evidenceEvents,
       demo: deps.demoCodes ?? false,
       attachments: attachRows.map((a) => ({ title: a.title, sha256: a.sha256 })),
+      signing: { mode, places: places.length > 0 ? places.map((p, i) => ({ label: placeLabel(p, 'en'), sha256: placeHashes[i]! })) : [{ label: '', sha256: placeHashes[0]! }] },
     },
     attachments: attachRows.map((a) => ({ title: a.title })),
   });
@@ -1149,7 +1225,12 @@ export async function signContract(deps: ContractDeps, row: ContractRow, req: Pu
     if (f.party === 'client') images[f.key] = signature;
     else if (owner) images[f.key] = owner.bytes;
   }
-  let pdf = await renderPdfWithFields(deps, rendered.html, rendered.boxes, () => true, images, attachFiles);
+  // R65: each place gets its own image, by field and the place's order among that field's widgets.
+  const perPlace: Record<string, Uint8Array[]> = {};
+  places.forEach((p, i) => {
+    (perPlace[p.key] ??= [])[p.index] = placeImages[i]!;
+  });
+  let pdf = await renderPdfWithFields(deps, rendered.html, rendered.boxes, () => true, images, attachFiles, perPlace);
   const signing = await resolveSigningIdentity(db, env, row.business_id);
   if (signing) {
     pdf = await signPdf(pdf, {
@@ -1178,7 +1259,25 @@ export async function signContract(deps: ContractDeps, row: ContractRow, req: Pu
       signedAt,
       row.id,
     ),
-    eventStatement(db, row, 'signed', actor, { name: signerName, role: signerRole, sha256: stored.sha256, certified: Boolean(signing), signedContentSha256, ...(templates ? { templates } : {}) }, signedAt),
+    eventStatement(
+      db,
+      row,
+      'signed',
+      actor,
+      {
+        name: signerName,
+        role: signerRole,
+        sha256: stored.sha256,
+        certified: Boolean(signing),
+        signedContentSha256,
+        ...(templates ? { templates } : {}),
+        // R65: how the client signed, and the hash of each signature image.
+        signatureMode: mode,
+        signaturePlaces: places.length,
+        signatureSha256s: mode === 'each' ? placeHashes : placeHashes.slice(0, 1),
+      },
+      signedAt,
+    ),
     auditStatement(db, { ...systemActorFor(row.business_id), email: row.signer_email, role: 'signer', ip: req.ip, userAgent: req.userAgent }, 'contract.sign', 'contract', row.id, {
       sha256: stored.sha256,
       identityMethod,

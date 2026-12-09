@@ -90,13 +90,13 @@ export function AttachmentsSection({
               <li key={a.id} className="flex flex-wrap items-center gap-2 rounded-md border border-line p-2">
                 <span className="w-24 shrink-0 text-sm font-semibold">{nameOf(a)}</span>
                 {locked ? (
-                  <span className="min-w-0 flex-1 text-sm" dir="auto">
+                  <span className="min-w-0 flex-1 basis-[calc(100%-7rem)] text-sm sm:basis-0" dir="auto">
                     {a.title}
                   </span>
                 ) : (
                   <input
                     aria-label={t('contracts.attachments.titleOf', { name: nameOf(a) })}
-                    className={`${input} min-w-0 flex-1`}
+                    className={`${input} min-w-0 flex-1 basis-[calc(100%-7rem)] sm:basis-0`}
                     dir="auto"
                     value={titles[a.id] ?? a.title}
                     onChange={(e) => setTitles({ ...titles, [a.id]: e.target.value })}
