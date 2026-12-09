@@ -725,6 +725,13 @@ Source: https://open-ledger.dev/help/
 - The API and the MCP server list each contract's attachments: title, source and SHA-256.
 - With more than one signature place, the signing page asks "Use this signature in all N signature places". Ticked, one signature fills every place. Unticked, the client signs each place in order, listed by part and page.
 - The evidence page records the signing mode and the SHA-256 of each signature image.
+- New contract offers two starts: From a template, or Upload your own PDF. The PDF goes up to 10 MB and 50 pages. A locked PDF is refused in plain words.
+- On your own PDF you place the fields on its pages: client signature, client name, date signed, client initials, a text box the client fills, and My signature. Place by click or drag, move, resize and delete. A list beside the pages jumps to each field's page.
+- Send stays off until a client signature field is placed. Reminders, expiry, status and attachments work as for a template contract. The API reports `source: "upload"`.
+- The signing page shows the PDF pages with the fields in place, on a phone too. The signed PDF keeps the original pages and stamps each value into its field, then the certificate with the uploaded file's SHA-256.
+- A draft can replace its PDF. Fields on pages the new PDF does not have are removed, and the screen says how many. After send the PDF and its fields lock.
+- Save as template keeps the PDF and its field layout. PDF templates show with a PDF badge and can be duplicated and deleted.
+- The field editor needs a computer. On a phone it says so.
 
 ## 1.8.1 (2026-11-12, updated 2026-12-09)
 
@@ -1912,6 +1919,13 @@ Every release, newest first. The current version is 1.8.1.
 - The API and the MCP server list each contract's attachments: title, source and SHA-256.
 - With more than one signature place, the signing page asks "Use this signature in all N signature places". Ticked, one signature fills every place. Unticked, the client signs each place in order, listed by part and page.
 - The evidence page records the signing mode and the SHA-256 of each signature image.
+- New contract offers two starts: From a template, or Upload your own PDF. The PDF goes up to 10 MB and 50 pages. A locked PDF is refused in plain words.
+- On your own PDF you place the fields on its pages: client signature, client name, date signed, client initials, a text box the client fills, and My signature. Place by click or drag, move, resize and delete. A list beside the pages jumps to each field's page.
+- Send stays off until a client signature field is placed. Reminders, expiry, status and attachments work as for a template contract. The API reports `source: "upload"`.
+- The signing page shows the PDF pages with the fields in place, on a phone too. The signed PDF keeps the original pages and stamps each value into its field, then the certificate with the uploaded file's SHA-256.
+- A draft can replace its PDF. Fields on pages the new PDF does not have are removed, and the screen says how many. After send the PDF and its fields lock.
+- Save as template keeps the PDF and its field layout. PDF templates show with a PDF badge and can be duplicated and deleted.
+- The field editor needs a computer. On a phone it says so.
 
 ## 1.8.1 (2026-11-12, updated 2026-12-09)
 
