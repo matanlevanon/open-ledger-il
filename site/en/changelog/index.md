@@ -2,9 +2,11 @@
 
 Every release, newest first. The current version is 1.8.2.
 
-## Unreleased
+## 1.8.2 (2026-12-09)
 
-### Contracts
+Contracts and signing only. Unified File exports keep reporting the registered version 1.8.1 (certificate 00281803).
+
+### Contracts: fixes
 
 - Replace PDF on a draft made from your own PDF shows the new PDF. It left a blank page before. Leaving that editor no longer blanks the page either.
 - While a PDF is replaced, the button and the pages show it and the editor waits. A file the Ledger refuses leaves the old PDF in place, with the reason by the button.
@@ -13,10 +15,6 @@ Every release, newest first. The current version is 1.8.2.
 ### The app
 
 - A page that fails to load shows a short message with Reload and Back. The sidebar and the top bar keep working.
-
-## 1.8.2 (2026-12-09)
-
-Contracts and signing only. Unified File exports keep reporting the registered version 1.8.1 (certificate 00281803).
 
 ### Contracts
 
