@@ -10,7 +10,6 @@ const SOURCES = import.meta.glob(['../**/*.tsx', '!../**/*.test.tsx'], { query: 
 
 /** Screens with an Add and no Delete of their own, each with the reason. Paths from web/src. */
 export const ADD_WITHOUT_DELETE_HERE: Record<string, string> = {
-  'features/contracts/ClientContracts.tsx': 'New contract: a draft deletes on the contract page. An external signed contract is kept by law.',
   'features/dashboard/DashboardPage.tsx': 'Create receipt: a draft deletes on the document page. A final document is kept by law, cancel or credit it.',
   'features/documents/ImportedDocuments.tsx': 'Create receipt: a draft deletes on the document page. A final document is kept by law.',
   'features/documents/index.tsx': 'New document: a draft deletes on the document page. A final document is kept by law.',
