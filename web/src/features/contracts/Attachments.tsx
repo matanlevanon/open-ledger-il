@@ -3,7 +3,7 @@ import { usePreferences } from '../../app/preferences';
 import { useT } from '../../i18n';
 import { formatMinor } from '../../lib/money';
 import { showDate } from '../../lib/dates';
-import { btnSecondary, Card, ErrorNote, errorText, input, label } from '../documents/ui';
+import { btnDanger, btnSecondary, Card, ErrorNote, errorText, input, label } from '../documents/ui';
 import { type Attachment, type AttachmentCandidate, contractsApi } from './api';
 
 /**
@@ -126,7 +126,7 @@ export function AttachmentsSection({
                     >
                       ↓
                     </button>
-                    <button type="button" className={btnSecondary} disabled={busy} onClick={() => void run((id) => contractsApi.removeAttachment(id, a.id))}>
+                    <button type="button" className={btnDanger} disabled={busy} onClick={() => void run((id) => contractsApi.removeAttachment(id, a.id))}>
                       {t('contracts.attachments.delete')}
                     </button>
                   </span>

@@ -57,7 +57,7 @@ export function DeleteButton({ name, onDelete, onDone, onSwitchOff, className, t
 
   return (
     <span className="inline-flex flex-wrap items-center gap-2" data-testid={testId}>
-      <button type="button" className={className ?? 'text-sm text-danger hover:underline disabled:opacity-50'} disabled={busy} aria-label={t('delete.label', { name })} onClick={() => void run()}>
+      <button type="button" className={className ? `${className} !border-danger !text-danger hover:!bg-tile-red` : 'text-sm text-danger hover:underline disabled:opacity-50'} disabled={busy} aria-label={t('delete.label', { name })} onClick={() => void run()}>
         {t('delete.button')}
       </button>
       {inUse && (
