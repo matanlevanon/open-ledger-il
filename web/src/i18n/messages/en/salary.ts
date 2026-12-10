@@ -90,5 +90,5 @@ export const salary = {
   'salary.card.coordination': 'Two employers paid in the same month. Tax coordination (תיאום מס) may apply. Ask your accountant.',
   'salary.card.link': 'Open salary slips',
   'salary.yearIncome': 'Total income this year',
-  'salary.yearIncomeHint': 'Business {business} and taxable salary {salary}. An overview, not a report.',
+  'salary.yearIncomeHint': 'Business before VAT {business} and taxable salary {salary}. An overview, not a report.',
 } as const;

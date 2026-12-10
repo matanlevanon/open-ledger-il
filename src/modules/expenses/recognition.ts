@@ -24,7 +24,14 @@ export type IncomeTaxRule = (typeof INCOME_TAX_RULES)[number];
 export const VEHICLE_KINDS = ['none', 'private_car', 'motorcycle', 'taxi_or_bus', 'patrol_desert', 'driving_school', 'driving_school_second_auto'] as const;
 export type VehicleKind = (typeof VEHICLE_KINDS)[number];
 
+/**
+ * VAT regulation 14(ב): a vehicle that serves only passenger transport, driving lessons or tours
+ * deducts all its VAT, on the purchase and on the running costs.
+ */
+const EXCLUSIVE_USE: readonly VehicleKind[] = ['taxi_or_bus', 'driving_school', 'driving_school_second_auto', 'patrol_desert'];
+
 const FULL_BP = 10_000;
+/** Two thirds for display and storage. The VAT itself is computed as exactly 2/3, see `vatShareOf`. */
 const TWO_THIRDS_BP = 6_667;
 const QUARTER_BP = 2_500;
 
@@ -140,10 +147,16 @@ export function vatShareBp(rule: CategoryRule, profile: TaxProfile): number {
       return profile.phoneMainUseBusiness ? TWO_THIRDS_BP : QUARTER_BP;
     case 'profile_car':
       if (profile.vehicleKind === 'none') return 0;
-      // VAT regulation 14: buying a private car gives no input VAT, whatever its use.
+      if (EXCLUSIVE_USE.includes(profile.vehicleKind)) return FULL_BP;
+      // VAT regulation 14(א): buying a private car gives no input VAT, whatever its use.
       if (rule.fixedAsset && profile.vehicleKind === 'private_car') return 0;
       return profile.carMainUseBusiness ? TWO_THIRDS_BP : QUARTER_BP;
   }
+}
+
+/** The deductible part of the VAT. Two thirds (VAT regulation 18) is exact, not 66.67%. */
+export function vatShareOf(vatMinor: number, vatBp: number): number {
+  return vatBp === TWO_THIRDS_BP ? Number(divRound(BigInt(vatMinor) * 2n, 3n)) : percentOf(vatMinor, vatBp);
 }
 
 export function incomeTaxShareBp(rule: CategoryRule, profile: TaxProfile, vehicleShareBp: number): number {
@@ -210,7 +223,7 @@ export function recognize(input: RecognitionInput): Recognition {
     if (input.vatMinor !== 0) warnings.push({ code: 'foreign_supplier_vat' });
   }
 
-  const vatDeductibleMinor = percentOf(input.vatMinor, vatBp);
+  const vatDeductibleMinor = vatShareOf(input.vatMinor, vatBp);
   const vatNondeductibleMinor = input.vatMinor - vatDeductibleMinor;
   // An osek patur deducts no VAT, so the base is the gross amount.
   const baseMinor = input.grossMinor - vatDeductibleMinor;

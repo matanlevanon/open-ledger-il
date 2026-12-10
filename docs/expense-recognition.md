@@ -13,6 +13,18 @@ This page is a summary for developers. It is not tax advice. Check a rate with a
 - Travel abroad 2026 indexed amounts: https://hr.technion.ac.il/wp-content/uploads/2026/02/%D7%94%D7%95%D7%A6%D7%90%D7%95%D7%AA-%D7%9E%D7%95%D7%9B%D7%A8%D7%95%D7%AA-%D7%91%D7%A0%D7%A1%D7%99%D7%A2%D7%94-%D7%9C%D7%97%D7%95%D7%9C-2026.pdf
 - Kol Zchut summary: https://www.kolzchut.org.il/he/הוצאה_מוכרת_לצורך_חישוב_מס_הכנסה_(הוצאה_מותרת_בניכוי)
 
+## Primary sources
+
+The law texts, read on 10 Dec 2026.
+
+- VAT Regulations 1976, reg 14: no input VAT on buying or importing a private car. Exceptions: a car dealer's stock, and a car used only for driving lessons, rental, passenger transport or tours.
+- Reg 15: no input VAT on buying or building the dealer's home.
+- Reg 15א: no input VAT on benefits for employees, owners and managers.
+- Reg 16: no input VAT on hospitality, except hosting a person from abroad.
+- Reg 18: mixed use takes the proportional share, or 2/3 when the main use is business and 1/4 when it is not.
+- Income Tax Ordinance sec 17(5א): the self-employed study fund. Deductible is the amount paid less 2.5% of the הכנסה קובעת, up to 4.5% of it. The הכנסה קובעת is the taxable business income before this deduction, up to a yearly amount: 156,000 ILS as printed, indexed since. Not built.
+- Sec 32(1): no deduction for home expenses, private expenses, meals or commuting. A breakfast included in a deductible lodging is the exception.
+
 ## The calculation
 
 Money is integer minor units. Percentages are basis points: 10000 is 100%. Each figure rounds half up once, at the end.
@@ -21,7 +33,7 @@ Money is integer minor units. Percentages are basis points: 10000 is 100%. Each 
 - עוסק מורשה and a company: deductible VAT = VAT x the VAT share. Base = net + the VAT not deducted. Recognized = base x the income tax share.
 - An expense dated before the switch to עוסק מורשה counts as עוסק פטור.
 - VAT of a foreign supplier is never deducted.
-- VAT shares: `full` 100%, `two_thirds` 66.67%, `quarter` 25%, `none` 0%. `profile_car` and `profile_phone` are two thirds when the main use is business, a quarter when not. `profile_home` is the home office share.
+- VAT shares: `full` 100%, `two_thirds` exactly 2/3 (stored and shown as 66.67%), `quarter` 25%, `none` 0%. `profile_car` and `profile_phone` are two thirds when the main use is business, a quarter when not. A taxi or bus, a driving school car and a patrol or desert vehicle deduct all their VAT. `profile_home` is the home office share.
 
 Each expense stores the rates it used and where they came from, in `rates_source`:
 
@@ -52,11 +64,11 @@ Defaults for an עוסק מורשה. A business changes its own copy in Settings
 | computers | מחשבים וציוד אלקטרוני | 100% via depreciation 33% | full at purchase | fixed asset |
 | equipment | ריהוט וציוד | 100% via depreciation 7% | full at purchase | fixed asset |
 | car_running | רכב: דלק, ביטוח, טיפולים, רישוי, ליסינג, חניה | profile_vehicle | profile_car | |
-| car_purchase | רכב: רכישה | profile_vehicle via depreciation 15% | none for private_car, profile_car for motorcycle | fixed asset |
+| car_purchase | רכב: רכישה | profile_vehicle via depreciation 15% | none for private_car, profile_car for motorcycle, full for exclusive use | fixed asset |
 | public_transport | תחבורה ציבורית ומוניות | 100% | full | |
-| refreshments | כיבוד קל במשרד | 80% | none | sources disagree on VAT (Kol Zchut 2/3, Finka none). Seed none, note it |
-| client_meals | ארוחות ואירוח בארץ | 0% | none | reg 3. Exception: hosting a guest from abroad, set manually |
-| gifts | מתנות ללקוחות | gift | none | cap per recipient per year |
+| refreshments | כיבוד קל במשרד | 80% | none | VAT regs 15א and 16 |
+| client_meals | ארוחות ואירוח בארץ | 0% | none | reg 3, VAT reg 16. Exception: hosting a person from abroad, set manually |
+| gifts | מתנות ללקוחות | gift | none | cap per recipient per year. VAT Law sec 1: a gift counts as a sale |
 | work_clothing | ביגוד עבודה | 80% | 80% custom | 100% when not wearable outside work, set manually |
 | travel_flights | טיסות לחו"ל | 100% | none | not above the business-class fare |
 | travel_lodging | לינה בחו"ל | travel_lodging | none | |
@@ -97,7 +109,7 @@ Amounts per tax year, in Settings, Tax, Annual caps. A Ledger admin edits them. 
 
 ## Fixed assets
 
-A computer, furniture or a car counts through depreciation. Its VAT is handled on the purchase date. Depreciation runs by whole months from the in service date. The last year takes the remainder, so the total never passes the cost. A private car purchase deducts no VAT (VAT Regulations, regulation 14).
+A computer, furniture or a car counts through depreciation. Its VAT is handled on the purchase date. Depreciation runs by whole months from the in service date. The last year takes the remainder, so the total never passes the cost. A private car purchase deducts no VAT (VAT Regulations, regulation 14). Exclusive-use vehicles deduct it all.
 
 ## Past expenses
 
@@ -105,7 +117,7 @@ Nothing changes by itself. Settings, Expenses, Apply to past expenses shows how 
 
 ## Reports
 
-- The expense report, the P&L and the accountant pack show paid, VAT paid, VAT deductible and recognized. P&L net uses recognized, plus depreciation and the cap adjustment.
+- The expense report, the P&L and the accountant pack show paid, VAT paid, VAT deductible and recognized. P&L net uses recognized, plus depreciation and the cap adjustment. Its income is before VAT for a business that charges it, and a receipt that pays a tax invoice is not counted again.
 - New: Recognition by category, Fixed assets and depreciation, Input VAT.
 - The dashboard figures show what was paid.
 - Unchanged: issued documents, the hash chain, the Unified File and PCN874.
@@ -126,11 +138,9 @@ An owner who also works for an employer uploads payslips under Income, Salary sl
 - Input VAT rows in the PCN874 file.
 - Selling or scrapping a fixed asset.
 - Asset and home phone details: the home phone thresholds are stored and not used.
-- P&L income includes VAT for a business that charges it, as before.
+- The self-employed study fund deduction, sec 17(5א).
 
 ## To check with an accountant
 
-- VAT on light refreshments. Sources disagree: none, or two thirds. The seed is none.
-- VAT on gifts to clients. The seed is none.
 - The usage value alternative for cars.
 - The 2026 amounts marked not verified: gifts, mobile phone, home phone.

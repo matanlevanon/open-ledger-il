@@ -3,7 +3,7 @@
 ## Unreleased
 
 The Unified File output is unchanged. Exports keep reporting the registered version 1.8.1
-(certificate 00281803). The migrations run on update: 6300, 6301 and 6350.
+(certificate 00281803). The migrations run on update: 6300, 6301, 6350 and 6400.
 
 ### Expenses: what counts for tax
 
@@ -15,6 +15,9 @@ The Unified File output is unchanged. Exports keep reporting the registered vers
 - Computers, furniture and cars count through depreciation.
 - Past expenses change only when you press Apply to past expenses, after a preview.
 - Reports show paid, VAT deductible and recognized. P&L net uses what is recognized.
+- P&L, the annual summary and "Total income this year" use income before VAT for a business that charges it. A receipt that pays a tax invoice counts once.
+- Two thirds of the VAT is exact.
+- Taxis and buses, driving school cars and patrol or desert vehicles deduct all their VAT, on the purchase and the running costs.
 - Three new reports: Recognition by category, Fixed assets and depreciation, Input VAT.
 - The API and the MCP server take and return the percentages.
 

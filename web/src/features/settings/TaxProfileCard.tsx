@@ -92,7 +92,7 @@ export function TaxProfileCard({ api = taxProfileApi }: { api?: typeof taxProfil
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <SelectField
           label={t('recognition.profile.vehicle')}
-          hint={t('recognition.profile.vehicleHint')}
+          hint={`${t('recognition.profile.vehicleHint')} ${t('recognition.profile.vehicleOnly')}`}
           value={profile.vehicleKind}
           onChange={(e) => setProfile({ ...profile, vehicleKind: e.target.value as TaxProfile['vehicleKind'] })}
           options={VEHICLE_KINDS.map((k) => ({ value: k, label: t(`recognition.vehicle.${k}`) }))}

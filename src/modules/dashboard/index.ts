@@ -26,6 +26,7 @@ import {
   vatReportDueDayOn,
 } from '../legal-mode/business-type';
 import { uploadService } from '../import';
+import { netIncomeByMonth } from '../reports/net-income';
 import { type SalaryYear, salaryYear } from '../salary/service';
 import {
   type AgingRow,
@@ -350,6 +351,8 @@ export async function buildDashboard(db: D1Database, today: string, businessId: 
     if (biz) business = { nameEn: biz.name_en, nameHe: biz.name_he };
     const income = months.reduce((s, m) => s + m.incomeIlsMinor, 0);
     const expenses = months.reduce((s, m) => s + m.expensesIlsMinor, 0);
+    // R71: the business part is before VAT.
+    const businessIncome = salary ? (await netIncomeByMonth(db, yearStart, yearEnd, businessId)).reduce((s, m) => s + m.issuedIlsMinor + m.importedIlsMinor, 0) : 0;
     const due = dueInMonth(items, from.slice(0, 7));
     figures = {
       month: from.slice(0, 7),
@@ -364,9 +367,9 @@ export async function buildDashboard(db: D1Database, today: string, businessId: 
         ? {
             yearIncome: {
               year,
-              businessIlsMinor: turnover + external,
+              businessIlsMinor: businessIncome,
               salaryIlsMinor: salary.taxableMinor,
-              totalIlsMinor: turnover + external + salary.taxableMinor,
+              totalIlsMinor: businessIncome + salary.taxableMinor,
             },
           }
         : {}),

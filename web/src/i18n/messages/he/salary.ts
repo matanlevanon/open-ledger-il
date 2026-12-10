@@ -91,5 +91,5 @@ export const salary: Record<keyof typeof source, string> = {
   'salary.card.coordination': 'שני מעסיקים שילמו באותו חודש. ייתכן שנדרש תיאום מס. כדאי לשאול את רואה החשבון.',
   'salary.card.link': 'לתלושי השכר',
   'salary.yearIncome': 'סך ההכנסות השנה',
-  'salary.yearIncomeHint': 'עסק {business} ושכר חייב במס {salary}. סקירה בלבד, לא דוח.',
+  'salary.yearIncomeHint': 'עסק לפני מע"מ {business} ושכר חייב במס {salary}. סקירה בלבד, לא דוח.',
 };

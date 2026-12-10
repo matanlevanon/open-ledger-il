@@ -73,6 +73,26 @@ describe('R70: VAT', () => {
   });
 });
 
+describe('R71: two thirds is exact', () => {
+  const deducted = (vatMinor: number, r: Partial<CategoryRule>, profile = DEFAULT_PROFILE) => recognize(input({ grossMinor: vatMinor * 7, vatMinor, rule: rule(r), profile })).vatDeductibleMinor;
+
+  it('vat reg 18 two thirds of 180 is 120.00', () => {
+    expect(deducted(180_00, { vatRule: 'two_thirds' })).toBe(120_00);
+    expect(deducted(100_00, { vatRule: 'two_thirds' })).toBe(66_67);
+    expect(deducted(3, { vatRule: 'two_thirds' })).toBe(2);
+    expect(deducted(-180_00, { vatRule: 'two_thirds' })).toBe(-120_00);
+  });
+
+  it('the car and the phone resolve to the same exact share', () => {
+    expect(deducted(180_00, { vatRule: 'profile_phone' }, { ...DEFAULT_PROFILE, phoneMainUseBusiness: true })).toBe(120_00);
+    expect(deducted(180_00, { vatRule: 'profile_car' }, { ...DEFAULT_PROFILE, vehicleKind: 'private_car', carMainUseBusiness: true })).toBe(120_00);
+  });
+
+  it('a stored 66.67% reads as two thirds', () => {
+    expect(recognize(input({ grossMinor: 1180_00, vatMinor: 180_00, manualVatBp: 6667 })).vatDeductibleMinor).toBe(120_00);
+  });
+});
+
 describe('R70: vehicles', () => {
   const car = rule({ incomeTaxRule: 'profile_vehicle', incomeTaxBp: null, vatRule: 'profile_car' });
   const profile = { ...DEFAULT_PROFILE, vehicleKind: 'private_car' as const, carMainUseBusiness: true };
@@ -87,6 +107,37 @@ describe('R70: vehicles', () => {
     const purchase = { ...car, fixedAsset: true, depreciationBp: 1500 };
     expect(recognize(input({ rule: purchase, profile, vehicleShareBp: 4500 }))).toMatchObject({ vatBp: 0, vatDeductibleMinor: 0, recognizedItMinor: 0, baseMinor: 118_00 });
     expect(recognize(input({ rule: purchase, profile: { ...profile, vehicleKind: 'motorcycle' }, vehicleShareBp: 2500 })).vatBp).toBe(6667);
+  });
+
+  for (const vehicleKind of ['taxi_or_bus', 'driving_school', 'driving_school_second_auto', 'patrol_desert'] as const) {
+    it(`vat reg 14(b) ${vehicleKind}: the VAT on the purchase and the running costs is deducted in full`, () => {
+      for (const carMainUseBusiness of [true, false]) {
+        const only = { ...DEFAULT_PROFILE, vehicleKind, carMainUseBusiness };
+        for (const r of [car, { ...car, fixedAsset: true, depreciationBp: 1500 }]) {
+          expect(recognize(input({ rule: r, profile: only, vehicleShareBp: 8000 }))).toMatchObject({ vatBp: 10_000, vatDeductibleMinor: 18_00, baseMinor: 100_00 });
+        }
+      }
+    });
+  }
+
+  it('vat reg 18 private car and motorcycle running costs: two thirds or a quarter by main use', () => {
+    for (const vehicleKind of ['private_car', 'motorcycle'] as const) {
+      expect(recognize(input({ rule: car, profile: { ...DEFAULT_PROFILE, vehicleKind, carMainUseBusiness: true } })).vatDeductibleMinor).toBe(12_00);
+      expect(recognize(input({ rule: car, profile: { ...DEFAULT_PROFILE, vehicleKind } })).vatDeductibleMinor).toBe(4_50);
+    }
+  });
+
+  it('vat reg 14(a) private car purchase: none, whatever the main use', () => {
+    const purchase = { ...car, fixedAsset: true, depreciationBp: 1500 };
+    for (const carMainUseBusiness of [true, false]) {
+      expect(recognize(input({ rule: purchase, profile: { ...profile, carMainUseBusiness } })).vatDeductibleMinor).toBe(0);
+    }
+  });
+
+  it('vat reg 18 motorcycle purchase: two thirds or a quarter by main use', () => {
+    const purchase = { ...car, fixedAsset: true, depreciationBp: 1500 };
+    expect(recognize(input({ rule: purchase, profile: { ...DEFAULT_PROFILE, vehicleKind: 'motorcycle', carMainUseBusiness: true } })).vatDeductibleMinor).toBe(12_00);
+    expect(recognize(input({ rule: purchase, profile: { ...DEFAULT_PROFILE, vehicleKind: 'motorcycle' } })).vatDeductibleMinor).toBe(4_50);
   });
 
   it('no vehicle in the profile recognizes nothing and says so', () => {

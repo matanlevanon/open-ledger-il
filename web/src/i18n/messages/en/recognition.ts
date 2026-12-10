@@ -4,6 +4,7 @@ export const recognition = {
   'recognition.profile.hint': 'These facts set how much of a car, a phone and a home office counts.',
   'recognition.profile.vehicle': 'Vehicle',
   'recognition.profile.vehicleHint': 'Car costs count by the kind of vehicle.',
+  'recognition.profile.vehicleOnly': 'Taxi or bus, driving school and patrol or desert kinds are for a vehicle that serves only that work.',
   'recognition.profile.carMain': 'The car serves mainly the business',
   'recognition.profile.carMainHint': 'Yes deducts 2/3 of the VAT on car costs. No deducts 1/4.',
   'recognition.profile.phoneMain': 'The phone serves mainly the business',
@@ -130,5 +131,5 @@ export const recognition = {
   'recognition.col.bookValue': 'Book value',
   'recognition.col.vatPeriod': 'VAT period',
   'recognition.val.mobileCap': 'Mobile phone, yearly cap',
-  'recognition.report.plNote': 'Expenses here are the part that counts for income tax, with depreciation.',
+  'recognition.report.plNote': 'Income here is before VAT. Expenses here are the part that counts for income tax, with depreciation.',
 };

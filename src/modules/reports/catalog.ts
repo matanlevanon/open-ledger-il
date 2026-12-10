@@ -6,9 +6,7 @@ import {
   AGING_BUCKETS,
   type AgingBucket,
   EXPENSE_ROWS_SQL,
-  INCOME_ROWS_SQL,
   expenseParams,
-  incomeParams,
   type OpenItem,
   PAYMENT_REQUEST_TYPES,
   PROFORMA_TYPES,
@@ -24,6 +22,7 @@ import { bankVsBooks } from '../financy/activity';
 import { getVatReporting, vatPeriodOn } from '../legal-mode/business-type';
 import { expenseDetail } from './expenses';
 import { assetAccumulated, assetDepreciation, assetRecognizedCost, depreciationByMonth, fixedAssets, mobileAdjustments } from './recognition';
+import { netIncomeByMonth } from './net-income';
 import { toCsv } from './csv';
 import { decimalMinor, numberMinor } from './format';
 import { type XlsxSheet, buildXlsx } from './xlsx';
@@ -832,23 +831,21 @@ export const REPORTS: Record<string, ReportDef> = {
     ],
     async rows(db, p) {
       const [income, expenses, depreciation, adjustments] = await Promise.all([
-        all<{ year: string; imported: number; ils: number | null }>(
-          db,
-          `SELECT strftime('%Y', date) AS year, imported, SUM(ils_minor) AS ils FROM (${INCOME_ROWS_SQL}) GROUP BY year, imported`,
-          ...incomeParams(p.businessId, p.from, p.to),
-        ),
+        // R71: before VAT, the same income as the P&L.
+        netIncomeByMonth(db, p.from, p.to, p.businessId),
         expensesByYear(db, p),
         depreciationByMonth(db, p.businessId, p.from, p.to, monthsBetween(p.from, p.to)),
         mobileAdjustments(db, p.businessId, p.from, p.to),
       ]);
       const inYear = (list: { month: string; ilsMinor: number }[], year: string) => list.filter((m) => m.month.startsWith(year)).reduce((s, m) => s + m.ilsMinor, 0);
-      const years = [...new Set([...income.map((r) => r.year), ...expenses.map((r) => r.year), ...depreciation.map((m) => m.month.slice(0, 4))])].sort();
+      const years = [...new Set([...income.map((r) => r.month.slice(0, 4)), ...expenses.map((r) => r.year), ...depreciation.map((m) => m.month.slice(0, 4))])].sort();
       const out: ReportRow[] = [];
       for (const year of years) {
         const from = year === p.from.slice(0, 4) ? p.from : `${year}-01-01`;
         const to = year === p.to.slice(0, 4) ? p.to : `${year}-12-31`;
-        const issued = income.find((r) => r.year === year && r.imported === 0)?.ils ?? 0;
-        const imported = income.find((r) => r.year === year && r.imported === 1)?.ils ?? 0;
+        const yearIncome = income.filter((r) => r.month.startsWith(year));
+        const issued = yearIncome.reduce((s, r) => s + r.issuedIlsMinor, 0);
+        const imported = yearIncome.reduce((s, r) => s + r.importedIlsMinor, 0);
         const cats = expenses.filter((r) => r.year === year);
         // R70: what counts for income tax. An expense with no rates yet counts in full.
         const yearDepreciation = inYear(depreciation, year);

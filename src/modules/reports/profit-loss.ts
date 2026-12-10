@@ -1,6 +1,6 @@
 import { monthsBetween } from './aggregates';
 import { expenseReport } from './expenses';
-import { incomeReport } from './income';
+import { netIncomeByMonth } from './net-income';
 import { depreciationByMonth, mobileAdjustments } from './recognition';
 
 interface ProfitLossAmounts {
@@ -43,12 +43,12 @@ const zero = (): ProfitLossAmounts => ({
 const FIELDS = Object.keys(zero()) as (keyof ProfitLossAmounts)[];
 
 /**
- * Income minus the expenses that count for income tax, in ILS, by document date. An expense with
+ * Income before VAT (R71) minus the expenses that count for income tax, in ILS, by document date. An expense with
  * no rates yet counts in full, so a business that never applied rates reads the same as before R70.
  */
 export async function profitLossReport(db: D1Database, from: string, to: string, businessId: number): Promise<ProfitLossReport> {
   const [income, expenses, depreciation, adjustments] = await Promise.all([
-    incomeReport(db, from, to, businessId),
+    netIncomeByMonth(db, from, to, businessId),
     expenseReport(db, from, to, businessId),
     depreciationByMonth(db, businessId, from, to, monthsBetween(from, to)),
     mobileAdjustments(db, businessId, from, to),
@@ -60,7 +60,7 @@ export async function profitLossReport(db: D1Database, from: string, to: string,
     months.set(month, row);
     return row;
   };
-  for (const m of income.byMonth) at(m.month).incomeIlsMinor += m.totalIlsMinor;
+  for (const m of income) at(m.month).incomeIlsMinor += m.issuedIlsMinor + m.importedIlsMinor;
   for (const r of expenses.rows) {
     const m = at((r.date ?? 'unknown').slice(0, 7));
     m.paidIlsMinor += r.amountIlsMinor ?? 0;

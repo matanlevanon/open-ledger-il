@@ -47,7 +47,7 @@ async function buildSummaryPdf(period: string, pl: ProfitLossReport, meterPct: n
   draw(`Period: ${period}`, 12, font);
   y -= 10;
   draw('Profit and loss (document date, cash from payments)', 13, bold);
-  draw(`Income: ${decimalMinor(pl.incomeIlsMinor)} ILS`, 11, font);
+  draw(`Income before VAT: ${decimalMinor(pl.incomeIlsMinor)} ILS`, 11, font);
   draw(`Expenses paid: ${decimalMinor(pl.paidIlsMinor)} ILS`, 11, font);
   draw(`VAT paid: ${decimalMinor(pl.vatPaidIlsMinor)} ILS, deductible: ${decimalMinor(pl.vatDeductibleIlsMinor)} ILS`, 11, font);
   draw(`Expenses recognized for income tax, with depreciation: ${decimalMinor(pl.expensesIlsMinor)} ILS`, 11, font);

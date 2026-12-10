@@ -5,6 +5,7 @@ export const recognition: Record<keyof typeof source, string> = {
   'recognition.profile.hint': 'הנתונים האלה קובעים כמה מהוצאות הרכב, הטלפון והמשרד בבית מוכר.',
   'recognition.profile.vehicle': 'רכב',
   'recognition.profile.vehicleHint': 'הוצאות רכב מוכרות לפי סוג הרכב.',
+  'recognition.profile.vehicleOnly': 'מונית או אוטובוס, לימוד נהיגה ורכב סיור או מדברי: רק לרכב שמשמש לפעילות הזו בלבד.',
   'recognition.profile.carMain': 'הרכב משמש בעיקר את העסק',
   'recognition.profile.carMainHint': 'כן: 2/3 מהמע"מ על הוצאות הרכב מנוכה. לא: 1/4.',
   'recognition.profile.phoneMain': 'הטלפון משמש בעיקר את העסק',
@@ -131,5 +132,5 @@ export const recognition: Record<keyof typeof source, string> = {
   'recognition.col.bookValue': 'יתרה להפחתה',
   'recognition.col.vatPeriod': 'תקופת מע"מ',
   'recognition.val.mobileCap': 'טלפון נייד, תקרה שנתית',
-  'recognition.report.plNote': 'ההוצאות כאן הן החלק המוכר למס הכנסה, כולל פחת.',
+  'recognition.report.plNote': 'ההכנסות כאן לפני מע"מ. ההוצאות כאן הן החלק המוכר למס הכנסה, כולל פחת.',
 };
