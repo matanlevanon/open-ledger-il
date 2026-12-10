@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { BackLink } from '../../components/BackLink';
 import { useNavigate, useParams } from 'react-router-dom';
+import { usePreferences } from '../../app/preferences';
 import { useT } from '../../i18n';
 import { useToast } from '../../components/Toast';
 import { DemoReadOnlyNote, useDemoReadOnly } from '../../app/demo';
@@ -20,6 +21,7 @@ import {
   updateExpense,
 } from './api';
 import { formatMinor } from './format';
+import { type RateState, RecognitionRates, RecognitionResult, rateEdit, useRecognition } from './recognition';
 
 interface FormState {
   categoryId: string;
@@ -75,6 +77,10 @@ export function ExpenseReviewPage() {
   const [returnReason, setReturnReason] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [reading, setReading] = useState(false);
+  // R70: what the person typed over the category's rates.
+  const [rates, setRates] = useState<RateState>({});
+  const { locale } = usePreferences();
+  const recognition = useRecognition(expense?.id ?? null, form, rates);
   const toast = useToast();
   // R29: on the demo the sample expenses are read-only. A visitor's own uploads review as usual.
   const ai = (field: AiField) => (expense && form ? aiFilled(expense, form, field) : false);
@@ -88,6 +94,7 @@ export function ExpenseReviewPage() {
     setCategories(cats);
     setSuppliers(sups);
     setForm(toForm(e));
+    setRates({});
   }, [id]);
 
   useEffect(() => {
@@ -113,6 +120,7 @@ export function ExpenseReviewPage() {
         amount: form.amount,
         vatAmount: form.vatAmount || null,
         notes: form.notes || null,
+        ...rateEdit(rates),
       });
     } catch {
       setError(t('expenses.review.saveError'));
@@ -150,7 +158,7 @@ export function ExpenseReviewPage() {
     setReading(true);
     setError(null);
     try {
-      if (JSON.stringify(form) !== JSON.stringify(toForm(expense))) await save();
+      if (JSON.stringify(form) !== JSON.stringify(toForm(expense)) || Object.keys(rates).length > 0) await save();
       const res = await readExpenseAgain(expense.id);
       setExpense(res.expense);
       setForm(res.read ? toForm(res.expense) : { ...form, notes: res.expense.notes ?? '' });
@@ -248,16 +256,21 @@ export function ExpenseReviewPage() {
                 data-ai-filled={ai('categoryId') || undefined}
                 title={ai('categoryId') ? t('expenses.review.aiFilledTitle') : undefined}
                 value={form.categoryId}
-                onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
+                onChange={(e) => {
+                  setForm({ ...form, categoryId: e.target.value });
+                  // R70: a new category brings its own rates.
+                  setRates({ giftRecipient: rates.giftRecipient, tripNights: rates.tripNights, tripDays: rates.tripDays });
+                }}
               >
                 <option value="">{t('expenses.review.noCategoryOption')}</option>
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.name_en}
+                    {(locale === 'he' ? c.name_he : null) ?? c.name_en}
                   </option>
                 ))}
               </select>
             </label>
+            {recognition && <RecognitionRates expense={expense} preview={recognition} rates={rates} onChange={setRates} />}
 
             <label className="text-sm text-muted">
               {t('expenses.review.documentNumberLabel')}
@@ -321,6 +334,8 @@ export function ExpenseReviewPage() {
                 })}
               </p>
             )}
+
+            {recognition && <RecognitionResult preview={recognition} />}
 
             <label className="col-span-2 text-sm text-muted">
               {t('expenses.review.notesLabel')}

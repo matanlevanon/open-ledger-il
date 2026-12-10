@@ -20,6 +20,7 @@ export const analytics: Record<keyof typeof en, string> = {
   'dash.card.topClients': "לקוחות מובילים",
   'dash.card.topServices': "שירותים מובילים",
   'dash.card.expenseCategories': "הוצאות לפי קטגוריה",
+  'dash.card.salary': "שכר השנה",
   'dash.card.yearComparison': "השוואה שנתית",
   'dash.card.aging': "גיול חובות",
   'dash.viewReport': "לדוח המלא",

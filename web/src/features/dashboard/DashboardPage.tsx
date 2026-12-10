@@ -18,6 +18,7 @@ import { usePreferences } from '../../app/preferences';
 import { NoSigningKeyBanner } from './NoSigningKeyBanner';
 import { usePendingApprovals } from '../documents/Recurring';
 import { btnPrimary } from '../documents/ui';
+import { SalaryCard, YearIncomeLine } from './SalaryCard';
 import { WhatsAppDue } from './WhatsAppDue';
 import { FinancyDashboard } from '../financy/FinancyDashboard';
 import { receiptForImported } from '../documents/ImportedDocuments';
@@ -116,6 +117,7 @@ export const CARD_TITLES: Record<DashboardCard, MessageKey> = {
   topClients: 'dash.card.topClients',
   topServices: 'dash.card.topServices',
   expenseCategories: 'dash.card.expenseCategories',
+  salary: 'dash.card.salary',
   yearComparison: 'dash.card.yearComparison',
   aging: 'dash.card.aging',
   ceiling: 'dashboard.osekPaturCeiling',
@@ -781,6 +783,8 @@ export function DashboardPage({ loadDashboard = fetchDashboard, today = todayIsr
             )}
           </Card>
         ) : null;
+      case 'salary':
+        return c.salary ? <Card {...common}><SalaryCard data={c.salary} /></Card> : null;
       case 'yearComparison':
         return c.yearComparison ? <Card {...common}><YearComparisonCard data={c.yearComparison} /></Card> : null;
       case 'aging':
@@ -921,6 +925,7 @@ export function DashboardPage({ loadDashboard = fetchDashboard, today = todayIsr
       {!financyView && (
         <>
       {data?.figures && <FigureTiles figures={data.figures} />}
+      {data?.figures?.yearIncome && <YearIncomeLine income={data.figures.yearIncome} />}
       {visible.includes('quickActions') && <QuickActionsRow issuing={issuing} />}
       {data && <AttentionCard data={data} />}
 

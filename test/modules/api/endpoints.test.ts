@@ -110,6 +110,7 @@ describe('R41: read endpoints', () => {
     expect(receipt.body).toMatchObject({ type: '400', status: 'final', relatedDocumentIds: expect.arrayContaining([finalId]) });
     const expenses = await v1('/expenses?from=2026-10-01&status=new', { key: readKey });
     expect(expenses.body.data.some((e: any) => e.total === 11800 && e.vat === 1800 && e.readStatus === 'manual')).toBe(true);
+    expect(expenses.body.data.find((e: any) => e.total === 11800)).toMatchObject({ ratesSource: 'legacy', recognizedIls: null });
     const suppliers = await v1('/suppliers', { key: readKey });
     expect(suppliers.body.data.some((s: any) => s.name === 'Api Supplier' && s.taxId === '512345678')).toBe(true);
   });

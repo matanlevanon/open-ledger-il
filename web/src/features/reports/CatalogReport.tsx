@@ -53,6 +53,18 @@ const HEADER_KEYS: Record<string, MessageKey> = {
   'Net change ILS': 'rcol.netChange',
   Year: 'rcol.year',
   Line: 'rcol.line',
+  'VAT paid ILS': 'recognition.col.vatPaid',
+  'VAT deductible ILS': 'recognition.col.vatDeductible',
+  'Recognized for income tax ILS': 'recognition.col.recognized',
+  'Not recognized ILS': 'recognition.col.notRecognized',
+  Asset: 'recognition.col.asset',
+  'In service from': 'recognition.expense.inService',
+  'Cost ILS': 'recognition.col.cost',
+  Rate: 'recognition.col.rate',
+  'Depreciation ILS': 'recognition.col.depreciation',
+  'Accumulated ILS': 'recognition.col.accumulated',
+  'Book value ILS': 'recognition.col.bookValue',
+  'VAT period': 'recognition.col.vatPeriod',
 };
 
 /** Fixed cell values the Worker sends in English. */
@@ -75,6 +87,8 @@ const VALUE_KEYS: Record<string, MessageKey> = {
   'Total income': 'rval.totalIncome',
   'Total expenses': 'rval.totalExpenses',
   'Net income': 'rval.netIncome',
+  Depreciation: 'recognition.col.depreciation',
+  'Mobile phone, yearly cap': 'recognition.val.mobileCap',
   'Imported, method not recorded': 'rval.importedMethod',
 };
 

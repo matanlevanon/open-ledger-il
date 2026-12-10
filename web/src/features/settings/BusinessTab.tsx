@@ -5,6 +5,7 @@ import { useToast } from '../../components/Toast';
 import { useT } from '../../i18n';
 import { ApiError, type BusinessProfile, type EntityType, fetchBusiness, fetchBusinessTypeStatus, updateBusiness } from './api';
 import { ImageUpload } from './ImageUpload';
+import { TaxProfileCard } from './TaxProfileCard';
 
 type FormState = {
   nameEn: string;
@@ -178,6 +179,7 @@ export function BusinessTab({ onSaved, setup = false, entityType, legalOnly = fa
         {saving ? t('settings.business.savingButton') : t('settings.business.saveButton')}
       </button>
       {!setup && !legalOnly && <ImageUpload path="/business/logo" title={t('settings.business.logoTitle')} hint={t('settings.business.logoHint')} />}
+      {!setup && <TaxProfileCard />}
     </div>
   );
 }

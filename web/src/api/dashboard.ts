@@ -115,6 +115,20 @@ export interface AgingRow {
   ilsMinor: number;
 }
 
+export interface SalaryTotals {
+  grossMinor: number;
+  taxableMinor: number;
+  incomeTaxMinor: number;
+  nationalInsuranceMinor: number;
+  netMinor: number;
+}
+
+export interface SalaryYear extends SalaryTotals {
+  year: number;
+  employers: (SalaryTotals & { employerId: number; name: string; slips: number; from106: boolean })[];
+  overlapMonths: string[];
+}
+
 export interface DashboardCards {
   overdue?: { items: OpenItem[]; overdueRequests: CurrencyTotal[]; openProformas: CurrencyTotal[] };
   cashFlow?: Range & { months: CashFlowMonth[] };
@@ -123,6 +137,8 @@ export interface DashboardCards {
   topClients?: Range & Breakdown;
   topServices?: Range & Breakdown;
   expenseCategories?: Range & Breakdown;
+  /** R70: the owner's salary this tax year. Null when there is none, absent for an assistant. */
+  salary?: SalaryYear | null;
   yearComparison?: { previousYear: YearTotals; samePeriodLastYear: YearTotals; yearToDate: YearTotals };
   aging?: { buckets: AgingRow[] };
 }
@@ -166,6 +182,8 @@ export interface DashboardData {
     expensesCount: number;
     dueThisMonthIlsMinor: number;
     dueThisMonthCount: number;
+    /** R70: business income and taxable salary this year. Only when there is salary. */
+    yearIncome?: { year: number; businessIlsMinor: number; salaryIlsMinor: number; totalIlsMinor: number };
   };
   /** R61: counts for the "Attention required" card. Full load only. */
   attention?: { overdueDocuments: number; expensesToReview: number };
@@ -182,6 +200,7 @@ export const DASHBOARD_CARDS = [
   'topClients',
   'topServices',
   'expenseCategories',
+  'salary',
   'yearComparison',
   'aging',
   'ceiling',

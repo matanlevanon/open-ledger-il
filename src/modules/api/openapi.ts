@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { AMOUNT_KEYS, YTD_KEYS } from '../salary/types';
 import { ApiClientInput, ApiDraftInput, DRAFT_TYPES } from './schemas';
 
 /**
@@ -170,6 +171,33 @@ export function buildOpenApi(origin: string) {
             totalIls: { ...money, type: ['integer', 'null'] },
             category: nullable('string'),
             readStatus: { type: ['string', 'null'], enum: ['read', 'failed', 'manual', null] },
+            ratesSource: { type: 'string', enum: ['legacy', 'category', 'manual'], description: 'legacy: added before rates and counted in full. category: by the category. manual: typed.' },
+            incomeTaxBp: { ...nullable('integer'), description: 'Recognized for income tax, in basis points. 4500 is 45%.' },
+            vatBp: { ...nullable('integer'), description: 'Recognized for VAT, in basis points.' },
+            recognizedIls: { ...money, type: ['integer', 'null'], description: 'Recognized for income tax, in ILS minor units. 0 for a fixed asset, which counts through depreciation.' },
+            vatDeductibleIls: { ...money, type: ['integer', 'null'] },
+            vatNondeductibleIls: { ...money, type: ['integer', 'null'] },
+            updatedAt: { type: 'string', format: 'date-time' },
+          },
+        },
+        Employer: {
+          type: 'object',
+          properties: { id: { type: 'integer' }, name: { type: 'string' }, taxFileNumber: nullable('string'), companyId: nullable('string'), active: { type: 'boolean' } },
+        },
+        SalarySlip: {
+          type: 'object',
+          description: "The owner's own payslip. Amounts are ILS minor units, null when unknown.",
+          properties: {
+            id: { type: 'integer' },
+            status: { type: 'string', enum: ['new', 'filed', 'returned'] },
+            month: { ...nullable('string'), description: 'YYYY-MM' },
+            employerId: nullable('integer'),
+            employerName: nullable('string'),
+            currency: { type: 'string' },
+            ...Object.fromEntries([...AMOUNT_KEYS, ...YTD_KEYS].map((k) => [k, { ...money, type: ['integer', 'null'] }])),
+            creditPoints: nullable('string'),
+            netWarning: { type: 'boolean', description: 'Gross minus the deductions misses net by more than 1 ILS.' },
+            fileAttached: { type: 'boolean' },
             updatedAt: { type: 'string', format: 'date-time' },
           },
         },
@@ -258,6 +286,10 @@ export function buildOpenApi(origin: string) {
       '/payments': read('Payments recorded on final documents', pageOf('Payment'), { parameters: [...pagingParams, dateParam('from', 'Paid on from'), dateParam('to', 'Paid on to')] }),
       '/expenses': read('Expenses', pageOf('Expense'), {
         parameters: [...pagingParams, dateParam('from', 'Document date from'), dateParam('to', 'Document date to'), { name: 'status', in: 'query', schema: { type: 'string' } }],
+      }),
+      '/employers': read("The owner's own employers", { type: 'object', properties: { data: { type: 'array', items: ref('Employer') } } }),
+      '/salary-slips': read("The owner's own payslips. Not business income.", pageOf('SalarySlip'), {
+        parameters: [...pagingParams, { name: 'year', in: 'query', schema: { type: 'integer' } }, { name: 'status', in: 'query', schema: { type: 'string' } }],
       }),
       '/suppliers': read('Suppliers', pageOf('Supplier'), { parameters: pagingParams }),
       '/contracts': read('Contracts and work orders. With updatedSince: those whose status changed after it, oldest change first. Read only.', { type: 'object', properties: { data: { type: 'array', items: ref('Contract') }, hasMore: { type: 'boolean' } } }, {

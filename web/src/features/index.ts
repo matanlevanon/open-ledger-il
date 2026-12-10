@@ -14,6 +14,7 @@ export interface FeatureRoute {
 
 import { documentsRoutes } from './documents';
 
+import { SalaryRoutes } from './salary';
 import { DashboardPage } from './dashboard';
 import { QuickPage } from './quick';
 
@@ -43,6 +44,7 @@ import { proRoutes } from '../pro';
 
 export const featureRoutes: FeatureRoute[] = [
   ...documentsRoutes,
+  { path: '/income/salary/*', component: SalaryRoutes },
 
   { path: '/', component: DashboardPage },
   { path: '/quick', component: QuickPage },

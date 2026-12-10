@@ -9,6 +9,8 @@ export interface NavItem {
   run: string;
   /** Feature an accountant needs to see the item. Undefined means owner only. */
   feature?: string;
+  /** R70: an assistant never sees it, whatever its features. */
+  noAssistant?: boolean;
 }
 
 export interface NavSection {
@@ -35,6 +37,7 @@ export const NAV: NavSection[] = [
       { label: 'nav.incomeRecurring', path: '/income/recurring', run: 'R24' },
       { label: 'nav.incomeApprovals', path: '/income/approvals', run: 'R24' },
       { label: 'nav.incomeStatements', path: '/income/statements', run: 'R01', feature: 'clients' },
+      { label: 'nav.incomeSalary', path: '/income/salary', run: 'R70', feature: 'income_documents', noAssistant: true },
     ],
   },
   { label: 'nav.services', path: '/services', run: 'R17', feature: 'income_documents' },
@@ -79,8 +82,9 @@ export const CREATE_NEW_LABEL_KEYS: Record<string, MessageKey> = {
   '320': 'nav.createInvoiceReceipt',
 };
 
-export function canSee(item: { feature?: string; path?: string }, role: 'owner' | 'assistant' | 'accountant' | undefined, features: string[]): boolean {
+export function canSee(item: { feature?: string; path?: string; noAssistant?: boolean }, role: 'owner' | 'assistant' | 'accountant' | undefined, features: string[]): boolean {
   if (role === 'owner' || role === undefined) return true;
+  if (role === 'assistant' && item.noAssistant) return false;
   // R24: an assistant sees the dashboard and the areas of its features, never Settings or Import.
   if (role === 'assistant' && item.feature === undefined) return item.path === '/';
   return item.feature !== undefined && features.includes(item.feature);

@@ -1,5 +1,29 @@
 # Changelog
 
+## Unreleased
+
+The Unified File output is unchanged. Exports keep reporting the registered version 1.8.1
+(certificate 00281803). The migrations run on update: 6300, 6301 and 6350.
+
+### Expenses: what counts for tax
+
+- Each expense category carries the share recognized for income tax and the share of VAT deducted. Change them per business, or reset to the default.
+- Pick a category on an expense and both percentages fill in, with a line that names the rule. Type your own to override.
+- 32 categories, in English and Hebrew.
+- A tax profile holds the vehicle, the home office share, and the main use of the car and the phone.
+- Yearly caps for gifts, the mobile phone and travel abroad, under Settings, Tax. Check the amounts marked not verified with your accountant.
+- Computers, furniture and cars count through depreciation.
+- Past expenses change only when you press Apply to past expenses, after a preview.
+- Reports show paid, VAT deductible and recognized. P&L net uses what is recognized.
+- Three new reports: Recognition by category, Fixed assets and depreciation, Input VAT.
+- The API and the MCP server take and return the percentages.
+
+### Salary slips
+
+- A job beside the business: upload payslips and Form 106 under Income, Salary slips. The reader fills the fields, you check them.
+- The dashboard shows a Salary card and a "Total income this year" line. No report, export or accountant pack includes salary.
+- The owner and an accountant with the income switch read payslips. An assistant does not.
+
 ## 1.8.2 (2026-12-09)
 
 Contracts and signing only. Unified File exports keep reporting the registered version 1.8.1

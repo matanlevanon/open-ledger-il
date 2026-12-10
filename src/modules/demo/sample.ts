@@ -294,6 +294,37 @@ async function addMasterExpenses(env: Env, businessId: number, spec: Spec, now: 
   }
 }
 
+/** R70: the studio owner also works for two fictional employers. Both pay in the newest month, so the tax coordination hint shows. */
+async function addMasterSalary(db: D1Database, businessId: number, now: Date): Promise<void> {
+  const employers: { name: string; file: string; months: number; gross: number; tax: number; ni: number; health: number; pension: number; study: number }[] = [
+    { name: 'Orchid Example Ltd', file: '900000001', months: 4, gross: 820000, tax: 41000, ni: 22000, health: 28000, pension: 49200, study: 20500 },
+    { name: 'Cedar Sample School', file: '900000002', months: 1, gross: 260000, tax: 26000, ni: 18200, health: 13000, pension: 15600, study: 0 },
+  ];
+  for (const e of employers) {
+    const { lastRowId } = await run(db, 'INSERT INTO employers (business_id, name, tax_file_number) VALUES (?, ?, ?)', businessId, e.name, e.file);
+    for (let back = 0; back < e.months; back += 1) {
+      const month = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - back, 1)).toISOString().slice(0, 7);
+      await run(
+        db,
+        `INSERT INTO salary_slips (business_id, employer_id, period_month, status, gross_minor, taxable_minor, income_tax_minor, national_insurance_minor, health_tax_minor,
+           pension_employee_minor, study_fund_employee_minor, other_deductions_minor, net_minor, usage_values_minor, credit_points, notes)
+         VALUES (?, ?, ?, 'filed', ?, ?, ?, ?, ?, ?, ?, 0, ?, 0, '2.25', 'Sample payslip')`,
+        businessId,
+        lastRowId,
+        month,
+        e.gross,
+        e.gross,
+        e.tax,
+        e.ni,
+        e.health,
+        e.pension,
+        e.study,
+        e.gross - e.tax - e.ni - e.health - e.pension - e.study,
+      );
+    }
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Sample contracts (masters only). Rendered with the plain engine and the demo certificate.
 // ---------------------------------------------------------------------------
@@ -464,6 +495,7 @@ async function buildBusiness(deps: SampleDeps, owner: Owner, spec: Spec, now: Da
 // The fingerprint: the sample rows that matter, never a visitor's draft, never a viewed PDF's hash.
 const SAMPLE_ONLY = 'AND demo_session_id IS NULL';
 const FINGERPRINT_SQL = [
+  'SELECT id, employer_id, period_month, gross_minor, net_minor FROM salary_slips WHERE business_id = ?1 ORDER BY id',
   'SELECT id, name_en, name_he, tax_id, entity_type FROM businesses WHERE id = ?1',
   `SELECT id, name_en, name_he, email, phone, country, currency FROM clients WHERE business_id = ?1 ${SAMPLE_ONLY} ORDER BY id`,
   `SELECT id, type, series_id, number, status, date, client_id, total_minor, hash FROM documents WHERE business_id = ?1 ${SAMPLE_ONLY} ORDER BY id`,
@@ -569,6 +601,7 @@ export async function ensureMasters(deps: SampleDeps): Promise<MastersResult> {
       if (current.some((r) => r.sample_key === spec.key && r.seed_version >= SAMPLE_VERSION)) continue;
       const { businessId, clients } = await buildBusiness(deps, owner, spec, now);
       await addMasterExpenses(deps.env, businessId, spec, now);
+      if (spec.key === 'studio') await addMasterSalary(deps.env.DB, businessId, now);
       await addMasterContracts(deps.env, owner, businessId, spec, clients, now);
       // R43: invented bank and card data for the Financy Dashboard.
       if ((spec as { bank?: boolean }).bank) await addMasterBank(deps.env.DB, businessId, now);

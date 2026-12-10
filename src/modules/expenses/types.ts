@@ -52,6 +52,20 @@ export const CategoryUpdateSchema = z.object({
   active: z.boolean().optional(),
 });
 
+const PERCENT = z.number().min(0).max(100);
+
+/** R70: the recognition rates of an expense. A null percentage goes back to the category's rates. */
+export const RATE_FIELDS = {
+  incomeTaxPercent: PERCENT.nullable().optional(),
+  vatPercent: PERCENT.nullable().optional(),
+  giftRecipient: z.string().trim().max(120).nullable().optional(),
+  tripNights: z.number().int().min(0).max(1000).nullable().optional(),
+  tripDays: z.number().int().min(0).max(1000).nullable().optional(),
+  /** A fixed asset only. */
+  depreciationPercent: PERCENT.nullable().optional(),
+  inServiceDate: DATE.nullable().optional(),
+};
+
 /** Fields an owner may edit on the review screen. */
 export const ExpenseUpdateSchema = z.object({
   supplierId: z.number().int().positive().nullable().optional(),
@@ -68,6 +82,7 @@ export const ExpenseUpdateSchema = z.object({
     .nullable()
     .optional(),
   notes: z.string().trim().nullable().optional(),
+  ...RATE_FIELDS,
 });
 export type ExpenseUpdate = z.infer<typeof ExpenseUpdateSchema>;
 
@@ -125,6 +140,17 @@ export interface ExpenseRow {
   /** R39: the reader's reason on the last failure. */
   read_error: string | null;
   read_at: string | null;
+  /** R70: the rates applied and the result, in ILS minor units. Null rates_source reads as 'legacy'. */
+  rates_source: 'legacy' | 'category' | 'manual' | null;
+  income_tax_bp: number | null;
+  vat_bp: number | null;
+  recognized_it_minor: number | null;
+  vat_deductible_minor: number | null;
+  vat_nondeductible_minor: number | null;
+  gift_recipient: string | null;
+  trip_nights: number | null;
+  trip_days: number | null;
+  asset_id: number | null;
   reviewed_at: string | null;
   reviewed_by: number | null;
   created_at: string;

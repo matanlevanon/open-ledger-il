@@ -39,6 +39,10 @@ export interface ExpenseRow {
   supplierName: string | null;
   categoryId: number | null;
   categoryName: string | null;
+  /** R70. Absent on an older Worker. */
+  vatIlsMinor?: number;
+  vatDeductibleIlsMinor?: number;
+  recognizedIlsMinor?: number;
 }
 export interface ExpenseReport {
   from: string;
@@ -50,10 +54,20 @@ export interface ExpenseReport {
   totalIlsMinor: number;
 }
 
+/** R70. Absent on an older Worker. */
+interface RecognitionTotals {
+  paidIlsMinor?: number;
+  vatPaidIlsMinor?: number;
+  vatDeductibleIlsMinor?: number;
+  recognizedIlsMinor?: number;
+  depreciationIlsMinor?: number;
+  capAdjustmentIlsMinor?: number;
+}
+
 export interface ProfitLossReport {
   from: string;
   to: string;
-  months: { month: string; incomeIlsMinor: number; expensesIlsMinor: number; netIlsMinor: number }[];
+  months: (RecognitionTotals & { month: string; incomeIlsMinor: number; expensesIlsMinor: number; netIlsMinor: number })[];
   incomeIlsMinor: number;
   expensesIlsMinor: number;
   netIlsMinor: number;

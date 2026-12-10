@@ -2,7 +2,7 @@ import { categoryUsableIn } from './categories';
 import type { AuditActor } from '../../core/audit';
 import { readBusinessSetting, settingKey } from '../../core/business';
 import { auditAs, auditStatement, actorBiz } from '../../core/audit';
-import { all, first, nowIso, run, stmt, transaction } from '../../core/db';
+import { all, first, nowIso, run, stmt, todayIsrael, transaction } from '../../core/db';
 import { ConflictError, NotFoundError, ValidationError } from '../../core/errors';
 import { deleteOrRefuse, ref } from '../../core/deletion';
 import { type Currency, assertCurrency, formatMinor, parseMajor } from '../../core/money';
@@ -12,6 +12,8 @@ import type { DriveSource } from './drive';
 import { htmlToText, r2KeyFor, readFile, sha256Hex, storeFile } from './files';
 import { type RateSource, convertToIls, convertWithRate } from './fx';
 import type { Extractor } from './extractor';
+import type { Warning } from './recognition';
+import { type RatesChange, type RatesSource, RecognitionContext, computeExpense, percentToBp, refreshGifts, refreshRecognition } from './recognition-service';
 import {
   type CategoryInput,
   type CategoryRow,
@@ -245,6 +247,28 @@ async function createExpenseFromExtraction(
   return insertExpense(env, deps.fx, extracted, file, actor, 'read');
 }
 
+/** R70: the rates an edit, or a new expense, may carry. */
+export type RateInput = Pick<ExpenseUpdate, 'incomeTaxPercent' | 'vatPercent' | 'giftRecipient' | 'tripNights' | 'tripDays' | 'depreciationPercent' | 'inServiceDate'>;
+
+export function ratesChangeOf(input: RateInput): RatesChange {
+  return {
+    incomeTaxBp: percentToBp(input.incomeTaxPercent),
+    vatBp: percentToBp(input.vatPercent),
+    depreciationBp: percentToBp(input.depreciationPercent),
+    inServiceDate: input.inServiceDate,
+  };
+}
+
+/** The gift recipient and the trip length, when given. */
+function tripStatements(db: D1Database, id: number, input: RateInput): D1PreparedStatement[] {
+  const sets: [string, string | number | null][] = [];
+  if (input.giftRecipient !== undefined) sets.push(['gift_recipient', input.giftRecipient || null]);
+  if (input.tripNights !== undefined) sets.push(['trip_nights', input.tripNights]);
+  if (input.tripDays !== undefined) sets.push(['trip_days', input.tripDays]);
+  if (sets.length === 0) return [];
+  return [stmt(db, `UPDATE expenses SET ${sets.map(([k]) => `${k} = ?`).join(', ')} WHERE id = ?`, ...sets.map(([, v]) => v), id)];
+}
+
 /** Resolves the supplier, checks duplicates, converts to ILS and inserts the expense. `file` is null when none came with it. */
 async function insertExpense(
   env: Env,
@@ -254,6 +278,7 @@ async function insertExpense(
   actor: AuditActor,
   readStatus: 'read' | 'manual',
   auditExtra: Record<string, unknown> = {},
+  rates: RateInput = {},
 ): Promise<ExpenseRow> {
   const currency = assertCurrency(extracted.currency);
   const amountMinor = parseMajor(extracted.amount, currency);
@@ -305,7 +330,10 @@ async function insertExpense(
   await transaction(env.DB, [
     ...(file ? [stmt(env.DB, 'UPDATE expense_files SET expense_id = ? WHERE id = ?', lastRowId, file.id)] : []),
     auditStatement(env.DB, actor, 'expense.create', 'expense', lastRowId, { status, supplierId, amountMinor, ...auditExtra }),
+    ...tripStatements(env.DB, lastRowId, rates),
   ]);
+  // R70: the rates of the supplier's default category, or the ones given.
+  await refreshRecognition(env.DB, fx, actorBiz(actor), lastRowId, { ...ratesChangeOf(rates), categoryChanged: true });
   return (await first<ExpenseRow>(env.DB, 'SELECT * FROM expenses WHERE id = ?', lastRowId))!;
 }
 
@@ -498,6 +526,7 @@ export async function rereadExpense(env: Env, deps: Pick<Deps, 'extractor' | 'fx
     ),
     auditStatement(env.DB, actor, 'expense.reread', 'expense', id, { read: true, attempts, status, supplierId, amountMinor }),
   ]);
+  await refreshRecognition(env.DB, deps.fx, actorBiz(actor), id, { categoryChanged: expense.rates_source !== 'manual' });
   return { expense: await getExpense(env.DB, id, actorBiz(actor)), read: true, message: null, busy: false };
 }
 
@@ -599,6 +628,8 @@ export interface GivenExpenseInput {
   file?: { bytes: ArrayBuffer; filename: string; contentType: string } | null;
   note?: string | null;
   source: string;
+  /** R70: rates and trip details. Left out, the category decides. */
+  rates?: RateInput;
 }
 
 /**
@@ -618,7 +649,7 @@ export async function recordGivenExpense(env: Env, fx: RateSource, input: GivenE
     if (seen) return { kind: 'duplicate', expenseId: seen.expense_id };
     file = await recordFile(env, { ...input.file, source: 'upload' }, actor);
   }
-  const expense = await insertExpense(env, fx, input.fields, file, actor, 'manual', { source: input.source, file: file !== null });
+  const expense = await insertExpense(env, fx, input.fields, file, actor, 'manual', { source: input.source, file: file !== null }, input.rates);
   const note = input.note?.trim() || null;
   if (note) await run(env.DB, 'UPDATE expenses SET notes = ?, updated_at = ? WHERE id = ?', note.slice(0, 700), nowIso(), expense.id);
   return { kind: 'created', expense: { ...expense, notes: note ?? expense.notes }, read: true };
@@ -670,7 +701,7 @@ export const DELETABLE_STATUSES: readonly ExpenseStatus[] = ['new', 'duplicate']
  * stays in R2: the files bucket is write-once, and an orphan object costs nothing. Its database
  * row goes, so a Drive import or the same upload adds the file again as new.
  */
-export async function deleteExpense(db: D1Database, id: number, actor: AuditActor): Promise<void> {
+export async function deleteExpense(db: D1Database, id: number, actor: AuditActor, fx?: RateSource): Promise<void> {
   const expense = await getExpense(db, id, actorBiz(actor));
   if (!DELETABLE_STATUSES.includes(expense.status)) {
     throw new ConflictError('expense_not_deletable', 'Only an expense with status New or Duplicate can be deleted. Mark it Not an expense instead.');
@@ -682,6 +713,7 @@ export async function deleteExpense(db: D1Database, id: number, actor: AuditActo
     // R40: a bank row matched to this expense waits again.
     stmt(db, "UPDATE bank_transactions SET matched_expense_id = NULL, match_status = 'unmatched' WHERE matched_expense_id = ?", id),
     stmt(db, 'UPDATE expense_files SET expense_id = NULL WHERE expense_id = ?', id),
+    stmt(db, 'DELETE FROM fixed_assets WHERE expense_id = ?', id),
     stmt(db, 'DELETE FROM expenses WHERE id = ?', id),
     ...files.map((f) => stmt(db, 'DELETE FROM expense_files WHERE id = ? AND NOT EXISTS (SELECT 1 FROM expenses WHERE file_id = ?)', f.id, f.id)),
     auditStatement(db, actor, 'expense.delete', 'expense', id, {
@@ -694,6 +726,7 @@ export async function deleteExpense(db: D1Database, id: number, actor: AuditActo
       files: files.map((f) => f.filename),
     }),
   ]);
+  await refreshGiftYear(db, fx, expense, actorBiz(actor));
 }
 
 export interface ListFilter {
@@ -746,8 +779,8 @@ export async function nextForReview(db: D1Database, businessId: number, excludeI
   );
 }
 
-export async function setStatus(db: D1Database, id: number, update: StatusUpdate, actor: AuditActor): Promise<ExpenseRow> {
-  await getExpense(db, id, actorBiz(actor));
+export async function setStatus(db: D1Database, id: number, update: StatusUpdate, actor: AuditActor, fx?: RateSource): Promise<ExpenseRow> {
+  const existing = await getExpense(db, id, actorBiz(actor));
   const reason = update.status === 'returned' ? update.reason! : (update.reason ?? null);
   await transaction(db, [
     stmt(
@@ -762,6 +795,7 @@ export async function setStatus(db: D1Database, id: number, update: StatusUpdate
     ),
     auditStatement(db, actor, 'expense.status', 'expense', id, { status: update.status, reason }),
   ]);
+  await refreshGiftYear(db, fx, existing, actorBiz(actor));
   return getExpense(db, id, actorBiz(actor));
 }
 
@@ -812,9 +846,21 @@ export async function updateExpense(db: D1Database, deps: Pick<Deps, 'fx'>, id: 
       nowIso(),
       id,
     ),
+    ...tripStatements(db, id, update),
     auditStatement(db, actor, 'expense.update', 'expense', id, update),
   ]);
+  const categoryChanged = update.categoryId !== undefined && update.categoryId !== existing.category_id;
+  const tripChanged = Boolean(update.giftRecipient || update.tripNights || update.tripDays);
+  const legacy = existing.rates_source === null || existing.rates_source === 'legacy';
+  await refreshRecognition(db, deps.fx, actorBiz(actor), id, { ...ratesChangeOf(update), categoryChanged: categoryChanged || (legacy && tripChanged) });
+  await refreshGiftYear(db, deps.fx, existing, actorBiz(actor));
   return getExpense(db, id, actorBiz(actor));
+}
+
+/** R70: a gift that moved, changed or went frees room for the same recipient's other gifts. */
+async function refreshGiftYear(db: D1Database, fx: RateSource | undefined, expense: ExpenseRow, businessId: number): Promise<void> {
+  if (!fx || !expense.gift_recipient || !expense.document_date) return;
+  await refreshGifts(await RecognitionContext.load(db, fx, businessId), expense.gift_recipient, expense.document_date.slice(0, 4));
 }
 
 export async function updateExpenseCategoryAndNotes(
@@ -822,6 +868,7 @@ export async function updateExpenseCategoryAndNotes(
   id: number,
   update: { categoryId?: number | null; notes?: string | null },
   actor: AuditActor,
+  deps: Pick<Deps, 'fx'>,
 ): Promise<ExpenseRow> {
   const existing = await getExpense(db, id, actorBiz(actor));
   if (update.categoryId !== undefined && update.categoryId !== null && update.categoryId !== existing.category_id) {
@@ -838,7 +885,74 @@ export async function updateExpenseCategoryAndNotes(
     ),
     auditStatement(db, actor, 'expense.update', 'expense', id, update),
   ]);
+  if (update.categoryId !== undefined && update.categoryId !== existing.category_id) {
+    await refreshRecognition(db, deps.fx, actorBiz(actor), id, { categoryChanged: true });
+    await refreshGiftYear(db, deps.fx, existing, actorBiz(actor));
+  }
   return getExpense(db, id, actorBiz(actor));
+}
+
+/** R70: what an edit would do to the recognized amounts. Writes nothing. */
+export async function previewRecognition(db: D1Database, deps: Pick<Deps, 'fx'>, id: number, update: ExpenseUpdate, businessId: number): Promise<RecognitionPreview> {
+  const existing = await getExpense(db, id, businessId);
+  const currency = assertCurrency(update.currency ?? existing.currency);
+  const amountMinor = update.amount !== undefined ? parseMajor(update.amount, currency) : existing.amount_minor;
+  const vatAmountMinor = update.vatAmount !== undefined ? (update.vatAmount === null ? 0 : parseMajor(update.vatAmount, currency)) : existing.vat_amount_minor;
+  const documentDate = update.documentDate ?? existing.document_date ?? todayIsrael();
+  const same = amountMinor === existing.amount_minor && currency === existing.currency && documentDate === existing.document_date;
+  const ils = same ? { amountIlsMinor: existing.amount_ils_minor, fxRate: existing.fx_rate } : await convertToIls(deps.fx, currency, documentDate, amountMinor);
+  const row = {
+    ...existing,
+    supplier_id: update.supplierId !== undefined ? update.supplierId : existing.supplier_id,
+    category_id: update.categoryId !== undefined ? update.categoryId : existing.category_id,
+    document_date: documentDate,
+    currency,
+    amount_minor: amountMinor,
+    vat_amount_minor: vatAmountMinor,
+    amount_ils_minor: ils.amountIlsMinor,
+    fx_rate: ils.fxRate,
+    gift_recipient: update.giftRecipient !== undefined ? update.giftRecipient : existing.gift_recipient,
+    trip_nights: update.tripNights !== undefined ? update.tripNights : existing.trip_nights,
+    trip_days: update.tripDays !== undefined ? update.tripDays : existing.trip_days,
+  };
+  const ctx = await RecognitionContext.load(db, deps.fx, businessId);
+  const legacy = existing.rates_source === null || existing.rates_source === 'legacy';
+  const tripChanged = Boolean(update.giftRecipient || update.tripNights || update.tripDays);
+  const categoryChanged = row.category_id !== existing.category_id || (legacy && tripChanged);
+  const { source, recognition, rule } = await computeExpense(ctx, row, { ...ratesChangeOf(update), categoryChanged });
+  const asset = await first<{ depreciation_bp: number; in_service_date: string }>(db, 'SELECT depreciation_bp, in_service_date FROM fixed_assets WHERE expense_id = ?', id);
+  return {
+    source,
+    entityType: ctx.entityOn(documentDate),
+    incomeTaxBp: recognition?.incomeTaxBp ?? null,
+    vatBp: recognition?.vatBp ?? null,
+    recognizedItMinor: recognition?.recognizedItMinor ?? null,
+    vatDeductibleMinor: recognition?.vatDeductibleMinor ?? null,
+    vatNondeductibleMinor: recognition?.vatNondeductibleMinor ?? null,
+    warnings: recognition?.warnings ?? [],
+    incomeTaxRule: rule?.incomeTaxRule ?? 'fixed',
+    noteEn: source === 'legacy' ? null : (rule?.noteEn ?? null),
+    noteHe: source === 'legacy' ? null : (rule?.noteHe ?? null),
+    fixedAsset:
+      rule?.fixedAsset && source !== 'legacy'
+        ? { depreciationBp: categoryChanged ? (rule.depreciationBp ?? 0) : (asset?.depreciation_bp ?? rule.depreciationBp ?? 0), inServiceDate: asset?.in_service_date ?? documentDate }
+        : null,
+  };
+}
+
+export interface RecognitionPreview {
+  source: RatesSource;
+  entityType: string;
+  incomeTaxBp: number | null;
+  vatBp: number | null;
+  recognizedItMinor: number | null;
+  vatDeductibleMinor: number | null;
+  vatNondeductibleMinor: number | null;
+  warnings: Warning[];
+  incomeTaxRule: string;
+  noteEn: string | null;
+  noteHe: string | null;
+  fixedAsset: { depreciationBp: number; inServiceDate: string } | null;
 }
 
 export function formatAmount(minor: number, currency: string): string {

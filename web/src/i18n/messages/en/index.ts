@@ -10,6 +10,8 @@ import { documents } from './documents';
 import { expenses } from './expenses';
 import { importFeature } from './import';
 import { ita } from './ita';
+import { recognition } from './recognition';
+import { salary } from './salary';
 import { reports } from './reports';
 import { settings } from './settings';
 
@@ -18,4 +20,4 @@ import { settings } from './settings';
  * migrated area (R16 task 16). `he/index.ts` is typed against this object's keys, so a key
  * missing from the Hebrew catalog is a TypeScript error at build time.
  */
-export const en = { ...common, ...dashboard, ...settings, ...documents, ...expenses, ...reports, ...ita, ...access, ...importFeature, ...analytics, ...contracts, ...demo, ...design, ...firm };
+export const en = { ...common, ...dashboard, ...settings, ...documents, ...expenses, ...recognition, ...salary, ...reports, ...ita, ...access, ...importFeature, ...analytics, ...contracts, ...demo, ...design, ...firm };

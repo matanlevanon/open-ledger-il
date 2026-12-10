@@ -8,8 +8,19 @@ import { toCsv } from './csv';
 import { type XlsxSheet, buildXlsx } from './xlsx';
 
 const INCOME_HEADERS = ['Date', 'Type', 'Number', 'Client', 'Currency', 'Amount', 'Amount ILS'];
-const EXPENSE_HEADERS = ['Date', 'Supplier', 'Category', 'Currency', 'Amount', 'Amount ILS'];
-const PROFIT_LOSS_HEADERS = ['Month', 'Income ILS', 'Expenses ILS', 'Net ILS'];
+const EXPENSE_HEADERS = ['Date', 'Supplier', 'Category', 'Currency', 'Amount', 'Amount ILS', 'VAT paid ILS', 'VAT deductible ILS', 'Recognized for income tax ILS'];
+const PROFIT_LOSS_HEADERS = [
+  'Month',
+  'Income ILS',
+  'Paid expenses ILS',
+  'VAT paid ILS',
+  'VAT deductible ILS',
+  'Recognized for income tax ILS',
+  'Depreciation ILS',
+  'Yearly cap adjustment ILS',
+  'Expenses ILS',
+  'Net ILS',
+];
 const ADVANCE_BASE_HEADERS = ['Month', 'Total ILS'];
 
 function incomeRows(report: IncomeReport, cell: (minor: number, currency: string) => string | number) {
@@ -32,11 +43,25 @@ function expenseRows(report: ExpenseReport, cell: (minor: number, currency: stri
     r.currency,
     cell(r.amountMinor, r.currency),
     r.amountIlsMinor === null ? '' : cell(r.amountIlsMinor, 'ILS'),
+    cell(r.vatIlsMinor, 'ILS'),
+    cell(r.vatDeductibleIlsMinor, 'ILS'),
+    cell(r.recognizedIlsMinor, 'ILS'),
   ]);
 }
 
 function profitLossRows(report: ProfitLossReport, cell: (minor: number) => string | number) {
-  return report.months.map((m) => [m.month, cell(m.incomeIlsMinor), cell(m.expensesIlsMinor), cell(m.netIlsMinor)]);
+  return report.months.map((m) => [
+    m.month,
+    cell(m.incomeIlsMinor),
+    cell(m.paidIlsMinor),
+    cell(m.vatPaidIlsMinor),
+    cell(m.vatDeductibleIlsMinor),
+    cell(m.recognizedIlsMinor),
+    cell(m.depreciationIlsMinor),
+    cell(m.capAdjustmentIlsMinor),
+    cell(m.expensesIlsMinor),
+    cell(m.netIlsMinor),
+  ]);
 }
 
 function advanceBaseRows(report: AdvanceBaseReport, cell: (minor: number) => string | number) {

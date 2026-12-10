@@ -38,6 +38,7 @@ const section = (key: string, id: string, heading: MessageKey, keywords: string[
 export const SETTINGS_INDEX: SettingsSearchEntry[] = [
   tab('business', 'settings.tabs.business', ['logo', 'name', 'address', 'bank', 'payment link', 'tax id', 'לוגו', 'שם', 'כתובת', 'בנק', 'קישור תשלום', 'מספר עוסק']),
   section('business', 'logo', 'settings.business.logoTitle', ['logo', 'image', 'לוגו', 'תמונה']),
+  section('business', 'tax-profile', 'recognition.profile.title', ['car', 'vehicle', 'phone', 'home office', 'vat', 'רכב', 'טלפון', 'משרד בבית', 'מע"מ']),
   tab('documents', 'settings.tabs.documents', ['certificate', 'files', 'upload', 'share', 'אישור', 'קבצים', 'העלאה', 'שיתוף']),
   section('documents', 'list', 'bdocs.listTitle', ['certificate', 'files', 'אישור', 'קבצים'], { en: 'Business documents', he: 'מסמכי העסק' }),
   section('documents', 'links', 'bdocs.linksTitle', ['share', 'link', 'שיתוף', 'קישור']),
@@ -64,6 +65,7 @@ export const SETTINGS_INDEX: SettingsSearchEntry[] = [
   section('tax', 'business-type', 'settings.businessType.title', ['business type', 'osek', 'company', 'סוג עסק', 'עוסק', 'חברה']),
   section('tax', 'ceilings', 'settings.tax.ceilingsTitle', ['ceiling', 'exempt', 'osek patur', 'תקרה', 'פטור']),
   section('tax', 'vat-rates', 'settings.tax.vatRatesTitle', ['vat', 'rate', 'מע"מ', 'שיעור']),
+  section('tax', 'annual-caps', 'recognition.caps.title', ['cap', 'gift', 'per diem', 'lodging', 'mobile', 'תקרה', 'מתנה', 'אש"ל', 'לינה', 'נייד']),
   tab('rates', 'settings.tabs.rates', ['exchange', 'currency', 'fx', 'boi', 'dollar', 'euro', 'מטבע', 'שער', 'דולר', 'יורו']),
   section('rates', 'rates', 'settings.rates.title', ['exchange', 'currency', 'מטבע', 'שער']),
   tab('paymentMethods', 'settings.tabs.paymentMethods', ['payment', 'bank', 'bit', 'paybox', 'paypal', 'card', 'תשלום', 'בנק', 'ביט', 'כרטיס']),
@@ -78,6 +80,7 @@ export const SETTINGS_INDEX: SettingsSearchEntry[] = [
   section('signature', 'image', 'settings.signature.imageTitle', ['signature image', 'image', 'תמונת חתימה', 'תמונה']),
   tab('expenses', 'settings.tabs.expenses', ['expense', 'receipt', 'drive', 'הוצאה', 'קבלה', 'דרייב']),
   section('expenses', 'categories', 'settings.expenses.categoriesTitle', ['category', 'קטגוריה']),
+  section('expenses', 'apply-rates', 'recognition.past.title', ['rates', 'recognized', 'vat', 'income tax', 'שיעורים', 'מוכר', 'מע"מ', 'מס הכנסה']),
   section('expenses', 'reader', 'settings.expenses.readerTitle', ['ai', 'read', 'ocr', 'קריאה']),
   section('expenses', 'folder', 'settings.expenses.folderTitle', ['drive', 'folder', 'google', 'דרייב', 'תיקייה']),
   section('expenses', 'index-sheet', 'settings.expenses.titleTitle', ['index', 'sheet', 'spreadsheet', 'title', 'אינדקס', 'גיליון', 'כותרת'], {

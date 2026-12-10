@@ -29,6 +29,11 @@ export interface Expense {
   read_status?: 'read' | 'failed' | 'manual' | null;
   read_attempts?: number;
   read_error?: string | null;
+  /** R70: the rates applied and the result, in ILS minor units. */
+  rates_source?: 'legacy' | 'category' | 'manual' | null;
+  gift_recipient?: string | null;
+  trip_nights?: number | null;
+  trip_days?: number | null;
   created_at: string;
 }
 
@@ -46,6 +51,7 @@ export interface Category {
   id: number;
   key: string;
   name_en: string;
+  name_he?: string | null;
   sort_order: number;
   active: number;
 }
@@ -99,6 +105,35 @@ export interface ExpenseEdit {
   vatAmount?: string | null;
   fxRateOverride?: string | null;
   notes?: string | null;
+  /** R70. Null goes back to the category. */
+  incomeTaxPercent?: number | null;
+  vatPercent?: number | null;
+  giftRecipient?: string | null;
+  tripNights?: number | null;
+  tripDays?: number | null;
+  depreciationPercent?: number | null;
+  inServiceDate?: string | null;
+}
+
+/** R70: mirrors RecognitionPreview in src/modules/expenses/service.ts. */
+export interface RecognitionPreview {
+  source: 'legacy' | 'category' | 'manual';
+  entityType: string;
+  incomeTaxBp: number | null;
+  vatBp: number | null;
+  recognizedItMinor: number | null;
+  vatDeductibleMinor: number | null;
+  vatNondeductibleMinor: number | null;
+  warnings: { code: string; values?: Record<string, string | number> }[];
+  incomeTaxRule: string;
+  noteEn: string | null;
+  noteHe: string | null;
+  fixedAsset: { depreciationBp: number; inServiceDate: string } | null;
+}
+
+/** R70: the rates and the result for the fields on the screen. Saves nothing. */
+export async function previewRecognition(id: number, query: Record<string, string>): Promise<RecognitionPreview> {
+  return (await apiGet<{ recognition: RecognitionPreview }>(`/expenses/${id}/recognition?${new URLSearchParams(query).toString()}`)).recognition;
 }
 
 export async function updateExpense(id: number, edit: ExpenseEdit): Promise<Expense> {

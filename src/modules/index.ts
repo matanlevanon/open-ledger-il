@@ -89,6 +89,7 @@ import { startPro } from '../pro';
 // this file wires cross-module dependencies together. legal-mode's switch reuses the same
 // options to build its own documents Ctx for re-pricing open payment requests.
 import { createAllocationService } from './ita';
+import { salaryModule } from './salary';
 import type { ItaEnv } from './ita/config';
 import type { DocumentsModuleOptions } from './documents';
 
@@ -168,6 +169,8 @@ export const modules: ModuleDef[] = [
   apiSettingsModule,
 
   businessExportModule,
+
+  salaryModule,
 
   ...startPro(),
 ];

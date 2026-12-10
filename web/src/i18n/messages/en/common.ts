@@ -55,6 +55,7 @@ export const common = {
   'nav.incomeRecurring': 'Recurring',
   'nav.incomeApprovals': 'Approvals',
   'nav.incomeStatements': 'Statements',
+  'nav.incomeSalary': 'Salary slips',
   'nav.clients': 'Clients',
   'nav.services': 'Services',
   'nav.expenses': 'Expenses',

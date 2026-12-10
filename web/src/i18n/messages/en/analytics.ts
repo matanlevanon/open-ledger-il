@@ -22,6 +22,7 @@ export const analytics = {
   'dash.card.topClients': "Top clients",
   'dash.card.topServices': "Top services",
   'dash.card.expenseCategories': "Expenses by category",
+  'dash.card.salary': "Salary this year",
   'dash.card.yearComparison': "Year comparison",
   'dash.card.aging': "Receivables aging",
   'dash.viewReport': "View report",

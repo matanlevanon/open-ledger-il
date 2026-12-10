@@ -122,7 +122,10 @@ describe('expenses: categories', () => {
   it('seeds the consultant category list', async () => {
     const app = buildApp();
     const res = (await (await call(app, '/categories')).json()) as { categories: CategoryRow[] };
-    expect(res.categories.map((c) => c.key)).toEqual([
+    // R70 added the rest of the list. The first ones keep their keys and their order.
+    expect(res.categories).toHaveLength(32);
+    expect(res.categories.at(-1)!.key).toBe('other');
+    expect(res.categories.map((c) => c.key).slice(0, 8)).toEqual([
       'software',
       'advertising',
       'professional_services',
@@ -131,7 +134,6 @@ describe('expenses: categories', () => {
       'equipment',
       'education',
       'communication',
-      'other',
     ]);
   });
 

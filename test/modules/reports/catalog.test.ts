@@ -123,7 +123,7 @@ describe('R21 dashboard endpoint', () => {
     expect(put.status).toBe(200);
     const layout = (await put.json()) as { cards: { id: string; visible: boolean }[] };
     expect(layout.cards[0]).toEqual({ id: 'aging', visible: true });
-    expect(layout.cards).toHaveLength(13);
+    expect(layout.cards).toHaveLength(14);
 
     const body = await json<{ cards: Record<string, unknown>; layout: { id: string }[] }>('/dashboard');
     expect(body.layout[0]?.id).toBe('aging');

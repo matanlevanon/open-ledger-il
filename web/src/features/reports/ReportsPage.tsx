@@ -143,6 +143,18 @@ function ExpensesPanel({ from, to }: { from: string; to: string }) {
             render: (r) => <span className="ltr-nums">{r.amountIlsMinor === null ? '' : formatMoney(r.amountIlsMinor, 'ILS')}</span>,
             align: 'right',
           },
+          ...(
+            [
+              ['vat', 'recognition.col.vatPaid', 'vatIlsMinor'],
+              ['vatDeductible', 'recognition.col.vatDeductible', 'vatDeductibleIlsMinor'],
+              ['recognized', 'recognition.col.recognized', 'recognizedIlsMinor'],
+            ] as const
+          ).map(([key, label, field]) => ({
+            key,
+            header: t(label),
+            render: (r: (typeof data.rows)[number]) => <span className="ltr-nums">{r[field] === undefined ? '' : formatMoney(r[field], 'ILS')}</span>,
+            align: 'right' as const,
+          })),
         ]}
         rows={data.rows}
         rowKey={(r) => r.expenseId}
@@ -157,6 +169,16 @@ function monthEnd(month: string): string {
   const [y, m] = month.split('-').map(Number) as [number, number];
   return `${month}-${String(new Date(Date.UTC(y, m, 0)).getUTCDate()).padStart(2, '0')}`;
 }
+
+/** R70: what was paid, and what of it counts. */
+const PL_COLUMNS = [
+  ['recognition.col.paid', 'paidIlsMinor'],
+  ['recognition.col.vatPaid', 'vatPaidIlsMinor'],
+  ['recognition.col.vatDeductible', 'vatDeductibleIlsMinor'],
+  ['recognition.col.recognized', 'recognizedIlsMinor'],
+  ['recognition.col.depreciation', 'depreciationIlsMinor'],
+  ['recognition.col.capAdjustment', 'capAdjustmentIlsMinor'],
+] as const;
 
 function ProfitLossPanel({ from, to }: { from: string; to: string }) {
   const t = useT();
@@ -179,11 +201,17 @@ function ProfitLossPanel({ from, to }: { from: string; to: string }) {
         {data.months.length === 0 ? (
           <EmptyState title={t('reports.profitLoss.empty')} />
         ) : (
+          <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="text-start text-xs font-semibold uppercase text-muted">
                 <th className="py-2 text-start">{t('reports.profitLoss.colMonth')}</th>
                 <th className="py-2 text-end">{t('reports.profitLoss.colIncome')}</th>
+                {PL_COLUMNS.map(([label]) => (
+                  <th key={label} className="px-2 py-2 text-end">
+                    {t(label)}
+                  </th>
+                ))}
                 <th className="py-2 text-end">{t('reports.profitLoss.colExpenses')}</th>
                 <th className="py-2 text-end">{t('reports.profitLoss.colNet')}</th>
               </tr>
@@ -197,6 +225,11 @@ function ProfitLossPanel({ from, to }: { from: string; to: string }) {
                     </Link>
                   </td>
                   <td className="py-2 text-end ltr-nums">{formatMoney(m.incomeIlsMinor, 'ILS')}</td>
+                  {PL_COLUMNS.map(([label, field]) => (
+                    <td key={label} className="px-2 py-2 text-end ltr-nums text-muted">
+                      {m[field] === undefined ? '' : formatMoney(m[field], 'ILS')}
+                    </td>
+                  ))}
                   <td className="py-2 text-end ltr-nums">
                     <Link to={reportPath('expense-items', { from: `${m.month}-01`, to: monthEnd(m.month) })} className="hover:underline">
                       {formatMoney(m.expensesIlsMinor, 'ILS')}
@@ -207,7 +240,9 @@ function ProfitLossPanel({ from, to }: { from: string; to: string }) {
               ))}
             </tbody>
           </table>
+          </div>
         )}
+        <p className="mt-3 text-xs text-muted">{t('recognition.report.plNote')}</p>
         <p className="mt-3 text-sm font-semibold text-ink">
           {t('reports.profitLoss.netForPeriod')} <span className="ltr-nums">{formatMoney(data.netIlsMinor, 'ILS')}</span>
         </p>

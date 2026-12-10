@@ -8,6 +8,7 @@ import type { Env } from '../../env';
 import { DEFAULT_INDEX_TITLE_PATTERN, type DriveFile, type DriveSource, FOLDER_MIME, SHEET_MIME, indexSheetTitle, monthFolderName } from './drive';
 import { r2KeyFor, sha256Hex, storeFile } from './files';
 import { convertToIls } from './fx';
+import { refreshRecognition } from './recognition-service';
 import * as service from './service';
 import type { Deps } from './service';
 import type { ExpenseStatus, ExtractedExpense } from './types';
@@ -438,6 +439,7 @@ interface ExistingExpense {
   amount_minor: number;
   amount_ils_minor: number | null;
   is_fixed: number | null;
+  rates_source: string | null;
 }
 
 const blank = (v: string | null) => v === null || v.trim() === '';
@@ -446,7 +448,7 @@ const blank = (v: string | null) => v === null || v.trim() === '';
  * A filed expense is complete when it has a supplier, category, date, type, amount, ILS amount and
  * fixed flag. A missing document number alone does not count: many receipts have none.
  */
-export function missingFields(e: Omit<ExistingExpense, 'status'>): boolean {
+export function missingFields(e: Omit<ExistingExpense, 'status' | 'rates_source'>): boolean {
   return (
     e.supplier_id === null ||
     e.category_id === null ||
@@ -661,7 +663,7 @@ async function importSheetRow(
       const existing = await first<ExistingExpense>(
         env.DB,
         `SELECT status, supplier_id, category_id, document_number, document_date, document_type, amount_minor,
-                amount_ils_minor, is_fixed
+                amount_ils_minor, is_fixed, rates_source
          FROM expenses WHERE id = ? AND business_id = ?`,
         match.expenseId,
         actorBiz(actor),
@@ -673,6 +675,9 @@ async function importSheetRow(
         const values = { ...fields(), supplierId, categoryId };
         if (mode === 'file') await completeExpense(env.DB, match.expenseId, values, match.reason, actor);
         else await fillMissing(env.DB, match.expenseId, values, match.reason, actor);
+        // R70: a filed expense keeps its rates, unless its category was empty and the sheet filled it.
+        const categoryChanged = mode === 'file' || (existing!.category_id === null && existing!.rates_source === 'category');
+        await refreshRecognition(env.DB, deps.fx, actorBiz(actor), match.expenseId, { categoryChanged });
         summary.completed += 1;
         summary.completedIds.push(match.expenseId);
         return;
@@ -713,6 +718,7 @@ async function importSheetRow(
     { ...fields(), fileId, supplierId, categoryId, status: 'filed', readStatus: 'manual' },
     actor,
   );
+  await refreshRecognition(env.DB, deps.fx, actorBiz(actor), id, { categoryChanged: true });
   summary.created += 1;
   summary.createdIds.push(id);
 }
@@ -776,6 +782,7 @@ async function importFolderFile(
     },
     actor,
   );
+  await refreshRecognition(env.DB, deps.fx, actorBiz(actor), id, { categoryChanged: true });
   summary.created += 1;
   summary.createdIds.push(id);
 }

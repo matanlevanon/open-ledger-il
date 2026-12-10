@@ -11,6 +11,8 @@ import { documents } from './documents';
 import { expenses } from './expenses';
 import { importFeature } from './import';
 import { ita } from './ita';
+import { recognition } from './recognition';
+import { salary } from './salary';
 import { reports } from './reports';
 import { settings } from './settings';
 
@@ -21,7 +23,7 @@ export const he: Record<keyof typeof en, string> = {
   ...settings,
   ...documents,
   ...expenses,
-  ...reports,
+  ...recognition, ...salary, ...reports,
   ...ita,
   ...access,
   ...importFeature,

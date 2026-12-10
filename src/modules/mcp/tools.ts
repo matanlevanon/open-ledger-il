@@ -18,8 +18,10 @@ import { displayNumber } from '../documents/types';
 import { boiRateSource } from '../fx';
 import type { Env } from '../../env';
 import { recordGivenExpense, listExpenses } from '../expenses/service';
-import { EXPENSE_STATUSES, ExtractedExpenseSchema } from '../expenses/types';
+import { EXPENSE_STATUSES, type ExpenseRow, ExtractedExpenseSchema, RATE_FIELDS } from '../expenses/types';
 import { assertConnected, listBankAccounts, listBankTransactions } from '../financy/activity';
+import { SLIP_STATUSES } from '../salary/types';
+import { listSlips, slipView } from '../salary/service';
 import { financyDashboard } from '../financy/dashboard';
 
 /** MCP acts as the owner of one business. It has no per-request signed-in user, only the bearer token. */
@@ -179,6 +181,12 @@ const addExpenseInput = ExtractedExpenseSchema.extend({
   note: z.string().trim().max(500).nullish(),
   fileBase64: z.string().max(Math.ceil((MCP_EXPENSE_FILE_MAX_BYTES * 4) / 3) + 8).nullish(),
   filename: z.string().trim().min(1).max(200).nullish(),
+  // R70: left out, the category decides.
+  incomeTaxPercent: RATE_FIELDS.incomeTaxPercent,
+  vatPercent: RATE_FIELDS.vatPercent,
+  giftRecipient: RATE_FIELDS.giftRecipient,
+  tripNights: RATE_FIELDS.tripNights,
+  tripDays: RATE_FIELDS.tripDays,
 });
 
 // R40: pulled bank data, read only.
@@ -200,6 +208,19 @@ const listExpensesInput = z.object({
   to: dateString.optional(),
   limit: z.number().int().min(1).max(200).default(50),
 });
+
+/** R70: what counts, in ILS minor units. Null when the expense has no ILS amount. */
+function recognitionOf(e: Pick<ExpenseRow, 'rates_source' | 'income_tax_bp' | 'vat_bp' | 'recognized_it_minor' | 'vat_deductible_minor' | 'vat_nondeductible_minor'>) {
+  const percent = (bp: number | null) => (bp === null ? null : bp / 100);
+  return {
+    ratesSource: e.rates_source ?? 'legacy',
+    incomeTaxPercent: percent(e.income_tax_bp),
+    vatPercent: percent(e.vat_bp),
+    recognizedIlsMinor: e.recognized_it_minor,
+    vatDeductibleIlsMinor: e.vat_deductible_minor,
+    vatNondeductibleIlsMinor: e.vat_nondeductible_minor,
+  };
+}
 
 function decodeBase64(text: string): ArrayBuffer {
   const clean = text.replace(/^data:[^,]*,/, '').replace(/\s+/g, '');
@@ -418,12 +439,17 @@ export const MCP_TOOLS: McpTool[] = [
         note: { type: 'string', description: 'Short note saved on the expense.' },
         fileBase64: { type: 'string', description: 'The original file, base64. Up to 10 MB.' },
         filename: { type: 'string', description: 'File name with extension (pdf, png, jpg, webp, gif, heic). Required with fileBase64.' },
+        incomeTaxPercent: { type: 'number', description: '0 to 100. The part that counts for income tax. Leave out to use the category.' },
+        vatPercent: { type: 'number', description: '0 to 100. The part of the VAT to deduct. Leave out to use the category.' },
+        giftRecipient: { type: 'string', description: 'For a client gift: who got it. The yearly cap is per recipient.' },
+        tripNights: { type: 'number', description: 'For lodging abroad: nights.' },
+        tripDays: { type: 'number', description: 'For per diem or car rental abroad: days.' },
       },
       required: ['supplierName', 'currency', 'amount'],
     },
     async handler(env, args) {
       const input = addExpenseInput.parse(args);
-      const { note, fileBase64, filename, ...fields } = input;
+      const { note, fileBase64, filename, incomeTaxPercent, vatPercent, giftRecipient, tripNights, tripDays, ...fields } = input;
       let file: { bytes: ArrayBuffer; filename: string; contentType: string } | null = null;
       if (fileBase64) {
         if (!filename) throw new ValidationError('Send filename with fileBase64.');
@@ -434,7 +460,7 @@ export const MCP_TOOLS: McpTool[] = [
       const result = await recordGivenExpense(
         { ...env.bindings, DB: env.db },
         boiRateSource(env.db),
-        { fields, file, note: note ?? (file ? null : 'Added by Claude, no file attached yet.'), source: 'mcp' },
+        { fields, file, note: note ?? (file ? null : 'Added by Claude, no file attached yet.'), source: 'mcp', rates: { incomeTaxPercent, vatPercent, giftRecipient, tripNights, tripDays } },
         { ...env.actor, businessId: env.businessId },
       );
       if (result.kind === 'duplicate') return { duplicate: true, expenseId: result.expenseId, message: 'This file is already recorded.' };
@@ -449,6 +475,7 @@ export const MCP_TOOLS: McpTool[] = [
         vatAmountMinor: e.vat_amount_minor,
         amountIlsMinor: e.amount_ils_minor,
         fileAttached: e.file_id !== null,
+        ...recognitionOf(e),
       };
     },
   },
@@ -495,10 +522,29 @@ export const MCP_TOOLS: McpTool[] = [
         vatAmountMinor: r.vat_amount_minor,
         amountIlsMinor: r.amount_ils_minor,
         category: r.category_name ?? null,
+        ...recognitionOf(r),
         fileAttached: r.file_id !== null,
         // R39: read, failed, manual, or null on older expenses.
         readStatus: r.read_status ?? null,
       }));
+    },
+  },
+  {
+    name: 'list_salary_slips',
+    description: "The owner's own salary slips, newest month first, read only. Not business income: no report includes them. Amounts are ILS minor units.",
+    inputSchema: {
+      type: 'object',
+      properties: {
+        year: { type: 'number', description: 'Tax year, for example 2026.' },
+        status: { type: 'string', enum: [...SLIP_STATUSES] },
+        limit: { type: 'number', description: '1 to 200. Default 50.' },
+      },
+    },
+    async handler(env, args) {
+      const input = z
+        .object({ year: z.number().int().min(2000).max(2100).optional(), status: z.enum(SLIP_STATUSES).optional(), limit: z.number().int().min(1).max(200).default(50) })
+        .parse(args ?? {});
+      return (await listSlips(env.db, env.businessId, input)).map(slipView);
     },
   },
   {

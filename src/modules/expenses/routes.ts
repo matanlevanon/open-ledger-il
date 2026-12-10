@@ -8,7 +8,10 @@ import { NotFoundError, ValidationError } from '../../core/errors';
 import type { AppEnv } from '../../env';
 import { todayIsrael } from '../../core/db';
 import * as driveImport from './drive-import';
-import { addBusinessCategory, businessCategories, changeBusinessCategory, deleteBusinessCategory } from './categories';
+import { addBusinessCategory, businessCategories, changeBusinessCategory, changeCategoryRates, deleteBusinessCategory } from './categories';
+import { VAT_RULES, VEHICLE_KINDS } from './recognition';
+import { applyPast, capYears, capsForYear, getTaxProfile, previewPast, saveCap, saveTaxProfile } from './recognition-service';
+import { getEntityType } from '../legal-mode/business-type';
 import { readFile } from './files';
 import * as service from './service';
 import { registerInboxSettingsRoutes } from './inbox-routes';
@@ -51,6 +54,54 @@ const BusinessCategoryChange = z.object({
   sortOrder: z.number().int().min(0).max(10000).nullish(),
 });
 const BusinessCategoryAdd = z.object({ nameEn: z.string().trim().min(1).max(100), nameHe: z.string().trim().max(100).nullish() });
+// R70: the rates of a category for one business. Null resets to the legal default.
+const PercentInput = z.number().min(0).max(100);
+const CategoryRatesInput = z.object({
+  rates: z
+    .object({
+      incomeTaxPercent: PercentInput.optional(),
+      vatRule: z.enum(VAT_RULES).optional(),
+      vatPercent: PercentInput.optional(),
+      fixedAsset: z.boolean().optional(),
+      depreciationPercent: PercentInput.optional(),
+    })
+    .nullable(),
+});
+const TaxProfileInput = z.object({
+  vehicleKind: z.enum(VEHICLE_KINDS),
+  carMainUseBusiness: z.boolean(),
+  phoneMainUseBusiness: z.boolean(),
+  homeOfficeBp: z.number().int().min(0).max(10000),
+  homeIsMainPlace: z.boolean(),
+});
+const CapInput = z.object({
+  amountMinor: z.number().int().min(0).max(1_000_000_000).optional(),
+  verified: z.boolean().optional(),
+  sourceUrl: z.string().trim().url().startsWith('https://').max(1000).nullable().optional(),
+});
+const capYear = (value: string | undefined): number => {
+  const year = Number(value ?? todayIsrael().slice(0, 4));
+  if (!Number.isInteger(year) || year < 2000 || year > 2100) throw new ValidationError('Pick a year.');
+  return year;
+};
+// R70: the fields of a preview, from the query string. An empty value clears the field.
+const RecognitionQuery = z
+  .object({
+    supplierId: z.string(),
+    categoryId: z.string(),
+    documentDate: z.string(),
+    currency: z.string(),
+    amount: z.string(),
+    vatAmount: z.string(),
+    incomeTaxPercent: z.string(),
+    vatPercent: z.string(),
+    giftRecipient: z.string(),
+    tripNights: z.string(),
+    tripDays: z.string(),
+  })
+  .partial();
+const NUMBER_FIELDS = ['supplierId', 'categoryId', 'incomeTaxPercent', 'vatPercent', 'tripNights', 'tripDays'];
+
 const driveRootFolderInput = z.object({ folderId: z.string().trim().min(1) });
 const importMonthInput = z.object({ yearMonth: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Use YYYY-MM').optional() });
 const dailySyncInput = z.object({ enabled: z.boolean() });
@@ -105,6 +156,41 @@ export function createExpensesRoutes(resolveDeps: (env: AppEnv['Bindings']) => D
   app.put('/business-categories/:key', requireRole('owner'), async (c) => {
     const input = BusinessCategoryChange.parse(await c.req.json().catch(() => ({})));
     return c.json({ categories: await changeBusinessCategory(c.env.DB, actorFrom(c), c.req.param('key'), input) });
+  });
+
+  // R70: the rates of one category for this business, and Reset to the legal default.
+  app.put('/business-categories/:key/rates', requireRole('owner'), async (c) => {
+    const { rates } = CategoryRatesInput.parse(await c.req.json().catch(() => ({})));
+    return c.json({ categories: await changeCategoryRates(c.env.DB, actorFrom(c), c.req.param('key'), rates) });
+  });
+
+  // R70: the facts that change the rates, per business.
+  app.get('/tax-profile', async (c) => c.json({ profile: await getTaxProfile(c.env.DB, businessIdOf(c)), entityType: await getEntityType(c.env.DB, businessIdOf(c)) }));
+
+  app.put('/tax-profile', requireRole('owner'), async (c) => {
+    const input = TaxProfileInput.parse(await c.req.json().catch(() => ({})));
+    return c.json({ profile: await saveTaxProfile(c.env.DB, actorFrom(c), input) });
+  });
+
+  // R70: annual caps. The law's amounts are the same for every business, so a Ledger admin edits them.
+  app.get('/tax-caps', async (c) => {
+    const year = capYear(c.req.query('year'));
+    const caps = await capsForYear(c.env.DB, year);
+    return c.json({ year, caps, years: await capYears(c.env.DB) });
+  });
+
+  app.put('/tax-caps/:year/:key', requireLedgerAdmin(), async (c) => {
+    const year = capYear(c.req.param('year'));
+    const caps = await saveCap(c.env.DB, actorFrom(c), year, c.req.param('key'), CapInput.parse(await c.req.json().catch(() => ({}))));
+    return c.json({ year, caps, years: await capYears(c.env.DB) });
+  });
+
+  // R70 task 6: Apply to past expenses. The preview first, then the change.
+  app.get('/apply-rates', requireRole('owner'), async (c) => c.json({ preview: await previewPast(c.env.DB, resolveDeps(c.env).fx, businessIdOf(c)) }));
+
+  app.post('/apply-rates', requireRole('owner'), async (c) => {
+    z.object({ confirm: z.literal(true) }).parse(await c.req.json().catch(() => ({})));
+    return c.json({ applied: await applyPast(c.env.DB, resolveDeps(c.env).fx, actorFrom(c)) });
   });
 
   app.delete('/business-categories/:key', requireRole('owner'), async (c) => {
@@ -225,6 +311,14 @@ export function createExpensesRoutes(resolveDeps: (env: AppEnv['Bindings']) => D
 
   app.get('/:id', async (c) => c.json({ expense: await service.getExpense(c.env.DB, idParam(c.req.param('id')), businessIdOf(c)) }));
 
+  // R70: the rates and the result for the fields on the screen. Reads only.
+  app.get('/:id/recognition', async (c) => {
+    const query = RecognitionQuery.parse(c.req.query());
+    const fields = Object.fromEntries(Object.entries(query).map(([k, v]) => [k, v === '' ? null : NUMBER_FIELDS.includes(k) ? Number(v) : v]));
+    const update = ExpenseUpdateSchema.parse(fields);
+    return c.json({ recognition: await service.previewRecognition(c.env.DB, resolveDeps(c.env), idParam(c.req.param('id')), update, businessIdOf(c)) });
+  });
+
   app.patch('/:id', requireRole('owner', 'assistant'), async (c) => {
     const deps = resolveDeps(c.env);
     const input = ExpenseUpdateSchema.parse(await c.req.json());
@@ -240,19 +334,19 @@ export function createExpensesRoutes(resolveDeps: (env: AppEnv['Bindings']) => D
 
   // A mistaken upload, before review. Owner and assistant only, New and Duplicate only.
   app.delete('/:id', requireRole('owner', 'assistant'), async (c) => {
-    await service.deleteExpense(c.env.DB, idParam(c.req.param('id')), actorFrom(c));
+    await service.deleteExpense(c.env.DB, idParam(c.req.param('id')), actorFrom(c), resolveDeps(c.env).fx);
     return c.json({ deleted: true });
   });
 
   app.patch('/:id/review', async (c) => {
     const input = ExpenseAccountantUpdateSchema.parse(await c.req.json());
-    const expense = await service.updateExpenseCategoryAndNotes(c.env.DB, idParam(c.req.param('id')), input, actorFrom(c));
+    const expense = await service.updateExpenseCategoryAndNotes(c.env.DB, idParam(c.req.param('id')), input, actorFrom(c), resolveDeps(c.env));
     return c.json({ expense });
   });
 
   app.post('/:id/status', async (c) => {
     const input = StatusUpdateSchema.parse(await c.req.json());
-    const expense = await service.setStatus(c.env.DB, idParam(c.req.param('id')), input, actorFrom(c));
+    const expense = await service.setStatus(c.env.DB, idParam(c.req.param('id')), input, actorFrom(c), resolveDeps(c.env).fx);
     return c.json({ expense });
   });
 

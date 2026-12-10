@@ -144,6 +144,24 @@ describe('MCP tools (runs/R14-ops.md)', () => {
     expect(again.data.duplicateOfId).toBe(data.expenseId);
   });
 
+  it('add_expense takes the rates and returns what counts (R70)', async () => {
+    const supplierName = `Rates Supplier ${crypto.randomUUID().slice(0, 8)}`;
+    const typed = await call('add_expense', { supplierName, date: today, currency: 'ILS', amount: '117.00', incomeTaxPercent: 80, vatPercent: 0 });
+    expect(typed.isError).toBe(false);
+    expect(typed.data).toMatchObject({ ratesSource: 'manual', incomeTaxPercent: 80, vatPercent: 0, recognizedIlsMinor: 9360, vatDeductibleIlsMinor: 0 });
+
+    // Left out: the supplier's category decides. A gift needs its recipient.
+    await env.DB.prepare("UPDATE suppliers SET default_category_id = (SELECT id FROM expense_categories WHERE key = 'gifts') WHERE name = ?").bind(supplierName).run();
+    const gift = await call('add_expense', { supplierName, date: today, currency: 'ILS', amount: '100.00', giftRecipient: 'Sample Client' });
+    expect(gift.data).toMatchObject({ ratesSource: 'category', recognizedIlsMinor: 10000 });
+    const bare = await call('add_expense', { supplierName, date: today, currency: 'ILS', amount: '90.00' });
+    expect(bare.data.recognizedIlsMinor).toBe(0);
+    const listed = await call('list_expenses', { from: today, to: today, limit: 200 });
+    expect(listed.data.find((e: { id: number }) => e.id === typed.data.expenseId)).toMatchObject({ recognizedIlsMinor: 9360 });
+
+    expect((await call('add_expense', { supplierName, currency: 'ILS', amount: '1', incomeTaxPercent: 120 })).isError).toBe(true);
+  });
+
   it('add_expense stores the attached file, and the same file again is a duplicate', async () => {
     const pdf = btoa(`%PDF-1.4 test ${crypto.randomUUID()}`);
     const first = await call('add_expense', { supplierName: 'File Supplier', currency: 'ILS', amount: '20', fileBase64: pdf, filename: 'invoice.pdf' });

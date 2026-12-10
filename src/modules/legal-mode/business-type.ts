@@ -175,10 +175,11 @@ export async function vatDueIn(
       period.from,
       period.to,
     ),
-    all<{ vat_amount_minor: number; currency: string; fx_rate: string | null }>(
+    all<{ vat_amount_minor: number; currency: string; fx_rate: string | null; deductible: number | null }>(
       db,
-      `SELECT vat_amount_minor, currency, fx_rate FROM expenses
-        WHERE business_id = ? AND input_vat_reclaimable = 1 AND status NOT IN ('not_expense', 'duplicate', 'returned')
+      // R70: the deductible VAT on the expense, in ILS. A legacy expense keeps its yes/no flag.
+      `SELECT vat_amount_minor, currency, fx_rate, CASE WHEN rates_source IN ('category', 'manual') THEN COALESCE(vat_deductible_minor, 0) END AS deductible FROM expenses
+        WHERE business_id = ? AND (input_vat_reclaimable = 1 OR rates_source IN ('category', 'manual')) AND status NOT IN ('not_expense', 'duplicate', 'returned')
           AND document_date BETWEEN ? AND ?`,
       businessId,
       period.from,
@@ -186,6 +187,6 @@ export async function vatDueIn(
     ),
   ]);
   const outputMinor = docs.reduce((s, d) => s + toIls(d.vat_amount_minor, d.currency, d.fx_rate), 0);
-  const inputMinor = expenses.reduce((s, e) => s + toIls(e.vat_amount_minor, e.currency, e.fx_rate), 0);
+  const inputMinor = expenses.reduce((s, e) => s + (e.deductible ?? toIls(e.vat_amount_minor, e.currency, e.fx_rate)), 0);
   return { outputMinor, inputMinor, amountMinor: outputMinor - inputMinor };
 }

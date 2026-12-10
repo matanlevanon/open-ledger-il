@@ -51,7 +51,7 @@ const CORE_TABLES = [
 /** Tables owned by later-merging runs. Exported only when present, so an early deploy still backs up. */
 // R48: business_signing_keys is left out on purpose. A lost key is replaced by a new one in
 // Settings > Digital signature, and PDFs already signed stay valid. A backup never holds a key.
-const OPTIONAL_TABLES = ['expenses', 'expense_files', 'suppliers', 'expense_categories', 'allocation_records'] as const;
+const OPTIONAL_TABLES = ['expenses', 'expense_files', 'suppliers', 'expense_categories', 'allocation_records', 'business_expense_categories', 'business_tax_profile', 'vehicle_shares', 'tax_caps', 'fixed_assets', 'employers', 'salary_files', 'salary_slips', 'salary_annual_106'] as const;
 
 export type BackupTables = Record<string, Record<string, unknown>[]>;
 

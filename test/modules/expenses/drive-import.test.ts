@@ -204,7 +204,8 @@ describe('R20: import from the index sheet', () => {
     const file = await env.DB.prepare('SELECT * FROM expense_files WHERE id = ?').bind(tunewave.file_id).first<{ drive_file_id: string; filename: string }>();
     expect(file).toMatchObject({ drive_file_id: 'jul-tunewave', filename: '2026-07-02_18f1_Tunewave-invoice.pdf' });
     const category = await env.DB.prepare('SELECT name_en FROM expense_categories WHERE id = ?').bind(tunewave.category_id).first<{ name_en: string }>();
-    expect(category?.name_en).toBe('תוכנה ומנויים');
+    // R70: the sheet's Hebrew name is the built-in Software's Hebrew name, so no new category is made.
+    expect(category?.name_en).toBe('Software');
 
     const cf = await expense(summary.createdIds[1]!);
     expect(cf).toMatchObject({ document_date: '2026-07-03', amount_minor: 118600, amount_ils_minor: 118600, is_fixed: 0, notes: null });

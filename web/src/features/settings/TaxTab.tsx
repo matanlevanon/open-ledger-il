@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useToast } from '../../components/Toast';
 import { useT } from '../../i18n';
 import { formatMinor } from '../../lib/money';
+import { AnnualCapsSection } from './AnnualCapsSection';
 import { BusinessTypeCard } from './BusinessTypeCard';
 import { ApiError, type CeilingRow, type VatRateRow, addVatRate, fetchCeilings, fetchVatRates, upsertCeiling } from './api';
 
@@ -155,6 +156,8 @@ export function TaxTab() {
           </button>
         </div>
       </section>
+
+      <AnnualCapsSection />
     </div>
   );
 }

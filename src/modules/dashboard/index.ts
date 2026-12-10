@@ -4,7 +4,7 @@ import { Hono } from 'hono';
 import { z } from 'zod';
 import { actorFrom, auditStatement } from '../../core/audit';
 import { businessIdOf, readBusinessSetting, settingKey } from '../../core/business';
-import { requireFeature, requireFeatureOrAssistant, requireRole } from '../../core/auth';
+import { hasFeature, requireFeature, requireFeatureOrAssistant, requireRole } from '../../core/auth';
 import { ceilingFor, legalModeOn } from '../../core/config';
 import { assertDate, first, nowIso, stmt, todayIsrael, transaction } from '../../core/db';
 import { ValidationError } from '../../core/errors';
@@ -26,6 +26,7 @@ import {
   vatReportDueDayOn,
 } from '../legal-mode/business-type';
 import { uploadService } from '../import';
+import { type SalaryYear, salaryYear } from '../salary/service';
 import {
   type AgingRow,
   type Breakdown,
@@ -71,6 +72,7 @@ export const DASHBOARD_CARDS = [
   'topClients',
   'topServices',
   'expenseCategories',
+  'salary',
   'yearComparison',
   'aging',
   'ceiling',
@@ -104,6 +106,8 @@ export interface DashboardCards {
   topClients?: Range & Breakdown;
   topServices?: Range & Breakdown;
   expenseCategories?: Range & Breakdown;
+  /** R70: the owner's own salary this tax year. Null when there is none. Never sent to an assistant. */
+  salary?: SalaryYear | null;
   yearComparison?: YearComparison;
   aging?: { buckets: AgingRow[] };
 }
@@ -153,6 +157,8 @@ export interface DashboardFigures {
    */
   dueThisMonthIlsMinor: number;
   dueThisMonthCount: number;
+  /** R70: business income this year plus taxable salary. An overview, only when there is salary. */
+  yearIncome?: { year: number; businessIlsMinor: number; salaryIlsMinor: number; totalIlsMinor: number };
 }
 
 /** R63: the open demands whose due date (or issue date) falls in `month` (YYYY-MM). */
@@ -235,6 +241,8 @@ export interface DashboardRequest {
   ranges?: Partial<Record<PeriodCard, Range>>;
   /** R61: add the figure tiles, the attention counts and the business name. The full page load asks for them. */
   withSummary?: boolean;
+  /** R70: read the owner's salary. Off for an assistant, who reads no payslips. */
+  withSalary?: boolean;
 }
 
 async function itaCard(db: D1Database, businessId: number, murshe: boolean): Promise<DashboardData['ita']> {
@@ -272,6 +280,7 @@ export async function buildDashboard(db: D1Database, today: string, businessId: 
   ]);
 
   const cards: DashboardCards = {};
+  const salary = request.withSalary && (full || wanted.has('salary')) ? await salaryYear(db, businessId, year) : null;
   const jobs: Promise<void>[] = [];
   const job = (card: DashboardCard, run: () => Promise<void>) => {
     if (wanted.has(card)) jobs.push(run());
@@ -316,6 +325,9 @@ export async function buildDashboard(db: D1Database, today: string, businessId: 
     const r = range('expenseCategories');
     cards.expenseCategories = { ...r, ...(await expensesByCategory(db, businessId, r.from, r.to, TOP_LIMIT)) };
   });
+  job('salary', async () => {
+    if (request.withSalary) cards.salary = salary;
+  });
   job('yearComparison', async () => {
     cards.yearComparison = await yearComparison(db, today, businessId);
   });
@@ -348,6 +360,16 @@ export async function buildDashboard(db: D1Database, today: string, businessId: 
       expensesCount: expenseCount?.n ?? 0,
       dueThisMonthIlsMinor: due.reduce((s, i) => s + (i.ilsMinor ?? 0), 0),
       dueThisMonthCount: due.length,
+      ...(salary
+        ? {
+            yearIncome: {
+              year,
+              businessIlsMinor: turnover + external,
+              salaryIlsMinor: salary.taxableMinor,
+              totalIlsMinor: turnover + external + salary.taxableMinor,
+            },
+          }
+        : {}),
     };
     attention = {
       overdueDocuments: items.filter((i) => i.daysOverdue > 0).length,
@@ -481,6 +503,8 @@ export function createDashboardModule(options: DashboardModuleOptions = {}): Mod
     const scoped = (d: DashboardData): DashboardData => (c.get('user').role === 'accountant' ? { ...d, contracts: { unsigned: [], expiring: [] } } : d);
     // R28: reminders due on WhatsApp today, for the owner and the assistant who share them.
     const role = c.get('user').role;
+    // R70: payslips are personal data. The owner and an accountant who reads income see them.
+    const withSalary = role === 'owner' || (role === 'accountant' && hasFeature(c.get('user'), 'income_documents'));
     const due = role === 'owner' || role === 'assistant' ? await whatsappDue(c.env.DB, businessId, today()) : [];
     // R42: the Financy Dashboard tab, for the owner and the assistant, when Financy is connected and an account is picked.
     // R43: the demo shows the tab too, on the sample company's invented bank data.
@@ -488,10 +512,10 @@ export function createDashboardModule(options: DashboardModuleOptions = {}): Mod
     // R29: in the demo the Tax Authority always shows as connected, as on its own page.
     const demoIta = (d: DashboardData): DashboardData =>
       isDemo(c.env) ? { ...d, ita: { connected: true, state: 'connected', message: 'Connected. Allocation numbers are requested on their own.' } } : d;
-    if (request.cards) return c.json({ ...scoped(demoIta(await buildDashboard(c.env.DB, today(), businessId, request))), whatsappDue: due, financyTab });
+    if (request.cards) return c.json({ ...scoped(demoIta(await buildDashboard(c.env.DB, today(), businessId, { ...request, withSalary }))), whatsappDue: due, financyTab });
     const layout = await getDashboardLayout(c.env.DB, businessId);
     const cards = layout.filter((e) => e.visible).map((e) => e.id);
-    return c.json({ ...scoped(demoIta(await buildDashboard(c.env.DB, today(), businessId, { ...request, cards, withSummary: true }))), whatsappDue: due, financyTab, layout });
+    return c.json({ ...scoped(demoIta(await buildDashboard(c.env.DB, today(), businessId, { ...request, cards, withSummary: true, withSalary }))), whatsappDue: due, financyTab, layout });
   });
   // R28: Share on WhatsApp for a due reminder. Returns the prefilled message link and logs it shared.
   routes.post('/reminders/:id/share', requireRole('owner', 'assistant'), async (c) => {

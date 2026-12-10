@@ -127,6 +127,15 @@ const PROBES: Record<string, Probe> = {
   'DELETE /contracts/services/:id': { id: 'contractService' },
   'DELETE /contracts/:id': { id: 'contract' },
   'POST /contracts/templates/:id/duplicate': { id: 'template' },
+  'PATCH /salary/employers/:id': { id: 'employer' },
+  'DELETE /salary/employers/:id': { id: 'employer' },
+  'GET /salary/slips/:id': { id: 'salarySlip' },
+  'PATCH /salary/slips/:id': { id: 'salarySlip' },
+  'DELETE /salary/slips/:id': { id: 'salarySlip' },
+  'GET /salary/annual/:id': { id: 'salaryAnnual' },
+  'PATCH /salary/annual/:id': { id: 'salaryAnnual' },
+  'DELETE /salary/annual/:id': { id: 'salaryAnnual' },
+  'GET /salary/files/:id/download': { id: 'salaryFile' },
   'POST /dashboard/reminders/:id/share': { id: 'finalDocument' },
   'GET /demo-app/sign-preview/c/:id': demo,
   'GET /demo-app/sign-preview/c/:id/pdf': demo,
@@ -162,6 +171,9 @@ const PROBES: Record<string, Probe> = {
   'DELETE /expenses/suppliers/:id': { id: 'supplier' },
   'PUT /expenses/business-categories/:key': { id: 'ownCategoryKey' },
   'DELETE /expenses/business-categories/:key': { id: 'ownCategoryKey' },
+  'PUT /expenses/business-categories/:key/rates': { id: 'ownCategoryKey' },
+  'PUT /expenses/tax-caps/:year/:key': ledger,
+  'GET /expenses/:id/recognition': { id: 'expense' },
   'POST /expenses/:id/read': { id: 'expense' },
   'POST /expenses/:id/status': { id: 'expense' },
   'POST /exports/unified-file/transmissions/:id/check': { id: 'transmission' },
@@ -252,6 +264,7 @@ const BODIES: Record<string, () => unknown> = {
   'POST /import/series/:id/start': () => ({ startNumber: 5, confirm: true }),
   'PUT /ops/series/:id/start-number': () => ({ startNumber: 5 }),
   'PUT /expenses/business-categories/:key': () => ({ nameEn: 'Taken over' }),
+  'PUT /expenses/business-categories/:key/rates': () => ({ rates: { incomeTaxPercent: 1 } }),
   'PATCH /design/:id': () => ({ name: 'Taken over' }),
 };
 
@@ -320,6 +333,10 @@ beforeAll(async () => {
     b,
   );
   await env.FILES.put('expenses/iso-b.pdf', 'b-1');
+  B.employer = await ins("INSERT INTO employers (business_id, name) VALUES (?, 'B employer')", b);
+  B.salaryFile = await ins("INSERT INTO salary_files (business_id, r2_key, filename, content_type, size_bytes, sha256) VALUES (?, 'expenses/iso-b.pdf', 'b.pdf', 'application/pdf', 3, 'iso-b')", b);
+  B.salarySlip = await ins("INSERT INTO salary_slips (business_id, employer_id, period_month) VALUES (?, ?, '2026-10')", b, B.employer);
+  B.salaryAnnual = await ins('INSERT INTO salary_annual_106 (business_id, employer_id, year) VALUES (?, ?, 2025)', b, B.employer);
   B.expense = await ins('INSERT INTO expenses (file_id, business_id) VALUES (?, ?)', B.expenseFile, b);
   B.businessDocument = await ins(
     `INSERT INTO business_documents (business_id, type, r2_key, sha256, file_name, content_type, size_bytes)
@@ -427,6 +444,7 @@ const LEDGER_WIDE: [string, string, unknown][] = [
   ['POST', '/fx/rates/backfill', { currency: 'USD', from: '2026-01-01', to: '2026-01-02' }],
   ['GET', '/updates', undefined],
   ['POST', '/expenses/categories', { key: 'iso_cat', nameEn: 'Iso category' }],
+  ['PUT', '/expenses/tax-caps/2026/gift_per_recipient_il', { verified: false }],
   ['POST', '/settings/mcp/enabled', { enabled: true }],
 ];
 

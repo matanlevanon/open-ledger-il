@@ -1,4 +1,5 @@
 import { all } from '../../core/db';
+import { AMOUNT_COLUMNS, type AmountColumns, recognizedAmounts } from './recognition';
 
 /**
  * Expenses by document date (runs/R08-reports.md: "expenses by month, category, supplier").
@@ -19,14 +20,15 @@ export interface ExpenseDetailRow {
   supplierName: string | null;
   categoryId: number | null;
   categoryName: string | null;
+  /** R70, in ILS: the VAT on the document, the part deducted, and what counts for income tax. */
+  vatIlsMinor: number;
+  vatDeductibleIlsMinor: number;
+  recognizedIlsMinor: number;
 }
 
-interface ExpenseSqlRow {
+interface ExpenseSqlRow extends AmountColumns {
   id: number;
   document_date: string | null;
-  currency: string;
-  amount_minor: number;
-  amount_ils_minor: number | null;
   supplier_id: number | null;
   supplier_name: string | null;
   category_id: number | null;
@@ -36,7 +38,7 @@ interface ExpenseSqlRow {
 export async function expenseDetail(db: D1Database, from: string, to: string, businessId: number): Promise<ExpenseDetailRow[]> {
   const rows = await all<ExpenseSqlRow>(
     db,
-    `SELECT e.id, e.document_date, e.currency, e.amount_minor, e.amount_ils_minor,
+    `SELECT e.id, e.document_date, ${AMOUNT_COLUMNS},
        s.id AS supplier_id, s.name AS supplier_name, c.id AS category_id, COALESCE(NULLIF(bc.name_en, ''), c.name_en) AS category_name
      FROM expenses e
      LEFT JOIN suppliers s ON s.id = e.supplier_id
@@ -48,7 +50,9 @@ export async function expenseDetail(db: D1Database, from: string, to: string, bu
     from,
     to,
   );
-  return rows.map((r) => ({
+  return rows.map((r) => {
+    const amounts = recognizedAmounts(r);
+    return {
     expenseId: r.id,
     date: r.document_date,
     currency: r.currency,
@@ -58,7 +62,11 @@ export async function expenseDetail(db: D1Database, from: string, to: string, bu
     supplierName: r.supplier_name,
     categoryId: r.category_id,
     categoryName: r.category_name,
-  }));
+    vatIlsMinor: amounts.vatPaidIlsMinor,
+    vatDeductibleIlsMinor: amounts.vatDeductibleIlsMinor,
+    recognizedIlsMinor: amounts.recognizedIlsMinor,
+    };
+  });
 }
 
 export interface MonthTotal {
@@ -84,6 +92,10 @@ export interface ExpenseReport {
   byCategory: CategoryTotal[];
   bySupplier: SupplierTotal[];
   totalIlsMinor: number;
+  /** R70: the totals of the recognition columns. */
+  vatIlsMinor: number;
+  vatDeductibleIlsMinor: number;
+  recognizedIlsMinor: number;
 }
 
 function sortedValues<K, V>(map: Map<K, V>, key: (v: V) => string | number): V[] {
@@ -125,6 +137,9 @@ export function summarizeExpenses(rows: ExpenseDetailRow[]): Omit<ExpenseReport,
     byCategory: sortedValues(byCategory, (v) => v.categoryName ?? ''),
     bySupplier: sortedValues(bySupplier, (v) => v.supplierName ?? ''),
     totalIlsMinor,
+    vatIlsMinor: rows.reduce((s, r) => s + r.vatIlsMinor, 0),
+    vatDeductibleIlsMinor: rows.reduce((s, r) => s + r.vatDeductibleIlsMinor, 0),
+    recognizedIlsMinor: rows.reduce((s, r) => s + r.recognizedIlsMinor, 0),
   };
 }
 

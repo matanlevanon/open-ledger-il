@@ -18,8 +18,10 @@ import { type ApiKeyRow, rateLimit, verifyApiKey } from './keys';
 import { buildOpenApi } from './openapi';
 import { ApiClientInput, ApiDraftInput } from './schemas';
 import { contractById, contractsList } from './contracts';
+import { employerView, listEmployers, listSlips, slipView } from '../salary/service';
+import { SLIP_STATUSES } from '../salary/types';
 import { type ClientPdf, defaultClientPdf } from './pdf';
-import { businessInfo, clientById, clientsPage, decodeCursor, documentById, documentsList, expensesPage, paymentsPage, suppliersPage } from './queries';
+import { businessInfo, clientById, clientsPage, decodeCursor, documentById, documentsList, expensesPage, paymentsPage, suppliersPage, toPage } from './queries';
 
 /**
  * R41: the public REST API at /v1, outside /api and outside Cloudflare Access. Every call carries
@@ -82,6 +84,7 @@ const DocumentsQuery = z.object({
 });
 const RangeQuery = z.object({ ...paging, from: date.optional(), to: date.optional() });
 const ExpensesQuery = z.object({ ...paging, from: date.optional(), to: date.optional(), status: z.enum(['new', 'filed', 'not_expense', 'duplicate', 'returned']).optional() });
+const SalaryQuery = z.object({ ...paging, year: z.coerce.number().int().min(2000).max(2100).optional(), status: z.enum(SLIP_STATUSES).optional() });
 const PagingQuery = z.object(paging);
 /** R60: contracts poll by status change, so there is no cursor. */
 const ContractsQuery = z.object({ limit: limitSchema, updatedSince: isoTime.optional() });
@@ -246,6 +249,14 @@ export function createApiRoutes(options: ApiRoutesOptions = {}): Hono<ApiEnv> {
     return c.json(
       await expensesPage(c.env.DB, c.get('businessId'), { from: q.from, to: q.to, status: q.status, updatedSince: q.updatedSince, afterId: decodeCursor(q.cursor), limit: q.limit }),
     );
+  });
+
+  // R70: the owner's own salary, read only. Upload is in the web app.
+  r.get('/employers', async (c) => c.json({ data: (await listEmployers(c.env.DB, c.get('businessId'))).map(employerView) }));
+  r.get('/salary-slips', async (c) => {
+    const q = SalaryQuery.parse(c.req.query());
+    const rows = await listSlips(c.env.DB, c.get('businessId'), { year: q.year, status: q.status, updatedSince: q.updatedSince, afterId: decodeCursor(q.cursor), limit: q.limit + 1 });
+    return c.json(toPage(rows, q.limit, slipView));
   });
 
   r.get('/suppliers', async (c) => {

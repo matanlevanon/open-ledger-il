@@ -2,6 +2,8 @@ import { type AuditActor, actorBiz, auditStatement } from '../../core/audit';
 import { all, first, nowIso, stmt, transaction } from '../../core/db';
 import { DomainError, NotFoundError, ValidationError } from '../../core/errors';
 import { deleteOrRefuse, ref } from '../../core/deletion';
+import type { VatRule } from './recognition';
+import { percentToBp } from './recognition-service';
 
 /**
  * R48 task 6: the expense categories of one business. Defaults minus hidden, plus its own, its
@@ -21,6 +23,17 @@ export interface BusinessCategory {
   own: number;
   /** The default's own name, when the business renamed it. */
   default_name_en: string | null;
+  /** R70: the rates in force for this business, and the legal defaults behind them. */
+  income_tax_rule: string;
+  income_tax_bp: number | null;
+  vat_rule: string;
+  vat_bp: number | null;
+  fixed_asset: number;
+  depreciation_bp: number | null;
+  rule_note_en: string | null;
+  rule_note_he: string | null;
+  /** 1 when this business changed a rate. */
+  rates_changed: number;
 }
 
 /** Keys of categories that belong to one business. Default lists leave them out. */
@@ -37,9 +50,15 @@ export const CATEGORY_NAME_HE = "NULLIF(bc.name_he, '')";
 export async function businessCategories(db: D1Database, businessId: number, includeHidden = false): Promise<BusinessCategory[]> {
   const rows = await all<BusinessCategory>(
     db,
-    `SELECT c.id, c.key, COALESCE(NULLIF(bc.name_en, ''), c.name_en) AS name_en, NULLIF(bc.name_he, '') AS name_he,
+    `SELECT c.id, c.key, COALESCE(NULLIF(bc.name_en, ''), c.name_en) AS name_en,
+            COALESCE(NULLIF(bc.name_he, ''), CASE WHEN NULLIF(bc.name_en, '') IS NULL THEN c.name_he END) AS name_he,
             COALESCE(bc.sort_order, c.sort_order) AS sort_order, c.active, COALESCE(bc.hidden, 0) AS hidden, COALESCE(bc.own, 0) AS own,
-            CASE WHEN NULLIF(bc.name_en, '') IS NOT NULL AND bc.own = 0 THEN c.name_en ELSE NULL END AS default_name_en
+            CASE WHEN NULLIF(bc.name_en, '') IS NOT NULL AND bc.own = 0 THEN c.name_en ELSE NULL END AS default_name_en,
+            COALESCE(bc.income_tax_rule, c.income_tax_rule, 'fixed') AS income_tax_rule, COALESCE(bc.income_tax_bp, c.income_tax_bp, CASE WHEN c.income_tax_rule IS NULL THEN 10000 END) AS income_tax_bp,
+            COALESCE(bc.vat_rule, c.vat_rule, 'full') AS vat_rule, COALESCE(bc.vat_bp, c.vat_bp) AS vat_bp,
+            COALESCE(bc.fixed_asset, c.fixed_asset) AS fixed_asset, COALESCE(bc.depreciation_bp, c.depreciation_bp) AS depreciation_bp,
+            c.rule_note_en, c.rule_note_he,
+            CASE WHEN COALESCE(bc.income_tax_rule, bc.vat_rule) IS NOT NULL OR COALESCE(bc.income_tax_bp, bc.vat_bp, bc.fixed_asset, bc.depreciation_bp) IS NOT NULL THEN 1 ELSE 0 END AS rates_changed
        FROM expense_categories c
        LEFT JOIN business_expense_categories bc ON bc.business_id = ? AND bc.category_key = c.key
       WHERE (? = 1 OR c.active = 1) AND (c.key NOT GLOB '${OWN_KEY_GLOB}' OR (bc.own = 1 AND bc.business_id = ?))
@@ -69,6 +88,54 @@ export interface CategoryChange {
   nameHe?: string | null;
   hidden?: boolean;
   sortOrder?: number | null;
+}
+
+/** R70: a business's own rates for a category. A rate left out stays. */
+export interface CategoryRates {
+  incomeTaxPercent?: number;
+  vatRule?: VatRule;
+  /** With vatRule 'custom', or alone. */
+  vatPercent?: number;
+  fixedAsset?: boolean;
+  depreciationPercent?: number;
+}
+
+/** Rules with a yearly cap. A typed share keeps the cap. */
+const CAPPED: readonly string[] = ['gift', 'travel_lodging', 'travel_per_diem', 'travel_car_rental'];
+
+/** Sets the rates of a category for the actor's business. `null` resets to the legal default. */
+export async function changeCategoryRates(db: D1Database, actor: AuditActor, key: string, rates: CategoryRates | null): Promise<BusinessCategory[]> {
+  const businessId = actorBiz(actor);
+  const category = (await businessCategories(db, businessId, true)).find((c) => c.key === key);
+  if (!category) throw new NotFoundError('Category', key);
+  const sets: [string, string | number | null][] = [];
+  if (rates === null) {
+    for (const column of ['income_tax_rule', 'income_tax_bp', 'vat_rule', 'vat_bp', 'fixed_asset', 'depreciation_bp']) sets.push([column, null]);
+  } else {
+    if (rates.incomeTaxPercent !== undefined) {
+      sets.push(['income_tax_rule', CAPPED.includes(category.income_tax_rule) ? category.income_tax_rule : 'fixed']);
+      sets.push(['income_tax_bp', percentToBp(rates.incomeTaxPercent) ?? null]);
+    }
+    if (rates.vatPercent !== undefined) sets.push(['vat_rule', 'custom'], ['vat_bp', percentToBp(rates.vatPercent) ?? null]);
+    else if (rates.vatRule !== undefined) sets.push(['vat_rule', rates.vatRule]);
+    if (rates.fixedAsset !== undefined) sets.push(['fixed_asset', rates.fixedAsset ? 1 : 0]);
+    if (rates.depreciationPercent !== undefined) sets.push(['depreciation_bp', percentToBp(rates.depreciationPercent) ?? null]);
+  }
+  if (sets.length > 0) {
+    await transaction(db, [
+      stmt(db, 'INSERT OR IGNORE INTO business_expense_categories (business_id, category_key, own) VALUES (?, ?, 0)', businessId, key),
+      stmt(
+        db,
+        `UPDATE business_expense_categories SET ${sets.map(([k]) => `${k} = ?`).join(', ')}, updated_at = ? WHERE business_id = ? AND category_key = ?`,
+        ...sets.map(([, v]) => v),
+        nowIso(),
+        businessId,
+        key,
+      ),
+      auditStatement(db, actor, rates === null ? 'category.rates_reset' : 'category.rates_update', 'expense_category', key, rates ?? {}),
+    ]);
+  }
+  return businessCategories(db, businessId, true);
 }
 
 /** Renames, hides or reorders a category for the actor's business. Hiding one in use is refused. */

@@ -242,6 +242,12 @@ export async function expensesPage(db: D1Database, businessId: number, q: { from
     amount_ils_minor: number | null;
     category_name: string | null;
     read_status: string | null;
+    rates_source: string | null;
+    income_tax_bp: number | null;
+    vat_bp: number | null;
+    recognized_it_minor: number | null;
+    vat_deductible_minor: number | null;
+    vat_nondeductible_minor: number | null;
     updated_at: string;
   }>(
     db,
@@ -266,6 +272,13 @@ export async function expensesPage(db: D1Database, businessId: number, q: { from
     totalIls: e.amount_ils_minor,
     category: e.category_name,
     readStatus: e.read_status,
+    // R70: what counts for income tax and VAT, in ILS minor units. Percents as basis points.
+    ratesSource: e.rates_source ?? 'legacy',
+    incomeTaxBp: e.income_tax_bp,
+    vatBp: e.vat_bp,
+    recognizedIls: e.recognized_it_minor,
+    vatDeductibleIls: e.vat_deductible_minor,
+    vatNondeductibleIls: e.vat_nondeductible_minor,
     updatedAt: e.updated_at,
   }));
 }

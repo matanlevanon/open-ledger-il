@@ -21,6 +21,9 @@ import {
   openItems,
 } from './aggregates';
 import { bankVsBooks } from '../financy/activity';
+import { getVatReporting, vatPeriodOn } from '../legal-mode/business-type';
+import { expenseDetail } from './expenses';
+import { assetAccumulated, assetDepreciation, assetRecognizedCost, depreciationByMonth, fixedAssets, mobileAdjustments } from './recognition';
 import { toCsv } from './csv';
 import { decimalMinor, numberMinor } from './format';
 import { type XlsxSheet, buildXlsx } from './xlsx';
@@ -171,6 +174,19 @@ function shareRows(rows: ShareRow[], link: (r: ShareRow) => ReportLink | undefin
     link: link(r),
     imported: r.imported || undefined,
   }));
+}
+
+/** R70: what counts for income tax, per year and category. */
+async function expensesByYear(db: D1Database, p: ReportParams) {
+  const out = new Map<string, { year: string; category_id: number | null; category_name: string | null; ils: number }>();
+  for (const e of await expenseDetail(db, p.from, p.to, p.businessId)) {
+    const year = (e.date ?? '').slice(0, 4);
+    const key = `${year}:${e.categoryId ?? 'none'}`;
+    const row = out.get(key) ?? { year, category_id: e.categoryId, category_name: e.categoryName, ils: 0 };
+    row.ils += e.recognizedIlsMinor;
+    out.set(key, row);
+  }
+  return [...out.values()].sort((a, b) => a.year.localeCompare(b.year) || (a.category_name ?? '').localeCompare(b.category_name ?? ''));
 }
 
 // ---------------------------------------------------------------------------
@@ -688,6 +704,125 @@ export const REPORTS: Record<string, ReportDef> = {
     },
   },
 
+  'recognition-by-category': {
+    title: 'Recognition by category',
+    columns: [
+      { key: 'category', header: 'Category', kind: 'text' },
+      { key: 'paid', header: 'Paid ILS', kind: 'ils', total: true },
+      { key: 'vat', header: 'VAT paid ILS', kind: 'ils', total: true },
+      { key: 'vatDeductible', header: 'VAT deductible ILS', kind: 'ils', total: true },
+      { key: 'recognized', header: 'Recognized for income tax ILS', kind: 'ils', total: true },
+      { key: 'notRecognized', header: 'Not recognized ILS', kind: 'ils', total: true },
+    ],
+    async rows(db, p) {
+      const [expenses, assets, depreciation, adjustments] = await Promise.all([
+        expenseDetail(db, p.from, p.to, p.businessId),
+        fixedAssets(db, p.businessId),
+        depreciationByMonth(db, p.businessId, p.from, p.to, monthsBetween(p.from, p.to)),
+        mobileAdjustments(db, p.businessId, p.from, p.to),
+      ]);
+      // A fixed asset counts through its depreciation, so only the part that never counts is not recognized.
+      const later = new Map(assets.filter((a) => a.expenseId !== null).map((a) => [a.expenseId!, assetRecognizedCost(a)]));
+      const byCategory = new Map<string, { name: string; id: number | null; paid: number; vat: number; vatDeductible: number; recognized: number; notRecognized: number }>();
+      for (const e of expenses) {
+        const key = String(e.categoryId ?? 'none');
+        const c = byCategory.get(key) ?? { name: e.categoryName ?? 'Uncategorized', id: e.categoryId, paid: 0, vat: 0, vatDeductible: 0, recognized: 0, notRecognized: 0 };
+        const paid = e.amountIlsMinor ?? 0;
+        // A legacy expense counts in full, its deducted VAT included.
+        const counted = Math.min(paid, e.vatDeductibleIlsMinor + e.recognizedIlsMinor + (later.get(e.expenseId) ?? 0));
+        c.paid += paid;
+        c.vat += e.vatIlsMinor;
+        c.vatDeductible += e.vatDeductibleIlsMinor;
+        c.recognized += e.recognizedIlsMinor;
+        c.notRecognized += paid - counted;
+        byCategory.set(key, c);
+      }
+      const sum = (list: { ilsMinor: number }[]) => list.reduce((s, m) => s + m.ilsMinor, 0);
+      const rows: ReportRow[] = [...byCategory.entries()]
+        .sort(([, a], [, b]) => b.paid - a.paid)
+        .map(([key, c]) => ({
+          key,
+          cells: { category: c.name, paid: c.paid, vat: c.vat, vatDeductible: c.vatDeductible, recognized: c.recognized, notRecognized: c.notRecognized },
+          link: report('expense-items', { categoryId: key, from: p.from, to: p.to }),
+        }));
+      const line = (key: string, category: string, recognized: number, notRecognized: number, link?: ReportLink) => {
+        if (recognized !== 0) rows.push({ key, cells: { category, paid: 0, vat: 0, vatDeductible: 0, recognized, notRecognized }, link });
+      };
+      line('depreciation', 'Depreciation', sum(depreciation), 0, report('fixed-assets', { from: p.from, to: p.to }));
+      line('mobile', 'Mobile phone, yearly cap', sum(adjustments), -sum(adjustments));
+      return rows;
+    },
+  },
+
+  'fixed-assets': {
+    title: 'Fixed assets and depreciation',
+    columns: [
+      { key: 'asset', header: 'Asset', kind: 'text' },
+      { key: 'inService', header: 'In service from', kind: 'date' },
+      { key: 'cost', header: 'Cost ILS', kind: 'ils', total: true },
+      { key: 'rate', header: 'Rate', kind: 'text' },
+      { key: 'depreciation', header: 'Depreciation ILS', kind: 'ils', total: true },
+      { key: 'accumulated', header: 'Accumulated ILS', kind: 'ils', total: true },
+      { key: 'book', header: 'Book value ILS', kind: 'ils', total: true },
+    ],
+    async rows(db, p) {
+      const assets = await fixedAssets(db, p.businessId);
+      return assets
+        .filter((a) => a.inServiceDate <= p.to)
+        .map((a) => {
+          const accumulated = assetAccumulated(a, p.to);
+          return {
+            key: String(a.id),
+            cells: {
+              asset: a.name,
+              inService: a.inServiceDate,
+              cost: a.costIlsMinor,
+              rate: `${a.depreciationBp / 100}%`,
+              depreciation: assetDepreciation(a, p.from, p.to),
+              accumulated,
+              // Of the part that counts, so a car at 45% reaches zero too.
+              book: assetRecognizedCost(a) - accumulated,
+            },
+            link: a.expenseId !== null ? { kind: 'expense' as const, id: a.expenseId } : undefined,
+          };
+        });
+    },
+  },
+
+  'input-vat': {
+    title: 'Input VAT',
+    columns: [
+      { key: 'period', header: 'VAT period', kind: 'text' },
+      { key: 'date', header: 'Date', kind: 'date' },
+      { key: 'supplier', header: 'Supplier', kind: 'text' },
+      { key: 'category', header: 'Category', kind: 'text' },
+      { key: 'vat', header: 'VAT paid ILS', kind: 'ils', total: true },
+      { key: 'vatDeductible', header: 'VAT deductible ILS', kind: 'ils', total: true },
+    ],
+    async rows(db, p) {
+      const reporting = await getVatReporting(db, p.businessId);
+      const expenses = await expenseDetail(db, p.from, p.to, p.businessId);
+      return expenses
+        .filter((e) => e.vatDeductibleIlsMinor !== 0 && e.date !== null)
+        .map((e) => {
+          const period = vatPeriodOn(e.date!, reporting, 1);
+          const [from, to] = [period.from.slice(0, 7), period.to.slice(0, 7)];
+          return {
+            key: String(e.expenseId),
+            cells: {
+              period: from === to ? from : `${from} / ${to}`,
+              date: e.date,
+              supplier: e.supplierName ?? '',
+              category: e.categoryName ?? 'Uncategorized',
+              vat: e.vatIlsMinor,
+              vatDeductible: e.vatDeductibleIlsMinor,
+            },
+            link: { kind: 'expense' as const, id: e.expenseId },
+          };
+        });
+    },
+  },
+
   'annual-summary': {
     title: 'Annual summary for the income tax return',
     columns: [
@@ -696,20 +831,18 @@ export const REPORTS: Record<string, ReportDef> = {
       { key: 'ils', header: 'Amount ILS', kind: 'ils' },
     ],
     async rows(db, p) {
-      const [income, expenses] = await Promise.all([
+      const [income, expenses, depreciation, adjustments] = await Promise.all([
         all<{ year: string; imported: number; ils: number | null }>(
           db,
           `SELECT strftime('%Y', date) AS year, imported, SUM(ils_minor) AS ils FROM (${INCOME_ROWS_SQL}) GROUP BY year, imported`,
           ...incomeParams(p.businessId, p.from, p.to),
         ),
-        all<{ year: string; category_id: number | null; category_name: string | null; ils: number | null }>(
-          db,
-          `SELECT strftime('%Y', date) AS year, category_id, category_name, SUM(ils_minor) AS ils FROM (${EXPENSE_ROWS_SQL})
-           GROUP BY year, category_id ORDER BY year, category_name`,
-          ...expenseParams(p.businessId, p.from, p.to),
-        ),
+        expensesByYear(db, p),
+        depreciationByMonth(db, p.businessId, p.from, p.to, monthsBetween(p.from, p.to)),
+        mobileAdjustments(db, p.businessId, p.from, p.to),
       ]);
-      const years = [...new Set([...income.map((r) => r.year), ...expenses.map((r) => r.year)])].sort();
+      const inYear = (list: { month: string; ilsMinor: number }[], year: string) => list.filter((m) => m.month.startsWith(year)).reduce((s, m) => s + m.ilsMinor, 0);
+      const years = [...new Set([...income.map((r) => r.year), ...expenses.map((r) => r.year), ...depreciation.map((m) => m.month.slice(0, 4))])].sort();
       const out: ReportRow[] = [];
       for (const year of years) {
         const from = year === p.from.slice(0, 4) ? p.from : `${year}-01-01`;
@@ -717,17 +850,22 @@ export const REPORTS: Record<string, ReportDef> = {
         const issued = income.find((r) => r.year === year && r.imported === 0)?.ils ?? 0;
         const imported = income.find((r) => r.year === year && r.imported === 1)?.ils ?? 0;
         const cats = expenses.filter((r) => r.year === year);
-        const expenseTotal = cats.reduce((s, r) => s + (r.ils ?? 0), 0);
+        // R70: what counts for income tax. An expense with no rates yet counts in full.
+        const yearDepreciation = inYear(depreciation, year);
+        const yearAdjustment = inYear(adjustments, year);
+        const expenseTotal = cats.reduce((s, r) => s + r.ils, 0) + yearDepreciation + yearAdjustment;
         out.push({ key: `${year}:issued`, cells: { year, line: 'Income, Open Ledger IL documents', ils: issued }, link: report('all-documents', { from, to, type: '400,405,305,320,330' }) });
         out.push({ key: `${year}:imported`, cells: { year, line: 'Income, imported documents', ils: imported }, link: report('all-documents', { from, to, type: 'imported' }), imported: true });
         out.push({ key: `${year}:income`, cells: { year, line: 'Total income', ils: issued + imported } });
         for (const c of cats) {
           out.push({
             key: `${year}:cat:${c.category_id ?? 'none'}`,
-            cells: { year, line: `Expenses: ${c.category_name ?? 'Uncategorized'}`, ils: c.ils ?? 0 },
+            cells: { year, line: `Expenses: ${c.category_name ?? 'Uncategorized'}`, ils: c.ils },
             link: report('expense-items', { categoryId: String(c.category_id ?? 'none'), from, to }),
           });
         }
+        if (yearDepreciation !== 0) out.push({ key: `${year}:depreciation`, cells: { year, line: 'Depreciation', ils: yearDepreciation }, link: report('fixed-assets', { from, to }) });
+        if (yearAdjustment !== 0) out.push({ key: `${year}:mobile`, cells: { year, line: 'Mobile phone, yearly cap', ils: yearAdjustment } });
         out.push({ key: `${year}:expenses`, cells: { year, line: 'Total expenses', ils: expenseTotal } });
         out.push({ key: `${year}:net`, cells: { year, line: 'Net income', ils: issued + imported - expenseTotal } });
       }

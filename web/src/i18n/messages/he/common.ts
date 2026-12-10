@@ -53,6 +53,7 @@ export const common: Record<keyof typeof en, string> = {
   'nav.incomeRecurring': 'הוראות קבע',
   'nav.incomeApprovals': 'ממתינים לאישור',
   'nav.incomeStatements': 'דפי חשבון',
+  'nav.incomeSalary': 'תלושי שכר',
   'nav.clients': 'לקוחות',
   'nav.services': 'שירותים',
   'nav.expenses': 'הוצאות',
