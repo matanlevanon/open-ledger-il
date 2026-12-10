@@ -1,4 +1,5 @@
 import { useT } from '../i18n';
+import { showDate } from '../lib/dates';
 import { formatMoney } from '../lib/money';
 
 /** Alert bands from docs/legal-requirements.md: Slack and dashboard alerts fire at 70, 85 and 95 percent. */
@@ -25,10 +26,12 @@ interface CeilingMeterProps {
   currency: string;
   limitMinor: number;
   currentMinor: number;
+  /** R72: the start of עוסק מורשה, from which the ceiling no longer applies. */
+  endsOn?: string | null;
 }
 
 /** The עוסק פטור ceiling meter: turnover to date plus open payment requests, against the year's ceiling. */
-export function CeilingMeter({ year, currency, limitMinor, currentMinor }: CeilingMeterProps) {
+export function CeilingMeter({ year, currency, limitMinor, currentMinor, endsOn }: CeilingMeterProps) {
   const t = useT();
   const percent = limitMinor > 0 ? Math.max(0, (currentMinor / limitMinor) * 100) : 0;
   const tone = ceilingTone(percent);
@@ -55,6 +58,7 @@ export function CeilingMeter({ year, currency, limitMinor, currentMinor }: Ceili
         <div className={`h-full rounded-full ${TONE_BAR_CLASS[tone]}`} style={{ width: `${Math.min(100, percent)}%` }} />
       </div>
       <p className="mt-1 text-xs text-muted">{t('ceilingMeter.caption', { year })}</p>
+      {endsOn && <p className="mt-1 text-xs text-muted">{t('ceilingMeter.endsOn', { date: showDate(endsOn) })}</p>}
     </div>
   );
 }

@@ -795,7 +795,7 @@ export function DashboardPage({ loadDashboard = fetchDashboard, today = todayIsr
         return (
           <Card {...common}>
             {data.ceiling ? (
-              <CeilingMeter year={data.ceiling.year} currency={data.ceiling.currency} limitMinor={data.ceiling.limitMinor} currentMinor={data.ceiling.currentMinor} />
+              <CeilingMeter year={data.ceiling.year} currency={data.ceiling.currency} limitMinor={data.ceiling.limitMinor} currentMinor={data.ceiling.currentMinor} endsOn={data.ceiling.endsOn} />
             ) : (
               <EmptyState title={t('dashboard.noCeilingSet')} description={t('dashboard.noCeilingSetDescription')} />
             )}
@@ -925,6 +925,11 @@ export function DashboardPage({ loadDashboard = fetchDashboard, today = todayIsr
       {!financyView && (
         <>
       {data?.figures && <FigureTiles figures={data.figures} />}
+      {data?.figures && data.businessType && data.businessType.entityType !== 'osek_patur' && (
+        <p data-testid="income-vat-note" className="mt-2 text-xs text-muted">
+          {t('dashboard.incomeVatNote')}
+        </p>
+      )}
       {data?.figures?.yearIncome && <YearIncomeLine income={data.figures.yearIncome} />}
       {visible.includes('quickActions') && <QuickActionsRow issuing={issuing} />}
       {data && <AttentionCard data={data} />}

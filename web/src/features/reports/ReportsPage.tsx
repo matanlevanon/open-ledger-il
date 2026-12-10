@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   type AccountantPack,
+  type IncomeRow,
   fetchAccountantPacks,
   fetchAdvanceBase,
   fetchCeilingMeter,
@@ -53,7 +54,13 @@ function IncomePanel({ from, to }: { from: string; to: string }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted">
-          {t('reports.totalLabel')} <span className="ltr-nums font-semibold text-ink">{formatMoney(data.totalIlsMinor, 'ILS')}</span>
+          {t(data.vatRegistered ? 'reports.income.totalWithVat' : 'reports.totalLabel')} <span className="ltr-nums font-semibold text-ink">{formatMoney(data.totalIlsMinor, 'ILS')}</span>
+          {data.vatRegistered && (
+            <>
+              {' · '}
+              {t('reports.income.totalBeforeVat')} <span className="ltr-nums font-semibold text-ink">{formatMoney(data.totalBeforeVatIlsMinor ?? 0, 'ILS')}</span>
+            </>
+          )}
         </p>
         <div className="flex gap-4">
           <DownloadLink href={`/reports/income.csv?from=${from}&to=${to}`}>{t('reports.downloadCsv')}</DownloadLink>
@@ -83,10 +90,15 @@ function IncomePanel({ from, to }: { from: string; to: string }) {
                 <span className="rounded bg-surface px-1 text-xs uppercase text-muted" title={r.typeNameEn}>
                   {t('dash.imported')}
                 </span>
-              ) : locale === 'he' ? (
-                r.typeNameHe ?? r.typeNameEn
               ) : (
-                r.typeNameEn
+                <>
+                  {locale === 'he' ? r.typeNameHe ?? r.typeNameEn : r.typeNameEn}
+                  {r.paidInvoices && (
+                    <span className="block text-xs text-muted">
+                      {t('reports.income.paidInvoice')} <bdi className="ltr-nums">{r.paidInvoices.join(', ')}</bdi>
+                    </span>
+                  )}
+                </>
               ),
           },
           { key: 'client', header: t('reports.income.colClient'), render: (r) => r.clientName ?? '' },
@@ -97,6 +109,17 @@ function IncomePanel({ from, to }: { from: string; to: string }) {
             render: (r) => <span className="ltr-nums">{r.amountIlsMinor === null ? '' : formatMoney(r.amountIlsMinor, 'ILS')}</span>,
             align: 'right',
           },
+          ...(data.vatRegistered
+            ? ([
+                ['income', 'reports.income.colIncome', 'incomeIlsMinor'],
+                ['beforeVat', 'reports.income.colBeforeVat', 'beforeVatIlsMinor'],
+              ] as const).map(([key, label, field]) => ({
+                key,
+                header: t(label),
+                render: (r: IncomeRow) => <span className="ltr-nums">{r[field] == null ? '' : formatMoney(r[field], 'ILS')}</span>,
+                align: 'right' as const,
+              }))
+            : []),
         ]}
         rows={data.rows}
         rowKey={(r) => `${r.externalSource ?? 'doc'}:${r.documentId}`}
@@ -345,7 +368,7 @@ function CeilingPanel() {
   if (!meter) return <EmptyState title={t('reports.ceiling.emptyTitle')} description={t('reports.ceiling.emptyDescription')} />;
   return (
     <div className="max-w-md space-y-4">
-      <CeilingMeter year={meter.year} currency={meter.currency} limitMinor={meter.limitMinor} currentMinor={meter.currentMinor} />
+      <CeilingMeter year={meter.year} currency={meter.currency} limitMinor={meter.limitMinor} currentMinor={meter.currentMinor} endsOn={meter.endsOn} />
       <dl className="grid grid-cols-2 gap-2 text-sm">
         <dt className="text-muted">{t('reports.ceiling.turnoverToDate')}</dt>
         <dd className="ltr-nums text-end text-ink">{formatMoney(meter.turnoverMinor, meter.currency)}</dd>

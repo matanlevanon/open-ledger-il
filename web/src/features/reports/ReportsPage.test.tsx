@@ -123,4 +123,26 @@ describe('ReportsPage', () => {
     await waitFor(() => expect(api.fetchReport).toHaveBeenCalledWith('expenses-by-category', '2025-01-01', '2025-12-31', {}));
     expect(await screen.findAllByText('+25%')).toHaveLength(2);
   });
+
+  it('shows both income amounts and the paid invoice for a business that charges VAT (R72)', async () => {
+    const row = { date: '2026-10-01', type: '305', typeNameEn: 'Tax invoice', typeNameHe: 'חשבונית מס', clientId: 1, clientName: 'Acme', currency: 'ILS', amountMinor: 11800, amountIlsMinor: 11800 };
+    vi.mocked(api.fetchIncomeReport).mockResolvedValueOnce({
+      from: '2026-01-01',
+      to: '2026-12-31',
+      rows: [
+        { ...row, documentId: 1, displayNumber: '305-0001', incomeIlsMinor: 11800, beforeVatIlsMinor: 10000 },
+        { ...row, documentId: 2, type: '400', typeNameEn: 'Receipt', displayNumber: '400-0001', incomeIlsMinor: 0, beforeVatIlsMinor: 0, paidInvoices: ['305-0001'] },
+      ],
+      byMonth: [],
+      byClient: [],
+      byCurrency: [],
+      totalIlsMinor: 11800,
+      totalBeforeVatIlsMinor: 10000,
+      vatRegistered: true,
+    });
+    renderPage('/reports?report=income');
+    expect(await screen.findByText(/Total including VAT:/)).toBeInTheDocument();
+    expect(screen.getByText(/Paid invoice/)).toBeInTheDocument();
+    expect(screen.getAllByText('₪100.00').length).toBeGreaterThan(1);
+  });
 });

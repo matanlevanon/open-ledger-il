@@ -22,7 +22,7 @@ import { bankVsBooks } from '../financy/activity';
 import { getVatReporting, vatPeriodOn } from '../legal-mode/business-type';
 import { expenseDetail } from './expenses';
 import { assetAccumulated, assetDepreciation, assetRecognizedCost, depreciationByMonth, fixedAssets, mobileAdjustments } from './recognition';
-import { netIncomeByMonth } from './net-income';
+import { chargesVat, netIncomeByMonth } from './net-income';
 import { toCsv } from './csv';
 import { decimalMinor, numberMinor } from './format';
 import { type XlsxSheet, buildXlsx } from './xlsx';
@@ -75,7 +75,12 @@ export interface ReportResult {
   columns: ReportColumn[];
   rows: ReportRow[];
   totals: Record<string, number>;
+  /** R72: for a business that charges VAT, whether the income here has the VAT in it. */
+  incomeVat?: 'included' | 'before';
 }
+
+/** The income reports, and the amount each one shows. */
+const INCOME_VAT: Record<string, 'included' | 'before'> = { 'income-by-client': 'included', 'sales-by-service': 'before', 'annual-summary': 'before' };
 
 export interface ReportParams {
   from: string;
@@ -882,7 +887,8 @@ export async function runReport(db: D1Database, id: string, p: ReportParams): Pr
     if (!col.total) continue;
     totals[col.key] = rows.reduce((s, r) => s + (typeof r.cells[col.key] === 'number' ? (r.cells[col.key] as number) : 0), 0);
   }
-  return { report: id, title: def.title, from: p.from, to: p.to, columns: def.columns, rows, totals };
+  const incomeVat = INCOME_VAT[id] && (await chargesVat(db, p.businessId)) ? INCOME_VAT[id] : undefined;
+  return { report: id, title: def.title, from: p.from, to: p.to, columns: def.columns, rows, totals, ...(incomeVat ? { incomeVat } : {}) };
 }
 
 // ---------------------------------------------------------------------------

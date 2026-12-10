@@ -90,6 +90,7 @@ export const common = {
   'ceilingMeter.amountOfLimit': '{current} of {limit}',
   'ceilingMeter.ariaLabel': '{year} עוסק פטור ceiling',
   'ceilingMeter.caption': '{year} ceiling',
+  'ceilingMeter.endsOn': 'The ceiling does not apply from {date}.',
 
   'placeholder.comingIn': 'Coming in {run}',
   'placeholder.laterRun': 'This screen is part of a later build run.',

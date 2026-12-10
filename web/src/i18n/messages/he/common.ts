@@ -88,6 +88,7 @@ export const common: Record<keyof typeof en, string> = {
   'ceilingMeter.amountOfLimit': '{current} מתוך {limit}',
   'ceilingMeter.ariaLabel': 'תקרת עוסק פטור {year}',
   'ceilingMeter.caption': 'תקרת {year}',
+  'ceilingMeter.endsOn': 'התקרה לא חלה החל מ-{date}.',
 
   'placeholder.comingIn': 'יגיע ב-{run}',
   'placeholder.laterRun': 'המסך הזה חלק מהרצת פיתוח מאוחרת יותר.',

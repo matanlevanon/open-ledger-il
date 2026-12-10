@@ -2,6 +2,7 @@ import { all } from '../../core/db';
 import { clientDisplayName } from '../clients/display';
 import { displayNumber } from '../documents/types';
 import { externalIsIncomeSql, externalSignSql } from '../import/external-kind';
+import { INCOME_KINDS, INVOICE_RECEIPT_JOIN, beforeVat, chargesVat, countedSql } from './net-income';
 
 /**
  * Income by document date (runs/R08-reports.md: "income by month, client, currency").
@@ -9,9 +10,9 @@ import { externalIsIncomeSql, externalSignSql } from '../import/external-kind';
  * `total_minor`/`total_ils_minor` (R01 decision, docs/progress.md "R01: Decisions for later
  * runs"), so summing signed amounts nets a credit against the sale it reverses without any
  * special-casing here. R21 removed a sign flip that turned a real credit back into income.
+ *
+ * R72: a receipt that pays a tax invoice stays in the list with no income, see net-income.ts.
  */
-
-const INCOME_KINDS = ['receipt', 'credit', 'invoice', 'invoice_receipt', 'credit_invoice'];
 
 export interface IncomeDetailRow {
   documentId: number;
@@ -25,6 +26,14 @@ export interface IncomeDetailRow {
   currency: string;
   amountMinor: number;
   amountIlsMinor: number | null;
+  /** R72: what counts as income, VAT included, in the document's currency and in ILS. 0 for a receipt that pays a tax invoice. */
+  incomeMinor: number;
+  incomeIlsMinor: number | null;
+  /** R72: the same before VAT. Equal for a business that charges no VAT. */
+  beforeVatMinor: number;
+  beforeVatIlsMinor: number | null;
+  /** R72: the tax invoices this receipt paid, or the receipt this document credits paid. */
+  paidInvoices?: string[];
   /** Set for a document uploaded from another system (R17 task 7), never for one Open Ledger IL issued. */
   externalSource?: string;
 }
@@ -42,6 +51,10 @@ interface IncomeSqlRow {
   currency: string;
   amount_minor: number;
   amount_ils_minor: number | null;
+  counted_minor: number;
+  counted_ils_minor: number | null;
+  counted_vat_minor: number;
+  paid_invoices: string | null;
 }
 
 interface ExternalIncomeSqlRow {
@@ -53,6 +66,7 @@ interface ExternalIncomeSqlRow {
   client_name_text: string;
   currency: string;
   total_minor: number;
+  vat_minor: number;
   total_ils_minor: number | null;
 }
 
@@ -60,11 +74,12 @@ interface ExternalIncomeSqlRow {
  * R17 task 7: uploaded documents count as income for their issue date, labeled by source.
  * Only receipts, invoices and credits. A quote, payment request or pro forma is paid by a receipt.
  */
-async function externalIncomeDetail(db: D1Database, from: string, to: string, businessId: number): Promise<IncomeDetailRow[]> {
+async function externalIncomeDetail(db: D1Database, from: string, to: string, businessId: number, vat: boolean): Promise<IncomeDetailRow[]> {
   const rows = await all<ExternalIncomeSqlRow>(
     db,
     `SELECT id, issue_date, source, original_number, client_id, client_name_text, currency,
-       ${externalSignSql('doc_type')} * total_minor AS total_minor, ${externalSignSql('doc_type')} * total_ils_minor AS total_ils_minor
+       ${externalSignSql('doc_type')} * total_minor AS total_minor, ${externalSignSql('doc_type')} * vat_amount_minor AS vat_minor,
+       ${externalSignSql('doc_type')} * COALESCE(total_ils_minor, CASE WHEN currency = 'ILS' THEN total_minor END) AS total_ils_minor
      FROM external_documents WHERE business_id = ? AND issue_date BETWEEN ? AND ? AND ${externalIsIncomeSql('doc_type')}
      ORDER BY issue_date, id`,
     businessId,
@@ -83,30 +98,46 @@ async function externalIncomeDetail(db: D1Database, from: string, to: string, bu
     currency: r.currency,
     amountMinor: r.total_minor,
     amountIlsMinor: r.total_ils_minor,
+    ...counted(vat, r.total_minor, r.total_ils_minor, r.vat_minor),
     externalSource: r.source,
   }));
 }
 
+/** The income amounts of a row, from what counts of its total, its ILS total and its VAT. */
+function counted(vat: boolean, minor: number, ils: number | null, vatMinor: number): Pick<IncomeDetailRow, 'incomeMinor' | 'incomeIlsMinor' | 'beforeVatMinor' | 'beforeVatIlsMinor'> {
+  return {
+    incomeMinor: minor,
+    incomeIlsMinor: ils,
+    beforeVatMinor: vat ? minor - vatMinor : minor,
+    beforeVatIlsMinor: vat && ils !== null ? beforeVat(ils, minor, vatMinor) : ils,
+  };
+}
+
 export async function incomeDetail(db: D1Database, from: string, to: string, businessId: number): Promise<IncomeDetailRow[]> {
-  const placeholders = INCOME_KINDS.map(() => '?').join(',');
+  const vat = await chargesVat(db, businessId);
   const [rows, externalRows] = await Promise.all([
     all<IncomeSqlRow>(
       db,
       `SELECT d.id, d.date, d.type, dt.name_en AS type_name_en, dt.name_he AS type_name_he, d.number, d.client_id, c.name_en AS client_name_en, c.name_he AS client_name_he,
        d.currency,
        d.total_minor AS amount_minor,
-       COALESCE(d.total_ils_minor, CASE WHEN d.currency = 'ILS' THEN d.total_minor ELSE NULL END) AS amount_ils_minor
+       COALESCE(d.total_ils_minor, CASE WHEN d.currency = 'ILS' THEN d.total_minor ELSE NULL END) AS amount_ils_minor,
+       ${countedSql('d.total_minor')} AS counted_minor,
+       ${countedSql("COALESCE(d.total_ils_minor, CASE WHEN d.currency = 'ILS' THEN d.total_minor END)")} AS counted_ils_minor,
+       ${countedSql('d.vat_amount_minor')} AS counted_vat_minor,
+       (SELECT group_concat(s.type || ':' || s.number) FROM document_links l JOIN documents s ON s.id = l.source_id JOIN document_types st ON st.code = s.type
+         WHERE l.target_id = inv.id AND l.kind = 'payment' AND st.kind = 'invoice' AND s.status = 'final') AS paid_invoices
      FROM documents d
      JOIN document_types dt ON dt.code = d.type
+     ${INVOICE_RECEIPT_JOIN}
      LEFT JOIN clients c ON c.id = d.client_id
-     WHERE d.business_id = ? AND d.status = 'final' AND dt.kind IN (${placeholders}) AND d.date BETWEEN ? AND ?
+     WHERE d.business_id = ? AND d.status = 'final' AND dt.kind IN (${INCOME_KINDS}) AND d.date BETWEEN ? AND ?
      ORDER BY d.date, d.id`,
       businessId,
-      ...INCOME_KINDS,
       from,
       to,
     ),
-    externalIncomeDetail(db, from, to, businessId),
+    externalIncomeDetail(db, from, to, businessId, vat),
   ]);
   const detail = rows.map((r) => ({
     documentId: r.id,
@@ -120,6 +151,8 @@ export async function incomeDetail(db: D1Database, from: string, to: string, bus
     currency: r.currency,
     amountMinor: r.amount_minor,
     amountIlsMinor: r.amount_ils_minor,
+    ...counted(vat, r.counted_minor, r.counted_ils_minor, r.counted_vat_minor),
+    ...(r.paid_invoices ? { paidInvoices: r.paid_invoices.split(',').map((s) => displayNumber(s.slice(0, s.indexOf(':')), Number(s.slice(s.indexOf(':') + 1))) ?? s) } : {}),
   }));
   return [...detail, ...externalRows].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.documentId - b.documentId));
 }
@@ -146,7 +179,12 @@ export interface IncomeReport {
   byMonth: MonthTotal[];
   byClient: ClientTotal[];
   byCurrency: CurrencyTotal[];
+  /** VAT included. */
   totalIlsMinor: number;
+  /** R72: the same as the income of the annual summary. */
+  totalBeforeVatIlsMinor: number;
+  /** R72: the business takes the VAT off its income, so the report shows both amounts. */
+  vatRegistered: boolean;
 }
 
 function sortedValues<K, V>(map: Map<K, V>, key: (v: V) => string | number): V[] {
@@ -157,16 +195,18 @@ function sortedValues<K, V>(map: Map<K, V>, key: (v: V) => string | number): V[]
   });
 }
 
-export function summarizeIncome(rows: IncomeDetailRow[]): Omit<IncomeReport, 'from' | 'to' | 'rows'> {
+export function summarizeIncome(rows: IncomeDetailRow[]): Omit<IncomeReport, 'from' | 'to' | 'rows' | 'vatRegistered'> {
   const byMonth = new Map<string, MonthTotal>();
   const byClient = new Map<string, ClientTotal>();
   const byCurrency = new Map<string, CurrencyTotal>();
   let totalIlsMinor = 0;
+  let totalBeforeVatIlsMinor = 0;
 
   for (const r of rows) {
     const month = r.date.slice(0, 7);
-    const ils = r.amountIlsMinor ?? 0;
+    const ils = r.incomeIlsMinor ?? 0;
     totalIlsMinor += ils;
+    totalBeforeVatIlsMinor += r.beforeVatIlsMinor ?? 0;
 
     const m = byMonth.get(month) ?? { month, totalIlsMinor: 0 };
     m.totalIlsMinor += ils;
@@ -178,7 +218,7 @@ export function summarizeIncome(rows: IncomeDetailRow[]): Omit<IncomeReport, 'fr
     byClient.set(clientKey, cl);
 
     const cur = byCurrency.get(r.currency) ?? { currency: r.currency, totalMinor: 0, totalIlsMinor: 0 };
-    cur.totalMinor += r.amountMinor;
+    cur.totalMinor += r.incomeMinor;
     cur.totalIlsMinor += ils;
     byCurrency.set(r.currency, cur);
   }
@@ -188,10 +228,11 @@ export function summarizeIncome(rows: IncomeDetailRow[]): Omit<IncomeReport, 'fr
     byClient: sortedValues(byClient, (v) => v.clientName ?? ''),
     byCurrency: sortedValues(byCurrency, (v) => v.currency),
     totalIlsMinor,
+    totalBeforeVatIlsMinor,
   };
 }
 
 export async function incomeReport(db: D1Database, from: string, to: string, businessId: number): Promise<IncomeReport> {
   const rows = await incomeDetail(db, from, to, businessId);
-  return { from, to, rows, ...summarizeIncome(rows) };
+  return { from, to, rows, ...summarizeIncome(rows), vatRegistered: await chargesVat(db, businessId) };
 }

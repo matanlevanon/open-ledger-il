@@ -64,6 +64,13 @@ export const reports: Record<keyof typeof en, string> = {
   'reports.income.colCurrency': 'מטבע',
   'reports.income.colAmountIls': 'סכום בשקלים',
   'reports.income.empty': 'אין הכנסות בתקופה הזו',
+  'rep.incomeWithVat': 'הכנסות כולל מע"מ',
+  'rep.incomeBeforeVat': 'הכנסות לפני מע"מ',
+  'reports.income.totalWithVat': 'סה"כ כולל מע"מ:',
+  'reports.income.totalBeforeVat': 'לפני מע"מ:',
+  'reports.income.paidInvoice': 'שולמה חשבונית',
+  'reports.income.colIncome': 'הכנסה כולל מע"מ',
+  'reports.income.colBeforeVat': 'הכנסה לפני מע"מ',
 
   // Expenses tab
   'reports.expenses.colDate': 'תאריך',

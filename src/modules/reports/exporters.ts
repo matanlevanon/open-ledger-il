@@ -8,6 +8,9 @@ import { toCsv } from './csv';
 import { type XlsxSheet, buildXlsx } from './xlsx';
 
 const INCOME_HEADERS = ['Date', 'Type', 'Number', 'Client', 'Currency', 'Amount', 'Amount ILS'];
+/** R72: for a business that charges VAT. What counts, with and without it, and which invoice a receipt paid. */
+const INCOME_VAT_HEADERS = ['Income, VAT included ILS', 'Income before VAT ILS', 'Note'];
+const incomeHeaders = (report: IncomeReport) => (report.vatRegistered ? [...INCOME_HEADERS, ...INCOME_VAT_HEADERS] : INCOME_HEADERS);
 const EXPENSE_HEADERS = ['Date', 'Supplier', 'Category', 'Currency', 'Amount', 'Amount ILS', 'VAT paid ILS', 'VAT deductible ILS', 'Recognized for income tax ILS'];
 const PROFIT_LOSS_HEADERS = [
   'Month',
@@ -32,6 +35,13 @@ function incomeRows(report: IncomeReport, cell: (minor: number, currency: string
     r.currency,
     cell(r.amountMinor, r.currency),
     r.amountIlsMinor === null ? '' : cell(r.amountIlsMinor, 'ILS'),
+    ...(report.vatRegistered
+      ? [
+          r.incomeIlsMinor === null ? '' : cell(r.incomeIlsMinor, 'ILS'),
+          r.beforeVatIlsMinor === null ? '' : cell(r.beforeVatIlsMinor, 'ILS'),
+          r.paidInvoices ? `paid invoice ${r.paidInvoices.join(', ')}` : '',
+        ]
+      : []),
   ]);
 }
 
@@ -92,7 +102,7 @@ function clientLedgerRows(report: ClientLedgersReport, cell: (minor: number, cur
 }
 
 export function incomeCsv(report: IncomeReport): string {
-  return toCsv(INCOME_HEADERS, incomeRows(report, decimalMinor));
+  return toCsv(incomeHeaders(report), incomeRows(report, decimalMinor));
 }
 export function expenseCsv(report: ExpenseReport): string {
   return toCsv(EXPENSE_HEADERS, expenseRows(report, decimalMinor));
@@ -108,7 +118,7 @@ export function clientLedgersCsv(report: ClientLedgersReport): string {
 }
 
 export function incomeSheet(report: IncomeReport): XlsxSheet {
-  return { name: 'Income', rows: [INCOME_HEADERS, ...incomeRows(report, numberMinor)] };
+  return { name: 'Income', rows: [incomeHeaders(report), ...incomeRows(report, numberMinor)] };
 }
 export function expenseSheet(report: ExpenseReport): XlsxSheet {
   return { name: 'Expenses', rows: [EXPENSE_HEADERS, ...expenseRows(report, numberMinor)] };

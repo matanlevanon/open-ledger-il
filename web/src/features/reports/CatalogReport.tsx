@@ -201,6 +201,7 @@ export function CatalogReport({ id, from, to, filters, compareColumn, compare, l
 
   return (
     <div className="space-y-3">
+      {data.incomeVat && <p className="text-xs text-muted">{t(data.incomeVat === 'included' ? 'rep.incomeWithVat' : 'rep.incomeBeforeVat')}</p>}
       <div className="flex flex-wrap items-center justify-end gap-4">
         <a href={`/api/reports/r/${id}/csv?${qs}`} className="text-sm font-semibold text-accent-2 hover:underline">
           {t('reports.downloadCsv')}

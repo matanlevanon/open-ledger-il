@@ -146,7 +146,7 @@ export interface DashboardCards {
 export interface DashboardData {
   today: string;
   overdueRequests: CurrencyTotal[];
-  ceiling: { year: number; currency: string; limitMinor: number; currentMinor: number } | null;
+  ceiling: { year: number; currency: string; limitMinor: number; currentMinor: number; endsOn?: string | null } | null;
   vatDue: {
     applicable: boolean;
     amountMinor: number;

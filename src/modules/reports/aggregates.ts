@@ -4,6 +4,7 @@ import { type OpenDemand, openDemands, openImportedDemands } from '../documents/
 import { displayNumber } from '../documents/types';
 import { FxUnavailableError, rateOn } from '../fx';
 import { externalIsCashSql, externalIsIncomeSql, externalSignSql } from '../import/external-kind';
+import { INCOME_KINDS, INVOICE_RECEIPT_JOIN, countedSql } from './net-income';
 
 /**
  * R21 aggregates for the dashboard cards and the reports list. Every figure is summed in SQL,
@@ -14,11 +15,10 @@ import { externalIsCashSql, externalIsIncomeSql, externalSignSql } from '../impo
  * (`external_documents`), flagged `imported` so history before go-live shows and stays marked.
  * Only imported receipts, invoices and credits count. An imported quote, payment request or pro
  * forma is paid by a receipt, and counting both would count the same money twice.
+ * R72: amounts are the printed totals, VAT included. A receipt that pays a tax invoice counts zero.
  * Cancelled documents never count: only `status = 'final'` is read.
  * Expenses count when `new` or `filed`, the same rule as the expenses report.
  */
-
-const INCOME_KINDS = "'receipt', 'credit', 'invoice', 'invoice_receipt', 'credit_invoice'";
 
 /** The ILS figure for a row: the stored conversion, or the amount itself when it is ILS. */
 const ILS = (amount: string, currency: string, ils: string) => `COALESCE(${ils}, CASE WHEN ${currency} = 'ILS' THEN ${amount} END)`;
@@ -29,9 +29,10 @@ const ILS = (amount: string, currency: string, ils: string) => `COALESCE(${ils},
  */
 export const INCOME_ROWS_SQL = `
   SELECT d.date AS date, d.client_id AS client_id, c.name_en AS name_en, c.name_he AS name_he, NULL AS name_text,
-    d.currency AS currency, d.total_minor AS amount_minor, ${ILS('d.total_minor', 'd.currency', 'd.total_ils_minor')} AS ils_minor,
+    d.currency AS currency, ${countedSql('d.total_minor')} AS amount_minor, ${countedSql(ILS('d.total_minor', 'd.currency', 'd.total_ils_minor'))} AS ils_minor,
     0 AS imported
   FROM documents d JOIN document_types dt ON dt.code = d.type LEFT JOIN clients c ON c.id = d.client_id
+  ${INVOICE_RECEIPT_JOIN}
   WHERE d.business_id = ? AND d.status = 'final' AND dt.kind IN (${INCOME_KINDS}) AND d.date BETWEEN ? AND ?
   UNION ALL
   SELECT x.issue_date, x.client_id, c.name_en, c.name_he, x.client_name_text,
@@ -173,7 +174,7 @@ export interface IncomeMonth {
   totalIlsMinor: number;
 }
 
-/** Income by month, SUMIT's "income without VAT by month" (a פטור charges no VAT, so total is net). */
+/** Income by month, VAT included. A פטור charges no VAT, so its total is net. */
 export async function incomeByMonth(db: D1Database, from: string, to: string, businessId: number): Promise<IncomeMonth[]> {
   const rows = await all<{ month: string; imported: number; total: number | null }>(
     db,
@@ -275,7 +276,7 @@ export async function incomeByClient(db: D1Database, businessId: number, from: s
 /**
  * Income per service, from the lines of final income documents. A line's ILS figure is its own
  * amount converted at its document's rate (document ILS total over document total, integer
- * division). A line with no catalog service groups by its description. Imported documents carry
+ * division). Line amounts are before VAT. A line with no catalog service groups by its description. Imported documents carry
  * no lines, so they are not part of this breakdown.
  */
 export async function incomeByService(db: D1Database, businessId: number, from: string, to: string, limit?: number): Promise<Breakdown> {
@@ -292,16 +293,18 @@ export async function incomeByService(db: D1Database, businessId: number, from: 
     db,
     `SELECT l.item_id, COALESCE(i.name_en, l.description_en) AS name_en, COALESCE(i.name_he, l.description_he) AS name_he, d.currency,
        SUM(CASE WHEN l.line_total_minor < 0 THEN -ABS(l.quantity_milli) ELSE ABS(l.quantity_milli) END) AS qty,
-       SUM(l.line_total_minor) AS amount,
-       SUM(CASE WHEN d.currency = 'ILS' THEN l.line_total_minor
+       SUM(${countedSql('l.line_total_minor')}) AS amount,
+       SUM(${countedSql(`CASE WHEN d.currency = 'ILS' THEN l.line_total_minor
                 WHEN d.total_ils_minor IS NOT NULL AND d.total_minor <> 0 THEN l.line_total_minor * d.total_ils_minor / d.total_minor
-           END) AS ils,
+           END`)}) AS ils,
        COUNT(DISTINCT d.id) AS n
      FROM document_lines l
      JOIN documents d ON d.id = l.document_id
      JOIN document_types dt ON dt.code = d.type
      LEFT JOIN items i ON i.id = l.item_id
+     ${INVOICE_RECEIPT_JOIN}
      WHERE d.business_id = ? AND d.status = 'final' AND dt.kind IN (${INCOME_KINDS}) AND d.date BETWEEN ? AND ?
+       AND (inv.id IS NULL OR inv.counted > 0)
      GROUP BY l.item_id, CASE WHEN l.item_id IS NULL THEN l.description_en END, d.currency`,
     businessId,
     from,

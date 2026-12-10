@@ -7,6 +7,7 @@ import { ValidationError } from '../../core/errors';
 import { contractsList } from '../api/contracts';
 import { brandByIdOrName } from '../clients/brand-match';
 import { getClient, listClients } from '../clients/service';
+import { incomeDetail } from '../reports/income';
 import { buildDashboard } from '../dashboard';
 import { passThroughAllocationRequester } from '../documents/allocation';
 import { clientBalances } from '../documents/balances';
@@ -140,23 +141,20 @@ const recordPaymentToolInput = z.object({
 
 const incomeReportInput = z.object({ from: dateString, to: dateString });
 
-const INCOME_TYPES = ['400', '405', '305', '320', '330'];
-
-/** A credit (405, 330) is stored with a negative total, so a plain SUM nets it against the sale. */
+/** R72: the Income report's own rows, so a receipt that pays a tax invoice counts once. Imported documents stay out, as before. */
 async function incomeReport(db: D1Database, from: string, to: string, businessId: number) {
-  const ilsAmount = `COALESCE(total_ils_minor, CASE WHEN currency = 'ILS' THEN total_minor ELSE NULL END)`;
-  const rows = await all<{ currency: string; count: number; total_minor: number; total_ils_minor: number | null }>(
-    db,
-    `SELECT currency, COUNT(*) AS count, SUM(total_minor) AS total_minor, SUM(${ilsAmount}) AS total_ils_minor
-     FROM documents
-     WHERE business_id = ? AND status = 'final' AND type IN (${INCOME_TYPES.map(() => '?').join(',')}) AND date BETWEEN ? AND ?
-     GROUP BY currency
-     ORDER BY currency`,
-    businessId,
-    ...INCOME_TYPES,
-    from,
-    to,
-  );
+  const byCurrency = new Map<string, { currency: string; count: number; total_minor: number; total_ils_minor: number; before_vat_minor: number; before_vat_ils_minor: number }>();
+  for (const r of await incomeDetail(db, from, to, businessId)) {
+    if (r.externalSource || (r.paidInvoices && r.incomeMinor === 0)) continue;
+    const c = byCurrency.get(r.currency) ?? { currency: r.currency, count: 0, total_minor: 0, total_ils_minor: 0, before_vat_minor: 0, before_vat_ils_minor: 0 };
+    c.count += 1;
+    c.total_minor += r.incomeMinor;
+    c.total_ils_minor += r.incomeIlsMinor ?? 0;
+    c.before_vat_minor += r.beforeVatMinor;
+    c.before_vat_ils_minor += r.beforeVatIlsMinor ?? 0;
+    byCurrency.set(r.currency, c);
+  }
+  const rows = [...byCurrency.values()].sort((a, b) => a.currency.localeCompare(b.currency));
   return { from, to, byCurrency: rows };
 }
 
@@ -406,7 +404,7 @@ export const MCP_TOOLS: McpTool[] = [
   },
   {
     name: 'income_report',
-    description: 'Final income (receipts and tax invoices, credits subtracted) between two dates, totaled per currency.',
+    description: 'Final income (receipts and tax invoices, credits subtracted) between two dates, totaled per currency. A receipt that pays a tax invoice is not counted again. total_minor and total_ils_minor include VAT. before_vat_minor and before_vat_ils_minor do not.',
     inputSchema: {
       type: 'object',
       properties: { from: { type: 'string', description: 'YYYY-MM-DD' }, to: { type: 'string', description: 'YYYY-MM-DD' } },

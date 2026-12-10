@@ -21,6 +21,13 @@ The Unified File output is unchanged. Exports keep reporting the registered vers
 - Three new reports: Recognition by category, Fixed assets and depreciation, Input VAT.
 - The API and the MCP server take and return the percentages.
 
+### Income counted once
+
+- After a switch to עוסק מורשה, a receipt that pays a tax invoice counted as income a second time in the Income report, the dashboard and the MCP income report. It counts once now, and so does a credit of that receipt.
+- The Income report lists the receipt with the invoice it paid and no income. A business that charges VAT sees its income with and without VAT, on screen, in CSV, in XLSX and in the accountant pack.
+- The ceiling reads the documents dated before the switch and shows the date it stops applying.
+- MCP `income_report` returns the amounts with VAT and before VAT.
+
 ### Salary slips
 
 - A job beside the business: upload payslips and Form 106 under Income, Salary slips. The reader fills the fields, you check them.

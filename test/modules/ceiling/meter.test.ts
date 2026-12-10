@@ -15,6 +15,7 @@ describe('ceilingMeter: turnover to date plus open payment requests', () => {
       openRequestsMinor: 0,
       currentMinor: 0,
       legalMode: 'patur',
+      endsOn: null,
     });
   });
 

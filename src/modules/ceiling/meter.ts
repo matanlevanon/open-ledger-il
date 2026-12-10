@@ -1,7 +1,6 @@
 import { ceilingFor, legalModeOn } from '../../core/config';
 import { openDemands } from '../documents/balances';
-import { openRequestsIls, turnoverIls } from '../dashboard';
-import { uploadService } from '../import';
+import { ceilingTurnover } from '../dashboard';
 
 /**
  * The עוסק פטור ceiling meter (docs/legal-requirements.md, "Ceiling guard": "turnover to date
@@ -17,25 +16,18 @@ export interface CeilingMeterResult {
   /** turnoverMinor + openRequestsMinor, the figure the 70/85/95/100 percent alerts watch. */
   currentMinor: number;
   legalMode: 'patur' | 'murshe';
+  /** R72: the start of עוסק מורשה. The ceiling no longer applies from it, and only documents before it count. */
+  endsOn: string | null;
 }
 
 /** Null when the year has no ceiling row yet (Settings, not seeded automatically). */
 export async function ceilingMeter(db: D1Database, date: string, businessId: number): Promise<CeilingMeterResult | null> {
   const year = Number(date.slice(0, 4));
-  const yearStart = `${year}-01-01`;
-  const yearEnd = `${year}-12-31`;
 
   const [ceiling, legalMode, demands] = await Promise.all([ceilingFor(db, date), legalModeOn(db, date, businessId), openDemands(db, businessId)]);
   if (!ceiling) return null;
 
-  const [issuedTurnoverMinor, externalMinor, openRequestsMinor] = await Promise.all([
-    turnoverIls(db, yearStart, yearEnd, businessId),
-    uploadService.externalTurnoverIls(db, yearStart, yearEnd, businessId),
-    openRequestsIls(db, demands, yearStart, yearEnd, date),
-  ]);
-  // R17 task 7: a document uploaded from another system already counts toward the year's
-  // turnover, the same as one Open Ledger IL itself issued.
-  const turnoverMinor = issuedTurnoverMinor + externalMinor;
+  const { turnoverMinor, openRequestsMinor, endsOn } = await ceilingTurnover(db, date, businessId, demands);
 
   return {
     year,
@@ -45,6 +37,7 @@ export async function ceilingMeter(db: D1Database, date: string, businessId: num
     openRequestsMinor,
     currentMinor: turnoverMinor + openRequestsMinor,
     legalMode: legalMode.mode,
+    endsOn,
   };
 }
 

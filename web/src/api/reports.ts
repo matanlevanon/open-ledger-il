@@ -14,6 +14,10 @@ export interface IncomeRow {
   amountIlsMinor: number | null;
   /** Set for a document imported from SUMIT or Wave. */
   externalSource?: string;
+  /** R72. Absent on an older Worker. */
+  incomeIlsMinor?: number | null;
+  beforeVatIlsMinor?: number | null;
+  paidInvoices?: string[];
 }
 export interface MonthTotal {
   month: string;
@@ -27,6 +31,8 @@ export interface IncomeReport {
   byClient: { clientId: number | null; clientName: string | null; totalIlsMinor: number }[];
   byCurrency: { currency: string; totalMinor: number; totalIlsMinor: number }[];
   totalIlsMinor: number;
+  totalBeforeVatIlsMinor?: number;
+  vatRegistered?: boolean;
 }
 
 export interface ExpenseRow {
@@ -88,6 +94,7 @@ export interface CeilingMeter {
   openRequestsMinor: number;
   currentMinor: number;
   legalMode: 'patur' | 'murshe';
+  endsOn?: string | null;
   percent: number;
 }
 
@@ -152,6 +159,8 @@ export interface ReportResult {
   columns: ReportColumn[];
   rows: ReportRow[];
   totals: Record<string, number>;
+  /** R72: whether the income has the VAT in it. Absent for עוסק פטור. */
+  incomeVat?: 'included' | 'before';
 }
 
 /** Query string for a report: the period plus any filters. */

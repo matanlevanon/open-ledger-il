@@ -124,6 +124,7 @@ export const dashboard: Record<keyof typeof en, string> = {
   'dashboard.fig.income': 'הכנסות החודש',
   'dashboard.fig.expenses': 'הוצאות החודש',
   'dashboard.fig.net': 'הכנסה נטו',
+  'dashboard.incomeVatNote': 'ההכנסות כאן כוללות מע"מ. השירותים המובילים לפני מע"מ.',
   'dashboard.fig.dueThisMonth': 'לתשלום החודש',
   'dashboard.fig.vsMonth': 'לעומת {month}',
   'dashboard.fig.expensesCount': '{count} הוצאות',

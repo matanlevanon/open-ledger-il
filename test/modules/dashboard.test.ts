@@ -43,7 +43,7 @@ describe('dashboard: read endpoint', () => {
   it('answers zeroed for an empty ledger', async () => {
     const body = await dashboard();
     expect(body.overdueRequests).toEqual([]);
-    expect(body.ceiling).toEqual({ year: 2026, currency: 'ILS', limitMinor: 12283300, currentMinor: 0 });
+    expect(body.ceiling).toEqual({ year: 2026, currency: 'ILS', limitMinor: 12283300, currentMinor: 0, endsOn: null });
     expect(body.vatDue).toEqual({ applicable: false, amountMinor: 0, currency: 'ILS', period: null, outputMinor: 0, inputMinor: 0 });
     expect(body.businessType).toEqual({ entityType: 'osek_patur', showCeiling: true });
     expect(body.ita.connected).toBe(false);

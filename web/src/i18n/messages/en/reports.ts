@@ -66,6 +66,13 @@ export const reports = {
   'reports.income.colCurrency': 'Currency',
   'reports.income.colAmountIls': 'Amount ILS',
   'reports.income.empty': 'No income in this period',
+  'rep.incomeWithVat': 'Income including VAT',
+  'rep.incomeBeforeVat': 'Income before VAT',
+  'reports.income.totalWithVat': 'Total including VAT:',
+  'reports.income.totalBeforeVat': 'Before VAT:',
+  'reports.income.paidInvoice': 'Paid invoice',
+  'reports.income.colIncome': 'Income incl. VAT',
+  'reports.income.colBeforeVat': 'Income before VAT',
 
   // Expenses tab
   'reports.expenses.colDate': 'Date',

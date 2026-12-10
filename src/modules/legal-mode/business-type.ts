@@ -79,6 +79,11 @@ export function showsCeiling(entityType: EntityType, murshe: { effective_from: s
   return murshe.effective_from.slice(0, 4) === today.slice(0, 4);
 }
 
+/** R72: the date from which the עוסק פטור ceiling no longer applies, if it falls in this year or earlier. */
+export function ceilingEndsOn(murshe: { effective_from: string } | null, year: number): string | null {
+  return murshe && murshe.effective_from <= `${year}-12-31` ? murshe.effective_from : null;
+}
+
 export interface BusinessTypeStatus {
   entityType: EntityType;
   fresh: boolean;

@@ -122,6 +122,7 @@ export const dashboard = {
   'dashboard.fig.income': 'Revenue this month',
   'dashboard.fig.expenses': 'Expenses this month',
   'dashboard.fig.net': 'Net income',
+  'dashboard.incomeVatNote': 'Income here includes VAT. Top services are before VAT.',
   'dashboard.fig.dueThisMonth': 'Due this month',
   'dashboard.fig.vsMonth': 'vs {month}',
   'dashboard.fig.expensesCount': '{count} expenses',

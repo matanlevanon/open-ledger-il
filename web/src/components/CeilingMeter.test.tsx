@@ -43,4 +43,9 @@ describe('CeilingMeter', () => {
     const bar = meter.firstElementChild as HTMLElement;
     expect(bar.style.width).toBe('100%');
   });
+
+  it('says when the ceiling stops applying after a switch (R72)', () => {
+    render(<CeilingMeter year={2026} currency="ILS" limitMinor={100000} currentMinor={1000} endsOn="2026-11-01" />);
+    expect(screen.getByText('The ceiling does not apply from 01/11/2026.')).toBeInTheDocument();
+  });
 });

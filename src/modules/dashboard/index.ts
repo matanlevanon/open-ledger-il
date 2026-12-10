@@ -14,11 +14,13 @@ import type { AppEnv } from '../../env';
 import { type OpenDemand, openDemands } from '../documents/balances';
 import { ACTIVITY_DEFAULT_LIMIT, recentActivity } from './activity';
 import { shareDue, whatsappDue } from './whatsapp-due';
+import { addDays } from '../fx/rates';
 import { financyTabAvailable } from '../financy/connection';
 import {
   type EntityType,
   getEntityType,
   getVatReporting,
+  ceilingEndsOn,
   mursheRow,
   showsCeiling,
   vatDueIn,
@@ -26,7 +28,7 @@ import {
   vatReportDueDayOn,
 } from '../legal-mode/business-type';
 import { uploadService } from '../import';
-import { netIncomeByMonth } from '../reports/net-income';
+import { INCOME_KINDS, INVOICE_RECEIPT_JOIN, countedSql, netIncomeByMonth } from '../reports/net-income';
 import { type SalaryYear, salaryYear } from '../salary/service';
 import {
   type AgingRow,
@@ -59,9 +61,6 @@ import {
  * card and the ITA status are always included. The card order and visibility live in the
  * `settings` table under `dashboard_layout`.
  */
-
-// Document types that count as turnover once final. Credit types (405, 330) carry negative totals, so they subtract.
-export const INCOME_TYPES = ['400', '405', '305', '320', '330'];
 
 /** Card ids in their default order. Quick actions is static and has no data. */
 export const DASHBOARD_CARDS = [
@@ -116,7 +115,7 @@ export interface DashboardCards {
 export interface DashboardData {
   today: string;
   overdueRequests: CurrencyTotal[];
-  ceiling: { year: number; currency: string; limitMinor: number; currentMinor: number } | null;
+  ceiling: { year: number; currency: string; limitMinor: number; currentMinor: number; endsOn: string | null } | null;
   vatDue: {
     applicable: boolean;
     amountMinor: number;
@@ -220,21 +219,46 @@ export async function openRequestsIls(db: D1Database, demands: OpenDemand[], yea
 
 /**
  * Final, non-cancelled turnover in ILS for a date range. Exported for `src/modules/ceiling`.
- * A credit (405, 330) is stored with a negative total, so a plain SUM subtracts it.
+ * A credit (405, 330) is stored with a negative total, so a plain SUM subtracts it. R72: printed
+ * totals, and a receipt that pays a tax invoice adds nothing.
  */
 export async function turnoverIls(db: D1Database, yearStart: string, yearEnd: string, businessId: number): Promise<number> {
-  const placeholders = INCOME_TYPES.map(() => '?').join(',');
   const row = await first<{ total: number | null }>(
     db,
-    `SELECT SUM(${ILS_AMOUNT('total_minor', 'currency', 'total_ils_minor')}) as total
-     FROM documents
-     WHERE business_id = ? AND status = 'final' AND type IN (${placeholders}) AND date BETWEEN ? AND ?`,
+    `SELECT SUM(${countedSql(ILS_AMOUNT('d.total_minor', 'd.currency', 'd.total_ils_minor'))}) as total
+     FROM documents d JOIN document_types dt ON dt.code = d.type ${INVOICE_RECEIPT_JOIN}
+     WHERE d.business_id = ? AND d.status = 'final' AND dt.kind IN (${INCOME_KINDS}) AND d.date BETWEEN ? AND ?`,
     businessId,
-    ...INCOME_TYPES,
     yearStart,
     yearEnd,
   );
   return row?.total ?? 0;
+}
+
+export interface CeilingTurnover {
+  turnoverMinor: number;
+  openRequestsMinor: number;
+  /** R72: the start of עוסק מורשה, from which the ceiling no longer applies. Null when there is no switch. */
+  endsOn: string | null;
+}
+
+/**
+ * What the עוסק פטור ceiling measures in a year: printed turnover plus open requests. After a
+ * switch to עוסק מורשה only the documents dated before it count, and open requests no longer do.
+ */
+export async function ceilingTurnover(db: D1Database, date: string, businessId: number, demands: OpenDemand[]): Promise<CeilingTurnover> {
+  const year = Number(date.slice(0, 4));
+  const yearStart = `${year}-01-01`;
+  const endsOn = ceilingEndsOn(await mursheRow(db, businessId), year);
+  const lastDay = endsOn ? addDays(endsOn, -1) : `${year}-12-31`;
+  if (lastDay < yearStart) return { turnoverMinor: 0, openRequestsMinor: 0, endsOn };
+  const [issued, external, openRequestsMinor] = await Promise.all([
+    turnoverIls(db, yearStart, lastDay, businessId),
+    // R17 task 7: a document uploaded from another system counts the same as one issued here.
+    uploadService.externalTurnoverIls(db, yearStart, lastDay, businessId),
+    endsOn && endsOn <= date ? Promise.resolve(0) : openRequestsIls(db, demands, yearStart, `${year}-12-31`, date),
+  ]);
+  return { turnoverMinor: issued + external, openRequestsMinor, endsOn };
 }
 
 export interface DashboardRequest {
@@ -272,11 +296,9 @@ export async function buildDashboard(db: D1Database, today: string, businessId: 
   const full = request.withSummary === true;
   const needsItems = full || wanted.has('overdue') || wanted.has('aging');
 
-  const [ceiling, turnover, external, openRequests, items] = await Promise.all([
+  const [ceiling, turnover, items] = await Promise.all([
     ceilingFor(db, today),
-    turnoverIls(db, yearStart, yearEnd, businessId),
-    uploadService.externalTurnoverIls(db, yearStart, yearEnd, businessId),
-    openRequestsIls(db, demands, yearStart, yearEnd, today),
+    ceilingTurnover(db, today, businessId, demands),
     needsItems ? openItems(db, today, businessId, demands) : Promise.resolve([] as OpenItem[]),
   ]);
 
@@ -393,7 +415,7 @@ export async function buildDashboard(db: D1Database, today: string, businessId: 
     today,
     overdueRequests: overdueRequests(demands, today),
     ceiling: ceiling && showCeiling
-      ? { year: ceiling.year, currency: ceiling.currency, limitMinor: ceiling.amount_minor, currentMinor: turnover + external + openRequests }
+      ? { year: ceiling.year, currency: ceiling.currency, limitMinor: ceiling.amount_minor, currentMinor: turnover.turnoverMinor + turnover.openRequestsMinor, endsOn: turnover.endsOn }
       : null,
     // VAT reporting belongs to עוסק מורשה and a company. עוסק פטור owes no VAT.
     vatDue,
