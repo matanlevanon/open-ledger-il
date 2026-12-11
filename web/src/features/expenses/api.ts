@@ -35,6 +35,9 @@ export interface Expense {
   gift_abroad?: number;
   trip_nights?: number | null;
   trip_days?: number | null;
+  /** R75: the monthly series this expense belongs to, and 1 once it was changed on its own. */
+  recurring_series_id?: number | null;
+  series_edited?: number;
   created_at: string;
 }
 
@@ -326,4 +329,55 @@ export function storeMonth(month: string): void {
   } catch {
     // Storage blocked. The pick lasts for this page only.
   }
+}
+
+/** R75: an expense typed by hand. `repeat` makes one per month. */
+export interface ManualExpenseInput {
+  supplierName: string;
+  date: string;
+  amount: string;
+  currency: string;
+  categoryId?: number | null;
+  description?: string | null;
+  checkNumber?: string | null;
+  repeat?: { day: number; months: number; startMonth: string } | null;
+}
+
+async function sendForm<T>(path: string, form: FormData): Promise<T> {
+  const res = await fetch(`/api/expenses${path}`, { method: 'POST', body: form });
+  if (!res.ok) {
+    const body = (await res.json().catch(() => null)) as { error: { code: string; message: string } } | null;
+    throw new ApiError(res.status, body?.error.code ?? 'http_error', body?.error.message ?? 'Request failed.');
+  }
+  return (await res.json()) as T;
+}
+
+export async function createManualExpense(input: ManualExpenseInput, file: File | null): Promise<{ expenses: Expense[]; seriesId: number | null }> {
+  const form = new FormData();
+  form.append('data', JSON.stringify(input));
+  if (file) form.append('file', file);
+  return sendForm('/manual', form);
+}
+
+export async function attachExpenseFile(id: number, file: File): Promise<Expense> {
+  const form = new FormData();
+  form.append('file', file);
+  return (await sendForm<{ expense: Expense }>(`/${id}/file`, form)).expense;
+}
+
+export interface SeriesView {
+  id: number;
+  supplierName: string;
+  amountMinor: number;
+  currency: string;
+  day: number;
+  months: { id: number; date: string | null; status: ExpenseStatus; edited: boolean; checkNumber: string | null }[];
+}
+
+export async function getSeries(id: number): Promise<SeriesView> {
+  return (await send<{ series: SeriesView }>(`/series/${id}`, 'GET')).series;
+}
+
+export async function deleteSeries(id: number): Promise<{ deleted: number[]; kept: number[] }> {
+  return send(`/series/${id}`, 'DELETE');
 }

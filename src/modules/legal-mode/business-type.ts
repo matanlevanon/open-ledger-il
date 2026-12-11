@@ -1,4 +1,5 @@
 import { first } from '../../core/db';
+import { BUSINESS_DETAIL_FIELDS, missingDetailFields } from '../onboarding/requirements';
 import type { Env } from '../../env';
 
 /**
@@ -48,10 +49,10 @@ export async function vatFrom(db: D1Database, businessId: number): Promise<{ cha
   return { charges: true, from: row && row.note !== REGISTERED_NOTE ? row.effective_from : null };
 }
 
-/** Setup is incomplete while a required business field is empty. Same fields as the first-run setup screen. */
+/** Setup is incomplete while a required business field is empty. R75: the fields come from the onboarding registry. */
 export async function setupIncomplete(db: D1Database, businessId: number): Promise<boolean> {
-  const row = await first<Record<string, string | null>>(db, 'SELECT name_en, name_he, tax_id, address_en FROM businesses WHERE id = ?', businessId);
-  return ['name_en', 'name_he', 'tax_id', 'address_en'].some((f) => !row?.[f]?.trim());
+  const row = await first<Record<string, string | null>>(db, `SELECT ${BUSINESS_DETAIL_FIELDS.join(', ')} FROM businesses WHERE id = ?`, businessId);
+  return missingDetailFields(row).length > 0;
 }
 
 /**

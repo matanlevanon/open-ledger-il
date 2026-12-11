@@ -91,6 +91,7 @@ import { startPro } from '../pro';
 import { createAllocationService } from './ita';
 import { salaryModule } from './salary';
 import { vatReportModule } from './vat-report';
+import { onboardingModule } from './onboarding';
 import type { ItaEnv } from './ita/config';
 import type { DocumentsModuleOptions } from './documents';
 
@@ -174,6 +175,8 @@ export const modules: ModuleDef[] = [
   salaryModule,
 
   vatReportModule,
+
+  onboardingModule,
 
   ...startPro(),
 ];

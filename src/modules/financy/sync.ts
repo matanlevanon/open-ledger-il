@@ -3,6 +3,7 @@ import { all, nowIso, stmt, todayIsrael, transaction } from '../../core/db';
 import type { Env } from '../../env';
 import { type FinancyAccount, FinancyError, type FinancyTransaction } from './client';
 import { type FinancyDeps, type SyncCounts, clientFor, credentialsFor, loadConnection, pickedIds, toMinor } from './connection';
+import { pairCardCharges } from './card-pairs';
 import { classifyFlows } from './flows';
 import { matchBankTransactions } from './matching';
 import { isDemo } from '../demo/config';
@@ -208,13 +209,16 @@ export async function storeBankData(db: D1Database, businessId: number, accounts
   const cards = new Set(accounts.filter((a) => accountType(a) === 'CARD').map((a) => a.id!));
   const ids = new Set(accounts.map((a) => a.id!));
   // Financy filters by account. A row from any other account is still never stored.
-  const values = pulled
+  const read = pulled
     .filter((t) => !t.isDuplicate && t.accountId && ids.has(t.accountId))
     .map((t) => transactionValues(t, cards))
     .filter((v): v is NonNullable<typeof v> => v !== null);
   const known = new Set((await all<{ financy_id: string }>(db, 'SELECT financy_id FROM bank_transactions WHERE business_id = ?', businessId)).map((r) => r.financy_id));
-  const fresh = new Set(values.filter((v) => !known.has(v.financyId)).map((v) => v.financyId)).size;
-  await inChunks(db, [...accounts.map((a) => accountStatement(db, businessId, a)), ...values.map((v) => transactionStatement(db, businessId, v))]);
+  const aliased = new Set((await all<{ financy_id: string }>(db, 'SELECT financy_id FROM bank_transaction_aliases WHERE business_id = ?', businessId)).map((r) => r.financy_id));
+  // R75: a posted card row takes over its pending line, so one charge is one line.
+  const { values, before, after } = await pairCardCharges(db, businessId, read, known, aliased);
+  const fresh = new Set(values.filter((v) => !known.has(v.financyId)).map((v) => v.financyId)).size - before.length;
+  await inChunks(db, [...accounts.map((a) => accountStatement(db, businessId, a)), ...before, ...values.map((v) => transactionStatement(db, businessId, v)), ...after]);
   // R42: transfers between own accounts and card bills first, so matching sees normal money only.
   await classifyFlows(db, businessId);
   const matched = await matchBankTransactions(db, businessId);

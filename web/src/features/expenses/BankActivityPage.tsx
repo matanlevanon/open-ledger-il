@@ -58,6 +58,13 @@ export function BankActivityPage() {
   const [notConnected, setNotConnected] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [rowErrors, setRowErrors] = useState<Record<number, string>>({});
+  // R75: the search box. The server is asked 300 ms after the last key.
+  const [search, setSearch] = useState('');
+  useEffect(() => {
+    const q = search.trim() || undefined;
+    const timer = setTimeout(() => setFilter((f) => (f.q === q ? f : { ...f, q })), 300);
+    return () => clearTimeout(timer);
+  }, [search]);
 
   const load = useCallback(async () => {
     setError(null);
@@ -101,7 +108,18 @@ export function BankActivityPage() {
         </p>
       ) : (
         <>
-          <div className="mt-6 flex flex-wrap items-end gap-3" role="group" aria-label={t('expenses.bank.filters')}>
+          <input
+            type="search"
+            data-testid="bank-search"
+            dir="auto"
+            maxLength={100}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder={t('expenses.bank.search')}
+            aria-label={t('expenses.bank.search')}
+            className="mt-6 w-full rounded-md border border-line bg-surface px-3 py-2 text-sm"
+          />
+          <div className="mt-3 flex flex-wrap items-end gap-3" role="group" aria-label={t('expenses.bank.filters')}>
             <label className="flex flex-col gap-1 text-xs text-muted">
               {t('expenses.bank.month')}
               <input type="month" className={`ltr-nums ${select}`} value={filter.month ?? ''} onChange={(e) => set({ month: e.target.value || undefined })} />
@@ -154,6 +172,20 @@ export function BankActivityPage() {
           <div className="mt-4 overflow-x-auto rounded-card border border-line bg-surface shadow-card">
             {rows === null ? (
               <p className="p-6 text-sm text-muted">{t('expenses.loading')}</p>
+            ) : rows.length === 0 && filter.q ? (
+              <div className="p-10 text-center text-sm text-muted" data-testid="bank-search-empty">
+                <p>{t('expenses.bank.searchEmpty')}</p>
+                <button
+                  type="button"
+                  className="mt-2 font-semibold text-accent-2 hover:underline"
+                  onClick={() => {
+                    setSearch('');
+                    set({ q: undefined });
+                  }}
+                >
+                  {t('expenses.bank.searchClear')}
+                </button>
+              </div>
             ) : rows.length === 0 ? (
               <p className="p-10 text-center text-sm text-muted">{t('expenses.bank.empty')}</p>
             ) : (

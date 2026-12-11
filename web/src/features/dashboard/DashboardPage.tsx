@@ -16,6 +16,7 @@ import {
 } from '../../api/dashboard';
 import { usePreferences } from '../../app/preferences';
 import { NoSigningKeyBanner } from './NoSigningKeyBanner';
+import { FinishSetupCard } from '../onboarding/FinishSetupCard';
 import { usePendingApprovals } from '../documents/Recurring';
 import { btnPrimary } from '../documents/ui';
 import { SalaryCard, YearIncomeLine } from './SalaryCard';
@@ -911,6 +912,7 @@ export function DashboardPage({ loadDashboard = fetchDashboard, today = todayIsr
           )}
         </div>
       </div>
+      <FinishSetupCard />
       <NoSigningKeyBanner />
 
       {data?.financyTab && (

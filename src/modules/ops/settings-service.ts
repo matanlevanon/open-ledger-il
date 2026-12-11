@@ -1,4 +1,5 @@
 import { type BrandValueKey, brandProfile, updateBrandIdentity } from '../businesses/brand-profile';
+import { BUSINESS_DETAIL_FIELDS, missingDetailFields } from '../onboarding/requirements';
 import { assertTaxIdFree, normalizeTaxId } from '../businesses/service';
 import type { AuditActor } from '../../core/audit';
 import { actorBiz, auditStatement } from '../../core/audit';
@@ -108,13 +109,13 @@ export async function setSignatureImage(db: D1Database, actor: AuditActor, r2Key
 // First-run setup
 // ---------------------------------------------------------------------------
 
-/** Fields Settings > Business must hold before any document can be created. */
-export const REQUIRED_BUSINESS_FIELDS = ['name_en', 'name_he', 'tax_id', 'address_en'] as const;
+/** Fields Settings > Business must hold before any document can be created. R75: from the onboarding registry. */
+export const REQUIRED_BUSINESS_FIELDS = BUSINESS_DETAIL_FIELDS;
 
 /** The required business fields that are still empty. An empty list means setup is done. */
 export async function missingBusinessFields(db: D1Database, businessId: number): Promise<string[]> {
-  const row = await first<Record<string, string | null>>(db, 'SELECT name_en, name_he, tax_id, address_en FROM businesses WHERE id = ?', businessId);
-  return REQUIRED_BUSINESS_FIELDS.filter((f) => !row?.[f]?.trim());
+  const row = await first<Record<string, string | null>>(db, `SELECT ${BUSINESS_DETAIL_FIELDS.join(', ')} FROM businesses WHERE id = ?`, businessId);
+  return missingDetailFields(row);
 }
 
 /** Refuses to create a document until the business profile is filled in (first-run setup). */

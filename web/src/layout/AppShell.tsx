@@ -11,6 +11,7 @@ import { Sidebar } from './Sidebar';
 import { useStackTables } from './stackTables';
 import { TopBar } from './TopBar';
 import { proSlot } from '../pro';
+import { OnboardingProvider } from '../features/onboarding/context';
 
 const FOOTER_EMAIL = 'hello@open-ledger.dev';
 
@@ -85,7 +86,10 @@ export function AppShell({ children, loadMe = fetchMe }: AppShellProps) {
         ))}
         <TopBar me={me} error={error} onMenu={() => setDrawerOpen(true)} />
         <main ref={mainRef} className="content-zoom flex-1 px-4 pb-6 pt-5 md:px-8 md:py-6">
-          {showSetup ? <SetupScreen missing={missing} onSaved={checkSetup} /> : children}
+          {/* The walkthrough opens for an owner with required steps left, never in the demo. */}
+          <OnboardingProvider enabled={!!me && !me.demo && (me.features ?? []).includes('settings')}>
+            {showSetup ? <SetupScreen missing={missing} onSaved={checkSetup} /> : children}
+          </OnboardingProvider>
         </main>
         {/* Bottom padding on phones keeps the footer clear of the tab bar. */}
         <footer className="border-t border-line px-4 pb-28 pt-4 text-center text-xs text-muted md:px-8 md:pb-4">

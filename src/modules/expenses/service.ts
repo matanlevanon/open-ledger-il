@@ -205,7 +205,7 @@ export interface IngestInput {
 }
 
 /** Stores the file in R2, records it, and returns null when a Drive file was already ingested. */
-async function recordFile(env: Env, input: IngestInput, actor: AuditActor): Promise<ExpenseFileRow | null> {
+export async function recordFile(env: Env, input: IngestInput, actor: AuditActor): Promise<ExpenseFileRow | null> {
   if (input.driveFileId) {
     const already = await first<{ id: number }>(env.DB, 'SELECT id FROM expense_files WHERE drive_file_id = ? AND business_id = ?', input.driveFileId, actorBiz(actor));
     if (already) return null;

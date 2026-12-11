@@ -15,10 +15,11 @@ import { salary } from './salary';
 import { reports } from './reports';
 import { settings } from './settings';
 import { vatReport } from './vatReport';
+import { onboarding } from './onboarding';
 
 /**
  * The English message catalog: one flat, dotted-key dictionary assembled from a file per
  * migrated area (R16 task 16). `he/index.ts` is typed against this object's keys, so a key
  * missing from the Hebrew catalog is a TypeScript error at build time.
  */
-export const en = { ...common, ...dashboard, ...settings, ...documents, ...expenses, ...recognition, ...salary, ...vatReport, ...reports, ...ita, ...access, ...importFeature, ...analytics, ...contracts, ...demo, ...design, ...firm };
+export const en = { ...common, ...dashboard, ...settings, ...documents, ...expenses, ...recognition, ...salary, ...vatReport, ...onboarding, ...reports, ...ita, ...access, ...importFeature, ...analytics, ...contracts, ...demo, ...design, ...firm };

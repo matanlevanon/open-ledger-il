@@ -1,5 +1,28 @@
 # Changelog
 
+## Unreleased
+
+The Unified File output is unchanged. The migrations run on update: 6750, 6751, 6752 and 6753.
+
+### Bank activity
+
+- A card charge shows once. The pending line and the posted line of the same charge become one line, and its match or expense stays.
+- Old pairs are cleaned up once on update. A pair with a match keeps the matched line.
+- A search box in Bank activity finds lines by merchant or description.
+
+### Setup
+
+- A walkthrough opens once for a new business with required steps left: business details, the Tax Authority, payment methods, bank details and the tax profile. Branding and the bank connection are optional.
+- Skip a step and the walkthrough says where to finish it later.
+- A Finish setup card on the dashboard lists what is left. Hide it, or run the walkthrough again from Settings, Business.
+
+### Expenses
+
+- Add an expense without a file. Attach the file later from the expense.
+- Repeats monthly: one entry makes a month of rent checks, with a check number and a deposit date for each month.
+- Delete the series and the months you did not change go with it. Edited months stay.
+- The home category now names rent: Home: rent, electricity, municipal tax, building fee, internet.
+
 ## 1.9.0 (2026-12-11)
 
 The Unified File output is unchanged. Exports keep reporting the registered version 1.8.1

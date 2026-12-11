@@ -124,6 +124,22 @@ describe('BankActivityPage', () => {
     expect(within(screen.getByTestId('bank-row-2')).getByRole('link', { name: 'Open expense' })).toHaveAttribute('href', '/expenses/77');
   });
 
+  it('R75: search waits 300 ms, asks the server with the filters, and offers Clear when nothing matches', async () => {
+    const fetchMock = stub({ transactions: [], accounts: [], canEdit: true });
+    page('/expenses/bank?status=unmatched');
+    await screen.findByText('No transactions for these filters.');
+    fireEvent.change(screen.getByPlaceholderText('Search business or description'), { target: { value: 'Can' } });
+    fireEvent.change(screen.getByPlaceholderText('Search business or description'), { target: { value: 'Canva 50%' } });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await screen.findByText('No activity matches', {}, { timeout: 2000 });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(String(fetchMock.mock.calls[1]![0])).toBe('/api/financy/transactions?status=unmatched&q=Canva+50%25');
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    await screen.findByText('No transactions for these filters.');
+    expect(screen.getByPlaceholderText('Search business or description')).toHaveValue('');
+    expect(String(fetchMock.mock.calls.at(-1)![0])).toBe('/api/financy/transactions?status=unmatched');
+  });
+
   it('says how to connect when Financy is not connected', async () => {
     stub({ error: { code: 'financy_not_connected', message: 'Financy is not connected.' } }, 409);
     page();

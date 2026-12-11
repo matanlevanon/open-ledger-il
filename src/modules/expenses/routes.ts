@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { type ManualFile, ManualExpenseSchema, attachExpenseFile, createManualExpense, deleteSeries, getSeries } from './manual';
 import { businessIdOf } from '../../core/business';
 import { readerStatus } from '../ai';
 import { z } from 'zod';
@@ -308,6 +309,35 @@ export function createExpensesRoutes(resolveDeps: (env: AppEnv['Bindings']) => D
         'X-Content-Type-Options': 'nosniff',
       },
     });
+  });
+
+  // R75: an expense typed by hand, alone or repeating monthly. JSON, or multipart with `data` (JSON) and an optional `file`.
+  app.post('/manual', requireRole('owner', 'assistant'), async (c) => {
+    let data: unknown;
+    let file: ManualFile | null = null;
+    if ((c.req.header('content-type') ?? '').includes('multipart/form-data')) {
+      const form = await c.req.formData();
+      data = JSON.parse(String(form.get('data') ?? '{}'));
+      const f = form.get('file');
+      if (f instanceof File) file = { bytes: await f.arrayBuffer(), filename: f.name, contentType: f.type || 'application/octet-stream' };
+    } else data = await c.req.json();
+    const result = await createManualExpense(c.env, resolveDeps(c.env).fx, ManualExpenseSchema.parse(data), file, actorFrom(c));
+    return c.json(result, 201);
+  });
+
+  app.get('/series/:id', async (c) => c.json({ series: await getSeries(c.env.DB, idParam(c.req.param('id')), businessIdOf(c)) }));
+
+  app.delete('/series/:id', requireRole('owner', 'assistant'), async (c) =>
+    c.json(await deleteSeries(c.env.DB, resolveDeps(c.env).fx, idParam(c.req.param('id')), actorFrom(c))),
+  );
+
+  // R75: the file of an expense saved without one.
+  app.post('/:id/file', requireRole('owner', 'assistant'), async (c) => {
+    const form = await c.req.formData();
+    const f = form.get('file');
+    if (!(f instanceof File)) throw new ValidationError('Attach a file under the "file" field.');
+    const expense = await attachExpenseFile(c.env, idParam(c.req.param('id')), { bytes: await f.arrayBuffer(), filename: f.name, contentType: f.type || 'application/octet-stream' }, actorFrom(c));
+    return c.json({ expense });
   });
 
   app.get('/:id', async (c) => c.json({ expense: await service.getExpense(c.env.DB, idParam(c.req.param('id')), businessIdOf(c)) }));

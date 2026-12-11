@@ -157,6 +157,9 @@ export interface ExpenseRow {
   reviewed_by: number | null;
   created_at: string;
   updated_at: string;
+  /** R75: the monthly series this expense belongs to, and whether it was changed on its own. */
+  recurring_series_id?: number | null;
+  series_edited?: number;
 }
 
 export interface SupplierRow {

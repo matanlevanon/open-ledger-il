@@ -7,6 +7,7 @@ import { ApiError, type BusinessProfile, type EntityType, fetchBusiness, fetchBu
 import { ImageUpload } from './ImageUpload';
 import { TaxProfileCard } from './TaxProfileCard';
 import { VatReportingCards } from './VatReportingCards';
+import { RunWalkthroughButton } from '../onboarding/FinishSetupCard';
 
 type FormState = {
   nameEn: string;
@@ -121,6 +122,7 @@ export function BusinessTab({ onSaved, setup = false, entityType, legalOnly = fa
 
   return (
     <div className="flex flex-col gap-4">
+      {!setup && !legalOnly && <RunWalkthroughButton />}
       {prefilled && (
         <p role="status" className="rounded-md bg-surface p-3 text-sm text-ink" data-testid="business-prefilled">
           {t('bdocs.prefilled')}

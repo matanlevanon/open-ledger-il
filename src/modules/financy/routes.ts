@@ -53,6 +53,9 @@ const ActivityQuery = z.object({
   direction: z.enum(['in', 'out']).optional(),
   status: z.enum(MATCH_STATUSES).optional(),
   flow: z.enum(FLOWS).optional(),
+  q: z.string().max(100, 'Search with 100 characters at most.').optional(),
+  limit: z.coerce.number().int().min(1).max(1000).optional(),
+  offset: z.coerce.number().int().min(0).optional(),
 });
 
 function idParam(value: string): number {
@@ -117,7 +120,7 @@ export function createFinancyRoutes(resolveDeps: (env: AppEnv['Bindings']) => Fi
     await assertConnected(c.env.DB, businessId);
     const role = c.get('user').role;
     return c.json({
-      transactions: await listBankTransactions(c.env.DB, businessId, { month: q.month, accountId: q.account, direction: q.direction, status: q.status, flow: q.flow }),
+      transactions: await listBankTransactions(c.env.DB, businessId, { month: q.month, accountId: q.account, direction: q.direction, status: q.status, flow: q.flow, q: q.q, limit: q.limit, offset: q.offset }),
       accounts: await listBankAccounts(c.env.DB, businessId),
       canEdit: role === 'owner' || role === 'assistant',
     });

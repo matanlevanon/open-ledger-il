@@ -140,6 +140,8 @@ export interface ActivityFilter {
   direction?: 'in' | 'out';
   status?: MatchStatus;
   flow?: Flow;
+  /** R75: part of the merchant or description. */
+  q?: string;
 }
 
 export const financyApi = {

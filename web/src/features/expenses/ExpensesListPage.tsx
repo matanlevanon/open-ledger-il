@@ -5,6 +5,7 @@ import { StatusChip, type ChipTone } from '../../components/StatusChip';
 import { type MessageKey, useT } from '../../i18n';
 import { type Expense, type ExpenseStatus, type ImportSummary, importMonth, listExpenses, storeMonth, storedMonth, uploadExpense } from './api';
 import { ImportSummaryView } from './ImportSummaryView';
+import { NewExpenseForm } from './NewExpenseForm';
 import { STATUS_LABEL_KEYS, formatMinor } from './format';
 
 const TABS: { label: MessageKey; value: ExpenseStatus | 'all' }[] = [
@@ -37,6 +38,7 @@ export function ExpensesListPage() {
   const [month, setMonth] = useState(() => storedMonth());
   const [importing, setImporting] = useState(false);
   const [summary, setSummary] = useState<ImportSummary | null>(null);
+  const [adding, setAdding] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -127,6 +129,14 @@ export function ExpensesListPage() {
           >
             {importing ? t('expenses.import.running') : t('expenses.import.button')}
           </button>
+          <button
+            type="button"
+            data-testid="new-expense-button"
+            onClick={() => setAdding(true)}
+            className="rounded-control border border-brand px-4 py-2 text-sm font-semibold text-brand hover:bg-band"
+          >
+            {t('expenses.manual.button')}
+          </button>
           <label className="cursor-pointer rounded-control bg-brand px-4 py-2 text-sm font-semibold text-brand-ink hover:opacity-90">
             {uploading ? t('expenses.list.uploading') : t('expenses.list.uploadButton')}
             <input
@@ -141,6 +151,17 @@ export function ExpensesListPage() {
           </label>
         </div>
       </div>
+
+      {adding && (
+        <NewExpenseForm
+          onCancel={() => setAdding(false)}
+          onSaved={(count) => {
+            setAdding(false);
+            setNotice(t('expenses.manual.saved', { count: String(count) }));
+            void load();
+          }}
+        />
+      )}
 
       <div className="mt-6 flex gap-1 border-b border-line" role="tablist" aria-label={t('expenses.list.statusTablistLabel')}>
         {TABS.map((tabItem) => (
@@ -213,7 +234,10 @@ export function ExpensesListPage() {
                     </Link>
                     {e.supplier_tax_id && <span className="ltr-nums block text-xs text-muted">{e.supplier_tax_id}</span>}
                   </td>
-                  <td className="px-4 py-2">{e.document_number ?? t('expenses.common.dash')}</td>
+                  <td className="px-4 py-2">
+                    {e.document_number ?? t('expenses.common.dash')}
+                    {e.recurring_series_id ? <span className="ms-1 rounded-control border border-line px-1.5 py-0.5 text-xs text-muted">{t('expenses.list.monthly')}</span> : null}
+                  </td>
                   <td className="px-4 py-2">
                     {e.category_name ?? t('expenses.common.dash')}
                     {e.document_type && <span className="block text-xs text-muted">{e.document_type}</span>}

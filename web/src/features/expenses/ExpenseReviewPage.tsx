@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { SeriesPanel } from './SeriesPanel';
 import { BackLink } from '../../components/BackLink';
 import { useNavigate, useParams } from 'react-router-dom';
 import { usePreferences } from '../../app/preferences';
@@ -10,6 +11,7 @@ import {
   type Expense,
   type ExpenseStatus,
   type Supplier,
+  attachExpenseFile,
   deleteExpense,
   fileDownloadUrl,
   getExpense,
@@ -211,7 +213,29 @@ export function ExpenseReviewPage() {
           {expense.file_id ? (
             <iframe title={t('expenses.review.fileIframeTitle')} src={fileDownloadUrl(expense.file_id)} className="h-[340px] w-full rounded md:h-[600px]" />
           ) : (
-            <p className="p-10 text-center text-sm text-muted">{t('expenses.review.noFile')}</p>
+            <div className="flex flex-col items-center gap-3 p-10 text-center text-sm text-muted">
+              <p>{t('expenses.review.noFile')}</p>
+              {!readOnly && (
+                <label className="cursor-pointer rounded-control border border-brand px-4 py-2 font-semibold text-brand hover:bg-band">
+                  {t('expenses.review.addFile')}
+                  <input
+                    type="file"
+                    accept="application/pdf,image/*"
+                    className="hidden"
+                    data-testid="add-file"
+                    onChange={async (ev) => {
+                      const f = ev.target.files?.[0];
+                      if (!f) return;
+                      try {
+                        setExpense(await attachExpenseFile(expense.id, f));
+                      } catch (err) {
+                        setError(err instanceof Error && err.message ? err.message : t('expenses.review.addFileError'));
+                      }
+                    }}
+                  />
+                </label>
+              )}
+            </div>
           )}
         </div>
 
@@ -269,6 +293,9 @@ export function ExpenseReviewPage() {
                   </option>
                 ))}
               </select>
+              {categories.find((c) => String(c.id) === form.categoryId)?.key === 'office_rent' && (
+                <span className="mt-1 block text-xs" data-testid="office-rent-hint">{t('expenses.manual.officeRentHint')}</span>
+              )}
             </label>
             {recognition && <RecognitionRates expense={expense} preview={recognition} rates={rates} onChange={setRates} />}
 
@@ -403,6 +430,13 @@ export function ExpenseReviewPage() {
           )}
         </div>
       </div>
+      {expense.recurring_series_id ? (
+        <SeriesPanel
+          seriesId={expense.recurring_series_id}
+          currentId={expense.id}
+          onDeleted={() => navigate('/expenses')}
+        />
+      ) : null}
     </section>
   );
 }

@@ -71,7 +71,18 @@ export interface ActivityFilter {
   status?: MatchStatus;
   /** R42 */
   flow?: Flow;
+  /** R75: part of the merchant or description, letter case ignored. 100 characters at most. */
+  q?: string;
   limit?: number;
+  /** R75: rows to skip, for paging. */
+  offset?: number;
+}
+
+export const SEARCH_MAX = 100;
+
+/** A LIKE pattern that finds `q` anywhere. % and _ in the text are plain characters. */
+export function likePattern(q: string): string {
+  return `%${q.toLowerCase().replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
 }
 
 interface TxSqlRow {
@@ -156,8 +167,15 @@ export async function listBankTransactions(db: D1Database, businessId: number, f
     clauses.push('t.flow = ?');
     params.push(filter.flow);
   }
+  const q = filter.q?.trim();
+  if (q) {
+    if (q.length > SEARCH_MAX) throw new ValidationError(`Search with ${SEARCH_MAX} characters at most.`);
+    clauses.push("(lower(coalesce(t.merchant, '')) LIKE ? ESCAPE '\\' OR lower(coalesce(t.description, '')) LIKE ? ESCAPE '\\')");
+    params.push(likePattern(q), likePattern(q));
+  }
   const limit = Math.min(Math.max(filter.limit ?? 500, 1), 1000);
-  return (await all<TxSqlRow>(db, `${TX_SELECT} WHERE ${clauses.join(' AND ')} ORDER BY t.booked_on DESC, t.id DESC LIMIT ${limit}`, ...params)).map(view);
+  const offset = Math.max(Math.floor(filter.offset ?? 0), 0);
+  return (await all<TxSqlRow>(db, `${TX_SELECT} WHERE ${clauses.join(' AND ')} ORDER BY t.booked_on DESC, t.id DESC LIMIT ${limit} OFFSET ${offset}`, ...params)).map(view);
 }
 
 async function loadTx(db: D1Database, id: number, businessId: number): Promise<TxSqlRow> {
