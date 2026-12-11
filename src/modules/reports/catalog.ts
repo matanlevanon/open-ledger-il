@@ -19,7 +19,8 @@ import {
   openItems,
 } from './aggregates';
 import { bankVsBooks } from '../financy/activity';
-import { getVatReporting, vatPeriodOn } from '../legal-mode/business-type';
+import { getVatReporting } from '../legal-mode/business-type';
+import { periodOn } from '../vat-report/periods';
 import { expenseDetail } from './expenses';
 import { assetAccumulated, assetDepreciation, assetRecognizedCost, depreciationByMonth, fixedAssets, mobileAdjustments } from './recognition';
 import { chargesVat, netIncomeByMonth } from './net-income';
@@ -809,7 +810,7 @@ export const REPORTS: Record<string, ReportDef> = {
       return expenses
         .filter((e) => e.vatDeductibleIlsMinor !== 0 && e.date !== null)
         .map((e) => {
-          const period = vatPeriodOn(e.date!, reporting, 1);
+          const period = periodOn(e.date!, reporting);
           const [from, to] = [period.from.slice(0, 7), period.to.slice(0, 7)];
           return {
             key: String(e.expenseId),

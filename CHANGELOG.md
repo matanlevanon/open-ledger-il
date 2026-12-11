@@ -3,8 +3,8 @@
 ## Unreleased
 
 The Unified File output is unchanged. Exports keep reporting the registered version 1.8.1
-(certificate 00281803). The migrations run on update: 6300, 6301, 6350, 6400, 6600, 6601
-and 6602.
+(certificate 00281803). The migrations run on update: 6300, 6301, 6350, 6400, 6600, 6601,
+6602, 6700, 6701 and 6702.
 
 ### Expenses: what counts for tax
 
@@ -44,6 +44,20 @@ and 6602.
 - A receipt that pays part of an invoice rounds to the nearest agora.
 - "Today" is the date in Israel everywhere.
 - Updated: hono 4.13.24, zod 4.6.7, node-forge 1.4.4, postal-mime 4.2.1.
+
+### The periodic VAT report
+
+- Reports > VAT report, for a business that charges VAT: the figures in the order of the Tax Authority form, in whole shekels, with a copy button each.
+- Checks before you file, the due date, and the documents and expenses behind each figure.
+- Mark a period as filed with the date, the reference, the amount and the confirmation file. Undo removes the mark.
+- The screen and the dashboard say when the figures changed after you filed, and by how much.
+- Download PDF, Excel, CSV, or a JSON file for the accountant's software. The monthly accountant pack includes the report.
+- Reminders before the due date, on the day, and each week until you mark it as filed. By Slack, email and on the dashboard. Set them in Settings > Business.
+- The Tax Authority's 2026 dates are built in. A Ledger admin edits them in Settings > Tax. A date that is not published shows as estimated.
+- Income tax advances: a reminder with the amount, for every business. Off until you turn it on.
+- The API has `/v1/vat-report` and `/v1/vat-report/filings`. The MCP server has `vat_report`.
+- The Ledger files nothing. You file on the Tax Authority site.
+- Fix: a receipt finalized through MCP skipped the ceiling question. It asks now.
 
 ## 1.8.2 (2026-12-09)
 

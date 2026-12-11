@@ -211,6 +211,12 @@ function itaVatNumber(env: Env): string | null {
   }
 }
 
+/** The VAT number of one business, 9 digits, or null when none is on file. */
+export async function businessVatNumber(env: Env, businessId: number): Promise<string | null> {
+  const biz = await first<{ tax_id: string | null }>(env.DB, 'SELECT tax_id FROM businesses WHERE id = ?', businessId);
+  return taxNumber(biz?.tax_id ?? null, businessId === 1 ? itaVatNumber(env) : null);
+}
+
 export interface Pcn874Report extends ValidationReport {
   month: string;
   totals: Pcn874Totals;
@@ -233,8 +239,7 @@ export async function buildPcn874(env: Env, month: string, businessId = 1, optio
   if (vat.from && vat.from > last) throw new ConflictError('not_vat_registered', `The business charges VAT from ${vat.from}. PCN874 starts with that month.`);
   const from = vat.from && vat.from > `${month}-01` ? vat.from : `${month}-01`;
 
-  const biz = await first<{ tax_id: string | null }>(db, 'SELECT tax_id FROM businesses WHERE id = ?', businessId);
-  const vatNumber = taxNumber(biz?.tax_id ?? null, businessId === 1 ? itaVatNumber(env) : null);
+  const vatNumber = await businessVatNumber(env, businessId);
   if (!vatNumber) throw new ValidationError('The business VAT number is missing. Add it in Settings > Business.');
 
   const warnings: string[] = [];

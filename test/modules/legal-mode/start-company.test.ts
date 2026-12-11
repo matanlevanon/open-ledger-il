@@ -54,7 +54,7 @@ describe('POST /api/legal-mode/start-company', () => {
     expect(dash.body.businessType).toEqual({ entityType: 'company', showCeiling: false });
     expect(dash.body.ceiling).toBeNull();
     expect(dash.body.vatDue.applicable).toBe(true);
-    expect(dash.body.vatDue.period.reportDue).toMatch(/^\d{4}-\d{2}-15$/);
+    expect(dash.body.vatDue.period.reportDue).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     const layout = await call(app, 'GET', '/dashboard/layout');
     expect(layout.body.unavailable).toEqual(['ceiling']);
   });

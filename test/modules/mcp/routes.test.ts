@@ -69,6 +69,7 @@ describe('POST /mcp: protocol', () => {
         'list_expenses',
         'list_salary_slips',
         'record_payment',
+        'vat_report',
       ].sort(),
     );
     for (const tool of body.result.tools) {

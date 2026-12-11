@@ -1,7 +1,7 @@
 import { env } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
 import { createApp } from '../../../src/index';
-import { run, todayIsrael } from '../../../src/core/db';
+import { first, run, todayIsrael } from '../../../src/core/db';
 
 const TOKEN = 'test-mcp-token';
 const app = createApp();
@@ -49,6 +49,17 @@ describe('MCP tools (runs/R14-ops.md)', () => {
     const balance = await call('client_balance', { clientId });
     expect(balance.isError).toBe(false);
     expect(balance.data.balances.ILS).toBeGreaterThanOrEqual(100000);
+  });
+
+  it('a receipt past the ceiling is blocked through MCP too', async () => {
+    const clientId = await makeClient('Ceiling Test Client');
+    const receipt = { type: '400', clientId, payments: [{ method: 'bank_transfer', paidOn: today, amountMinor: 20_000_000 }] };
+    const draft = await call('create_draft', receipt);
+    expect(draft, JSON.stringify(draft.data)).toMatchObject({ isError: false });
+    const done = await call('finalize_document', { documentId: draft.data.documentId, confirm: true });
+    expect(done.isError).toBe(true);
+    expect(done.data).toContain('ceiling');
+    expect(await first(env.DB, 'SELECT status, number FROM documents WHERE id = ?', draft.data.documentId)).toEqual({ status: 'draft', number: null });
   });
 
   it('create_draft creates a draft with no number', async () => {

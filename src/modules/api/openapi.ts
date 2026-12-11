@@ -205,6 +205,54 @@ export function buildOpenApi(origin: string) {
           type: 'object',
           properties: { id: { type: 'integer' }, name: { type: 'string' }, taxId: nullable('string'), country: { type: 'string' }, currency: { type: 'string' }, updatedAt: { type: 'string', format: 'date-time' } },
         },
+        VatFigures: {
+          type: 'object',
+          description: 'Whole shekels, as the Tax Authority form takes them.',
+          properties: {
+            incomeItems: {
+              type: 'array',
+              description: 'Taxable sales per VAT rate. Two only when the rate changed in the period.',
+              items: { type: 'object', properties: { income: { type: 'integer' }, vatRate: { type: 'number', example: 18 }, incomeVat: { type: 'integer' } } },
+            },
+            exemptIncome: { type: 'integer', description: 'Exempt and zero-rated sales.' },
+            assetVat: { type: 'integer', description: 'Input VAT on equipment.' },
+            expenseVat: { type: 'integer', description: 'Other input VAT.' },
+            totalVat: { type: 'integer', description: 'Never negative. reportType says which way it goes.' },
+            reportType: { type: 'integer', enum: [1, 2, 3], description: '1 to pay, 2 refund, 3 zero.' },
+            signedTotal: { type: 'integer', description: 'To pay when positive, to receive when negative.' },
+          },
+        },
+        VatFiling: {
+          type: 'object',
+          properties: {
+            id: { type: 'integer' },
+            period: { type: 'string', example: '202610' },
+            from: { type: 'string', format: 'date' },
+            to: { type: 'string', format: 'date' },
+            filedOn: { type: 'string', format: 'date' },
+            reference: nullable('string'),
+            paymentMinor: { ...money, type: ['integer', 'null'] },
+            figures: { type: 'object', description: 'The figures as filed, in whole shekels.', additionalProperties: { type: 'integer' } },
+          },
+        },
+        VatReport: {
+          type: 'object',
+          properties: {
+            period: { type: 'string', description: 'YYYYMM. The even month of a two-month period.', example: '202610' },
+            from: { type: 'string', format: 'date' },
+            to: { type: 'string', format: 'date' },
+            reporting: { type: 'string', enum: ['monthly', 'bimonthly'] },
+            ended: { type: 'boolean' },
+            corporateNumber: nullable('string'),
+            figures: ref('VatFigures'),
+            dueDate: { type: 'string', format: 'date' },
+            dueDateEstimated: { type: 'boolean', description: 'True when the Tax Authority has not published the date.' },
+            warnings: { type: 'array', items: { type: 'object', properties: { code: { type: 'string' }, message: { type: 'string' } } } },
+            filed: { type: 'boolean' },
+            filing: { oneOf: [ref('VatFiling'), { type: 'null' }] },
+            changedSinceFiling: { type: 'array', items: { type: 'object', properties: { field: { type: 'string' }, filed: { type: 'integer' }, now: { type: 'integer' } } } },
+          },
+        },
         Contract: {
           type: 'object',
           properties: {
@@ -292,6 +340,10 @@ export function buildOpenApi(origin: string) {
         parameters: [...pagingParams, { name: 'year', in: 'query', schema: { type: 'integer' } }, { name: 'status', in: 'query', schema: { type: 'string' } }],
       }),
       '/suppliers': read('Suppliers', pageOf('Supplier'), { parameters: pagingParams }),
+      '/vat-report': read('The periodic VAT report. 409 for a business that charges no VAT.', ref('VatReport'), {
+        parameters: [{ name: 'period', in: 'query', schema: { type: 'string', pattern: '^\\d{6}$' }, description: 'YYYYMM. Default: the last period that ended.' }],
+      }),
+      '/vat-report/filings': read('The VAT reports marked as filed, newest first', { type: 'object', properties: { data: { type: 'array', items: ref('VatFiling') } } }),
       '/contracts': read('Contracts and work orders. With updatedSince: those whose status changed after it, oldest change first. Read only.', { type: 'object', properties: { data: { type: 'array', items: ref('Contract') }, hasMore: { type: 'boolean' } } }, {
         parameters: [
           { name: 'limit', in: 'query', schema: { type: 'integer', minimum: 1, maximum: 200, default: 50 } },

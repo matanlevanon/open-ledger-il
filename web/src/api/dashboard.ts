@@ -152,10 +152,18 @@ export interface DashboardData {
     amountMinor: number;
     currency: string;
     /** R24: the current reporting period. Absent on an older Worker. */
-    period?: { from: string; to: string; reportDue: string; reporting: 'monthly' | 'bimonthly' } | null;
+    period?: { key?: string; from: string; to: string; reportDue: string; estimated?: boolean; reporting: 'monthly' | 'bimonthly' } | null;
     outputMinor?: number;
     inputMinor?: number;
   };
+  /** R74: the last VAT report that ended. Full load only. Null for a business that charges no VAT. */
+  vatReport?: {
+    period: { key: string; from: string; to: string };
+    deadline: { date: string; estimated: boolean };
+    filed: boolean;
+    signedTotal: number;
+    changed: { period: string; from: string; to: string }[];
+  } | null;
   /** R24: the business type. Absent on an older Worker. */
   businessType?: { entityType: EntityType; showCeiling: boolean };
   /** R24 Phase C: certificates that end within 30 days, or ended. Absent on an older Worker. */

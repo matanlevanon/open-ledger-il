@@ -15,6 +15,7 @@ import { recognition } from './recognition';
 import { salary } from './salary';
 import { reports } from './reports';
 import { settings } from './settings';
+import { vatReport } from './vatReport';
 
 /** Assembled the same way as `en/index.ts`. Typed against `en`'s keys for compile-time parity. */
 export const he: Record<keyof typeof en, string> = {
@@ -23,7 +24,7 @@ export const he: Record<keyof typeof en, string> = {
   ...settings,
   ...documents,
   ...expenses,
-  ...recognition, ...salary, ...reports,
+  ...recognition, ...salary, ...vatReport, ...reports,
   ...ita,
   ...access,
   ...importFeature,

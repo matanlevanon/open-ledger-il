@@ -20,6 +20,8 @@ import { ApiClientInput, ApiDraftInput } from './schemas';
 import { contractById, contractsList } from './contracts';
 import { employerView, listEmployers, listSlips, slipView } from '../salary/service';
 import { SLIP_STATUSES } from '../salary/types';
+import { publicFiling, publicVatReport } from '../vat-report/public';
+import { listFilings, vatReport } from '../vat-report/service';
 import { type ClientPdf, defaultClientPdf } from './pdf';
 import { businessInfo, clientById, clientsPage, decodeCursor, documentById, documentsList, expensesPage, paymentsPage, suppliersPage, toPage } from './queries';
 
@@ -263,6 +265,13 @@ export function createApiRoutes(options: ApiRoutesOptions = {}): Hono<ApiEnv> {
     const q = PagingQuery.parse(c.req.query());
     return c.json(await suppliersPage(c.env.DB, c.get('businessId'), { updatedSince: q.updatedSince, afterId: decodeCursor(q.cursor), limit: q.limit }));
   });
+
+  // R74: the periodic VAT report, read only. Without a period: the last one that ended.
+  r.get('/vat-report', async (c) => {
+    const q = z.object({ period: z.string().regex(/^\d{6}$/, 'Use YYYYMM.').optional() }).parse(c.req.query());
+    return c.json(publicVatReport(await vatReport(c.env, c.get('businessId'), q.period ?? null, todayIsrael())));
+  });
+  r.get('/vat-report/filings', async (c) => c.json({ data: (await listFilings(c.env.DB, c.get('businessId'))).map(publicFiling) }));
 
   // R60: contracts and work orders, read only. The status changes poll by updatedSince.
   r.get('/contracts', async (c) => {

@@ -66,6 +66,10 @@ export const SETTINGS_INDEX: SettingsSearchEntry[] = [
   section('tax', 'ceilings', 'settings.tax.ceilingsTitle', ['ceiling', 'exempt', 'osek patur', 'תקרה', 'פטור']),
   section('tax', 'vat-rates', 'settings.tax.vatRatesTitle', ['vat', 'rate', 'מע"מ', 'שיעור']),
   section('tax', 'annual-caps', 'recognition.caps.title', ['cap', 'gift', 'per diem', 'lodging', 'mobile', 'תקרה', 'מתנה', 'אש"ל', 'לינה', 'נייד']),
+  section('tax', 'deadlines', 'vat.deadlines.title', ['deadline', 'due date', 'calendar', 'vat', 'מועד', 'תאריך', 'לוח']),
+  // After the Tax entries, so "VAT" still opens Tax first.
+  section('business', 'vat-reporting', 'vat.card.title', ['vat', 'report', 'reminder', 'alert', 'מע"מ', 'דוח', 'תזכורת']),
+  section('business', 'advances', 'vat.advance.title', ['advance', 'income tax', 'מקדמות', 'מס הכנסה']),
   tab('rates', 'settings.tabs.rates', ['exchange', 'currency', 'fx', 'boi', 'dollar', 'euro', 'מטבע', 'שער', 'דולר', 'יורו']),
   section('rates', 'rates', 'settings.rates.title', ['exchange', 'currency', 'מטבע', 'שער']),
   tab('paymentMethods', 'settings.tabs.paymentMethods', ['payment', 'bank', 'bit', 'paybox', 'paypal', 'card', 'תשלום', 'בנק', 'ביט', 'כרטיס']),

@@ -21,6 +21,7 @@ import { formatMoney } from '../../lib/money';
 import { useMonthLabel } from '../dashboard/charts';
 import { apiSend } from '../documents/api';
 import { ErrorNote, Loading, useLoad } from '../documents/ui';
+import { VatReportPanel } from '../vat-report/VatReportPanel';
 import { CatalogReport, linkPath } from './CatalogReport';
 import { FILTER_KEYS, REPORT_ENTRIES, REPORT_GROUPS, type ReportEntry, reportEntry } from './catalog';
 import { type Period, PeriodControl, todayIsrael, usePeriod } from './period';
@@ -507,7 +508,7 @@ function ReportPanel({ entry, today }: { entry: ReportEntry; today: string }) {
           )}
         </div>
       </div>
-      {!entry.period && <p className="text-xs text-muted">{t('rep.asOfToday')}</p>}
+      {!entry.period && entry.id !== 'vat-report' && <p className="text-xs text-muted">{t('rep.asOfToday')}</p>}
       {Object.keys(filters).length > 0 && (
         <div className="flex flex-wrap gap-2">
           {Object.entries(filters).map(([k, v]) => (
@@ -525,6 +526,7 @@ function ReportPanel({ entry, today }: { entry: ReportEntry; today: string }) {
       {entry.id === 'documents-zip' && <DocumentsZipPanel from={from} to={to} />}
       {entry.id === 'ceiling' && <CeilingPanel />}
       {entry.id === 'pack' && <PackPanel />}
+      {entry.id === 'vat-report' && <VatReportPanel today={today} />}
     </div>
   );
 }

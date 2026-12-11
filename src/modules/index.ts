@@ -90,6 +90,7 @@ import { startPro } from '../pro';
 // options to build its own documents Ctx for re-pricing open payment requests.
 import { createAllocationService } from './ita';
 import { salaryModule } from './salary';
+import { vatReportModule } from './vat-report';
 import type { ItaEnv } from './ita/config';
 import type { DocumentsModuleOptions } from './documents';
 
@@ -171,6 +172,8 @@ export const modules: ModuleDef[] = [
   businessExportModule,
 
   salaryModule,
+
+  vatReportModule,
 
   ...startPro(),
 ];

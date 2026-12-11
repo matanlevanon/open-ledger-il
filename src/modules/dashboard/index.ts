@@ -23,11 +23,12 @@ import {
   ceilingEndsOn,
   mursheRow,
   showsCeiling,
-  vatDueIn,
-  vatPeriodOn,
-  vatReportDueDayOn,
 } from '../legal-mode/business-type';
 import { uploadService } from '../import';
+import { vatDeadline } from '../vat-report/deadlines';
+import { periodOn } from '../vat-report/periods';
+import { type VatReportStatus, vatReportStatus } from '../vat-report/service';
+import { vatDueIn } from '../vat-report/source';
 import { INCOME_KINDS, INVOICE_RECEIPT_JOIN, countedSql, netIncomeByMonth } from '../reports/net-income';
 import { type SalaryYear, salaryYear } from '../salary/service';
 import {
@@ -121,7 +122,7 @@ export interface DashboardData {
     amountMinor: number;
     currency: string;
     /** R24: the current reporting period and its report date. Null for עוסק פטור. */
-    period: { from: string; to: string; reportDue: string; reporting: 'monthly' | 'bimonthly' } | null;
+    period: { key: string; from: string; to: string; reportDue: string; estimated: boolean; reporting: 'monthly' | 'bimonthly' } | null;
     outputMinor: number;
     inputMinor: number;
   };
@@ -138,6 +139,8 @@ export interface DashboardData {
   figures?: DashboardFigures;
   /** R61: counts for the "Attention required" card. Only on a full load. */
   attention?: { overdueDocuments: number; expensesToReview: number };
+  /** R74: the VAT report of the last period that ended. Null without VAT. Only on a full load. */
+  vatReport?: VatReportStatus | null;
   /** R61: the dashboard header names the business. Only on a full load. */
   business?: { nameEn: string; nameHe: string | null };
 }
@@ -403,12 +406,18 @@ export async function buildDashboard(db: D1Database, today: string, businessId: 
   }
   await Promise.all(jobs);
 
-  // R24: output VAT minus input VAT for the period that holds today. Dated due day, CLAUDE.md rule 4.
+  // R24: output VAT minus input VAT for the period that holds today. The due date comes from the deadline calendar.
   let vatDue: DashboardData['vatDue'] = { applicable: false, amountMinor: 0, currency: 'ILS', period: null, outputMinor: 0, inputMinor: 0 };
   if (vatApplicable) {
     const reporting = await getVatReporting(db, businessId);
-    const period = vatPeriodOn(today, reporting, await vatReportDueDayOn(db, today));
-    vatDue = { applicable: true, currency: 'ILS', period: { ...period, reporting }, ...(await vatDueIn(db, period, businessId)) };
+    const period = periodOn(today, reporting);
+    const due = await vatDeadline(db, businessId, period.key);
+    vatDue = {
+      applicable: true,
+      currency: 'ILS',
+      period: { key: period.key, from: period.from, to: period.to, reportDue: due.date, estimated: due.estimated, reporting },
+      ...(await vatDueIn(db, period, businessId)),
+    };
   }
 
   return {
@@ -425,7 +434,7 @@ export async function buildDashboard(db: D1Database, today: string, businessId: 
     expiringDocuments: await expiringDocuments(db, businessId, today),
     contracts: await contractLines(db, businessId),
     cards,
-    ...(figures ? { figures, attention, ...(business ? { business } : {}) } : {}),
+    ...(figures ? { figures, attention, vatReport: await vatReportStatus(db, businessId, today), ...(business ? { business } : {}) } : {}),
   };
 }
 

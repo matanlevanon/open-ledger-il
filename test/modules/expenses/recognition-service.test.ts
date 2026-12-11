@@ -6,7 +6,7 @@ import { legacyRecognition } from '../../../src/modules/expenses/recognition';
 import { capsForYear, ilsAmounts, refreshRecognition } from '../../../src/modules/expenses/recognition-service';
 import type { ExpenseRow } from '../../../src/modules/expenses/types';
 import { FakeFxHistory, FxRates } from '../../../src/modules/fx';
-import { vatDueIn } from '../../../src/modules/legal-mode/business-type';
+import { vatDueIn } from '../../../src/modules/vat-report/source';
 import { ACCOUNTANT_ENV, buildApp, bytesFrom, call, env, json, uploadForm } from './helpers';
 
 /** R70: rates on real expenses, through the routes. */

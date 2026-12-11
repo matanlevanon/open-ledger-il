@@ -1,5 +1,4 @@
-import { all, first } from '../../core/db';
-import { convert } from '../../core/money';
+import { first } from '../../core/db';
 import type { Env } from '../../env';
 
 /**
@@ -119,89 +118,4 @@ export async function businessTypeStatus(env: Env, today: string, businessId: nu
     showCeiling: showsCeiling(entityType, murshe, today),
     setupBusinessType: setup,
   };
-}
-
-// ---------------------------------------------------------------------------
-// VAT due for the current reporting period (dashboard VAT card)
-// ---------------------------------------------------------------------------
-
-/** Tax documents that carry output VAT. A credit note (330) is stored negative, so it subtracts. */
-const OUTPUT_VAT_TYPES = ['305', '320', '330'];
-
-export interface VatPeriod {
-  from: string;
-  to: string;
-  reportDue: string;
-}
-
-function pad(n: number): string {
-  return String(n).padStart(2, '0');
-}
-
-function lastDay(year: number, month: number): number {
-  return new Date(Date.UTC(year, month, 0)).getUTCDate();
-}
-
-/** The reporting period that holds `today`, and its report date. Bi-monthly periods start in odd months. */
-export function vatPeriodOn(today: string, reporting: VatReporting, dueDay: number): VatPeriod {
-  const year = Number(today.slice(0, 4));
-  const month = Number(today.slice(5, 7));
-  const startMonth = reporting === 'monthly' ? month : month - ((month - 1) % 2);
-  const endMonth = reporting === 'monthly' ? month : startMonth + 1;
-  const dueYear = endMonth === 12 ? year + 1 : year;
-  const dueMonth = endMonth === 12 ? 1 : endMonth + 1;
-  return {
-    from: `${year}-${pad(startMonth)}-01`,
-    to: `${year}-${pad(endMonth)}-${pad(lastDay(year, endMonth))}`,
-    reportDue: `${dueYear}-${pad(dueMonth)}-${pad(dueDay)}`,
-  };
-}
-
-/** The report due day in force on a date. Dated config, CLAUDE.md rule 4. */
-export async function vatReportDueDayOn(db: D1Database, date: string): Promise<number> {
-  const row = await first<{ due_day: number }>(
-    db,
-    'SELECT due_day FROM vat_report_due_days WHERE effective_from <= ? ORDER BY effective_from DESC LIMIT 1',
-    date,
-  );
-  if (!row) throw new Error(`No VAT report due day is set for ${date}.`);
-  return row.due_day;
-}
-
-const toIls = (amountMinor: number, currency: string, rate: string | null): number =>
-  currency === 'ILS' ? amountMinor : rate ? convert(amountMinor, rate) : 0;
-
-/**
- * Output VAT of final tax documents in the period minus reclaimable input VAT of expenses dated
- * in it, in ILS minor units. A foreign amount converts at the rate stored on its row.
- */
-export async function vatDueIn(
-  db: D1Database,
-  period: { from: string; to: string },
-  businessId: number,
-): Promise<{ outputMinor: number; inputMinor: number; amountMinor: number }> {
-  const [docs, expenses] = await Promise.all([
-    all<{ vat_amount_minor: number; currency: string; fx_rate: string | null }>(
-      db,
-      `SELECT vat_amount_minor, currency, fx_rate FROM documents
-        WHERE business_id = ? AND status = 'final' AND type IN (${OUTPUT_VAT_TYPES.map(() => '?').join(',')}) AND date BETWEEN ? AND ?`,
-      businessId,
-      ...OUTPUT_VAT_TYPES,
-      period.from,
-      period.to,
-    ),
-    all<{ vat_amount_minor: number; currency: string; fx_rate: string | null; deductible: number | null }>(
-      db,
-      // R70: the deductible VAT on the expense, in ILS. A legacy expense keeps its yes/no flag.
-      `SELECT vat_amount_minor, currency, fx_rate, CASE WHEN rates_source IN ('category', 'manual') THEN COALESCE(vat_deductible_minor, 0) END AS deductible FROM expenses
-        WHERE business_id = ? AND (input_vat_reclaimable = 1 OR rates_source IN ('category', 'manual')) AND status NOT IN ('not_expense', 'duplicate', 'returned')
-          AND document_date BETWEEN ? AND ?`,
-      businessId,
-      period.from,
-      period.to,
-    ),
-  ]);
-  const outputMinor = docs.reduce((s, d) => s + toIls(d.vat_amount_minor, d.currency, d.fx_rate), 0);
-  const inputMinor = expenses.reduce((s, e) => s + (e.deductible ?? toIls(e.vat_amount_minor, e.currency, e.fx_rate)), 0);
-  return { outputMinor, inputMinor, amountMinor: outputMinor - inputMinor };
 }

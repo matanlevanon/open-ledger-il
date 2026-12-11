@@ -81,6 +81,7 @@ export function capKindOf(method: string, path: string): CapKind | null {
   if (method === 'POST' && /^\/api\/documents$/.test(path)) return 'documents';
   if (method === 'POST' && /^\/api\/documents\/\d+\/duplicate$/.test(path)) return 'documents';
   if (/^\/api\/pdf\/documents\/\d+\/(pdf|view|download|draft\.pdf)$/.test(path)) return 'pdfs';
+  if (/^\/api\/vat-report\/report\.pdf$/.test(path)) return 'pdfs';
   if (method === 'POST' && /^\/api\/demo-app\/(documents|contracts|sign-preview)\//.test(path)) return 'pdfs';
   if (method === 'POST' && /^\/api\/expenses\/upload$/.test(path)) return 'uploads';
   if (method === 'POST' && /^\/api\/contracts$/.test(path)) return 'contracts';

@@ -11,7 +11,7 @@ import { incomeDetail } from '../reports/income';
 import { buildDashboard } from '../dashboard';
 import { passThroughAllocationRequester } from '../documents/allocation';
 import { clientBalances } from '../documents/balances';
-import { passThroughCeilingGuard } from '../documents/ceiling';
+import { ceilingGuard } from '../ceiling/guard';
 import { getDoc } from '../documents/repo';
 import { dateString, draftInput, paymentInput } from '../documents/schemas';
 import { type Ctx, createDraft, finalize, recordPayment } from '../documents/service';
@@ -24,6 +24,8 @@ import { assertConnected, listBankAccounts, listBankTransactions } from '../fina
 import { SLIP_STATUSES } from '../salary/types';
 import { listSlips, slipView } from '../salary/service';
 import { financyDashboard } from '../financy/dashboard';
+import { publicVatReport } from '../vat-report/public';
+import { vatReport } from '../vat-report/service';
 
 /** MCP acts as the owner of one business. It has no per-request signed-in user, only the bearer token. */
 export function mcpUser(businessId: number): AuthUser {
@@ -59,7 +61,7 @@ export function ctxOf(env: McpEnv): Ctx {
     db: env.db,
     actor: { ...env.actor, businessId: env.businessId },
     user: mcpUser(env.businessId),
-    services: { fx: boiRateSource(env.db), ceiling: passThroughCeilingGuard, today, allocation: passThroughAllocationRequester },
+    services: { fx: boiRateSource(env.db), ceiling: ceilingGuard, today, allocation: passThroughAllocationRequester },
   };
 }
 
@@ -629,6 +631,22 @@ export const MCP_TOOLS: McpTool[] = [
         blocked: a.blocked,
         updatedAt: a.updatedAt,
       }));
+    },
+  },
+  {
+    name: 'vat_report',
+    description:
+      'The periodic VAT report of one period, read only: the figures to type into the Tax Authority form in whole shekels, the due date, the warnings, and whether it was marked as filed. ' +
+      'reportType 1 is to pay, 2 refund, 3 zero. An error for a business that charges no VAT.',
+    inputSchema: {
+      type: 'object',
+      properties: { period: { type: 'string', description: 'YYYYMM. A two-month period goes by its even month. Default: the last period that ended.' } },
+    },
+    async handler(env, args) {
+      const input = z.object({ period: z.string().regex(/^\d{6}$/, 'Use YYYYMM.').optional() }).parse(args ?? {});
+      if (!env.bindings) throw new ValidationError('The VAT report is not available here.');
+      const today = (env.today ?? (() => todayIsrael()))();
+      return publicVatReport(await vatReport(env.bindings, env.businessId, input.period ?? null, today));
     },
   },
   {

@@ -45,6 +45,7 @@ import {
   useMonthLabel,
 } from './charts';
 import { showDate } from '../../lib/dates';
+import { periodName } from '../vat-report/api';
 
 /**
  * R21 dashboard, modelled on Wave's dashboard and SUMIT's "תקציר מנהלים". Cards render in the
@@ -615,6 +616,9 @@ export function FigureTiles({ figures }: { figures: NonNullable<DashboardData['f
   );
 }
 
+/** Whole days from one date to another. */
+const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
+
 interface AttentionRow {
   key: string;
   testId?: string;
@@ -641,6 +645,22 @@ export function AttentionCard({ data }: { data: DashboardData }) {
   const review = data.attention?.expensesToReview ?? 0;
   if (review > 0) {
     rows.push({ key: 'expenses', tone: 'brand', chip: t('dashboard.attention.chipReview'), text: t(review === 1 ? 'dashboard.attention.expenses.one' : 'dashboard.attention.expenses', { count: String(review) }), to: '/expenses', linkLabel: t('dashboard.attention.open') });
+  }
+  // R74: a VAT report due within a week or late, and a filed report whose figures changed.
+  const vat = data.vatReport;
+  if (vat && !vat.filed && vat.period.to < data.today && daysBetween(data.today, vat.deadline.date) <= 7) {
+    const late = vat.deadline.date < data.today;
+    rows.push({
+      key: 'vat',
+      tone: late ? 'danger' : 'warning',
+      chip: t('vat.dash.chipVat'),
+      text: t(late ? 'vat.dash.late' : 'vat.dash.due', { period: periodName(vat.period), date: showDate(vat.deadline.date) }),
+      to: `/reports?report=vat-report&period=${vat.period.key}`,
+      linkLabel: t('dashboard.attention.open'),
+    });
+  }
+  for (const c of vat?.changed ?? []) {
+    rows.push({ key: `vat${c.period}`, tone: 'warning', chip: t('vat.dash.chipVat'), text: t('vat.dash.changed', { period: periodName(c) }), to: `/reports?report=vat-report&period=${c.period}`, linkLabel: t('dashboard.attention.open') });
   }
   for (const d of data.expiringDocuments ?? []) {
     rows.push({
@@ -824,6 +844,10 @@ export function DashboardPage({ loadDashboard = fetchDashboard, today = todayIsr
                 })}
               </p>
             )}
+            {p?.estimated && <p className="mt-1 text-xs text-muted">{t('vat.estimated')}</p>}
+            <Link to="/reports?report=vat-report" className="mt-2 inline-block text-sm font-semibold text-accent-2 hover:underline">
+              {t('vat.dash.open')}
+            </Link>
           </Card>
         );
       }

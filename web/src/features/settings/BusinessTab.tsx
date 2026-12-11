@@ -6,6 +6,7 @@ import { useT } from '../../i18n';
 import { ApiError, type BusinessProfile, type EntityType, fetchBusiness, fetchBusinessTypeStatus, updateBusiness } from './api';
 import { ImageUpload } from './ImageUpload';
 import { TaxProfileCard } from './TaxProfileCard';
+import { VatReportingCards } from './VatReportingCards';
 
 type FormState = {
   nameEn: string;
@@ -180,6 +181,7 @@ export function BusinessTab({ onSaved, setup = false, entityType, legalOnly = fa
       </button>
       {!setup && !legalOnly && <ImageUpload path="/business/logo" title={t('settings.business.logoTitle')} hint={t('settings.business.logoHint')} />}
       {!setup && <TaxProfileCard />}
+      {!setup && <VatReportingCards />}
     </div>
   );
 }

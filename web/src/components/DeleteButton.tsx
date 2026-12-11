@@ -18,9 +18,11 @@ export interface DeleteButtonProps {
   onSwitchOff?: () => Promise<unknown>;
   className?: string;
   testId?: string;
+  /** The button's word. Default: Delete. */
+  label?: string;
 }
 
-export function DeleteButton({ name, onDelete, onDone, onSwitchOff, className, testId }: DeleteButtonProps) {
+export function DeleteButton({ name, onDelete, onDone, onSwitchOff, className, testId, label }: DeleteButtonProps) {
   const t = useT();
   const toast = useToast();
   const [busy, setBusy] = useState(false);
@@ -57,8 +59,8 @@ export function DeleteButton({ name, onDelete, onDone, onSwitchOff, className, t
 
   return (
     <span className="inline-flex flex-wrap items-center gap-2" data-testid={testId}>
-      <button type="button" className={className ? `${className} !border-danger !text-danger hover:!bg-tile-red` : 'text-sm text-danger hover:underline disabled:opacity-50'} disabled={busy} aria-label={t('delete.label', { name })} onClick={() => void run()}>
-        {t('delete.button')}
+      <button type="button" className={className ? `${className} !border-danger !text-danger hover:!bg-tile-red` : 'text-sm text-danger hover:underline disabled:opacity-50'} disabled={busy} aria-label={label ? `${label}: ${name}` : t('delete.label', { name })} onClick={() => void run()}>
+        {label ?? t('delete.button')}
       </button>
       {inUse && (
         <span role="alert" className="text-xs text-muted">

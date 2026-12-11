@@ -45,6 +45,7 @@ export const REPORT_ENTRIES: ReportEntry[] = [
   { id: 'expenses-by-category', label: 'rep.expensesByCategory', group: 'expenses', catalog: true, period: 'thisYear', compare: 'ils' },
   { id: 'recognition-by-category', label: 'recognition.report.byCategory', group: 'expenses', catalog: true, period: 'thisYear' },
   { id: 'fixed-assets', label: 'recognition.report.fixedAssets', group: 'expenses', catalog: true, period: 'thisYear' },
+  { id: 'vat-report', label: 'rep.vatReport', group: 'tax', catalog: false, period: null },
   { id: 'input-vat', label: 'recognition.report.inputVat', group: 'tax', catalog: true, period: 'thisYear' },
   { id: 'fixed-vs-one-off', label: 'rep.fixedVsOneOff', group: 'expenses', catalog: true, period: 'thisYear' },
   { id: 'bank-vs-books', label: 'rep.bankVsBooks', group: 'expenses', catalog: true, period: 'thisYear' },

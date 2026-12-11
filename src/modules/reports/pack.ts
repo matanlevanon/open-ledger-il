@@ -14,6 +14,12 @@ import { clientLedgersSheet, expenseSheet, incomeSheet, profitLossSheet } from '
 import { decimalMinor } from './format';
 import { incomeReport } from './income';
 import { type ProfitLossReport, profitLossReport } from './profit-loss';
+import { lastEnded } from '../vat-report/periods';
+import { type VatReport, vatReport } from '../vat-report/service';
+import { getVatReporting, vatFrom } from '../legal-mode/business-type';
+import { chargedRange } from '../vat-report/source';
+import { periodName } from '../vat-report/text';
+import { vatReportSheet } from '../vat-report/exports';
 import { buildXlsx } from './xlsx';
 
 /** 'YYYY-MM' to its first and last calendar day. */
@@ -31,7 +37,7 @@ export function previousPeriod(dateIso: string): string {
   return `${prevY}-${String(prevM).padStart(2, '0')}`;
 }
 
-async function buildSummaryPdf(period: string, pl: ProfitLossReport, meterPct: number | null, expenseFileCount: number): Promise<Uint8Array> {
+async function buildSummaryPdf(period: string, pl: ProfitLossReport, meterPct: number | null, expenseFileCount: number, vat: VatReport | null): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
   const page = doc.addPage([595.28, 841.89]); // A4
   const font = await doc.embedFont(StandardFonts.Helvetica);
@@ -56,6 +62,12 @@ async function buildSummaryPdf(period: string, pl: ProfitLossReport, meterPct: n
   if (meterPct !== null) {
     draw('Annual turnover ceiling (exempt dealer)', 13, bold);
     draw(`${meterPct.toFixed(1)}% of the year's ceiling used (turnover plus open requests).`, 11, font);
+    y -= 10;
+  }
+  if (vat) {
+    draw(`Periodic VAT report ${periodName(vat.period)}`, 13, bold);
+    for (const l of vat.lines) draw(`${l.en}: ${l.value} ILS`, 11, font);
+    draw(`Due: ${vat.deadline.date}${vat.deadline.estimated ? ' (estimated)' : ''}`, 11, font);
     y -= 10;
   }
   draw(`Expense files attached (ZIP): ${expenseFileCount}`, 11, font);
@@ -84,6 +96,15 @@ async function buildExpenseZip(env: Env, files: { r2Key: string; filename: strin
 
 interface AccountantRecipient {
   email: string;
+}
+
+/** R74: the VAT report of the period that ended with this month. Null when none did, or the business charges no VAT. */
+async function vatReportEnding(env: Env, monthEnd: string, businessId: number): Promise<VatReport | null> {
+  if (!(await vatFrom(env.DB, businessId)).charges) return null;
+  const next = new Date(Date.parse(`${monthEnd}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+  const period = lastEnded(next, await getVatReporting(env.DB, businessId));
+  if (period.to !== monthEnd || !(await chargedRange(env.DB, businessId, period))) return null;
+  return vatReport(env, businessId, period.key, next);
 }
 
 /** R24: the accountants of this business with the monthly pack switched on. */
@@ -135,8 +156,9 @@ export async function buildAccountantPack(env: Env, period: string, businessId: 
   const meter = await ceilingMeter(env.DB, deps.meterDate ?? to, businessId);
   const meterPct = meter ? meterPercent(meter) : null;
 
-  const [pdfBytes, zipBytes] = await Promise.all([buildSummaryPdf(period, pl, meterPct, files.length), buildExpenseZip(env, files)]);
-  const xlsxBytes = buildXlsx([incomeSheet(income), expenseSheet(expenses), profitLossSheet(pl), clientLedgersSheet(clientLedgers)]);
+  const vat = await vatReportEnding(env, to, businessId);
+  const [pdfBytes, zipBytes] = await Promise.all([buildSummaryPdf(period, pl, meterPct, files.length, vat), buildExpenseZip(env, files)]);
+  const xlsxBytes = buildXlsx([incomeSheet(income), expenseSheet(expenses), profitLossSheet(pl), clientLedgersSheet(clientLedgers), ...(vat ? [vatReportSheet(vat, 'en')] : [])]);
 
   // Each run gets its own folder, so a rebuilt pack never overwrites an earlier one (write-once,
   // the files bucket refuses overwrites). The table row points at the latest run.

@@ -4,6 +4,7 @@ import { useT } from '../../i18n';
 import { formatMinor } from '../../lib/money';
 import { AnnualCapsSection } from './AnnualCapsSection';
 import { BusinessTypeCard } from './BusinessTypeCard';
+import { TaxDeadlinesSection } from './TaxDeadlinesSection';
 import { ApiError, type CeilingRow, type VatRateRow, addVatRate, fetchCeilings, fetchVatRates, upsertCeiling } from './api';
 
 export function TaxTab() {
@@ -158,6 +159,8 @@ export function TaxTab() {
       </section>
 
       <AnnualCapsSection />
+
+      <TaxDeadlinesSection />
     </div>
   );
 }

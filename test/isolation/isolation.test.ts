@@ -173,6 +173,10 @@ const PROBES: Record<string, Probe> = {
   'DELETE /expenses/business-categories/:key': { id: 'ownCategoryKey' },
   'PUT /expenses/business-categories/:key/rates': { id: 'ownCategoryKey' },
   'PUT /expenses/tax-caps/:year/:key': ledger,
+  'DELETE /vat-report/filings/:id': { id: 'vatFiling' },
+  'GET /vat-report/filings/:id/file': { id: 'vatFiling' },
+  'PATCH /vat-report/deadlines/:id': ledger,
+  'DELETE /vat-report/deadlines/:id': ledger,
   'GET /expenses/:id/recognition': { id: 'expense' },
   'POST /expenses/:id/read': { id: 'expense' },
   'POST /expenses/:id/status': { id: 'expense' },
@@ -386,6 +390,7 @@ beforeAll(async () => {
   B.series = series!.id;
   B.exportRun = (await ok(OWNER_B, b, 'POST', '/business-export/runs')).run.id;
   B.ownCategoryKey = encodeURIComponent((await ok(OWNER_B, b, 'POST', '/expenses/business-categories', { nameEn: 'B only' })).categories.find((x: { own: number }) => x.own === 1).key);
+  B.vatFiling = await ins("INSERT INTO vat_report_filings (business_id, period, from_date, to_date, figures, filed_on) VALUES (?, '202610', '2026-09-01', '2026-10-31', '{}', '2026-11-05')", b);
   B.design = await ins("INSERT INTO document_designs (business_id, name, json) VALUES (?, 'B design', '{}')", b);
   B.designFont = `custom-${'b'.repeat(64)}`;
   await ins("INSERT INTO design_fonts (business_id, family, name, weight, ext, sha256, size_bytes) VALUES (?, ?, 'B font', 'regular', 'ttf', 'x', 1)", b, B.designFont);
@@ -445,6 +450,7 @@ const LEDGER_WIDE: [string, string, unknown][] = [
   ['GET', '/updates', undefined],
   ['POST', '/expenses/categories', { key: 'iso_cat', nameEn: 'Iso category' }],
   ['PUT', '/expenses/tax-caps/2026/gift_per_recipient_il', { verified: false }],
+  ['POST', '/vat-report/deadlines', { period: '209901', kind: 'withholding', dueDate: '2099-02-16' }],
   ['POST', '/settings/mcp/enabled', { enabled: true }],
 ];
 

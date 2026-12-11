@@ -8,7 +8,7 @@ import { ceilingMeter } from '../../../src/modules/ceiling/meter';
 import { turnoverIls } from '../../../src/modules/dashboard';
 import { buildPcn874 } from '../../../src/modules/exports/pcn874/build';
 import { buildUnifiedFile } from '../../../src/modules/exports/unified-file/build';
-import { vatDueIn } from '../../../src/modules/legal-mode/business-type';
+import { vatDueIn } from '../../../src/modules/vat-report/source';
 import { advanceBaseReport } from '../../../src/modules/reports/advance-base';
 import { yearComparison } from '../../../src/modules/reports/aggregates';
 import { REPORT_IDS, runReport } from '../../../src/modules/reports/catalog';
