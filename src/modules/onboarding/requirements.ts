@@ -95,7 +95,8 @@ export const REQUIREMENTS: readonly Requirement[] = [
   {
     id: 'branding',
     required: false,
-    fields: ['logo_r2_key', 'signature_r2_key'],
+    // Brand values, named as brandProfile names them (R56).
+    fields: ['logoR2Key', 'signatureR2Key'],
     applies: () => true,
     isComplete: (b) => b.hasLogo && b.hasSignature,
     stops: [],
@@ -117,7 +118,7 @@ export const REQUIREMENTS: readonly Requirement[] = [
   {
     id: 'bankDetails',
     required: true,
-    fields: ['bank_details'],
+    fields: ['bankDetails'],
     applies: () => true,
     // A bank transfer payment method carries its own bank details.
     isComplete: (b) => filled(b.bankDetails) || b.hasBankTransferMethod,
@@ -158,7 +159,6 @@ export async function businessFacts(db: D1Database, businessId: number, itaEnv: 
     name_he: string | null;
     tax_id: string | null;
     address_en: string | null;
-    logo_r2_key: string | null;
     has_documents: number;
     ita: number;
     methods: number;
@@ -168,7 +168,7 @@ export async function businessFacts(db: D1Database, businessId: number, itaEnv: 
     wise: number;
   }>(
     db,
-    `SELECT b.entity_type, b.name_en, b.name_he, b.tax_id, b.address_en, b.logo_r2_key,
+    `SELECT b.entity_type, b.name_en, b.name_he, b.tax_id, b.address_en,
        EXISTS (SELECT 1 FROM documents d WHERE d.business_id = b.id) AS has_documents,
        EXISTS (SELECT 1 FROM ita_tokens t WHERE t.business_id = b.id AND t.status = 'active' AND (? IS NULL OR t.environment = ?)) AS ita,
        (SELECT COUNT(*) FROM payment_methods m WHERE m.business_id = b.id AND m.active = 1) AS methods,
@@ -181,7 +181,7 @@ export async function businessFacts(db: D1Database, businessId: number, itaEnv: 
     itaEnv,
     businessId,
   );
-  // The default brand holds the bank details and the signature image (R56).
+  // The default brand holds the logo, the bank details and the signature image (R56).
   const brand = await brandProfile(db, businessId, null);
   return {
     entityType: row?.entity_type ?? 'osek_patur',
@@ -191,7 +191,7 @@ export async function businessFacts(db: D1Database, businessId: number, itaEnv: 
     addressEn: row?.address_en ?? '',
     hasDocuments: !!row?.has_documents,
     itaConnected: !!row?.ita,
-    hasLogo: !!row?.logo_r2_key,
+    hasLogo: !!brand.logoR2Key,
     hasSignature: !!brand.signatureR2Key,
     activePaymentMethods: row?.methods ?? 0,
     hasBankTransferMethod: (row?.bank_methods ?? 0) > 0,
