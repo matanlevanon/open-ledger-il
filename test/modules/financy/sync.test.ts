@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { first, run } from '../../../src/core/db';
+import { first, run, todayIsrael } from '../../../src/core/db';
 import { DRIVE_DAILY_CRON } from '../../../src/modules/expenses';
 import { connectionView } from '../../../src/modules/financy/connection';
 import { decryptToken, encryptToken, importTokenKey } from '../../../src/modules/ita/crypto';
@@ -152,7 +152,8 @@ describe('R40: sync reads the live shapes', () => {
       env.DB,
       "SELECT kind, booked_on, merchant, description, category_main FROM bank_transactions WHERE financy_id = 'tx-003'",
     );
-    const day = new Date();
+    // The fake dates its rows from today in Israel, so the expected day does too.
+    const day = new Date(`${todayIsrael()}T00:00:00Z`);
     day.setUTCDate(day.getUTCDate() - 3);
     expect(fee).toEqual({ kind: 'BANK', booked_on: day.toISOString().slice(0, 10), merchant: null, description: 'Bank fee 3', category_main: 'FINANCE' });
     const card = await first<{ kind: string; amount_minor: number; merchant: string }>(env.DB, "SELECT kind, amount_minor, merchant FROM bank_transactions WHERE financy_id = 'tx-001'");
