@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>יומן שינויים של Open Ledger IL: מה חדש בכל גרסה</title>
-<meta name="description" content="כל הגרסאות של Open Ledger IL ומה השתנה בכל אחת, מהחדשה לישנה. הגרסה הנוכחית היא 1.8.2.">
+<meta name="description" content="כל הגרסאות של Open Ledger IL ומה השתנה בכל אחת, מהחדשה לישנה. הגרסה הנוכחית היא 1.9.0.">
 <link rel="canonical" href="https://open-ledger.dev/changelog/">
 <link rel="alternate" hreflang="he" href="https://open-ledger.dev/changelog/">
 <link rel="alternate" hreflang="en" href="https://open-ledger.dev/en/changelog/">
@@ -12,7 +12,7 @@
 <link rel="alternate" type="text/markdown" href="/changelog/index.md">
 <meta property="og:site_name" content="Open Ledger IL">
 <meta property="og:title" content="יומן שינויים של Open Ledger IL: מה חדש בכל גרסה">
-<meta property="og:description" content="כל הגרסאות של Open Ledger IL ומה השתנה בכל אחת, מהחדשה לישנה. הגרסה הנוכחית היא 1.8.2.">
+<meta property="og:description" content="כל הגרסאות של Open Ledger IL ומה השתנה בכל אחת, מהחדשה לישנה. הגרסה הנוכחית היא 1.9.0.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://open-ledger.dev/changelog/">
 <meta property="og:image" content="https://open-ledger.dev/assets/og/he-changelog.png?v=0a6b294a9d">
@@ -21,7 +21,7 @@
 <meta property="og:locale" content="he_IL">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="יומן שינויים של Open Ledger IL: מה חדש בכל גרסה">
-<meta name="twitter:description" content="כל הגרסאות של Open Ledger IL ומה השתנה בכל אחת, מהחדשה לישנה. הגרסה הנוכחית היא 1.8.2.">
+<meta name="twitter:description" content="כל הגרסאות של Open Ledger IL ומה השתנה בכל אחת, מהחדשה לישנה. הגרסה הנוכחית היא 1.9.0.">
 <meta name="twitter:image" content="https://open-ledger.dev/assets/og/he-changelog.png?v=0a6b294a9d">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/heebo-hebrew.7fec3b95.woff2" as="font" type="font/woff2" crossorigin>
@@ -455,10 +455,22 @@ section[id] { scroll-margin-top: 72px; }
   <div class="wrap page">
     <nav class="crumbs" aria-label="פירורי לחם"><ol><li><a href="/">דף הבית</a></li><li aria-current="page">יומן שינויים</li></ol></nav>
     <h1>יומן שינויים</h1>
-    <p class="lead">כל הגרסאות, מהחדשה לישנה. הגרסה הנוכחית היא 1.8.2.</p>
+    <p class="lead">כל הגרסאות, מהחדשה לישנה. הגרסה הנוכחית היא 1.9.0.</p>
   </div>
   <section class="plain">
-    <div class="wrap"><p>יומן השינויים נכתב באנגלית.</p><div class="prose changelog" lang="en"><h2 id="1-8-2-2026-12-09">1.8.2 (2026-12-09)</h2>
+    <div class="wrap"><p>יומן השינויים נכתב באנגלית.</p><div class="prose changelog" lang="en"><h2 id="1-9-0-2026-12-11">1.9.0 (2026-12-11)</h2>
+<p>The Unified File output is unchanged. Exports keep reporting the registered version 1.8.1 (certificate 00281803). The migrations run on update: 6300, 6301, 6350, 6400, 6600, 6601, 6602, 6700, 6701 and 6702.</p>
+<h3 id="expenses-what-counts-for-tax">Expenses: what counts for tax</h3>
+<ul><li>Each expense category carries the share recognized for income tax and the share of VAT deducted. Change them per business, or reset to the default.</li><li>Pick a category on an expense and both percentages fill in, with a line that names the rule. Type your own to override.</li><li>32 categories, in English and Hebrew.</li><li>A tax profile holds the vehicle, the home office share, and the main use of the car and the phone.</li><li>Yearly caps for gifts, the mobile phone and travel abroad, under Settings, Tax. Check the amounts marked not verified with your accountant.</li><li>Computers, furniture and cars count through depreciation.</li><li>Past expenses change only when you press Apply to past expenses, after a preview.</li><li>Reports show paid, VAT deductible and recognized. P&amp;L net uses what is recognized.</li><li>P&amp;L, the annual summary and "Total income this year" use income before VAT for a business that charges it. A receipt that pays a tax invoice counts once.</li><li>Two thirds of the VAT is exact.</li><li>Taxis and buses, driving school cars and patrol or desert vehicles deduct all their VAT, on the purchase and the running costs.</li><li>Three new reports: Recognition by category, Fixed assets and depreciation, Input VAT.</li><li>The API and the MCP server take and return the percentages.</li></ul>
+<h3 id="income-counted-once">Income counted once</h3>
+<ul><li>After a switch to עוסק מורשה, a receipt that pays a tax invoice counted as income a second time in the Income report, the dashboard and the MCP income report. It counts once now, and so does a credit of that receipt.</li><li>The Income report lists the receipt with the invoice it paid and no income. A business that charges VAT sees its income with and without VAT, on screen, in CSV, in XLSX and in the accountant pack.</li><li>The ceiling reads the documents dated before the switch and shows the date it stops applying.</li><li>MCP <code>income_report</code> returns the amounts with VAT and before VAT.</li></ul>
+<h3 id="salary-slips">Salary slips</h3>
+<ul><li>A job beside the business: upload payslips and Form 106 under Income, Salary slips. The reader fills the fields, you check them.</li><li>The dashboard shows a Salary card and a "Total income this year" line. No report, export or accountant pack includes salary.</li><li>The owner and an accountant with the income switch read payslips. An assistant does not.</li></ul>
+<h3 id="the-detailed-vat-file-and-fixes">The detailed VAT file and fixes</h3>
+<ul><li>The PCN874 file follows the Tax Authority's layout: sales, exports and input VAT, one file per month. Run the first file through the Tax Authority simulator before you file it.</li><li>Ceiling alerts and the issuing block look at the business you work in, not at all your businesses together.</li><li>A receipt that pays an imported tax invoice counts once.</li><li>A gift given abroad has its own yearly cap. Tick Given abroad under the recipient.</li><li>A receipt that pays part of an invoice rounds to the nearest agora.</li><li>"Today" is the date in Israel everywhere.</li><li>Updated: hono 4.13.24, zod 4.6.7, node-forge 1.4.4, postal-mime 4.2.1.</li></ul>
+<h3 id="the-periodic-vat-report">The periodic VAT report</h3>
+<ul><li>Reports &gt; VAT report, for a business that charges VAT: the figures in the order of the Tax Authority form, in whole shekels, with a copy button each.</li><li>Checks before you file, the due date, and the documents and expenses behind each figure.</li><li>Mark a period as filed with the date, the reference, the amount and the confirmation file. Undo removes the mark.</li><li>The screen and the dashboard say when the figures changed after you filed, and by how much.</li><li>Download PDF, Excel, CSV, or a JSON file for the accountant's software. The monthly accountant pack includes the report.</li><li>Reminders before the due date, on the day, and each week until you mark it as filed. By Slack, email and on the dashboard. Set them in Settings &gt; Business.</li><li>The Tax Authority's 2026 dates are built in. A Ledger admin edits them in Settings &gt; Tax. A date that is not published shows as estimated.</li><li>Income tax advances: a reminder with the amount, for every business. Off until you turn it on.</li><li>The API has <code>/v1/vat-report</code> and <code>/v1/vat-report/filings</code>. The MCP server has <code>vat_report</code>.</li><li>The Ledger files nothing. You file on the Tax Authority site.</li><li>Fix: a receipt finalized through MCP skipped the ceiling question. It asks now.</li></ul>
+<h2 id="1-8-2-2026-12-09">1.8.2 (2026-12-09)</h2>
 <p>Contracts and signing only. Unified File exports keep reporting the registered version 1.8.1 (certificate 00281803).</p>
 <h3 id="contracts-fixes">Contracts: fixes</h3>
 <ul><li>Replace PDF on a draft made from your own PDF shows the new PDF. It left a blank page before. Leaving that editor no longer blanks the page either.</li><li>While a PDF is replaced, the button and the pages show it and the editor waits. A file the Ledger refuses leaves the old PDF in place, with the reason by the button.</li><li>A draft contract has a Delete button in the client's contract list, in the template editor and in the uploaded PDF editor.</li></ul>

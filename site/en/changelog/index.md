@@ -1,6 +1,63 @@
 # Changelog
 
-Every release, newest first. The current version is 1.8.2.
+Every release, newest first. The current version is 1.9.0.
+
+## 1.9.0 (2026-12-11)
+
+The Unified File output is unchanged. Exports keep reporting the registered version 1.8.1 (certificate 00281803). The migrations run on update: 6300, 6301, 6350, 6400, 6600, 6601, 6602, 6700, 6701 and 6702.
+
+### Expenses: what counts for tax
+
+- Each expense category carries the share recognized for income tax and the share of VAT deducted. Change them per business, or reset to the default.
+- Pick a category on an expense and both percentages fill in, with a line that names the rule. Type your own to override.
+- 32 categories, in English and Hebrew.
+- A tax profile holds the vehicle, the home office share, and the main use of the car and the phone.
+- Yearly caps for gifts, the mobile phone and travel abroad, under Settings, Tax. Check the amounts marked not verified with your accountant.
+- Computers, furniture and cars count through depreciation.
+- Past expenses change only when you press Apply to past expenses, after a preview.
+- Reports show paid, VAT deductible and recognized. P&L net uses what is recognized.
+- P&L, the annual summary and "Total income this year" use income before VAT for a business that charges it. A receipt that pays a tax invoice counts once.
+- Two thirds of the VAT is exact.
+- Taxis and buses, driving school cars and patrol or desert vehicles deduct all their VAT, on the purchase and the running costs.
+- Three new reports: Recognition by category, Fixed assets and depreciation, Input VAT.
+- The API and the MCP server take and return the percentages.
+
+### Income counted once
+
+- After a switch to עוסק מורשה, a receipt that pays a tax invoice counted as income a second time in the Income report, the dashboard and the MCP income report. It counts once now, and so does a credit of that receipt.
+- The Income report lists the receipt with the invoice it paid and no income. A business that charges VAT sees its income with and without VAT, on screen, in CSV, in XLSX and in the accountant pack.
+- The ceiling reads the documents dated before the switch and shows the date it stops applying.
+- MCP `income_report` returns the amounts with VAT and before VAT.
+
+### Salary slips
+
+- A job beside the business: upload payslips and Form 106 under Income, Salary slips. The reader fills the fields, you check them.
+- The dashboard shows a Salary card and a "Total income this year" line. No report, export or accountant pack includes salary.
+- The owner and an accountant with the income switch read payslips. An assistant does not.
+
+### The detailed VAT file and fixes
+
+- The PCN874 file follows the Tax Authority's layout: sales, exports and input VAT, one file per month. Run the first file through the Tax Authority simulator before you file it.
+- Ceiling alerts and the issuing block look at the business you work in, not at all your businesses together.
+- A receipt that pays an imported tax invoice counts once.
+- A gift given abroad has its own yearly cap. Tick Given abroad under the recipient.
+- A receipt that pays part of an invoice rounds to the nearest agora.
+- "Today" is the date in Israel everywhere.
+- Updated: hono 4.13.24, zod 4.6.7, node-forge 1.4.4, postal-mime 4.2.1.
+
+### The periodic VAT report
+
+- Reports > VAT report, for a business that charges VAT: the figures in the order of the Tax Authority form, in whole shekels, with a copy button each.
+- Checks before you file, the due date, and the documents and expenses behind each figure.
+- Mark a period as filed with the date, the reference, the amount and the confirmation file. Undo removes the mark.
+- The screen and the dashboard say when the figures changed after you filed, and by how much.
+- Download PDF, Excel, CSV, or a JSON file for the accountant's software. The monthly accountant pack includes the report.
+- Reminders before the due date, on the day, and each week until you mark it as filed. By Slack, email and on the dashboard. Set them in Settings > Business.
+- The Tax Authority's 2026 dates are built in. A Ledger admin edits them in Settings > Tax. A date that is not published shows as estimated.
+- Income tax advances: a reminder with the amount, for every business. Off until you turn it on.
+- The API has `/v1/vat-report` and `/v1/vat-report/filings`. The MCP server has `vat_report`.
+- The Ledger files nothing. You file on the Tax Authority site.
+- Fix: a receipt finalized through MCP skipped the ceiling question. It asks now.
 
 ## 1.8.2 (2026-12-09)
 

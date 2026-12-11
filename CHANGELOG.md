@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.9.0 (2026-12-11)
 
 The Unified File output is unchanged. Exports keep reporting the registered version 1.8.1
 (certificate 00281803). The migrations run on update: 6300, 6301, 6350, 6400, 6600, 6601,
