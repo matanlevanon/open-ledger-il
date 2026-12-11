@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { type Cell, type MoneyValue, type ReportColumn, type ReportLink, type ReportResult, fetchReport, reportQuery } from '../../api/reports';
+import { type Cell, type MoneyValue, type ReportColumn, type ReportLink, type ReportResult, fetchReport, payslipQuery, reportQuery } from '../../api/reports';
+import { MethodSalarySection, PayslipControls, usePayslipChoice } from './payslips';
 import { EmptyState } from '../../components/EmptyState';
 import { MoneyCell } from '../../components/MoneyCell';
 import { type MessageKey, useT } from '../../i18n';
@@ -157,10 +158,12 @@ interface CatalogReportProps {
   compare: boolean;
   /** Injected in tests. */
   load?: typeof fetchReport;
+  /** R76: offer Include payslips (Income by payment method). */
+  payslips?: boolean;
 }
 
 /** Any catalog report: a table with totals, a link on every row, and CSV and XLSX downloads. */
-export function CatalogReport({ id, from, to, filters, compareColumn, compare, load = fetchReport }: CatalogReportProps) {
+export function CatalogReport({ id, from, to, filters, compareColumn, compare, load = fetchReport, payslips: offerPayslips = false }: CatalogReportProps) {
   const t = useT();
   const render = useCellRenderer();
   const [data, setData] = useState<ReportResult | null>(null);
@@ -168,6 +171,10 @@ export function CatalogReport({ id, from, to, filters, compareColumn, compare, l
   const [error, setError] = useState<string | null>(null);
   const filterKey = JSON.stringify(filters);
   const comparing = compare && !!compareColumn;
+  const [storedPayslips, setPayslips] = usePayslipChoice(id);
+  // Only the current period gets payslips. The comparison column stays business only.
+  const payslips = offerPayslips ? storedPayslips : undefined;
+  const payslipKey = JSON.stringify(payslips ?? null);
 
   useEffect(() => {
     let live = true;
@@ -175,7 +182,7 @@ export function CatalogReport({ id, from, to, filters, compareColumn, compare, l
     setPrevious(null);
     setError(null);
     const prev = previousRange(from, to);
-    Promise.all([load(id, from, to, filters), comparing ? load(id, prev.from, prev.to, filters) : Promise.resolve(null)])
+    Promise.all([payslips ? load(id, from, to, filters, payslips) : load(id, from, to, filters), comparing ? load(id, prev.from, prev.to, filters) : Promise.resolve(null)])
       .then(([current, before]) => {
         if (!live) return;
         setData(current);
@@ -186,12 +193,12 @@ export function CatalogReport({ id, from, to, filters, compareColumn, compare, l
       live = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, from, to, filterKey, comparing]);
+  }, [id, from, to, filterKey, comparing, payslipKey]);
 
   if (error) return <ErrorNote error={error} />;
   if (!data) return <Loading />;
 
-  const qs = reportQuery(from, to, filters);
+  const qs = `${reportQuery(from, to, filters)}${payslipQuery(payslips)}`;
   const prevByKey = new Map((previous?.rows ?? []).map((r) => [r.key, r.cells[compareColumn ?? ''] as number | null]));
   const header = (c: ReportColumn) => (HEADER_KEYS[c.header] ? t(HEADER_KEYS[c.header]!) : c.header);
   const change = (now: number, before: number | null | undefined) => {
@@ -201,6 +208,7 @@ export function CatalogReport({ id, from, to, filters, compareColumn, compare, l
 
   return (
     <div className="space-y-3">
+      {payslips && <PayslipControls choice={payslips} employers={data.salary?.employers ?? []} onChange={setPayslips} />}
       {data.incomeVat && <p className="text-xs text-muted">{t(data.incomeVat === 'included' ? 'rep.incomeWithVat' : 'rep.incomeBeforeVat')}</p>}
       <div className="flex flex-wrap items-center justify-end gap-4">
         <a href={`/api/reports/r/${id}/csv?${qs}`} className="text-sm font-semibold text-accent-2 hover:underline">
@@ -295,6 +303,7 @@ export function CatalogReport({ id, from, to, filters, compareColumn, compare, l
           </table>
         </div>
       )}
+      {data.salary && <MethodSalarySection salary={data.salary} />}
     </div>
   );
 }

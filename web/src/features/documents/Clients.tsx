@@ -553,6 +553,10 @@ export function ClientPage() {
               )}
             </div>
             )}
+            {/* R76: this client's report, current year to today. */}
+            <Link to={`/reports?report=client-statement&clientId=${c.id}&from=${todayDate().slice(0, 4)}-01-01&to=${todayDate()}`} className={btnSecondary}>
+              {t('clients.page.report')}
+            </Link>
             {!readOnly && (
             <>
             <Link to={`/clients/${c.id}/edit`} className={btnSecondary}>

@@ -23,6 +23,15 @@ The Unified File output is unchanged. The migrations run on update: 6750, 6751, 
 - Delete the series and the months you did not change go with it. Edited months stay.
 - The home category now names rent: Home: rent, electricity, municipal tax, building fee, internet.
 
+### Reports
+
+- Client statement: a credit note now moves the ILS balance as it moves the balance in its own currency. A receipt, its credit note and the refund end at zero in both columns.
+- Client statement: pick one client next to the dates, with search by name. The CSV and XLSX follow the pick and carry the client name in the file name.
+- A client with no activity in the period shows "No activity in this period" and its opening balance.
+- The ILS balance opens with the history before the period, like the balance per currency.
+- Each client page has a Client report button for the current year.
+- Income report and Income by payment method: an "Include payslips" box, off by default, with an employer filter. Payslips show in a section of their own with a combined total. Business figures never change, and the ceiling, VAT, the Unified File, Profit and loss and the accountant pack never read payslips.
+
 ## 1.9.0 (2026-12-11)
 
 The Unified File output is unchanged. Exports keep reporting the registered version 1.8.1

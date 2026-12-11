@@ -77,4 +77,19 @@ describe('reports routes', () => {
     await run(env.DB, `INSERT INTO users (email, role) VALUES (?, 'accountant')`, email);
     expect((await api('GET', '/client-ledgers', email)).status).toBe(403);
   });
+  it('export follows the client filter', async () => {
+    const { lastRowId: picked } = await run(env.DB, "INSERT INTO clients (name_en) VALUES ('Export Pick Co')");
+    await run(env.DB, "INSERT INTO clients (name_en) VALUES ('Export Skip Co')");
+    const csv = await api('GET', `/client-ledgers.csv?from=2026-01-01&to=2026-12-31&clientId=${picked}`);
+    expect(csv.status).toBe(200);
+    expect(csv.headers.get('content-disposition')).toContain('client-ledgers-Export-Pick-Co-2026-01-01-to-2026-12-31.csv');
+    const text = await csv.text();
+    expect(text).toContain('Export Pick Co');
+    expect(text).toContain('No activity in this period');
+    expect(text).not.toContain('Export Skip Co');
+    const xlsx = await api('GET', `/client-ledgers.xlsx?from=2026-01-01&to=2026-12-31&clientId=${picked}`);
+    expect(xlsx.headers.get('content-disposition')).toContain('client-ledgers-Export-Pick-Co-');
+    expect((await api('GET', '/client-ledgers?clientId=999999')).status).toBe(404);
+    expect((await api('GET', '/client-ledgers?clientId=abc')).status).toBe(400);
+  });
 });

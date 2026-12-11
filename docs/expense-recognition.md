@@ -126,8 +126,9 @@ Nothing changes by itself. Settings, Expenses, Apply to past expenses shows how 
 
 An owner who also works for an employer uploads payslips under Income, Salary slips. The reader fills the fields and the owner checks them. A Form 106 replaces the payslips of its employer and year.
 
-- Salary shows on the dashboard only: the Salary card and the "Total income this year" line. That line is an overview.
-- No report, export or accountant pack reads it. `test/modules/salary/never-enters.test.ts` checks that.
+- Salary shows on the dashboard: the Salary card and the "Total income this year" line. That line is an overview.
+- R76: Reports > Income report and Income by payment method show payslips only when the user ticks "Include payslips". They sit in a section of their own, with their own totals, and never change the business figures. The exports follow the box. `src/modules/reports/salary-income.ts` is the only report code that reads payslips.
+- No other report, export or the accountant pack reads it. `test/modules/salary/never-enters.test.ts` checks that.
 - Salary never enters issued documents, the hash chain, PCN874, the Unified File, VAT, the ceiling or the advance payment base.
 - The owner reads payslips, and so does an accountant with the income switch. An assistant reads none.
 - The Ledger computes no tax. Two employers in one month show a hint about תיאום מס.

@@ -462,6 +462,7 @@ export const documents = {
 
   'clients.page.newDocument': 'New document',
   'clients.page.edit': 'Edit',
+  'clients.page.report': 'Client report',
   'clients.page.copyToBusiness': 'Copy to business',
   'clients.page.copyTarget': 'Business to copy this client to',
   'clients.page.copied': 'Copied. The copy is a separate client in that business.',

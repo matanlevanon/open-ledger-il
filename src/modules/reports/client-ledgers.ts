@@ -1,4 +1,5 @@
-import { all } from '../../core/db';
+import { all, first } from '../../core/db';
+import { NotFoundError } from '../../core/errors';
 import { type ClientLedger, type LedgerEntry, clientLedger } from '../documents/balances';
 import { clientDisplayName } from '../clients/display';
 import { uploadService } from '../import';
@@ -27,7 +28,11 @@ export interface ClientLedgerReportRow {
   clientId: number;
   clientName: string;
   ledger: Omit<ClientLedger, 'entries'> & { entries: ClientLedgerEntryWithIls[] };
+  /** The ILS balance before the period, from the same ILS amounts as the running balance. */
+  openingIlsMinor: number;
   closingIlsMinor: number;
+  /** R76: true when the client has no document or payment dated in the period. */
+  noActivity: boolean;
   /**
    * R17 task 7: documents uploaded from another system (SUMIT, Wave, other), labeled "Issued in
    * <source>". Listed separately rather than merged into `ledger`'s running balance: that balance
@@ -40,6 +45,8 @@ export interface ClientLedgerReportRow {
 export interface ClientLedgersReport {
   from: string;
   to: string;
+  /** R76: set when the report is filtered to one client. */
+  clientId: number | null;
   clients: ClientLedgerReportRow[];
 }
 
@@ -77,40 +84,77 @@ async function activeClientIds(db: D1Database, from: string, to: string, busines
   return rows.map((r) => ({ id: r.id, name: clientDisplayName(r, 'en') })).sort((a, b) => a.name.localeCompare(b.name));
 }
 
-export async function clientLedgersReport(db: D1Database, from: string, to: string, businessId: number): Promise<ClientLedgersReport> {
-  const clients = await activeClientIds(db, from, to, businessId);
-  const rows: ClientLedgerReportRow[] = [];
+/** The client, when it belongs to the business. Another business's client is 404. */
+async function ownClient(db: D1Database, clientId: number, businessId: number): Promise<{ id: number; name: string }> {
+  const row = await first<{ id: number; name_en: string; name_he: string | null }>(db, 'SELECT id, name_en, name_he FROM clients WHERE id = ? AND business_id = ?', clientId, businessId);
+  if (!row) throw new NotFoundError('Client not found.');
+  return { id: row.id, name: clientDisplayName(row, 'en') };
+}
 
-  for (const c of clients) {
-    const ledger = await clientLedger(db, c.id, from, to);
-    const docIds = [...new Set(ledger.entries.filter((e) => e.kind === 'document').map((e) => e.document_id))];
-    const ilsByDoc = await documentIlsAmounts(db, docIds);
-
-    let runningIls = 0;
-    const entries: ClientLedgerEntryWithIls[] = ledger.entries.map((e) => {
-      let debitIls: number | null = null;
-      let creditIls: number | null = null;
-      if (e.kind === 'document') {
-        const info = ilsByDoc.get(e.document_id);
-        // Only when the entry's debit is the document's full total, not reduced because it
-        // replaces a converted source demand (documents/balances.ts clientLedger): the ILS
-        // amount on record is for the whole document, and there is no reliable way to split it
-        // proportionally onto a partial debit, so that narrower case is left out of the ILS
-        // running balance rather than guessed at.
-        if (info && info.ilsMinor !== null && Math.abs(e.debit_minor) === info.totalMinor) {
-          debitIls = e.debit_minor >= 0 ? info.ilsMinor : -info.ilsMinor;
-          runningIls += debitIls;
-        }
-      } else if (e.amount_ils_minor !== undefined && e.amount_ils_minor !== null && e.credit_minor !== 0) {
-        creditIls = e.amount_ils_minor;
-        runningIls -= creditIls;
+/** The ILS amount each entry adds to or takes from the ILS balance, null when it has none. */
+async function ilsDeltas(db: D1Database, entries: LedgerEntry[]): Promise<{ debit: number | null; credit: number | null }[]> {
+  const docIds = [...new Set(entries.filter((e) => e.kind === 'document').map((e) => e.document_id))];
+  const ilsByDoc = await documentIlsAmounts(db, docIds);
+  return entries.map((e) => {
+    if (e.kind === 'document') {
+      const info = ilsByDoc.get(e.document_id);
+      // Only when the entry's debit is the document's full total, not reduced because it
+      // replaces a converted source demand (documents/balances.ts clientLedger): the ILS
+      // amount on record is for the whole document, and there is no reliable way to split it
+      // proportionally onto a partial debit, so that narrower case is left out of the ILS
+      // running balance rather than guessed at.
+      // A credit note stores a minus on its total and its ILS total, so compare sizes and take
+      // the sign from the entry (R76).
+      if (info && info.ilsMinor !== null && e.debit_minor !== 0 && Math.abs(e.debit_minor) === Math.abs(info.totalMinor)) {
+        return { debit: Math.sign(e.debit_minor) * Math.abs(info.ilsMinor), credit: null };
       }
-      return { ...e, debit_ils_minor: debitIls, credit_ils_minor: creditIls, balance_ils_minor: runningIls };
-    });
+    } else if (e.amount_ils_minor !== undefined && e.amount_ils_minor !== null && e.credit_minor !== 0) {
+      return { debit: null, credit: e.amount_ils_minor };
+    }
+    return { debit: null, credit: null };
+  });
+}
 
-    const externalDocuments = await uploadService.listExternalDocuments(db, { clientId: c.id, from, to }, businessId);
-    rows.push({ clientId: c.id, clientName: c.name, ledger: { ...ledger, entries }, closingIlsMinor: runningIls, externalDocuments });
-  }
+async function clientRow(db: D1Database, c: { id: number; name: string }, from: string, to: string, businessId: number): Promise<ClientLedgerReportRow> {
+  // The whole history to the end of the period, so the ILS balance opens where the per-currency
+  // balance opens. Entries before the period only feed the opening balance.
+  const history = await clientLedger(db, c.id, undefined, to);
+  const deltas = await ilsDeltas(db, history.entries);
+  const ledger = await clientLedger(db, c.id, from, to);
 
-  return { from, to, clients: rows };
+  let runningIls = 0;
+  let openingIls = 0;
+  const entries: ClientLedgerEntryWithIls[] = [];
+  history.entries.forEach((e, i) => {
+    const d = deltas[i]!;
+    runningIls += (d.debit ?? 0) - (d.credit ?? 0);
+    if (e.date < from) {
+      openingIls = runningIls;
+      return;
+    }
+    entries.push({ ...e, debit_ils_minor: d.debit, credit_ils_minor: d.credit, balance_ils_minor: runningIls });
+  });
+
+  const externalDocuments = await uploadService.listExternalDocuments(db, { clientId: c.id, from, to }, businessId);
+  return {
+    clientId: c.id,
+    clientName: c.name,
+    // The same entries as `ledger`, in the same order: clientLedger keeps the period by date.
+    ledger: { ...ledger, entries },
+    openingIlsMinor: openingIls,
+    closingIlsMinor: runningIls,
+    noActivity: entries.length === 0 && externalDocuments.length === 0,
+    externalDocuments,
+  };
+}
+
+/**
+ * Every client with activity in the period, or one client when `clientId` is set (R76). One
+ * client is listed even with no activity, so its statement shows the opening balance.
+ */
+export async function clientLedgersReport(db: D1Database, from: string, to: string, businessId: number, clientId: number | null = null): Promise<ClientLedgersReport> {
+  const clients = clientId === null ? await activeClientIds(db, from, to, businessId) : [await ownClient(db, clientId, businessId)];
+  const rows: ClientLedgerReportRow[] = [];
+  for (const c of clients) rows.push(await clientRow(db, c, from, to, businessId));
+  return { from, to, clientId, clients: rows };
 }

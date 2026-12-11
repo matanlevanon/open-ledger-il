@@ -1,4 +1,5 @@
 import { all } from '../../core/db';
+import type { IncomeSalary } from './salary-income';
 import { clientDisplayName } from '../clients/display';
 import { displayNumber } from '../documents/types';
 import { externalIsIncomeSql, externalKindSql, externalSignSql } from '../import/external-kind';
@@ -196,6 +197,8 @@ export interface IncomeReport {
   totalBeforeVatIlsMinor: number;
   /** R72: the business takes the VAT off its income, so the report shows both amounts. */
   vatRegistered: boolean;
+  /** R76: payslips, only when the user ticks Include payslips. Never added to the totals above. */
+  salary?: IncomeSalary;
 }
 
 function sortedValues<K, V>(map: Map<K, V>, key: (v: V) => string | number): V[] {

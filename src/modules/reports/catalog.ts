@@ -1,4 +1,5 @@
 import { all } from '../../core/db';
+import type { PaymentMethodSalary } from './salary-income';
 import { NotFoundError, ValidationError } from '../../core/errors';
 import { displayNumber } from '../documents/types';
 import { externalIsCashSql, externalKindSql, externalSignSql } from '../import/external-kind';
@@ -78,6 +79,8 @@ export interface ReportResult {
   totals: Record<string, number>;
   /** R72: for a business that charges VAT, whether the income here has the VAT in it. */
   incomeVat?: 'included' | 'before';
+  /** R76: Income by payment method with Include payslips ticked. Never part of rows or totals. */
+  salary?: PaymentMethodSalary;
 }
 
 /** The income reports, and the amount each one shows. */
@@ -932,9 +935,31 @@ function exportTable(result: ReportResult, amount: (minor: number, currency: str
   return [headers, ...body];
 }
 
+const SALARY_BY_EMPLOYER_HEADERS = ['Salary', 'Payslips', 'Net ILS', 'Gross ILS', 'Income tax withheld ILS', 'National insurance and health withheld ILS'];
+
+/** R76: the salary rows of Income by payment method, apart from the business rows. */
+function salaryTable(salary: PaymentMethodSalary, amount: (minor: number, currency: string) => string | number): (string | number)[][] {
+  const line = (name: string, n: number | string, t: { netMinor: number; grossMinor: number; incomeTaxMinor: number; nationalInsuranceHealthMinor: number }) => [
+    name,
+    n,
+    amount(t.netMinor, 'ILS'),
+    amount(t.grossMinor, 'ILS'),
+    amount(t.incomeTaxMinor, 'ILS'),
+    amount(t.nationalInsuranceHealthMinor, 'ILS'),
+  ];
+  return [
+    SALARY_BY_EMPLOYER_HEADERS,
+    ...salary.rows.map((r) => line(`Salary: ${r.employerName}`, r.slips, r)),
+    line('Total salary', salary.rows.reduce((s, r) => s + r.slips, 0), salary.totals),
+    ['Total, business and salary', '', amount(salary.combinedIlsMinor, 'ILS'), '', '', ''],
+  ];
+}
+
 export function reportCsv(result: ReportResult): string {
   const [headers, ...rows] = exportTable(result, decimalMinor);
-  return toCsv(headers as string[], rows);
+  // The salary section sits under the business rows, after an empty line, never mixed in.
+  const salary = result.salary ? [[], ['Salary (payslips)'], ...salaryTable(result.salary, decimalMinor)] : [];
+  return toCsv(headers as string[], [...rows, ...salary]);
 }
 
 export function reportSheet(result: ReportResult): XlsxSheet {
@@ -942,5 +967,6 @@ export function reportSheet(result: ReportResult): XlsxSheet {
 }
 
 export function reportXlsx(result: ReportResult): Uint8Array {
-  return buildXlsx([reportSheet(result)]);
+  const salary: XlsxSheet[] = result.salary ? [{ name: 'Salary (payslips)', rows: salaryTable(result.salary, numberMinor) }] : [];
+  return buildXlsx([reportSheet(result), ...salary]);
 }

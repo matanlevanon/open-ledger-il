@@ -78,6 +78,15 @@ describe('R70: salary never enters', () => {
   });
 });
 
+/**
+ * R76 narrows R70: business figures never include payslips. `salary_slips` is read by the
+ * dashboard Salary card and, in reports, only by `reports/salary-income.ts`, which the Income
+ * report and Income by payment method call when the user ticks Include payslips.
+ */
+const OPT_IN = ['modules/reports/salary-income.ts'];
+/** The reports files that show the opt-in section. They never name a salary table. */
+const OPT_IN_SCREENS = ['modules/reports/catalog.ts', 'modules/reports/exporters.ts', 'modules/reports/income.ts', 'modules/reports/routes.ts'];
+
 describe('R70: no report reads salary_slips', () => {
   const sources = import.meta.glob('../../../src/**/*.ts', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
   const readers = Object.entries(sources)
@@ -96,18 +105,30 @@ describe('R70: no report reads salary_slips', () => {
         'modules/index.ts',
         'modules/mcp/tools.ts',
         'modules/ops/backup.ts',
+        ...OPT_IN_SCREENS,
+        ...OPT_IN,
         'modules/salary/extractor.ts',
         'modules/salary/fakes.ts',
         'modules/salary/index.ts',
         'modules/salary/routes.ts',
         'modules/salary/service.ts',
         'modules/salary/types.ts',
-      ].filter((f) => readers.includes(f)),
+      ]
+        .filter((f) => readers.includes(f))
+        .sort(),
     );
   });
 
+  it('in reports, only salary-income.ts names a salary table, and only the reports routes call it', () => {
+    const reports = Object.keys(sources).map((f) => f.replace('../../../src/', '')).filter((f) => f.startsWith('modules/reports/'));
+    expect(reports.filter((f) => /salary_slips|salary_annual_106|salary_files|\bemployers\b/.test(sources[`../../../src/${f}`]!))).toEqual(OPT_IN);
+    const callers = reports.filter((f) => /import \{[^}]*\b(payslipSection|payslipOptions)\b[^}]*\} from '\.\/salary-income'/.test(sources[`../../../src/${f}`]!));
+    expect(callers).toEqual(['modules/reports/routes.ts']);
+  });
+
   it('no report, export, pack or business export file names it', () => {
-    const closed = Object.keys(sources).filter((f) => /modules\/(reports|exports|business-export|ceiling|legal-mode|documents)\//.test(f));
+    const optIn = new Set([...OPT_IN, ...OPT_IN_SCREENS].map((f) => `../../../src/${f}`));
+    const closed = Object.keys(sources).filter((f) => /modules\/(reports|exports|business-export|ceiling|legal-mode|documents)\//.test(f) && !optIn.has(f));
     expect(closed.length).toBeGreaterThan(20);
     expect(closed.filter((f) => /salar|payslip|\bemployers\b/i.test(sources[f]!))).toEqual([]);
   });

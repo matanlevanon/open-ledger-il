@@ -458,6 +458,7 @@ export const documents: Record<keyof typeof en, string> = {
 
   'clients.page.newDocument': 'מסמך חדש',
   'clients.page.edit': 'עריכה',
+  'clients.page.report': 'דוח לקוח',
   'clients.page.copyToBusiness': 'העתקה לעסק',
   'clients.page.copyTarget': 'העסק שאליו מעתיקים את הלקוח',
   'clients.page.copied': 'הועתק. העותק הוא לקוח נפרד בעסק ההוא.',

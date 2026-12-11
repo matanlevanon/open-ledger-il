@@ -434,6 +434,13 @@ describe('R48 isolation: B ids called in A', () => {
     expect(failures).toEqual([]);
   });
 
+  it('Client reports filtered to a client of B is 404 in A, on every export (R76)', async () => {
+    for (const path of ['/reports/client-ledgers', '/reports/client-ledgers.csv', '/reports/client-ledgers.xlsx']) {
+      const res = await call(OWNER_A, A, 'GET', `${path}?clientId=${B.client}`);
+      expect(res.status, path).toBe(404);
+    }
+  });
+
   it('a signed download link made for B does not open in A', async () => {
     const { signDownloadUrl } = await import('../../src/modules/access/downloads');
     const { path } = await signDownloadUrl(env, 'expenses/iso-b.pdf', 'expenses', 600, { businessId: B.business });

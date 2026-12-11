@@ -33,6 +33,8 @@ export interface IncomeReport {
   totalIlsMinor: number;
   totalBeforeVatIlsMinor?: number;
   vatRegistered?: boolean;
+  /** R76: present only with Include payslips. Never part of the totals above. */
+  salary?: IncomeSalary;
 }
 
 export interface ExpenseRow {
@@ -111,7 +113,44 @@ export interface AccountantPack {
 
 const qs = (from: string, to: string) => `from=${from}&to=${to}`;
 
-export const fetchIncomeReport = (from: string, to: string) => apiGet<IncomeReport>(`/reports/income?${qs(from, to)}`);
+/** R76: Include payslips and the employers picked. Empty employers means all. */
+export interface PayslipChoice {
+  include: boolean;
+  employers: number[];
+}
+
+/** The query for a payslip choice, empty when payslips are off. */
+export function payslipQuery(choice?: PayslipChoice): string {
+  if (!choice?.include) return '';
+  return `&includePayslips=true${choice.employers.map((e) => `&employer=${e}`).join('')}`;
+}
+
+export interface SalaryTotals {
+  grossMinor: number;
+  incomeTaxMinor: number;
+  nationalInsuranceHealthMinor: number;
+  netMinor: number;
+}
+
+export interface IncomeSalary {
+  employers: { id: number; name: string }[];
+  employerIds: number[];
+  rows: (SalaryTotals & { slipId: number; month: string; employerId: number; employerName: string })[];
+  totals: SalaryTotals;
+  combinedIlsMinor: number;
+  combinedBeforeVatIlsMinor: number | null;
+}
+
+export interface PaymentMethodSalary {
+  employers: { id: number; name: string }[];
+  employerIds: number[];
+  rows: (SalaryTotals & { employerId: number; employerName: string; slips: number })[];
+  totals: SalaryTotals;
+  combinedIlsMinor: number;
+}
+
+export const fetchIncomeReport = (from: string, to: string, payslips?: PayslipChoice) =>
+  apiGet<IncomeReport>(`/reports/income?${qs(from, to)}${payslipQuery(payslips)}`);
 export const fetchExpenseReport = (from: string, to: string) => apiGet<ExpenseReport>(`/reports/expenses?${qs(from, to)}`);
 export const fetchProfitLoss = (from: string, to: string) => apiGet<ProfitLossReport>(`/reports/profit-loss?${qs(from, to)}`);
 export const fetchAdvanceBase = (from: string, to: string) => apiGet<AdvanceBaseReport>(`/reports/advance-base?${qs(from, to)}`);
@@ -161,6 +200,8 @@ export interface ReportResult {
   totals: Record<string, number>;
   /** R72: whether the income has the VAT in it. Absent for עוסק פטור. */
   incomeVat?: 'included' | 'before';
+  /** R76: Income by payment method with Include payslips ticked. */
+  salary?: PaymentMethodSalary;
 }
 
 /** Query string for a report: the period plus any filters. */
@@ -168,8 +209,8 @@ export function reportQuery(from: string, to: string, filters: Record<string, st
   return new URLSearchParams({ from, to, ...filters }).toString();
 }
 
-export const fetchReport = (id: string, from: string, to: string, filters: Record<string, string> = {}) =>
-  apiGet<ReportResult>(`/reports/r/${id}?${reportQuery(from, to, filters)}`);
+export const fetchReport = (id: string, from: string, to: string, filters: Record<string, string> = {}, payslips?: PayslipChoice) =>
+  apiGet<ReportResult>(`/reports/r/${id}?${reportQuery(from, to, filters)}${payslipQuery(payslips)}`);
 
 export interface ClientLedgerEntry {
   kind: 'document' | 'payment';
@@ -188,7 +229,20 @@ export interface ClientLedgerEntry {
 export interface ClientLedgersReport {
   from: string;
   to: string;
-  clients: { clientId: number; clientName: string; closingIlsMinor: number; ledger: { entries: ClientLedgerEntry[] } }[];
+  /** R76: set when the report is for one client. */
+  clientId: number | null;
+  clients: {
+    clientId: number;
+    clientName: string;
+    openingIlsMinor: number;
+    closingIlsMinor: number;
+    noActivity: boolean;
+    ledger: { opening: Record<string, number>; entries: ClientLedgerEntry[] };
+  }[];
 }
 
-export const fetchClientLedgers = (from: string, to: string) => apiGet<ClientLedgersReport>(`/reports/client-ledgers?${qs(from, to)}`);
+/** The query for Client reports and its exports: the period, and one client when picked. */
+export const clientLedgersQuery = (from: string, to: string, clientId?: string) => `${qs(from, to)}${clientId ? `&clientId=${encodeURIComponent(clientId)}` : ''}`;
+
+export const fetchClientLedgers = (from: string, to: string, clientId?: string) =>
+  apiGet<ClientLedgersReport>(`/reports/client-ledgers?${clientLedgersQuery(from, to, clientId)}`);

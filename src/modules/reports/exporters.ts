@@ -1,5 +1,6 @@
 import { decimalMinor, numberMinor } from './format';
 import type { IncomeReport } from './income';
+import type { IncomeSalary } from './salary-income';
 import type { ExpenseReport } from './expenses';
 import type { ProfitLossReport } from './profit-loss';
 import type { AdvanceBaseReport } from './advance-base';
@@ -83,6 +84,15 @@ const CLIENT_LEDGER_HEADERS = ['Client', 'Date', 'Type', 'Number', 'Description'
 function clientLedgerRows(report: ClientLedgersReport, cell: (minor: number, currency: string) => string | number) {
   const rows: (string | number)[][] = [];
   for (const c of report.clients) {
+    // R76: a statement for one client opens with its balance, so a quiet period still has one.
+    if (report.clientId !== null) {
+      const opening = Object.entries(c.ledger.opening ?? {});
+      if (opening.length === 0) opening.push(['ILS', 0]);
+      for (const [currency, minor] of opening) {
+        rows.push([c.clientName, report.from, '', '', 'Opening balance', currency, '', '', cell(minor, currency), cell(c.openingIlsMinor, 'ILS')]);
+      }
+      if (c.noActivity) rows.push([c.clientName, '', '', '', 'No activity in this period', '', '', '', '', '']);
+    }
     for (const e of c.ledger.entries) {
       rows.push([
         c.clientName,
@@ -101,8 +111,30 @@ function clientLedgerRows(report: ClientLedgersReport, cell: (minor: number, cur
   return rows;
 }
 
+const SALARY_HEADERS = ['Month', 'Employer', 'Gross ILS', 'Income tax withheld ILS', 'National insurance and health withheld ILS', 'Net ILS'];
+
+/** R76: the payslips of the Income report, a section of their own under business income. */
+function salaryRows(salary: IncomeSalary, report: IncomeReport, cell: (minor: number, currency: string) => string | number) {
+  const ils = (m: number) => cell(m, 'ILS');
+  return [
+    SALARY_HEADERS,
+    ...salary.rows.map((r) => [r.month, r.employerName, ils(r.grossMinor), ils(r.incomeTaxMinor), ils(r.nationalInsuranceHealthMinor), ils(r.netMinor)]),
+    ['Total salary', '', ils(salary.totals.grossMinor), ils(salary.totals.incomeTaxMinor), ils(salary.totals.nationalInsuranceHealthMinor), ils(salary.totals.netMinor)],
+    [],
+    ['Business income', '', ils(report.totalIlsMinor)],
+    ['Total income, business and salary', '', ils(salary.combinedIlsMinor)],
+    ...(salary.combinedBeforeVatIlsMinor !== null
+      ? [
+          ['Business income before VAT', '', ils(report.totalBeforeVatIlsMinor)],
+          ['Total income before VAT, business and salary', '', ils(salary.combinedBeforeVatIlsMinor)],
+        ]
+      : []),
+  ];
+}
+
 export function incomeCsv(report: IncomeReport): string {
-  return toCsv(incomeHeaders(report), incomeRows(report, decimalMinor));
+  const salary = report.salary ? [[], ['Salary (payslips)'], ...salaryRows(report.salary, report, decimalMinor)] : [];
+  return toCsv(incomeHeaders(report), [...incomeRows(report, decimalMinor), ...salary]);
 }
 export function expenseCsv(report: ExpenseReport): string {
   return toCsv(EXPENSE_HEADERS, expenseRows(report, decimalMinor));
@@ -135,7 +167,9 @@ export function clientLedgersSheet(report: ClientLedgersReport): XlsxSheet {
 }
 
 export function incomeXlsx(report: IncomeReport): Uint8Array {
-  return buildXlsx([incomeSheet(report)]);
+  // R76: payslips on their own sheet, never mixed into the business rows.
+  const salary: XlsxSheet[] = report.salary ? [{ name: 'Salary (payslips)', rows: salaryRows(report.salary, report, numberMinor) }] : [];
+  return buildXlsx([incomeSheet(report), ...salary]);
 }
 export function expenseXlsx(report: ExpenseReport): Uint8Array {
   return buildXlsx([expenseSheet(report)]);

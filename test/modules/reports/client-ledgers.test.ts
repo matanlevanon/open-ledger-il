@@ -24,6 +24,32 @@ async function finalizeWithClient(
   return id;
 }
 
+/** A final document with payments that carry their ILS amount, as the live send flow stores them. */
+async function finalizePaid(
+  seriesId: string,
+  totalMinor: number,
+  clientId: number,
+  payments: { amountMinor: number; amountIlsMinor: number; method?: string }[],
+  extra: { currency?: string; totalIlsMinor?: number } = {},
+): Promise<number> {
+  const id = await makeDraft({ seriesId, totalMinor, currency: extra.currency ?? 'ILS' });
+  await run(db(), 'UPDATE documents SET client_id = ?, total_ils_minor = ? WHERE id = ?', clientId, extra.totalIlsMinor ?? totalMinor, id);
+  for (const p of payments) {
+    await run(
+      db(),
+      'INSERT INTO payments (document_id, method, paid_on, amount_minor, currency, amount_ils_minor) VALUES (?, ?, ?, ?, ?, ?)',
+      id,
+      p.method ?? 'card',
+      '2026-10-01',
+      p.amountMinor,
+      extra.currency ?? 'ILS',
+      p.amountIlsMinor,
+    );
+  }
+  await finalizeDocument(db(), id, { actor: OWNER_ACTOR });
+  return id;
+}
+
 /** R16 task 11: per-client ledger (תוספת ה׳) for the monthly accountant pack and reports. */
 describe('clientLedgersReport', () => {
   it('lists every document and payment for every client active in the period, date ordered, with a running balance', async () => {
@@ -80,5 +106,63 @@ describe('clientLedgersReport', () => {
     await finalizeWithClient('QT', 40000, client);
     const report = await clientLedgersReport(db(), '2026-10-01', '2026-10-31', 1);
     expect(report.clients.some((c) => c.clientName === 'Quote Only Co')).toBe(false);
+  });
+  it('credit note moves the ILS balance like the ILS-less balance', async () => {
+    const client = await makeClient('Credit Ils Co');
+    await finalizeWithClient('400', 9900, client);
+    await finalizeWithClient('405', -9900, client);
+    const row = (await clientLedgersReport(db(), '2026-10-01', '2026-10-31', 1)).clients.find((c) => c.clientName === 'Credit Ils Co')!;
+    const credit = row.ledger.entries.find((e) => e.type === '405')!;
+    expect(credit).toMatchObject({ debit_minor: -9900, debit_ils_minor: -9900 });
+    for (const e of row.ledger.entries) expect(e.balance_ils_minor).toBe(e.balance_minor);
+    expect(row.closingIlsMinor).toBe(0);
+  });
+
+  it('receipt then credit then refund ends at zero in both columns', async () => {
+    const client = await makeClient('Refund Co');
+    await finalizePaid('400', 9900, client, [{ amountMinor: 9900, amountIlsMinor: 9900 }]);
+    await finalizePaid('405', -9900, client, [{ amountMinor: -9900, amountIlsMinor: -9900 }]);
+    const row = (await clientLedgersReport(db(), '2026-10-01', '2026-10-31', 1)).clients.find((c) => c.clientName === 'Refund Co')!;
+    const last = row.ledger.entries.at(-1)!;
+    expect(last.balance_minor).toBe(0);
+    expect(last.balance_ils_minor).toBe(0);
+    expect(row.closingIlsMinor).toBe(0);
+  });
+
+  it('foreign currency credit note uses its own ILS amount', async () => {
+    const client = await makeClient('Foreign Credit Co');
+    await finalizeWithClient('400', 50000, client, { currency: 'USD', totalIlsMinor: 185000 });
+    await finalizeWithClient('405', -50000, client, { currency: 'USD', totalIlsMinor: -180000 });
+    const row = (await clientLedgersReport(db(), '2026-10-01', '2026-10-31', 1)).clients.find((c) => c.clientName === 'Foreign Credit Co')!;
+    const credit = row.ledger.entries.find((e) => e.type === '405')!;
+    expect(credit).toMatchObject({ currency: 'USD', debit_minor: -50000, debit_ils_minor: -180000, balance_ils_minor: 5000 });
+    expect(row.closingIlsMinor).toBe(5000);
+  });
+  it('client filter returns one ledger', async () => {
+    const one = await makeClient('Filter One Co');
+    const other = await makeClient('Filter Other Co');
+    await finalizeWithClient('400', 10000, one);
+    await finalizeWithClient('400', 20000, other);
+    const report = await clientLedgersReport(db(), '2026-10-01', '2026-10-31', 1, one);
+    expect(report.clientId).toBe(one);
+    expect(report.clients.map((c) => c.clientName)).toEqual(['Filter One Co']);
+    expect(report.clients[0]!.ledger.entries).toHaveLength(1);
+  });
+
+  it('client with no activity shows the opening balance', async () => {
+    const client = await makeClient('Quiet Opening Co');
+    await finalizeWithClient('400', 30000, client);
+    const report = await clientLedgersReport(db(), '2026-11-01', '2026-11-30', 1, client);
+    const row = report.clients[0]!;
+    expect(row.noActivity).toBe(true);
+    expect(row.ledger.entries).toEqual([]);
+    expect(row.ledger.opening).toEqual({ ILS: 30000 });
+    expect(row.openingIlsMinor).toBe(30000);
+    expect(row.closingIlsMinor).toBe(30000);
+  });
+
+  it('client of another business is 404', async () => {
+    const client = await makeClient('Other Business Co');
+    await expect(clientLedgersReport(db(), '2026-10-01', '2026-10-31', 2, client)).rejects.toMatchObject({ status: 404 });
   });
 });

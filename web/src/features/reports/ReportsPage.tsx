@@ -6,10 +6,12 @@ import {
   fetchAccountantPacks,
   fetchAdvanceBase,
   fetchCeilingMeter,
+  clientLedgersQuery,
   fetchClientLedgers,
   fetchExpenseReport,
   fetchIncomeReport,
   fetchProfitLoss,
+  payslipQuery,
 } from '../../api/reports';
 import { CeilingMeter } from '../../components/CeilingMeter';
 import { DataTable } from '../../components/DataTable';
@@ -23,6 +25,8 @@ import { apiSend } from '../documents/api';
 import { ErrorNote, Loading, useLoad } from '../documents/ui';
 import { VatReportPanel } from '../vat-report/VatReportPanel';
 import { CatalogReport, linkPath } from './CatalogReport';
+import { ClientPicker } from './ClientPicker';
+import { IncomeSalarySection, PayslipControls, usePayslipChoice } from './payslips';
 import { FILTER_KEYS, REPORT_ENTRIES, REPORT_GROUPS, type ReportEntry, reportEntry } from './catalog';
 import { type Period, PeriodControl, todayIsrael, usePeriod } from './period';
 import { showDate } from '../../lib/dates';
@@ -48,14 +52,19 @@ function reportPath(report: string, params: Record<string, string>) {
 function IncomePanel({ from, to }: { from: string; to: string }) {
   const t = useT();
   const { locale } = usePreferences();
-  const { data, error } = useLoad(() => fetchIncomeReport(from, to), [from, to]);
+  // R76: payslips only when ticked. The business figures above them never change.
+  const [payslips, setPayslips] = usePayslipChoice('income');
+  const { data, error } = useLoad(() => fetchIncomeReport(from, to, payslips), [from, to, JSON.stringify(payslips)]);
   if (error) return <ErrorNote error={error} />;
   if (!data) return <Loading />;
+  const query = `from=${from}&to=${to}${payslipQuery(payslips)}`;
   return (
     <div className="space-y-4">
+      <PayslipControls choice={payslips} employers={data.salary?.employers ?? []} onChange={setPayslips} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted">
-          {t(data.vatRegistered ? 'reports.income.totalWithVat' : 'reports.totalLabel')} <span className="ltr-nums font-semibold text-ink">{formatMoney(data.totalIlsMinor, 'ILS')}</span>
+          {/* With payslips shown, the business total says it is business income only. */}
+          {t(data.vatRegistered ? (data.salary ? 'reports.payslips.businessWithVat' : 'reports.income.totalWithVat') : data.salary ? 'reports.payslips.businessLabel' : 'reports.totalLabel')} <span className="ltr-nums font-semibold text-ink">{formatMoney(data.totalIlsMinor, 'ILS')}</span>
           {data.vatRegistered && (
             <>
               {' · '}
@@ -64,8 +73,8 @@ function IncomePanel({ from, to }: { from: string; to: string }) {
           )}
         </p>
         <div className="flex gap-4">
-          <DownloadLink href={`/reports/income.csv?from=${from}&to=${to}`}>{t('reports.downloadCsv')}</DownloadLink>
-          <DownloadLink href={`/reports/income.xlsx?from=${from}&to=${to}`}>{t('reports.downloadXlsx')}</DownloadLink>
+          <DownloadLink href={`/reports/income.csv?${query}`}>{t('reports.downloadCsv')}</DownloadLink>
+          <DownloadLink href={`/reports/income.xlsx?${query}`}>{t('reports.downloadXlsx')}</DownloadLink>
         </div>
       </div>
       <DataTable
@@ -127,6 +136,7 @@ function IncomePanel({ from, to }: { from: string; to: string }) {
         searchText={(r) => [r.clientName ?? '', r.typeNameEn, r.displayNumber ?? '']}
         emptyTitle={t('reports.income.empty')}
       />
+      {data.salary && <IncomeSalarySection salary={data.salary} businessIlsMinor={data.totalIlsMinor} businessBeforeVatIlsMinor={data.totalBeforeVatIlsMinor} />}
     </div>
   );
 }
@@ -286,15 +296,17 @@ function ProfitLossPanel({ from, to }: { from: string; to: string }) {
 
 function ClientStatementPanel({ from, to, clientId }: { from: string; to: string; clientId?: string }) {
   const t = useT();
-  const { data, error } = useLoad(() => fetchClientLedgers(from, to), [from, to]);
+  // R76: the server narrows the report to the picked client, so the exports follow it too.
+  const { data, error } = useLoad(() => fetchClientLedgers(from, to, clientId), [from, to, clientId]);
   if (error) return <ErrorNote error={error} />;
   if (!data) return <Loading />;
-  const clients = clientId ? data.clients.filter((c) => String(c.clientId) === clientId) : data.clients;
+  const clients = data.clients;
+  const query = clientLedgersQuery(from, to, clientId);
   return (
     <div className="space-y-6">
       <div className="flex justify-end gap-4">
-        <DownloadLink href={`/reports/client-ledgers.csv?from=${from}&to=${to}`}>{t('reports.downloadCsv')}</DownloadLink>
-        <DownloadLink href={`/reports/client-ledgers.xlsx?from=${from}&to=${to}`}>{t('reports.downloadXlsx')}</DownloadLink>
+        <DownloadLink href={`/reports/client-ledgers.csv?${query}`}>{t('reports.downloadCsv')}</DownloadLink>
+        <DownloadLink href={`/reports/client-ledgers.xlsx?${query}`}>{t('reports.downloadXlsx')}</DownloadLink>
       </div>
       {clients.length === 0 && <EmptyState title={t('rep.empty')} />}
       {clients.map((c) => (
@@ -305,6 +317,22 @@ function ClientStatementPanel({ from, to, clientId }: { from: string; to: string
             </Link>
             <span className="ltr-nums text-sm font-semibold text-ink">{formatMoney(c.closingIlsMinor, 'ILS')}</span>
           </div>
+          {data.clientId !== null && (
+            <p className="mb-2 text-sm text-muted" data-testid="opening-balance">
+              {t('reports.clients.opening')}{' '}
+              <span className="ltr-nums font-semibold text-ink">{formatMoney(c.openingIlsMinor, 'ILS')}</span>
+              {Object.entries(c.ledger.opening)
+                .filter(([cur]) => cur !== 'ILS')
+                .map(([cur, minor]) => (
+                  <span key={cur} className="ltr-nums">
+                    {' · '}
+                    {formatMoney(minor, cur)}
+                  </span>
+                ))}
+            </p>
+          )}
+          {c.noActivity && <EmptyState title={t('reports.clients.noActivity')} />}
+          {!c.noActivity && (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
@@ -339,6 +367,7 @@ function ClientStatementPanel({ from, to, clientId }: { from: string; to: string
               </tbody>
             </table>
           </div>
+          )}
         </div>
       ))}
     </div>
@@ -487,6 +516,12 @@ function ReportPanel({ entry, today }: { entry: ReportEntry; today: string }) {
     next.delete('to');
     setParams(next);
   };
+  const setFilter = (k: string, v?: string) => {
+    const next = new URLSearchParams(params);
+    if (v) next.set(k, v);
+    else next.delete(k);
+    setParams(next);
+  };
   const clearFilter = (k: string) => {
     const next = new URLSearchParams(params);
     next.delete(k);
@@ -494,11 +529,14 @@ function ReportPanel({ entry, today }: { entry: ReportEntry; today: string }) {
   };
 
   const { from, to } = period;
+  // The client picker shows the client on Client reports, so no chip repeats it.
+  const chips = entry.id === 'client-statement' ? Object.fromEntries(Object.entries(filters).filter(([k]) => k !== 'clientId' && k !== 'clientName')) : filters;
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="font-heading text-xl text-ink">{t(entry.label)}</h2>
         <div className="flex flex-wrap items-center gap-3">
+          {entry.id === 'client-statement' && <ClientPicker value={filters.clientId} fallbackName={filters.clientName} onChange={(id) => setFilter('clientId', id)} />}
           {entry.period && <PeriodControl value={period} onChange={changePeriod} today={today} label={t(entry.label)} />}
           {entry.compare && (
             <label className="flex items-center gap-2 text-xs text-ink">
@@ -509,16 +547,16 @@ function ReportPanel({ entry, today }: { entry: ReportEntry; today: string }) {
         </div>
       </div>
       {!entry.period && entry.id !== 'vat-report' && <p className="text-xs text-muted">{t('rep.asOfToday')}</p>}
-      {Object.keys(filters).length > 0 && (
+      {Object.keys(chips).length > 0 && (
         <div className="flex flex-wrap gap-2">
-          {Object.entries(filters).map(([k, v]) => (
+          {Object.entries(chips).map(([k, v]) => (
             <button key={k} type="button" onClick={() => clearFilter(k)} className="rounded-control border border-line px-3 py-1 text-xs text-ink hover:bg-surface" aria-label={t('rep.clearFilter', { filter: t(FILTER_LABELS[k]!) })}>
               {t(FILTER_LABELS[k]!)}: <span className="ltr-nums">{v}</span> ×
             </button>
           ))}
         </div>
       )}
-      {entry.catalog && <CatalogReport id={entry.id} from={from} to={to} filters={filters} compare={compare} compareColumn={entry.compare} />}
+      {entry.catalog && <CatalogReport id={entry.id} from={from} to={to} filters={filters} compare={compare} compareColumn={entry.compare} payslips={entry.id === 'income-by-payment-method'} />}
       {entry.id === 'income' && <IncomePanel from={from} to={to} />}
       {entry.id === 'expenses' && <ExpensesPanel from={from} to={to} />}
       {entry.id === 'profit-loss' && <ProfitLossPanel from={from} to={to} />}
