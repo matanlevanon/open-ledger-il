@@ -180,6 +180,9 @@ const PROBES: Record<string, Probe> = {
   'GET /expenses/:id/recognition': { id: 'expense' },
   'POST /expenses/:id/read': { id: 'expense' },
   'POST /expenses/:id/status': { id: 'expense' },
+  'GET /expenses/series/:id': { id: 'expenseSeries' },
+  'DELETE /expenses/series/:id': { id: 'expenseSeries' },
+  'POST /expenses/:id/file': { id: 'expense' },
   'POST /exports/unified-file/transmissions/:id/check': { id: 'transmission' },
   'DELETE /financy/transactions/:id/match': { id: 'bankTransaction' },
   'GET /financy/transactions/:id/candidates': { id: 'bankTransaction' },
@@ -342,6 +345,7 @@ beforeAll(async () => {
   B.salarySlip = await ins("INSERT INTO salary_slips (business_id, employer_id, period_month) VALUES (?, ?, '2026-10')", b, B.employer);
   B.salaryAnnual = await ins('INSERT INTO salary_annual_106 (business_id, employer_id, year) VALUES (?, ?, 2025)', b, B.employer);
   B.expense = await ins('INSERT INTO expenses (file_id, business_id) VALUES (?, ?)', B.expenseFile, b);
+  B.expenseSeries = await ins("INSERT INTO recurring_expense_series (business_id, supplier_name, amount_minor, currency, day_of_month, months, start_month) VALUES (?, 'B landlord', 100000, 'ILS', 10, 12, '2027-01')", b);
   B.businessDocument = await ins(
     `INSERT INTO business_documents (business_id, type, r2_key, sha256, file_name, content_type, size_bytes)
      VALUES (?, 'vat_registration', 'business/iso-b-doc.pdf', 'iso', 'doc.pdf', 'application/pdf', 3)`,

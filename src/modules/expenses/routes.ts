@@ -333,6 +333,8 @@ export function createExpensesRoutes(resolveDeps: (env: AppEnv['Bindings']) => D
 
   // R75: the file of an expense saved without one.
   app.post('/:id/file', requireRole('owner', 'assistant'), async (c) => {
+    // Another business's expense is refused before the upload is read.
+    await service.getExpense(c.env.DB, idParam(c.req.param('id')), businessIdOf(c));
     const form = await c.req.formData();
     const f = form.get('file');
     if (!(f instanceof File)) throw new ValidationError('Attach a file under the "file" field.');
