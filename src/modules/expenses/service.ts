@@ -476,7 +476,8 @@ export async function rereadExpense(env: Env, deps: Pick<Deps, 'extractor' | 'fx
   const currency = assertCurrency(amountTyped ? expense.currency : extracted.currency);
   const amountMinor = amountTyped ? expense.amount_minor : parseMajor(extracted.amount, currency);
   const vatAmountMinor = expense.vat_amount_minor !== 0 ? expense.vat_amount_minor : extracted.vatAmount ? parseMajor(extracted.vatAmount, currency) : 0;
-  const dateTyped = typed(expense.document_date) && expense.document_date !== expense.created_at.slice(0, 10);
+  // The upload date is the Israel date, so compare with created_at in Israel time, not UTC.
+  const dateTyped = typed(expense.document_date) && expense.document_date !== todayIsrael(new Date(expense.created_at));
   const documentDate = dateTyped ? expense.document_date! : (extracted.date ?? expense.document_date ?? todayIsrael());
   const documentNumber = typed(expense.document_number) ? expense.document_number : (extracted.documentNumber ?? null);
   const documentType = typed(expense.document_type) ? expense.document_type : (extracted.documentType ?? null);
