@@ -1,6 +1,6 @@
 import PostalMime from 'postal-mime';
 import { type AuditActor, auditStatement } from '../../core/audit';
-import { all, first, stmt, transaction } from '../../core/db';
+import { all, first, stmt, todayIsrael, transaction } from '../../core/db';
 import type { Env } from '../../env';
 import { isDemo } from '../demo/config';
 import { htmlToText } from './files';
@@ -268,7 +268,7 @@ export async function processInboundEmail(env: Env, deps: Deps, raw: ArrayBuffer
     const html = email.html ?? `<pre>${escapeHtml(email.text ?? '')}</pre>`;
     files.push({
       bytes: enc.encode(html).buffer as ArrayBuffer,
-      filename: `email-${new Date().toISOString().slice(0, 10)}.html`,
+      filename: `email-${todayIsrael()}.html`,
       contentType: 'text/html',
       readAs: { bytes: enc.encode(`Subject: ${subject ?? ''}\nFrom: ${who}\n\n${text}`).buffer as ArrayBuffer, contentType: 'text/plain' },
       note: `From email text, check the amount. ${note}`.slice(0, 500),

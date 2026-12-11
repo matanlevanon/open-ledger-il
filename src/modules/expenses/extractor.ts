@@ -1,3 +1,4 @@
+import { todayIsrael } from '../../core/db';
 import type { Env } from '../../env';
 import { documentReaderFor } from '../ai';
 import { isDemo } from '../demo/config';
@@ -8,7 +9,7 @@ export const DEMO_EXTRACTION = (): ExtractedExpense => ({
   supplierName: 'Demo Supplier (sample reading)',
   supplierId: null,
   documentNumber: 'DEMO-1001',
-  date: new Date().toISOString().slice(0, 10),
+  date: todayIsrael(),
   currency: 'ILS',
   amount: '118.00',
   vatAmount: '18.00',

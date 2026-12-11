@@ -10,12 +10,12 @@ import type { SwitchDeps } from './service';
  * `createDocumentsModule`, so re-pricing open payment requests uses the real fx source, ceiling
  * guard and ITA allocation request rather than a second, divergent set of defaults.
  */
-export function createLegalModeModule(deps: Partial<SwitchDeps> = {}): ModuleDef {
+export function createLegalModeModule(deps: Partial<SwitchDeps> & { today?: () => string } = {}): ModuleDef {
   const documentsOptions: DocumentsModuleOptions = deps.documentsOptions ?? {};
   return {
     name: 'legal-mode',
     basePath: '/legal-mode',
-    routes: legalModeRoutes({ documentsOptions, itaConnectionCheck: deps.itaConnectionCheck }),
+    routes: legalModeRoutes({ documentsOptions, itaConnectionCheck: deps.itaConnectionCheck, today: deps.today }),
   };
 }
 

@@ -1,5 +1,5 @@
 import { SYSTEM_ACTOR, auditAs } from '../../core/audit';
-import { first, nowIso, run } from '../../core/db';
+import { first, nowIso, run, todayIsrael } from '../../core/db';
 import type { Env } from '../../env';
 import { APP_VERSION } from '../../version';
 import { type Notifier, slackNotifier } from '../ita/notify';
@@ -118,7 +118,7 @@ export interface UpdateCronDeps {
 
 export async function updatesScheduled(controller: ScheduledController, env: Env, deps: UpdateCronDeps = {}): Promise<void> {
   if (controller.cron !== UPDATE_CHECK_CRON) return;
-  const today = deps.today ?? new Date(controller.scheduledTime).toISOString().slice(0, 10);
+  const today = deps.today ?? todayIsrael(new Date(controller.scheduledTime));
   if (!today.endsWith('-01')) return;
   const fetcher = deps.fetcher ?? ((input: RequestInfo | URL, init?: RequestInit) => fetch(input, init));
   const check = await checkForUpdate(env, fetcher);

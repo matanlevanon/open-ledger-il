@@ -59,6 +59,7 @@ export const RATE_FIELDS = {
   incomeTaxPercent: PERCENT.nullable().optional(),
   vatPercent: PERCENT.nullable().optional(),
   giftRecipient: z.string().trim().max(120).nullable().optional(),
+  giftAbroad: z.boolean().optional(),
   tripNights: z.number().int().min(0).max(1000).nullable().optional(),
   tripDays: z.number().int().min(0).max(1000).nullable().optional(),
   /** A fixed asset only. */
@@ -148,6 +149,7 @@ export interface ExpenseRow {
   vat_deductible_minor: number | null;
   vat_nondeductible_minor: number | null;
   gift_recipient: string | null;
+  gift_abroad: number;
   trip_nights: number | null;
   trip_days: number | null;
   asset_id: number | null;

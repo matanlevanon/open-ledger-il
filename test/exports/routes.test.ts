@@ -23,10 +23,9 @@ describe('exports routes (CLAUDE.md rule 6: every accountant request passes the 
     expect(runRow?.kind).toBe('unified_file');
   });
 
-  it('the owner can download the PCN874 export as text', async () => {
-    const res = await api('GET', '/pcn874?from=2026-01-01&to=2026-12-31');
-    expect(res.status).toBe(200);
-    expect(res.headers.get('content-type')).toContain('text/plain');
+  it('the PCN874 export refuses an עוסק פטור and a range longer than a month', async () => {
+    expect((await api('GET', '/pcn874?month=2026-11')).status).toBe(409);
+    expect((await api('GET', '/pcn874?from=2026-01-01&to=2026-12-31')).status).toBe(400);
   });
 
   it('returns the validation report as JSON without generating a download', async () => {

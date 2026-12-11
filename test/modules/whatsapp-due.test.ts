@@ -36,7 +36,7 @@ let contractId = 0;
 const at = `${TODAY}T07:00:00.000Z`;
 
 beforeAll(async () => {
-  expect((await call(OWNER, 'POST', '/access/users', { email: CPA, accessEndsOn: '2027-12-31', features: { reports: true } })).status).toBe(201);
+  expect((await call(OWNER, 'POST', '/access/users', { email: CPA, accessEndsOn: '2099-12-31', features: { reports: true } })).status).toBe(201);
   clientId = await insertSendingClient({ nameEn: 'Phone Only Ltd', email: null, phone: '050-1112222' });
   docId = await insertPaymentRequest(clientId, { dueDate: '2026-10-16', date: '2026-10-01' });
   await finalizeDocument(env.DB, docId, { actor: OWNER_ACTOR });

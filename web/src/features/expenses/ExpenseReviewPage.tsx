@@ -259,7 +259,7 @@ export function ExpenseReviewPage() {
                 onChange={(e) => {
                   setForm({ ...form, categoryId: e.target.value });
                   // R70: a new category brings its own rates.
-                  setRates({ giftRecipient: rates.giftRecipient, tripNights: rates.tripNights, tripDays: rates.tripDays });
+                  setRates({ giftRecipient: rates.giftRecipient, giftAbroad: rates.giftAbroad, tripNights: rates.tripNights, tripDays: rates.tripDays });
                 }}
               >
                 <option value="">{t('expenses.review.noCategoryOption')}</option>

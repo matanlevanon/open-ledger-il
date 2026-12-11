@@ -7,6 +7,7 @@ import { type MessageKey, useT } from '../../i18n';
 import { type ActivityFilter, type BankAccount, type BankTransaction, type Flow, type MatchStatus, financyApi, formatMinor } from '../financy/api';
 import { RowActions, StatusCell } from '../financy/actions';
 import { categoryText } from '../financy/categories';
+import { currentMonth } from './api';
 import { showDate } from '../../lib/dates';
 
 /**
@@ -36,7 +37,7 @@ const FLOWS = Object.keys(FLOW_KEYS) as Flow[];
 function filterFrom(params: URLSearchParams): ActivityFilter {
   const pick = <T extends string>(value: string | null, allowed: readonly T[]) => (value && (allowed as readonly string[]).includes(value) ? (value as T) : undefined);
   const named = ['month', 'account', 'direction', 'status', 'flow'].some((k) => params.has(k));
-  if (!named) return { month: new Date().toISOString().slice(0, 7) };
+  if (!named) return { month: currentMonth() };
   return {
     month: /^\d{4}-\d{2}$/.test(params.get('month') ?? '') ? params.get('month')! : undefined,
     account: params.get('account') || undefined,

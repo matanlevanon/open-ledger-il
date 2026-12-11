@@ -212,7 +212,7 @@ export async function loadRules(db: D1Database, businessId: number): Promise<Map
 }
 
 const CAP_PREFIX: Partial<Record<IncomeTaxRule, string>> = {
-  gift: 'gift_per_recipient_il',
+  gift: 'gift_per_recipient_',
   mobile_phone: 'mobile_nondeductible_max',
   travel_lodging: 'abroad_lodging_',
   travel_per_diem: 'abroad_per_diem_',
@@ -335,7 +335,7 @@ export interface Computed {
 }
 
 const RATE_COLUMNS =
-  'id, supplier_id, category_id, status, document_date, currency, amount_minor, vat_amount_minor, input_vat_reclaimable, amount_ils_minor, fx_rate, rates_source, income_tax_bp, vat_bp, recognized_it_minor, vat_deductible_minor, gift_recipient, trip_nights, trip_days';
+  'id, supplier_id, category_id, status, document_date, currency, amount_minor, vat_amount_minor, input_vat_reclaimable, amount_ils_minor, fx_rate, rates_source, income_tax_bp, vat_bp, recognized_it_minor, vat_deductible_minor, gift_recipient, gift_abroad, trip_nights, trip_days';
 export type RateFields = Pick<
   ExpenseRow,
   | 'id'
@@ -355,12 +355,15 @@ export type RateFields = Pick<
   | 'recognized_it_minor'
   | 'vat_deductible_minor'
   | 'gift_recipient'
+  | 'gift_abroad'
   | 'trip_nights'
   | 'trip_days'
 >;
 
 const dateOf = (row: Pick<RateFields, 'document_date'>): string => row.document_date ?? todayIsrael();
 const normalRecipient = (v: string | null | undefined): string => (v ?? '').trim().toLowerCase();
+/** R73: one recipient has two caps, in Israel and abroad. */
+const giftCapOf = (row: Pick<RateFields, 'gift_recipient' | 'gift_abroad'>): string => `${normalRecipient(row.gift_recipient)}:${row.gift_abroad}`;
 
 type AmountFields = Pick<RateFields, 'currency' | 'amount_minor' | 'amount_ils_minor' | 'vat_amount_minor' | 'fx_rate'>;
 
@@ -405,6 +408,7 @@ export async function computeExpense(ctx: RecognitionContext, row: RateFields, c
     vehicleShareBp: ctx.vehicleShareBp,
     caps: rule ? await ctx.capsFor(rule.incomeTaxRule, date) : {},
     giftRecipient: row.gift_recipient,
+    giftAbroad: row.gift_abroad === 1,
     tripNights: row.trip_nights,
     tripDays: row.trip_days,
     priorGiftMinor: found.giftMinor,
@@ -433,8 +437,8 @@ async function priorsOf(ctx: RecognitionContext, row: RateFields, rule: LoadedRu
   if (rule.incomeTaxRule === 'mobile_phone') {
     return { giftMinor: 0, mobileMinor: others.reduce((s, o) => s + (ilsAmounts(o)?.gross ?? 0) - (o.vat_deductible_minor ?? 0), 0) };
   }
-  const who = normalRecipient(row.gift_recipient);
-  const earlier = others.filter((o) => normalRecipient(o.gift_recipient) === who && (dateOf(o) < date || (dateOf(o) === date && o.id < row.id)));
+  const who = giftCapOf(row);
+  const earlier = others.filter((o) => giftCapOf(o) === who && (dateOf(o) < date || (dateOf(o) === date && o.id < row.id)));
   return { giftMinor: earlier.reduce((s, o) => s + (o.recognized_it_minor ?? 0), 0), mobileMinor: 0 };
 }
 
@@ -519,11 +523,11 @@ export async function refreshGifts(ctx: RecognitionContext, recipient: string | 
     `${year}-01-01`,
     `${year}-12-31`,
   );
-  let spent = 0;
+  const spent = new Map<number, number>();
   for (const row of rows.filter((r) => normalRecipient(r.gift_recipient) === who)) {
-    const computed = await computeExpense(ctx, row, {}, { giftMinor: spent, mobileMinor: 0 });
+    const computed = await computeExpense(ctx, row, {}, { giftMinor: spent.get(row.gift_abroad) ?? 0, mobileMinor: 0 });
     const now = computed.recognition?.recognizedItMinor ?? 0;
-    spent += now;
+    spent.set(row.gift_abroad, (spent.get(row.gift_abroad) ?? 0) + now);
     if (now !== row.recognized_it_minor) await transaction(ctx.db, recognitionStatements(ctx.db, ctx.businessId, row, computed));
   }
 }
@@ -564,7 +568,7 @@ async function pastChanges(ctx: RecognitionContext): Promise<PastChange[]> {
   for (const row of rows) {
     const rule = ctx.ruleOf(row.category_id);
     const year = dateOf(row).slice(0, 4);
-    const giftKey = `${year}:${normalRecipient(row.gift_recipient)}`;
+    const giftKey = `${year}:${giftCapOf(row)}`;
     const manual = row.rates_source === 'manual';
     const computed = await computeExpense(ctx, row, manual ? {} : { categoryChanged: true }, { giftMinor: gifts.get(giftKey) ?? 0, mobileMinor: mobile.get(year) ?? 0 });
     const r = computed.recognition;

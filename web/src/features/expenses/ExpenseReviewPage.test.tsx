@@ -222,6 +222,7 @@ describe('R70: recognition on the expense screen', () => {
     stub({ incomeTaxRule: 'gift' });
     renderPage();
     expect(await screen.findByLabelText('Gift recipient')).toBeInTheDocument();
+    expect(screen.getByLabelText('Given abroad')).not.toBeChecked();
   });
 
   it('shows the fixed asset fields and no VAT for an osek patur', async () => {

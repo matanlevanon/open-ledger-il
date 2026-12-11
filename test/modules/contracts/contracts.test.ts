@@ -40,7 +40,7 @@ function makeIdentity() {
   cert.publicKey = keys.publicKey;
   cert.serialNumber = '01';
   cert.validity.notBefore = new Date('2026-01-01T00:00:00Z');
-  cert.validity.notAfter = new Date('2030-01-01T00:00:00Z');
+  cert.validity.notAfter = new Date('2049-01-01T00:00:00Z');
   const subject = [{ name: 'commonName', value: 'Sample Business' }];
   cert.setSubject(subject);
   cert.setIssuer(subject);
@@ -183,8 +183,8 @@ beforeAll(async () => {
   await env.FILES.put('signature/r25-owner.png', sig, { httpMetadata: { contentType: 'image/png' } });
   await run(env.DB, "UPDATE brands SET signature_r2_key = 'signature/r25-owner.png' WHERE business_id = 1 AND is_default = 1");
   expect((await call(OWNER, 'POST', '/access/users', { email: ASSISTANT, role: 'assistant' })).status).toBe(201);
-  expect((await call(OWNER, 'POST', '/access/users', { email: CPA, accessEndsOn: '2027-12-31', features: { contracts: true } })).status).toBe(201);
-  expect((await call(OWNER, 'POST', '/access/users', { email: CPA_OFF, accessEndsOn: '2027-12-31' })).status).toBe(201);
+  expect((await call(OWNER, 'POST', '/access/users', { email: CPA, accessEndsOn: '2099-12-31', features: { contracts: true } })).status).toBe(201);
+  expect((await call(OWNER, 'POST', '/access/users', { email: CPA_OFF, accessEndsOn: '2099-12-31' })).status).toBe(201);
   const client = await ok(OWNER, 'POST', '/clients', { nameEn: 'Acme Ltd', nameHe: 'אקמה בע"מ', companyId: '515555555', country: 'IL', addressEn: '1 Rothschild Blvd', email: 'office@acme.example' });
   clientId = client.client.id;
   bilingualId = (await ok(OWNER, 'POST', '/contracts/templates', BILINGUAL)).template.id;

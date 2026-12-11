@@ -1,6 +1,6 @@
 import { all } from '../../core/db';
 import { divRound } from '../../core/money';
-import { externalIsIncomeSql, externalSignSql } from '../import/external-kind';
+import { externalIsIncomeSql, externalKindSql, externalSignSql } from '../import/external-kind';
 import { getEntityType } from '../legal-mode/business-type';
 
 /**
@@ -15,17 +15,41 @@ import { getEntityType } from '../legal-mode/business-type';
  */
 export const INCOME_KINDS = "'receipt', 'credit', 'invoice', 'invoice_receipt', 'credit_invoice'";
 
+/**
+ * R73: what a receipt pays of an imported tax invoice. That link carries no amount, so the receipts
+ * of one invoice cover it in order, less what was credited, until it is paid in full. A receipt in
+ * another currency than the invoice pays it with its whole amount: the rest is an exchange
+ * difference, not a sale.
+ */
+const IMPORTED_INVOICE_PAYMENTS = `SELECT xr.document_id, CASE WHEN x.currency <> xd.currency THEN xd.total_minor ELSE MAX(0, MIN(xd.total_minor, x.total_minor - COALESCE((
+            SELECT SUM(e.total_minor + COALESCE((SELECT SUM(c.total_minor) FROM document_links k JOIN documents c ON c.id = k.target_id
+                     WHERE k.source_id = e.id AND k.kind = 'credit' AND c.status = 'final'), 0))
+              FROM external_document_receipts er JOIN documents e ON e.id = er.document_id
+             WHERE er.external_id = x.id AND e.status = 'final' AND e.currency = x.currency AND e.id < xd.id), 0))) END
+          FROM external_document_receipts xr JOIN documents xd ON xd.id = xr.document_id JOIN document_types xt ON xt.code = xd.type
+          JOIN external_documents x ON x.id = xr.external_id
+         WHERE xt.kind = 'receipt' AND ${externalKindSql('x.doc_type')} = 'invoice'`;
+
 /** Joins `inv` to the documents row `d`: the receipt that pays a tax invoice, or the one `d` credits. Binds nothing. */
 export const INVOICE_RECEIPT_JOIN = `LEFT JOIN (
-    SELECT r.id AS id, r.total_minor AS total, MAX(0, r.total_minor - SUM(l.amount_minor)) AS counted
-      FROM document_links l JOIN documents r ON r.id = l.target_id
-      JOIN documents s ON s.id = l.source_id JOIN document_types st ON st.code = s.type
-     WHERE l.kind = 'payment' AND st.kind = 'invoice' AND s.status = 'final'
+    SELECT r.id AS id, r.total_minor AS total, MAX(0, r.total_minor - SUM(pays.amount)) AS counted
+      FROM (
+        SELECT l.target_id AS receipt_id, l.amount_minor AS amount
+          FROM document_links l JOIN documents s ON s.id = l.source_id JOIN document_types st ON st.code = s.type
+         WHERE l.kind = 'payment' AND st.kind = 'invoice' AND s.status = 'final'
+        UNION ALL
+        ${IMPORTED_INVOICE_PAYMENTS}
+      ) pays JOIN documents r ON r.id = pays.receipt_id
      GROUP BY r.id
   ) inv ON inv.id = COALESCE((SELECT cl.source_id FROM document_links cl WHERE cl.target_id = d.id AND cl.kind = 'credit' LIMIT 1), d.id)`;
 
-/** The part of an amount that is income. Needs INVOICE_RECEIPT_JOIN. */
-export const countedSql = (amount: string) => `(CASE WHEN inv.id IS NULL THEN ${amount} WHEN inv.total = 0 THEN 0 ELSE ${amount} * inv.counted / inv.total END)`;
+/**
+ * The part of an amount that is income, rounded half up, and the same way for a credit. SQLite cuts
+ * an integer division towards zero, so the remainder decides. Needs INVOICE_RECEIPT_JOIN.
+ */
+export const countedSql = (amount: string) =>
+  `(CASE WHEN inv.id IS NULL THEN ${amount} WHEN inv.total = 0 THEN 0
+    ELSE ${amount} * inv.counted / inv.total + CASE WHEN 2 * ABS(${amount} * inv.counted % inv.total) < inv.total THEN 0 WHEN ${amount} < 0 THEN -1 ELSE 1 END END)`;
 
 /** Whether the business takes the VAT off its income: עוסק מורשה or a company. */
 export async function chargesVat(db: D1Database, businessId: number): Promise<boolean> {

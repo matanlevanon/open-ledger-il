@@ -98,6 +98,7 @@ export const recognition: Record<keyof typeof source, string> = {
   'recognition.expense.vatDeductible': 'מע"מ מנוכה',
   'recognition.expense.vatNondeductible': 'מע"מ שלא מנוכה',
   'recognition.expense.giftRecipient': 'מקבל המתנה',
+  'recognition.expense.giftAbroad': 'ניתנה בחו"ל',
   'recognition.expense.nights': 'לילות',
   'recognition.expense.days': 'ימים',
   'recognition.expense.depreciation': 'פחת שנתי, באחוזים',

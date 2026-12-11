@@ -5,7 +5,7 @@ import { requireFeature } from '../../core/auth';
 import { all, assertDate, first, run, todayIsrael } from '../../core/db';
 import { ValidationError } from '../../core/errors';
 import type { AppEnv } from '../../env';
-import { buildPcn874 } from './pcn874/build';
+import { PCN874_FILE, buildPcn874 } from './pcn874/build';
 import type { ValidationReport } from './types';
 import { type UnifiedFileResult, buildUnifiedFile, businessIdentity } from './unified-file/build';
 import { TransmitError, UnifiedFileUploader, sandboxPdf } from './unified-file/transmit';
@@ -239,16 +239,27 @@ export function exportsRoutes(): Hono<AppEnv> {
     return c.json({ transmission: await first(c.env.DB, 'SELECT * FROM unified_file_transmissions WHERE id = ?', row.id) });
   });
 
-  r.get('/pcn874', requireFeature('pcn874'), async (c) => {
+  /** PCN874 is one file per month: ?month=YYYY-MM, or a from and to inside one month. Default: last month. */
+  const pcn874Month = (c: Context<AppEnv>): string => {
+    const month = c.req.query('month');
+    if (month) return month;
+    if (!c.req.query('from') && !c.req.query('to')) {
+      const [y, m] = todayIsrael().split('-').map(Number) as [number, number];
+      return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, '0')}`;
+    }
     const { from, to } = dateRange(c);
-    const result = await buildPcn874(c.env, from, to, businessIdOf(c));
-    await logRun(c, 'pcn874', result.report);
-    return download(result.text, `pcn874-${from}-to-${to}.txt`, 'text/plain');
+    if (from.slice(0, 7) !== to.slice(0, 7)) throw new ValidationError('A PCN874 file covers one month.');
+    return from.slice(0, 7);
+  };
+
+  r.get('/pcn874', requireFeature('pcn874'), async (c) => {
+    const result = await buildPcn874(c.env, pcn874Month(c), businessIdOf(c));
+    await logRun(c, 'pcn874', result.report, { errors: result.report.errors });
+    return download(result.text, PCN874_FILE, 'text/plain');
   });
 
   r.get('/pcn874/report', requireFeature('pcn874'), async (c) => {
-    const { from, to } = dateRange(c);
-    const result = await buildPcn874(c.env, from, to, businessIdOf(c));
+    const result = await buildPcn874(c.env, pcn874Month(c), businessIdOf(c));
     return c.json(result.report);
   });
 

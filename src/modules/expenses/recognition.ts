@@ -102,6 +102,8 @@ export interface RecognitionInput {
   vehicleShareBp: number;
   caps: Caps;
   giftRecipient?: string | null;
+  /** R73: given abroad. It has its own cap. */
+  giftAbroad?: boolean;
   tripNights?: number | null;
   tripDays?: number | null;
   /** Gifts to this recipient earlier in the year, recognized so far. */
@@ -251,7 +253,7 @@ export function recognize(input: RecognitionInput): Recognition {
 
   if (rule.incomeTaxRule === 'gift') {
     const recipient = input.giftRecipient?.trim();
-    const limit = cap('gift_per_recipient_il');
+    const limit = cap(input.giftAbroad ? 'gift_per_recipient_abroad' : 'gift_per_recipient_il');
     if (!recipient) {
       recognizedItMinor = 0;
       warnings.push({ code: 'gift_recipient_missing' });

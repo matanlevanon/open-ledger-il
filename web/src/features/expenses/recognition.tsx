@@ -13,6 +13,7 @@ export interface RateState {
   incomeTax?: string | null;
   vat?: string | null;
   giftRecipient?: string;
+  giftAbroad?: boolean;
   tripNights?: string;
   tripDays?: string;
   depreciation?: string;
@@ -28,6 +29,7 @@ export function rateEdit(rates: RateState): ExpenseEdit {
     incomeTaxPercent: percent(rates.incomeTax),
     vatPercent: percent(rates.vat),
     giftRecipient: rates.giftRecipient === undefined ? undefined : rates.giftRecipient.trim() || null,
+    giftAbroad: rates.giftAbroad,
     tripNights: whole(rates.tripNights),
     tripDays: whole(rates.tripDays),
     depreciationPercent: percent(rates.depreciation),
@@ -55,7 +57,7 @@ export function useRecognition(expenseId: number | null, fields: PreviewFields |
     amount: fields.amount,
     vatAmount: fields.vatAmount,
     ...Object.fromEntries(
-      (['incomeTaxPercent', 'vatPercent', 'giftRecipient', 'tripNights', 'tripDays'] as const).filter((k) => k in edit).map((k) => [k, edit[k] === null ? '' : String(edit[k])]),
+      (['incomeTaxPercent', 'vatPercent', 'giftRecipient', 'giftAbroad', 'tripNights', 'tripDays'] as const).filter((k) => k in edit).map((k) => [k, edit[k] === null ? '' : String(edit[k])]),
     ),
   };
   const key = query === null ? '' : JSON.stringify(query);
@@ -112,7 +114,15 @@ export function RecognitionRates({ expense, preview, rates, onChange }: { expens
           </button>
         )}
       </p>
-      {rule === 'gift' && <div className="col-span-2">{text('recognition.expense.giftRecipient', rates.giftRecipient ?? expense.gift_recipient ?? '', (v) => set({ giftRecipient: v }), 'text')}</div>}
+      {rule === 'gift' && (
+        <div className="col-span-2">
+          {text('recognition.expense.giftRecipient', rates.giftRecipient ?? expense.gift_recipient ?? '', (v) => set({ giftRecipient: v }), 'text')}
+          <label className="mt-2 flex min-h-10 items-center gap-2 text-sm text-ink">
+            <input type="checkbox" checked={rates.giftAbroad ?? expense.gift_abroad === 1} onChange={(e) => set({ giftAbroad: e.target.checked })} />
+            {t('recognition.expense.giftAbroad')}
+          </label>
+        </div>
+      )}
       {rule === 'travel_lodging' && text('recognition.expense.nights', rates.tripNights ?? String(expense.trip_nights ?? ''), (v) => set({ tripNights: v }), 'numeric')}
       {(rule === 'travel_per_diem' || rule === 'travel_car_rental') && text('recognition.expense.days', rates.tripDays ?? String(expense.trip_days ?? ''), (v) => set({ tripDays: v }), 'numeric')}
       {preview.fixedAsset && (

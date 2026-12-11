@@ -30,7 +30,7 @@ function makeIdentity() {
   cert.publicKey = keys.publicKey;
   cert.serialNumber = '01';
   cert.validity.notBefore = new Date('2026-01-01T00:00:00Z');
-  cert.validity.notAfter = new Date('2030-01-01T00:00:00Z');
+  cert.validity.notAfter = new Date('2049-01-01T00:00:00Z');
   const subject = [{ name: 'commonName', value: 'Sample Business' }];
   cert.setSubject(subject);
   cert.setIssuer(subject);

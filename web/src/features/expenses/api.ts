@@ -32,6 +32,7 @@ export interface Expense {
   /** R70: the rates applied and the result, in ILS minor units. */
   rates_source?: 'legacy' | 'category' | 'manual' | null;
   gift_recipient?: string | null;
+  gift_abroad?: number;
   trip_nights?: number | null;
   trip_days?: number | null;
   created_at: string;
@@ -109,6 +110,7 @@ export interface ExpenseEdit {
   incomeTaxPercent?: number | null;
   vatPercent?: number | null;
   giftRecipient?: string | null;
+  giftAbroad?: boolean;
   tripNights?: number | null;
   tripDays?: number | null;
   depreciationPercent?: number | null;

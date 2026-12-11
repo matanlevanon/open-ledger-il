@@ -129,3 +129,10 @@ After the switch you deduct input VAT. A supplier tax invoice above the threshol
 ## 10. PCN874
 
 If you file the detailed VAT report, each tax-invoice row carries the short allocation number (9 rightmost digits) in the new N(9) field. Whether you file PCN874 depends on your reporting status. Ask your accountant.
+
+The file follows the Tax Authority's 874 interface document, Appendix A and C. `src/modules/exports/pcn874/build.ts` writes one `PCN874.TXT` per month: a 131 character header, 60 character rows and a closing row.
+
+- Rows built: S (identified customer), L (customers with no VAT number, one row a month), Y (export), T (Israeli supplier). Not built: K, R, H, M, C, P, I, and amendments.
+- An input with no supplier VAT number or no document number stays out, and the report lists it as an error. The Ledger never invents a number.
+- Run the first file through the Tax Authority simulator before filing it.
+- A bimonthly reporter: the file has one month field, so the Ledger builds one file per month. Confirm with the simulator.

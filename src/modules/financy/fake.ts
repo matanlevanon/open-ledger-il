@@ -1,3 +1,4 @@
+import { todayIsrael } from '../../core/db';
 import { FINANCY_API, type FinancyAccount, type FinancyTransaction } from './client';
 
 /**
@@ -132,7 +133,7 @@ const CARD_CATEGORIES = ['SHOPPING', 'LEISURE', 'TRANSPORT', 'HEALTH_&_BEAUTY', 
  * merchant, bank rows with transactionDate null and no merchant, and deposits on the bank account.
  * Then 10 rows on the personal card and 5 on the loan, which a sync must never store.
  */
-export function defaultTransactions(today = new Date().toISOString().slice(0, 10)): FinancyTransaction[] {
+export function defaultTransactions(today = todayIsrael()): FinancyTransaction[] {
   const out: FinancyTransaction[] = [];
   for (let i = 0; i < 60; i += 1) {
     const date = addDays(today, -i);

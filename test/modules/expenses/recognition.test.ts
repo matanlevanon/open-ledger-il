@@ -160,6 +160,14 @@ describe('R70: yearly caps', () => {
     expect(codes(second)).toContain('cap_unverified');
   });
 
+  it('gift abroad cap per recipient per year', () => {
+    const caps = { ...giftCaps, gift_per_recipient_abroad: { ilsMinor: 52_50, verified: true } };
+    const base = { grossMinor: 40_00, vatMinor: 0, rule: gift, caps, giftRecipient: 'Example Client', giftAbroad: true };
+    expect(recognize(input(base)).recognizedItMinor).toBe(40_00);
+    expect(recognize(input({ ...base, priorGiftMinor: 40_00 })).recognizedItMinor).toBe(12_50);
+    expect(recognize(input({ ...base, priorGiftMinor: 40_00, giftAbroad: false })).recognizedItMinor).toBe(40_00);
+  });
+
   it('a gift with no recipient is not recognized', () => {
     const r = recognize(input({ grossMinor: 200_00, vatMinor: 0, rule: gift, caps: giftCaps }));
     expect(r.recognizedItMinor).toBe(0);

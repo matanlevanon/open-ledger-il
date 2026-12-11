@@ -41,7 +41,7 @@ describe('POST /access/users (invite)', () => {
   it('creates an accountant with the default feature switches when none are given', async () => {
     const res = await req('/access/users', 'owner-u@example.com', {
       method: 'POST',
-      body: JSON.stringify({ email: 'New-CPA@Example.com', name: 'Dana', accessEndsOn: '2027-10-01' }),
+      body: JSON.stringify({ email: 'New-CPA@Example.com', name: 'Dana', accessEndsOn: '2099-10-01' }),
     });
     expect(res.status).toBe(201);
     const body = (await res.json()) as { user: { email: string; features: Record<string, boolean> } };
@@ -58,7 +58,7 @@ describe('POST /access/users (invite)', () => {
   it('applies feature overrides on top of the defaults', async () => {
     const res = await req('/access/users', 'owner-u@example.com', {
       method: 'POST',
-      body: JSON.stringify({ email: 'picky@example.com', accessEndsOn: '2027-10-01', features: { expenses: false, bank_matches: true } }),
+      body: JSON.stringify({ email: 'picky@example.com', accessEndsOn: '2099-10-01', features: { expenses: false, bank_matches: true } }),
     });
     const body = (await res.json()) as { user: { features: Record<string, boolean> } };
     expect(body.user.features).toMatchObject({ expenses: false, bank_matches: true, income_documents: true });
@@ -67,11 +67,11 @@ describe('POST /access/users (invite)', () => {
   it('refuses a second invite to the same email', async () => {
     await req('/access/users', 'owner-u@example.com', {
       method: 'POST',
-      body: JSON.stringify({ email: 'dupe@example.com', accessEndsOn: '2027-10-01' }),
+      body: JSON.stringify({ email: 'dupe@example.com', accessEndsOn: '2099-10-01' }),
     });
     const res = await req('/access/users', 'owner-u@example.com', {
       method: 'POST',
-      body: JSON.stringify({ email: 'dupe@example.com', accessEndsOn: '2027-10-01' }),
+      body: JSON.stringify({ email: 'dupe@example.com', accessEndsOn: '2099-10-01' }),
     });
     expect(res.status).toBe(409);
   });
@@ -79,7 +79,7 @@ describe('POST /access/users (invite)', () => {
   it('rejects a bad email, a past end date, and an unknown feature', async () => {
     const badEmail = await req('/access/users', 'owner-u@example.com', {
       method: 'POST',
-      body: JSON.stringify({ email: 'not-an-email', accessEndsOn: '2027-10-01' }),
+      body: JSON.stringify({ email: 'not-an-email', accessEndsOn: '2099-10-01' }),
     });
     expect(badEmail.status).toBe(400);
 
@@ -91,7 +91,7 @@ describe('POST /access/users (invite)', () => {
 
     const badFeature = await req('/access/users', 'owner-u@example.com', {
       method: 'POST',
-      body: JSON.stringify({ email: 'feat@example.com', accessEndsOn: '2027-10-01', features: { settings: true } }),
+      body: JSON.stringify({ email: 'feat@example.com', accessEndsOn: '2099-10-01', features: { settings: true } }),
     });
     expect(badFeature.status).toBe(400);
   });
@@ -99,7 +99,7 @@ describe('POST /access/users (invite)', () => {
   it('refuses the accountant', async () => {
     const cpa = await run(env.DB, `INSERT INTO users (email, role, access_ends_on) VALUES ('u-cpa@example.com', 'accountant', '2030-01-01')`);
     await run(env.DB, `INSERT INTO user_features (user_id, feature, enabled) VALUES (?, 'income_documents', 1)`, cpa.lastRowId);
-    const res = await req('/access/users', 'u-cpa@example.com', { method: 'POST', body: JSON.stringify({ email: 'x@example.com', accessEndsOn: '2027-10-01' }) });
+    const res = await req('/access/users', 'u-cpa@example.com', { method: 'POST', body: JSON.stringify({ email: 'x@example.com', accessEndsOn: '2099-10-01' }) });
     expect(res.status).toBe(403);
   });
 });
@@ -108,7 +108,7 @@ describe('GET /access/users', () => {
   it('lists owner and accountants with full feature maps, owner only', async () => {
     await req('/access/users', 'owner-u@example.com', {
       method: 'POST',
-      body: JSON.stringify({ email: 'list-me@example.com', accessEndsOn: '2027-10-01', features: { expenses: false } }),
+      body: JSON.stringify({ email: 'list-me@example.com', accessEndsOn: '2099-10-01', features: { expenses: false } }),
     });
     const res = await req('/access/users', 'owner-u@example.com');
     expect(res.status).toBe(200);
@@ -131,11 +131,11 @@ describe('PATCH /access/users/:id', () => {
 
     const res = await req(`/access/users/${user.id}`, 'owner-u@example.com', {
       method: 'PATCH',
-      body: JSON.stringify({ accessEndsOn: '2027-10-05', features: { bank_matches: true } }),
+      body: JSON.stringify({ accessEndsOn: '2099-10-05', features: { bank_matches: true } }),
     });
     expect(res.status).toBe(200);
     const body = (await res.json()) as { user: { accessEndsOn: string; active: boolean; features: Record<string, boolean> } };
-    expect(body.user.accessEndsOn).toBe('2027-10-05');
+    expect(body.user.accessEndsOn).toBe('2099-10-05');
     expect(body.user.active).toBe(true);
     expect(body.user.features.bank_matches).toBe(true);
   });
@@ -154,7 +154,7 @@ describe('DELETE /access/users/:id (revoke)', () => {
   it('deletes the accountant row and its features at once, and logs it', async () => {
     const invite = await req('/access/users', 'owner-u@example.com', {
       method: 'POST',
-      body: JSON.stringify({ email: 'revoke-me@example.com', accessEndsOn: '2027-10-01' }),
+      body: JSON.stringify({ email: 'revoke-me@example.com', accessEndsOn: '2099-10-01' }),
     });
     const { user } = (await invite.json()) as { user: { id: number } };
 

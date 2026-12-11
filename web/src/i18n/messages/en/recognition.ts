@@ -97,6 +97,7 @@ export const recognition = {
   'recognition.expense.vatDeductible': 'VAT deductible',
   'recognition.expense.vatNondeductible': 'VAT not deductible',
   'recognition.expense.giftRecipient': 'Gift recipient',
+  'recognition.expense.giftAbroad': 'Given abroad',
   'recognition.expense.nights': 'Nights',
   'recognition.expense.days': 'Days',
   'recognition.expense.depreciation': 'Depreciation a year, %',

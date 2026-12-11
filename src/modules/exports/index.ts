@@ -13,7 +13,7 @@ export function createExportsModule(): ModuleDef {
 export const exportsModule = createExportsModule();
 
 export { buildUnifiedFile, type UnifiedFileResult } from './unified-file/build';
-export { buildPcn874, buildPcn874Row, type Pcn874Result } from './pcn874/build';
+export { buildPcn874, PCN874_FILE, type Pcn874Result } from './pcn874/build';
 export { loadDocTypeCodes, resolveDocTypeCode, type DocTypeCodeRow, type ResolvedDocTypeCode } from './codes';
 export { seriesSummaryForPeriod } from './validation';
 export type { SeriesSummary, ValidationReport } from './types';

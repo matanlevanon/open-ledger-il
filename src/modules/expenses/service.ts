@@ -248,7 +248,7 @@ async function createExpenseFromExtraction(
 }
 
 /** R70: the rates an edit, or a new expense, may carry. */
-export type RateInput = Pick<ExpenseUpdate, 'incomeTaxPercent' | 'vatPercent' | 'giftRecipient' | 'tripNights' | 'tripDays' | 'depreciationPercent' | 'inServiceDate'>;
+export type RateInput = Pick<ExpenseUpdate, 'incomeTaxPercent' | 'vatPercent' | 'giftRecipient' | 'giftAbroad' | 'tripNights' | 'tripDays' | 'depreciationPercent' | 'inServiceDate'>;
 
 export function ratesChangeOf(input: RateInput): RatesChange {
   return {
@@ -263,6 +263,7 @@ export function ratesChangeOf(input: RateInput): RatesChange {
 function tripStatements(db: D1Database, id: number, input: RateInput): D1PreparedStatement[] {
   const sets: [string, string | number | null][] = [];
   if (input.giftRecipient !== undefined) sets.push(['gift_recipient', input.giftRecipient || null]);
+  if (input.giftAbroad !== undefined) sets.push(['gift_abroad', input.giftAbroad ? 1 : 0]);
   if (input.tripNights !== undefined) sets.push(['trip_nights', input.tripNights]);
   if (input.tripDays !== undefined) sets.push(['trip_days', input.tripDays]);
   if (sets.length === 0) return [];
@@ -283,7 +284,7 @@ async function insertExpense(
   const currency = assertCurrency(extracted.currency);
   const amountMinor = parseMajor(extracted.amount, currency);
   const vatAmountMinor = extracted.vatAmount ? parseMajor(extracted.vatAmount, currency) : 0;
-  const documentDate = extracted.date ?? new Date().toISOString().slice(0, 10);
+  const documentDate = extracted.date ?? todayIsrael();
   const supplierId = await resolveSupplier(env.DB, extracted, actor);
 
   const duplicate = await checkDuplicate(env.DB, {
@@ -376,7 +377,7 @@ async function unreadExpense(env: Env, file: ExpenseFileRow, actor: AuditActor, 
     `INSERT INTO expenses (file_id, status, document_date, notes, business_id, read_status, read_attempts, read_error)
      VALUES (?, 'new', ?, ?, ?, 'failed', 1, ?)`,
     file.id,
-    nowIso().slice(0, 10),
+    todayIsrael(),
     note,
     actorBiz(actor),
     error,
@@ -476,7 +477,7 @@ export async function rereadExpense(env: Env, deps: Pick<Deps, 'extractor' | 'fx
   const amountMinor = amountTyped ? expense.amount_minor : parseMajor(extracted.amount, currency);
   const vatAmountMinor = expense.vat_amount_minor !== 0 ? expense.vat_amount_minor : extracted.vatAmount ? parseMajor(extracted.vatAmount, currency) : 0;
   const dateTyped = typed(expense.document_date) && expense.document_date !== expense.created_at.slice(0, 10);
-  const documentDate = dateTyped ? expense.document_date! : (extracted.date ?? expense.document_date ?? nowIso().slice(0, 10));
+  const documentDate = dateTyped ? expense.document_date! : (extracted.date ?? expense.document_date ?? todayIsrael());
   const documentNumber = typed(expense.document_number) ? expense.document_number : (extracted.documentNumber ?? null);
   const documentType = typed(expense.document_type) ? expense.document_type : (extracted.documentType ?? null);
   const supplierId = expense.supplier_id ?? (await resolveSupplier(env.DB, extracted, actor));
@@ -810,7 +811,7 @@ export async function updateExpense(db: D1Database, deps: Pick<Deps, 'fx'>, id: 
   const amountMinor = update.amount !== undefined ? parseMajor(update.amount, currency) : existing.amount_minor;
   const vatAmountMinor =
     update.vatAmount !== undefined ? (update.vatAmount === null ? 0 : parseMajor(update.vatAmount, currency)) : existing.vat_amount_minor;
-  const documentDate = update.documentDate ?? existing.document_date ?? new Date().toISOString().slice(0, 10);
+  const documentDate = update.documentDate ?? existing.document_date ?? todayIsrael();
 
   const amountChanged = amountMinor !== existing.amount_minor || currency !== existing.currency || documentDate !== existing.document_date;
   const ils = update.fxRateOverride
@@ -850,7 +851,7 @@ export async function updateExpense(db: D1Database, deps: Pick<Deps, 'fx'>, id: 
     auditStatement(db, actor, 'expense.update', 'expense', id, update),
   ]);
   const categoryChanged = update.categoryId !== undefined && update.categoryId !== existing.category_id;
-  const tripChanged = Boolean(update.giftRecipient || update.tripNights || update.tripDays);
+  const tripChanged = Boolean(update.giftRecipient || update.giftAbroad || update.tripNights || update.tripDays);
   const legacy = existing.rates_source === null || existing.rates_source === 'legacy';
   await refreshRecognition(db, deps.fx, actorBiz(actor), id, { ...ratesChangeOf(update), categoryChanged: categoryChanged || (legacy && tripChanged) });
   await refreshGiftYear(db, deps.fx, existing, actorBiz(actor));
@@ -912,12 +913,13 @@ export async function previewRecognition(db: D1Database, deps: Pick<Deps, 'fx'>,
     amount_ils_minor: ils.amountIlsMinor,
     fx_rate: ils.fxRate,
     gift_recipient: update.giftRecipient !== undefined ? update.giftRecipient : existing.gift_recipient,
+    gift_abroad: update.giftAbroad !== undefined ? Number(update.giftAbroad) : existing.gift_abroad,
     trip_nights: update.tripNights !== undefined ? update.tripNights : existing.trip_nights,
     trip_days: update.tripDays !== undefined ? update.tripDays : existing.trip_days,
   };
   const ctx = await RecognitionContext.load(db, deps.fx, businessId);
   const legacy = existing.rates_source === null || existing.rates_source === 'legacy';
-  const tripChanged = Boolean(update.giftRecipient || update.tripNights || update.tripDays);
+  const tripChanged = Boolean(update.giftRecipient || update.giftAbroad || update.tripNights || update.tripDays);
   const categoryChanged = row.category_id !== existing.category_id || (legacy && tripChanged);
   const { source, recognition, rule } = await computeExpense(ctx, row, { ...ratesChangeOf(update), categoryChanged });
   const asset = await first<{ depreciation_bp: number; in_service_date: string }>(db, 'SELECT depreciation_bp, in_service_date FROM fixed_assets WHERE expense_id = ?', id);

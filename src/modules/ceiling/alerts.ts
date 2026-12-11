@@ -26,7 +26,7 @@ function alertText(meter: CeilingMeterResult, thresholdPct: CeilingAlertThreshol
 }
 
 /**
- * Fires any newly-crossed threshold for the meter's year, once per (year, threshold) ever
+ * Fires any newly-crossed threshold for the meter's year, once per (business, year, threshold) ever
  * (`ceiling_alerts` unique index guards a race between two concurrent calls). A no-op once the
  * legal mode has switched to מורשה, since the פטור ceiling no longer applies.
  */

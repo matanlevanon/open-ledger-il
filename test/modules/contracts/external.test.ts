@@ -71,8 +71,8 @@ function uploadForm(bytes: Uint8Array, extra: Record<string, string> = {}, name 
 
 beforeAll(async () => {
   expect((await call(OWNER, 'POST', '/access/users', { email: ASSISTANT, role: 'assistant' })).status).toBe(201);
-  expect((await call(OWNER, 'POST', '/access/users', { email: CPA, accessEndsOn: '2027-12-31', features: { contracts: true } })).status).toBe(201);
-  expect((await call(OWNER, 'POST', '/access/users', { email: CPA_OFF, accessEndsOn: '2027-12-31' })).status).toBe(201);
+  expect((await call(OWNER, 'POST', '/access/users', { email: CPA, accessEndsOn: '2099-12-31', features: { contracts: true } })).status).toBe(201);
+  expect((await call(OWNER, 'POST', '/access/users', { email: CPA_OFF, accessEndsOn: '2099-12-31' })).status).toBe(201);
   clientId = (await call(OWNER, 'POST', '/clients', { nameEn: 'Acme Ltd', country: 'IL', email: 'office@acme.example' })).body.client.id;
 });
 

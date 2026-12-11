@@ -3,6 +3,7 @@ import { fetchMe } from '../../api/client';
 import { type MessageKey, useT } from '../../i18n';
 import { ApiError, fetchUsers, inviteAccountant, revokeAccountant, updateAccountant, type AccessUser } from './api';
 import { FEATURE_KEYS, FEATURE_LABEL_KEYS } from './features';
+import { todayLocal } from '../documents/format';
 import { InviteForm } from './InviteForm';
 
 const ROLE_LABEL_KEYS: Record<AccessUser['role'], MessageKey> = {
@@ -14,7 +15,7 @@ const ROLE_LABEL_KEYS: Record<AccessUser['role'], MessageKey> = {
 function statusLabelKey(user: AccessUser): MessageKey {
   if (user.role === 'owner' || user.role === 'assistant') return 'access.status.owner';
   if (!user.active) return 'access.status.disabled';
-  if (user.accessEndsOn && user.accessEndsOn < new Date().toISOString().slice(0, 10)) return 'access.status.expired';
+  if (user.accessEndsOn && user.accessEndsOn < todayLocal()) return 'access.status.expired';
   return 'access.status.active';
 }
 

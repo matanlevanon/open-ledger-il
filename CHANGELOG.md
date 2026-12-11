@@ -3,7 +3,8 @@
 ## Unreleased
 
 The Unified File output is unchanged. Exports keep reporting the registered version 1.8.1
-(certificate 00281803). The migrations run on update: 6300, 6301, 6350 and 6400.
+(certificate 00281803). The migrations run on update: 6300, 6301, 6350, 6400, 6600, 6601
+and 6602.
 
 ### Expenses: what counts for tax
 
@@ -33,6 +34,16 @@ The Unified File output is unchanged. Exports keep reporting the registered vers
 - A job beside the business: upload payslips and Form 106 under Income, Salary slips. The reader fills the fields, you check them.
 - The dashboard shows a Salary card and a "Total income this year" line. No report, export or accountant pack includes salary.
 - The owner and an accountant with the income switch read payslips. An assistant does not.
+
+### The detailed VAT file and fixes
+
+- The PCN874 file follows the Tax Authority's layout: sales, exports and input VAT, one file per month. Run the first file through the Tax Authority simulator before you file it.
+- Ceiling alerts and the issuing block look at the business you work in, not at all your businesses together.
+- A receipt that pays an imported tax invoice counts once.
+- A gift given abroad has its own yearly cap. Tick Given abroad under the recipient.
+- A receipt that pays part of an invoice rounds to the nearest agora.
+- "Today" is the date in Israel everywhere.
+- Updated: hono 4.13.24, zod 4.6.7, node-forge 1.4.4, postal-mime 4.2.1.
 
 ## 1.8.2 (2026-12-09)
 

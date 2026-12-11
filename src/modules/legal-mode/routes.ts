@@ -24,6 +24,8 @@ async function body(c: Context<AppEnv>): Promise<unknown> {
 export interface LegalModeRoutesDeps {
   documentsOptions: DocumentsModuleOptions;
   itaConnectionCheck?: SwitchDeps['itaConnectionCheck'];
+  /** The date the routes treat as today. Default: the documents module's clock, then today in Israel. */
+  today?: () => string;
 }
 
 /**
@@ -37,9 +39,10 @@ export interface LegalModeRoutesDeps {
  */
 export function legalModeRoutes(deps: LegalModeRoutesDeps): Hono<AppEnv> {
   const r = new Hono<AppEnv>();
+  const now = deps.today ?? deps.documentsOptions.today ?? todayIsrael;
   r.use('*', requireFeature('settings'));
 
-  r.get('/status', async (c) => c.json(await businessTypeStatus(c.env, todayIsrael(), businessIdOf(c))));
+  r.get('/status', async (c) => c.json(await businessTypeStatus(c.env, now(), businessIdOf(c))));
 
   r.put('/vat-reporting', async (c) => {
     const { vatReporting } = vatReportingInput.parse(await body(c));
@@ -47,12 +50,12 @@ export function legalModeRoutes(deps: LegalModeRoutesDeps): Hono<AppEnv> {
       stmt(c.env.DB, 'UPDATE businesses SET vat_reporting = ? WHERE id = ?', vatReporting, businessIdOf(c)),
       auditStatement(c.env.DB, actorFrom(c), 'business.vat_reporting_set', 'business', businessIdOf(c), { vatReporting }),
     ]);
-    return c.json(await businessTypeStatus(c.env, todayIsrael(), businessIdOf(c)));
+    return c.json(await businessTypeStatus(c.env, now(), businessIdOf(c)));
   });
 
   r.post('/switch', async (c) => {
     const input = switchInput.parse(await body(c));
-    const today = todayIsrael();
+    const today = now();
     // `registered`: the business is already מורשה, so the Ledger follows from today.
     const effectiveDate = input.kind === 'registered' ? today : input.effectiveDate;
     if (!effectiveDate) throw new ValidationError('Pick the start date.');
@@ -73,7 +76,7 @@ export function legalModeRoutes(deps: LegalModeRoutesDeps): Hono<AppEnv> {
   // R24: a company is VAT registered from its first day. Only on a fresh פטור Ledger, never afterwards.
   r.post('/start-company', async (c) => {
     const input = startCompanyInput.parse(await body(c));
-    const today = todayIsrael();
+    const today = now();
     const result = await switchToMurshe(
       c.env,
       { documentsOptions: deps.documentsOptions, itaConnectionCheck: deps.itaConnectionCheck },

@@ -183,6 +183,7 @@ const addExpenseInput = ExtractedExpenseSchema.extend({
   incomeTaxPercent: RATE_FIELDS.incomeTaxPercent,
   vatPercent: RATE_FIELDS.vatPercent,
   giftRecipient: RATE_FIELDS.giftRecipient,
+  giftAbroad: RATE_FIELDS.giftAbroad,
   tripNights: RATE_FIELDS.tripNights,
   tripDays: RATE_FIELDS.tripDays,
 });
@@ -440,6 +441,7 @@ export const MCP_TOOLS: McpTool[] = [
         incomeTaxPercent: { type: 'number', description: '0 to 100. The part that counts for income tax. Leave out to use the category.' },
         vatPercent: { type: 'number', description: '0 to 100. The part of the VAT to deduct. Leave out to use the category.' },
         giftRecipient: { type: 'string', description: 'For a client gift: who got it. The yearly cap is per recipient.' },
+        giftAbroad: { type: 'boolean', description: 'For a client gift: true when it was given abroad. It has its own yearly cap.' },
         tripNights: { type: 'number', description: 'For lodging abroad: nights.' },
         tripDays: { type: 'number', description: 'For per diem or car rental abroad: days.' },
       },
@@ -447,7 +449,7 @@ export const MCP_TOOLS: McpTool[] = [
     },
     async handler(env, args) {
       const input = addExpenseInput.parse(args);
-      const { note, fileBase64, filename, incomeTaxPercent, vatPercent, giftRecipient, tripNights, tripDays, ...fields } = input;
+      const { note, fileBase64, filename, incomeTaxPercent, vatPercent, giftRecipient, giftAbroad, tripNights, tripDays, ...fields } = input;
       let file: { bytes: ArrayBuffer; filename: string; contentType: string } | null = null;
       if (fileBase64) {
         if (!filename) throw new ValidationError('Send filename with fileBase64.');
@@ -458,7 +460,7 @@ export const MCP_TOOLS: McpTool[] = [
       const result = await recordGivenExpense(
         { ...env.bindings, DB: env.db },
         boiRateSource(env.db),
-        { fields, file, note: note ?? (file ? null : 'Added by Claude, no file attached yet.'), source: 'mcp', rates: { incomeTaxPercent, vatPercent, giftRecipient, tripNights, tripDays } },
+        { fields, file, note: note ?? (file ? null : 'Added by Claude, no file attached yet.'), source: 'mcp', rates: { incomeTaxPercent, vatPercent, giftRecipient, giftAbroad, tripNights, tripDays } },
         { ...env.actor, businessId: env.businessId },
       );
       if (result.kind === 'duplicate') return { duplicate: true, expenseId: result.expenseId, message: 'This file is already recorded.' };

@@ -96,6 +96,7 @@ const RecognitionQuery = z
     incomeTaxPercent: z.string(),
     vatPercent: z.string(),
     giftRecipient: z.string(),
+    giftAbroad: z.enum(['true', 'false']),
     tripNights: z.string(),
     tripDays: z.string(),
   })
@@ -314,7 +315,7 @@ export function createExpensesRoutes(resolveDeps: (env: AppEnv['Bindings']) => D
   // R70: the rates and the result for the fields on the screen. Reads only.
   app.get('/:id/recognition', async (c) => {
     const query = RecognitionQuery.parse(c.req.query());
-    const fields = Object.fromEntries(Object.entries(query).map(([k, v]) => [k, v === '' ? null : NUMBER_FIELDS.includes(k) ? Number(v) : v]));
+    const fields = Object.fromEntries(Object.entries(query).map(([k, v]) => [k, v === '' ? null : k === 'giftAbroad' ? v === 'true' : NUMBER_FIELDS.includes(k) ? Number(v) : v]));
     const update = ExpenseUpdateSchema.parse(fields);
     return c.json({ recognition: await service.previewRecognition(c.env.DB, resolveDeps(c.env), idParam(c.req.param('id')), update, businessIdOf(c)) });
   });

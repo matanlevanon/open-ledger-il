@@ -86,8 +86,8 @@ beforeAll(async () => {
   await run(env.DB, "UPDATE businesses SET tax_id = '123456782', name_en = 'Sample Business' WHERE id = 1");
   await json(OWNER, 'GET', '/businesses');
   expect((await json(OWNER, 'POST', '/access/users', { email: ASSISTANT, role: 'assistant' })).status).toBe(201);
-  expect((await json(OWNER, 'POST', '/access/users', { email: CPA, accessEndsOn: '2027-12-31', features: { business_documents: true } })).status).toBe(201);
-  expect((await json(OWNER, 'POST', '/access/users', { email: CPA_OFF, accessEndsOn: '2027-12-31' })).status).toBe(201);
+  expect((await json(OWNER, 'POST', '/access/users', { email: CPA, accessEndsOn: '2099-12-31', features: { business_documents: true } })).status).toBe(201);
+  expect((await json(OWNER, 'POST', '/access/users', { email: CPA_OFF, accessEndsOn: '2099-12-31' })).status).toBe(201);
 });
 
 describe('upload, parse and confirm', () => {

@@ -3,6 +3,7 @@ import { Dialog } from '../../components/Dialog';
 import { useT } from '../../i18n';
 import { formatMoney } from '../../lib/money';
 import { apiSend } from './api';
+import { todayLocal } from './format';
 import { type SwitchResult, SwitchResultView } from './SwitchResultView';
 import { btn, btnPrimary, btnSecondary, input, label } from './ui';
 
@@ -34,7 +35,7 @@ interface CeilingCrossingDialogProps {
  */
 export function CeilingCrossingDialog({ details, onClose, onRetry }: CeilingCrossingDialogProps) {
   const t = useT();
-  const [effectiveDate, setEffectiveDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [effectiveDate, setEffectiveDate] = useState(() => todayLocal());
   const [repriceDrafts, setRepriceDrafts] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);

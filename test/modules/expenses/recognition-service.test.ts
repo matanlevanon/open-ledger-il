@@ -158,6 +158,34 @@ describe('R70: the rates on an expense', () => {
     expect((await get(b)).recognized_it_minor).toBe(100_00);
   });
 
+  it('gift in Israel and abroad to the same recipient use separate caps', async () => {
+    const fx = { rateFor: async () => ({ rate: '3.500000', rateDate: '2026-06-01', source: 'boi' }) } as never;
+    const withFx = buildApp({ fx });
+    const gift = async (date: string, giftAbroad: boolean) => {
+      const id = await expense({ amount_minor: 200_00, vat_amount_minor: 0, document_date: date });
+      const res = await call(withFx, `/${id}`, patch({ categoryId: await categoryId('gifts'), giftRecipient: 'Example Client', giftAbroad }));
+      expect(res.status).toBe(200);
+      return id;
+    };
+    const home = await gift('2026-03-01', false);
+    const abroad = await gift('2026-04-01', true);
+    const home2 = await gift('2026-05-01', false);
+    const abroad2 = await gift('2026-06-01', true);
+    expect((await get(home)).recognized_it_minor).toBe(200_00);
+    expect((await get(home2)).recognized_it_minor).toBe(40_00);
+    // $15 × 3.5
+    expect((await get(abroad)).recognized_it_minor).toBe(52_50);
+    expect((await get(abroad2)).recognized_it_minor).toBe(0);
+    const preview = await call(withFx, `/${abroad}/recognition?giftAbroad=false`, {});
+    expect(preview.status).toBe(200);
+    // The other ₪40 of the Israeli room went to the later gift, which is not before this one.
+    expect(await preview.json()).toMatchObject({ recognition: { recognizedItMinor: 40_00 } });
+    expect((await call(withFx, `/${abroad}`, patch({ giftAbroad: false }))).status).toBe(200);
+    expect((await get(abroad)).recognized_it_minor).toBe(40_00);
+    expect((await get(home2)).recognized_it_minor).toBe(0);
+    expect((await get(abroad2)).recognized_it_minor).toBe(52_50);
+  });
+
   it('travel caps convert from USD at the document date', async () => {
     const fx = { rateFor: async () => ({ rate: '3.500000', rateDate: '2026-06-01', source: 'boi' }) } as never;
     const withFx = buildApp({ fx });

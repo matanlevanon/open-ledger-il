@@ -1,7 +1,7 @@
 import { all } from '../../core/db';
 import { clientDisplayName } from '../clients/display';
 import { displayNumber } from '../documents/types';
-import { externalIsIncomeSql, externalSignSql } from '../import/external-kind';
+import { externalIsIncomeSql, externalKindSql, externalSignSql } from '../import/external-kind';
 import { INCOME_KINDS, INVOICE_RECEIPT_JOIN, beforeVat, chargesVat, countedSql } from './net-income';
 
 /**
@@ -55,6 +55,8 @@ interface IncomeSqlRow {
   counted_ils_minor: number | null;
   counted_vat_minor: number;
   paid_invoices: string | null;
+  /** R73: numbers of the imported tax invoices it pays, as JSON. */
+  paid_imported: string;
 }
 
 interface ExternalIncomeSqlRow {
@@ -113,6 +115,13 @@ function counted(vat: boolean, minor: number, ils: number | null, vatMinor: numb
   };
 }
 
+/** The tax invoices a receipt pays, the Ledger's own first, then imported ones. */
+function paidInvoices(r: IncomeSqlRow): Pick<IncomeDetailRow, 'paidInvoices'> {
+  const own = (r.paid_invoices?.split(',') ?? []).map((s) => displayNumber(s.slice(0, s.indexOf(':')), Number(s.slice(s.indexOf(':') + 1))) ?? s);
+  const all = [...own, ...(JSON.parse(r.paid_imported) as string[])];
+  return all.length > 0 ? { paidInvoices: all } : {};
+}
+
 export async function incomeDetail(db: D1Database, from: string, to: string, businessId: number): Promise<IncomeDetailRow[]> {
   const vat = await chargesVat(db, businessId);
   const [rows, externalRows] = await Promise.all([
@@ -126,7 +135,9 @@ export async function incomeDetail(db: D1Database, from: string, to: string, bus
        ${countedSql("COALESCE(d.total_ils_minor, CASE WHEN d.currency = 'ILS' THEN d.total_minor END)")} AS counted_ils_minor,
        ${countedSql('d.vat_amount_minor')} AS counted_vat_minor,
        (SELECT group_concat(s.type || ':' || s.number) FROM document_links l JOIN documents s ON s.id = l.source_id JOIN document_types st ON st.code = s.type
-         WHERE l.target_id = inv.id AND l.kind = 'payment' AND st.kind = 'invoice' AND s.status = 'final') AS paid_invoices
+         WHERE l.target_id = inv.id AND l.kind = 'payment' AND st.kind = 'invoice' AND s.status = 'final') AS paid_invoices,
+       (SELECT json_group_array(x.original_number) FROM external_document_receipts xr JOIN external_documents x ON x.id = xr.external_id
+         WHERE xr.document_id = inv.id AND ${externalKindSql('x.doc_type')} = 'invoice') AS paid_imported
      FROM documents d
      JOIN document_types dt ON dt.code = d.type
      ${INVOICE_RECEIPT_JOIN}
@@ -152,7 +163,7 @@ export async function incomeDetail(db: D1Database, from: string, to: string, bus
     amountMinor: r.amount_minor,
     amountIlsMinor: r.amount_ils_minor,
     ...counted(vat, r.counted_minor, r.counted_ils_minor, r.counted_vat_minor),
-    ...(r.paid_invoices ? { paidInvoices: r.paid_invoices.split(',').map((s) => displayNumber(s.slice(0, s.indexOf(':')), Number(s.slice(s.indexOf(':') + 1))) ?? s) } : {}),
+    ...paidInvoices(r),
   }));
   return [...detail, ...externalRows].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.documentId - b.documentId));
 }

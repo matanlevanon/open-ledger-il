@@ -58,7 +58,7 @@ beforeAll(async () => {
   jwks = createLocalJWKSet({ keys: [jwk] });
 
   await run(env.DB, `INSERT OR IGNORE INTO users (email, role) VALUES ('boss@example.com', 'owner')`);
-  const acc = await run(env.DB, `INSERT INTO users (email, role, access_ends_on) VALUES ('cpa@example.com', 'accountant', '2027-09-30')`);
+  const acc = await run(env.DB, `INSERT INTO users (email, role, access_ends_on) VALUES ('cpa@example.com', 'accountant', '2099-09-30')`);
   await run(env.DB, `INSERT INTO user_features (user_id, feature, enabled) VALUES (?, 'income_documents', 1), (?, 'bank_matches', 0)`, acc.lastRowId, acc.lastRowId);
   await run(env.DB, `INSERT INTO users (email, role, access_ends_on) VALUES ('old-cpa@example.com', 'accountant', '2026-09-30')`);
   await run(env.DB, `INSERT INTO users (email, role, active) VALUES ('off@example.com', 'accountant', 0)`);

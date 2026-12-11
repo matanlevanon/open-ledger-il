@@ -26,7 +26,7 @@ import { DocumentTable } from './DocumentList';
 import { ClientContracts } from '../contracts/ClientContracts';
 import { ClientReminders } from './ClientReminders';
 import { TYPE_NAME_KEYS } from './Editor';
-import { CURRENCIES, newDocumentPath, offeredDocumentTypes, totalsText } from './format';
+import { CURRENCIES, newDocumentPath, offeredDocumentTypes, todayLocal as todayDate, totalsText } from './format';
 import { LedgerView } from './Ledger';
 import { type BusinessList, fetchBusinesses } from '../../api/businesses';
 import { apiSend } from './api';
@@ -36,10 +36,6 @@ import { ClientRecurring } from './Recurring';
 import { BrandVisibility, useClientBrandVisibility } from '../../components/BrandVisibility';
 import { BrandChip, BrandSelect, manyBrands, useBrands } from '../../components/brands';
 import { DeleteButton } from '../../components/DeleteButton';
-
-function todayDate(): string {
-  return new Date().toISOString().slice(0, 10);
-}
 
 const CONSENT_SOURCE_LABEL_KEYS: Record<string, MessageKey> = {
   signed_contract: 'clients.consentSource.signedContract',

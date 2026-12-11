@@ -27,8 +27,9 @@ export function ceilingRoutes(): Hono<AppEnv> {
     const year = Number(c.req.query('year') ?? todayIsrael().slice(0, 4));
     const alerts = await all<CeilingAlertRow>(
       c.env.DB,
-      'SELECT year, threshold_pct, turnover_minor, limit_minor, fired_at FROM ceiling_alerts WHERE year = ? ORDER BY threshold_pct',
+      'SELECT year, threshold_pct, turnover_minor, limit_minor, fired_at FROM ceiling_alerts WHERE year = ? AND business_id = ? ORDER BY threshold_pct',
       year,
+      c.get('user').businessId,
     );
     return c.json({ year, alerts });
   });

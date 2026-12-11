@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:workers';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { run, todayIsrael } from '../../src/core/db';
+import { run } from '../../src/core/db';
 import { createApp } from '../../src/index';
 import { createClientsModule } from '../../src/modules/clients';
 import type { AllocationRequester } from '../../src/modules/documents';
@@ -29,8 +29,7 @@ import { RATES } from '../fixtures/documents/rates';
  */
 
 const passThroughCeiling: CeilingGuard = { async check() {} };
-// The switch route refuses a past effective date against the real clock, so the day is today.
-const TODAY = todayIsrael();
+const TODAY = '2026-12-10';
 
 class FakeAllocationRequester implements AllocationRequester {
   async request(documentId: number) {
@@ -68,12 +67,13 @@ async function makeClient(): Promise<number> {
 }
 
 beforeAll(async () => {
+  await run(env.DB, "UPDATE businesses SET tax_id = '514713288' WHERE id = 1");
   await api('POST', '/legal-mode/switch', { effectiveDate: TODAY, reason: 'test setup' });
 });
 
 describe("exports against R11's real עוסק מורשה flow", () => {
   it('a below-threshold 305 finalizes straight to final and appears in both exports without an allocation warning', async () => {
-    const before = await buildPcn874(testEnv(), TODAY, TODAY);
+    const before = await buildPcn874(testEnv(), TODAY.slice(0, 7));
 
     const clientId = await makeClient();
     const draft = await api('POST', '/documents', { type: '305', clientId, lines: [{ description: 'Small consulting', unitPriceMinor: 100000 }] });
@@ -81,7 +81,7 @@ describe("exports against R11's real עוסק מורשה flow", () => {
     expect(out.document.status).toBe('final');
     expect(out.document.vat_amount_minor).toBe(18000); // 18% of 1,000 ILS
 
-    const after = await buildPcn874(testEnv(), TODAY, TODAY);
+    const after = await buildPcn874(testEnv(), TODAY.slice(0, 7));
     expect(after.report.totalRecords).toBe(before.report.totalRecords + 1);
     expect(after.report.totalIlsMinor - before.report.totalIlsMinor).toBe(118000);
 
@@ -90,7 +90,7 @@ describe("exports against R11's real עוסק מורשה flow", () => {
   });
 
   it('an above-threshold 305 finalizes into awaiting_allocation and is excluded from both exports until the ITA grants a number', async () => {
-    const before = await buildPcn874(testEnv(), TODAY, TODAY);
+    const before = await buildPcn874(testEnv(), TODAY.slice(0, 7));
 
     const clientId = await makeClient();
     const draft = await api('POST', '/documents', { type: '305', clientId, lines: [{ description: 'Large consulting', unitPriceMinor: 600000 }] });
@@ -98,7 +98,7 @@ describe("exports against R11's real עוסק מורשה flow", () => {
     expect(out.document.status).toBe('awaiting_allocation');
     const documentId = out.document.id as number;
 
-    const stillExcluded = await buildPcn874(testEnv(), TODAY, TODAY);
+    const stillExcluded = await buildPcn874(testEnv(), TODAY.slice(0, 7));
     expect(stillExcluded.report.totalRecords).toBe(before.report.totalRecords);
     expect(stillExcluded.report.warnings.some((w) => w.includes('still awaiting an ITA allocation decision'))).toBe(true);
 
@@ -119,7 +119,7 @@ describe("exports against R11's real עוסק מורשה flow", () => {
     const afterGrant = await buildUnifiedFile(testEnv(), TODAY, TODAY);
     // Version 1.31 has no allocation-number field. The granted invoice is in the file as a 305.
     expect(afterGrant.bkmvdata.split('\r\n').some((l) => l.startsWith('C100') && l.slice(22, 25) === '305')).toBe(true);
-    const afterGrantPcn = await buildPcn874(testEnv(), TODAY, TODAY);
+    const afterGrantPcn = await buildPcn874(testEnv(), TODAY.slice(0, 7));
     expect(afterGrantPcn.text).toContain('987654321');
     expect(afterGrantPcn.report.totalRecords).toBe(before.report.totalRecords + 1);
 
@@ -141,12 +141,12 @@ describe("exports against R11's real עוסק מורשה flow", () => {
 
     await new D1AllocationDocuments(env.DB).setStatus(out.document.id, 'final', null);
 
-    const result = await buildPcn874(testEnv(), TODAY, TODAY);
+    const result = await buildPcn874(testEnv(), TODAY.slice(0, 7));
     expect(result.report.warnings.some((w) => w.includes('qualify for an ITA allocation number'))).toBe(true);
   });
 
   it('a 330 credit invoice against a final 305 reports with a negative amount, netting the sale it reverses to zero', async () => {
-    const before = await buildPcn874(testEnv(), TODAY, TODAY);
+    const before = await buildPcn874(testEnv(), TODAY.slice(0, 7));
 
     const clientId = await makeClient();
     const draft = await api('POST', '/documents', { type: '305', clientId, lines: [{ description: 'Consulting to credit', unitPriceMinor: 100000 }] });
@@ -157,7 +157,7 @@ describe("exports against R11's real עוסק מורשה flow", () => {
     expect(credited.document.type).toBe('330');
     expect(credited.document.status).toBe('final');
 
-    const after = await buildPcn874(testEnv(), TODAY, TODAY);
+    const after = await buildPcn874(testEnv(), TODAY.slice(0, 7));
     // Two new rows (the sale and its credit), net ILS total unchanged: proves the credit posted
     // with the opposite sign rather than just being counted again as more revenue.
     expect(after.report.totalRecords).toBe(before.report.totalRecords + 2);

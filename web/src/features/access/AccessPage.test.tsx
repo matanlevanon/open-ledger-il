@@ -33,7 +33,7 @@ describe('AccessPage', () => {
                 name: 'Dana',
                 role: 'accountant',
                 active: true,
-                accessEndsOn: '2027-01-01',
+                accessEndsOn: '2099-01-01',
                 features: {
                   income_documents: true,
                   expenses: true,
@@ -56,7 +56,7 @@ describe('AccessPage', () => {
     render(<AccessPage />);
     expect(await screen.findByText('owner@example.com')).toBeInTheDocument();
     expect(screen.getByText('cpa@example.com')).toBeInTheDocument();
-    expect(screen.getByText('2027-01-01')).toBeInTheDocument();
+    expect(screen.getByText('2099-01-01')).toBeInTheDocument();
   });
 
   it('shows the owner-only message on both tabs for an accountant', async () => {

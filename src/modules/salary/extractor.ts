@@ -1,3 +1,4 @@
+import { todayIsrael } from '../../core/db';
 import type { Env } from '../../env';
 import { documentReaderFor } from '../ai';
 import { isDemo } from '../demo/config';
@@ -50,9 +51,9 @@ const PROMPT: Record<SalaryDocument, string> = {
 };
 
 /** A demo upload gets one fixed reading, and nothing leaves the Ledger. */
-export const DEMO_SALARY = (kind: SalaryDocument, today = new Date()): ExtractedSalary => ({
+export const DEMO_SALARY = (kind: SalaryDocument, today = todayIsrael()): ExtractedSalary => ({
   employerName: 'Demo Employer (sample reading)',
-  ...(kind === 'slip' ? { month: today.toISOString().slice(0, 7) } : { year: today.getUTCFullYear() - 1 }),
+  ...(kind === 'slip' ? { month: today.slice(0, 7) } : { year: Number(today.slice(0, 4)) - 1 }),
   gross: '10000.00',
   taxable: '10000.00',
   incomeTax: '800.00',

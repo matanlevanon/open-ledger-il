@@ -85,7 +85,7 @@ describe('the unified file and PCN874 downloads, over real HTTP, after a real do
     expect(text).toContain(allocationNumber);
     // Only the מורשה tax invoice qualifies for PCN874 (document_types.modes = 'murshe'); the
     // עוסק פטור receipt never appears as its own row, so there is exactly one data row here.
-    expect(text.match(/^R874/gm)).toHaveLength(1);
+    expect(text.match(/^[SLYT]/gm)).toHaveLength(1);
   });
 
   it('is gated by the unified_file/pcn874 features, off by default for an accountant without them', async () => {

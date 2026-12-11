@@ -39,6 +39,16 @@ export async function mursheRow(db: D1Database, businessId: number): Promise<{ e
   return first(db, "SELECT effective_from, note FROM legal_modes WHERE mode = 'murshe' AND business_id = ? ORDER BY effective_from LIMIT 1", businessId);
 }
 
+/**
+ * R73: whether the business charges VAT, and from which date when it switched from פטור in the
+ * Ledger. No date: it was registered before the Ledger, or is a company.
+ */
+export async function vatFrom(db: D1Database, businessId: number): Promise<{ charges: boolean; from: string | null }> {
+  if ((await getEntityType(db, businessId)) === 'osek_patur') return { charges: false, from: null };
+  const row = await mursheRow(db, businessId);
+  return { charges: true, from: row && row.note !== REGISTERED_NOTE ? row.effective_from : null };
+}
+
 /** Setup is incomplete while a required business field is empty. Same fields as the first-run setup screen. */
 export async function setupIncomplete(db: D1Database, businessId: number): Promise<boolean> {
   const row = await first<Record<string, string | null>>(db, 'SELECT name_en, name_he, tax_id, address_en FROM businesses WHERE id = ?', businessId);

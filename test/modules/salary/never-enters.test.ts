@@ -25,7 +25,7 @@ const answer = async (fn: () => Promise<unknown>) => JSON.stringify(await fn().c
 const FIGURES: Record<string, () => Promise<unknown>> = {
   'issued documents': () => all(db(), 'SELECT id, type, number, total_minor, hash FROM documents ORDER BY id'),
   'the hash chain': () => verifyChain(db()),
-  PCN874: () => buildPcn874({ ...env } as Env, FROM, TO, 1),
+  PCN874: () => buildPcn874({ ...env } as Env, FROM.slice(0, 7), 1),
   'the Unified File': async () => {
     const r = await buildUnifiedFile({ ...env, SOFTWARE_REGISTRATION_NUMBER: '12345678', SOFTWARE_PRODUCER_VAT: '987654321' } as Env, FROM, TO, { now: new Date('2027-02-01T08:30:00Z'), mainId: '123456789012345' });
     return r.iniText + r.bkmvdata;

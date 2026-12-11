@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { run } from '../../../src/core/db';
+import { all, run } from '../../../src/core/db';
 import { finalizeDocument } from '../../../src/core/numbering';
 import { ceilingMeter, createCeilingGuard, evaluateCeilingAlerts } from '../../../src/modules/ceiling';
 import { buildDashboard, turnoverIls } from '../../../src/modules/dashboard';
@@ -8,7 +8,7 @@ import { incomeReport } from '../../../src/modules/reports';
 import { incomeByService } from '../../../src/modules/reports/aggregates';
 import { runReport } from '../../../src/modules/reports/catalog';
 import { incomeCsv, incomeSheet } from '../../../src/modules/reports/exporters';
-import { netIncomeByMonth } from '../../../src/modules/reports/net-income';
+import { countedSql, netIncomeByMonth } from '../../../src/modules/reports/net-income';
 import { OWNER_ACTOR, db } from '../../helpers';
 
 /** R72: income counts once. Business 2 is מורשה, 3 switched from פטור on 2026-11-01, 4 is מורשה with odd payments. */
@@ -70,6 +70,19 @@ describe('R72: the income rule', () => {
     expect(await net(4, '2026-03')).toBe(100_000);
   });
 
+  it('partial receipt rounds half up', async () => {
+    const counted = async (amount: number, part: number, total: number) =>
+      (await all<{ n: number }>(db(), `SELECT ${countedSql('a.v')} AS n FROM (SELECT ${amount} AS v) a, (SELECT 1 AS id, ${part} AS counted, ${total} AS total) inv`))[0]!.n;
+    expect(await counted(101, 1, 2)).toBe(51);
+    expect(await counted(-101, 1, 2)).toBe(-51);
+    expect(await counted(100, 1, 3)).toBe(33);
+    expect(await counted(200, 1, 3)).toBe(67);
+    expect(await counted(-200, 1, 3)).toBe(-67);
+    expect(await counted(0, 1, 3)).toBe(0);
+    // A large receipt keeps its agorot.
+    expect(await counted(1_000_000_001, 500_000_000, 1_000_000_001)).toBe(500_000_000);
+  });
+
   it('a receipt for a payment request with no tax invoice stays income', async () => {
     const request = await issue(4, 'PR', '2026-04-05', 50_000);
     const receipt = await issue(4, '400', '2026-04-06', 50_000);
@@ -102,13 +115,13 @@ async function readers(biz: number) {
       profitLoss: d.cards.profitLoss!.months.reduce((s, m) => s + m.incomeIlsMinor, 0),
       topClients: d.cards.topClients!.totalIlsMinor,
       yearToDate: d.cards.yearComparison!.yearToDate.incomeIlsMinor,
-      mcp: mcp.byCurrency[0]!.total_ils_minor,
+      mcp: mcp.byCurrency[0]?.total_ils_minor ?? 0,
       turnover: await turnoverIls(db(), FROM, TO, biz),
     },
     beforeVat: {
       report: inc.totalBeforeVatIlsMinor,
       annual: annual.rows.find((r) => r.key === '2026:income')!.cells.ils as number,
-      mcp: mcp.byCurrency[0]!.before_vat_ils_minor,
+      mcp: mcp.byCurrency[0]?.before_vat_ils_minor ?? 0,
       services: (await incomeByService(db(), biz, FROM, TO)).totalIlsMinor,
     },
   };
@@ -192,5 +205,62 @@ describe('R72: a switch to מורשה in mid-year', () => {
     expect(await evaluateCeilingAlerts(db(), TO, notifier as never, 3)).toEqual([]);
     await createCeilingGuard(db(), notifier as never).check(99_999_999, TO, 3);
     expect(sent).toEqual([]);
+  });
+});
+
+describe('R73: a receipt that pays an imported tax invoice', () => {
+  const importInvoice = async (number: string, total: number, vat: number) =>
+    (
+      await run(
+        db(),
+        `INSERT INTO external_documents (business_id, source, original_number, doc_type, issue_date, client_name_text, currency, amount_before_vat_minor, vat_amount_minor, total_minor, total_ils_minor, paid_status, r2_key, sha256)
+         VALUES (5, 'sumit', ?, 'Tax Invoice', '2026-02-06', 'Old Client', 'ILS', ?, ?, ?, ?, 'unpaid', 'k', 'h')`,
+        number,
+        total - vat,
+        vat,
+        total,
+        total,
+      )
+    ).lastRowId;
+  const pays = (external: number, receipt: number) => run(db(), 'INSERT INTO external_document_receipts (external_id, document_id) VALUES (?, ?)', external, receipt);
+
+  beforeAll(async () => {
+    await run(db(), "INSERT INTO businesses (id, name_en, entity_type) VALUES (5, 'Imports', 'osek_patur')");
+    await run(db(), "INSERT INTO legal_modes (business_id, mode, effective_from) VALUES (5, 'patur', '2020-01-01')");
+    for (const t of ['400', '405']) await run(db(), 'INSERT INTO series (id, business_id, doc_type, name_en) VALUES (?, 5, ?, ?)', `o5-${t}`, t, t);
+  });
+
+  it('receipt paying an imported tax invoice is not income twice', async () => {
+    const x = await importInvoice('r73-1', 118_000, 0);
+    const receipt = await issue(5, '400', '2026-03-06', 118_000);
+    const before = (await ceilingMeter(db(), '2026-12-31', 5))!.turnoverMinor;
+    await pays(x, receipt);
+    const after = (await ceilingMeter(db(), '2026-12-31', 5))!.turnoverMinor;
+    // The numbers in the R73 report.
+    expect([before, after]).toEqual([236_000, 118_000]);
+    const got = await readers(5);
+    expectAll({ report: got.printed.report, byMonth: got.printed.byMonth, sheet: got.printed.sheet, annual: got.beforeVat.annual, beforeVat: got.beforeVat.report, services: got.beforeVat.services, yearToDate: got.printed.yearToDate, topClients: got.printed.topClients }, 118_000);
+    // These readers count Ledger documents only, so the imported invoice is not in them either.
+    expectAll({ turnover: got.printed.turnover, profitLoss: got.printed.profitLoss, mcp: got.printed.mcp, mcpBeforeVat: got.beforeVat.mcp }, 0);
+    const row = (await incomeReport(db(), FROM, TO, 5)).rows.find((r) => r.documentId === receipt && !r.externalSource)!;
+    expect(row).toMatchObject({ incomeIlsMinor: 0, paidInvoices: ['r73-1'] });
+  });
+
+  it('two receipts cover one imported invoice, and what is beyond it stays income', async () => {
+    const x = await importInvoice('r73-2', 100_000, 0);
+    const a = await issue(5, '400', '2026-04-06', 80_000);
+    const b = await issue(5, '400', '2026-04-07', 50_000);
+    await pays(x, a);
+    await pays(x, b);
+    expect(await net(5, '2026-04')).toBe(30_000);
+  });
+
+  it('a credited receipt leaves the imported invoice for the next receipt', async () => {
+    const x = await importInvoice('r73-3', 100_000, 0);
+    const a = await issue(5, '400', '2026-05-06', 100_000);
+    await pays(x, a);
+    await link(a, await issue(5, '405', '2026-05-07', -100_000), 'credit', 100_000);
+    await pays(x, await issue(5, '400', '2026-05-08', 100_000));
+    expect(await net(5, '2026-05')).toBe(0);
   });
 });

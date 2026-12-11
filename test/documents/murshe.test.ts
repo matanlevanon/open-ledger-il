@@ -1,7 +1,7 @@
 import { env } from 'cloudflare:workers';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { AuditActor } from '../../src/core/audit';
-import { all, todayIsrael } from '../../src/core/db';
+import { all } from '../../src/core/db';
 import { createApp } from '../../src/index';
 import { createClientsModule } from '../../src/modules/clients';
 import type { AllocationRequester } from '../../src/modules/documents';
@@ -19,8 +19,7 @@ import { RATES } from '../fixtures/documents/rates';
  */
 
 const passThroughCeiling: CeilingGuard = { async check() {} };
-// The switch route refuses a past effective date against the real clock, so the day is today.
-const TODAY = todayIsrael();
+const TODAY = '2026-12-10';
 
 class FakeAllocationRequester implements AllocationRequester {
   calls: number[] = [];

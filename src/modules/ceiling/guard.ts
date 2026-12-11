@@ -4,7 +4,7 @@ import { ceilingFor, legalModeOn } from '../../core/config';
 import { DomainError } from '../../core/errors';
 import { assertCurrency, formatMinor } from '../../core/money';
 import type { CeilingGuard } from '../documents/ceiling';
-import { turnoverIls } from '../dashboard';
+import { ceilingTurnover } from '../dashboard';
 import { type Notifier, slackNotifier } from '../ita/notify';
 import { evaluateCeilingAlerts } from './alerts';
 
@@ -57,9 +57,8 @@ export function createCeilingGuard(db: D1Database, notifier: Notifier): CeilingG
       if (!ceiling) return; // nothing configured for this year yet (Settings), nothing to enforce
 
       const year = Number(date.slice(0, 4));
-      const yearStart = `${year}-01-01`;
-      const yearEnd = `${year}-12-31`;
-      const turnoverMinor = await turnoverIls(db, yearStart, yearEnd, businessId);
+      // R73: the meter's own turnover, imported documents included. No open requests: see above.
+      const { turnoverMinor } = await ceilingTurnover(db, date, businessId, []);
       const projected = turnoverMinor + amountIls;
       if (projected <= ceiling.amount_minor) return;
 
