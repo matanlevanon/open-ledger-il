@@ -42,6 +42,16 @@ The Unified File output is unchanged. The migrations run on update: 6750, 6751, 
 - Income report and Income by payment method: an "Include payslips" box, off by default, with an employer filter. Payslips show in a section of their own with a combined total. Business figures never change, and the ceiling, VAT, the Unified File, Profit and loss and the accountant pack never read payslips.
 - With "Include payslips" ticked, the totals show three lines: Business income, Salary (payslips) and the two together. Business income is the same figure as with the box clear. The CSV and XLSX carry the same lines.
 - No payslip in the period: the salary line shows 0 with "No payslips in this period", and counts the payslips in other months and those with no month or employer yet.
+- The reports agree. Income report, Income by client, Sales by service, Profit and loss, the Annual summary and the dashboard show the same income. Expenses agree across every expense report. Open documents, the Client statement and the dashboard agree on what is owed. Tests check each line.
+- Sales by service counts imported documents before VAT. An ILS expense with no stored ILS amount counts in every expense report. Credits issued lists imported credits. An unpaid tax invoice is an open document.
+- Income by client shows Income ILS and Still open ILS side by side. It no longer adds open requests to income.
+- Income report and Income by payment method name the gap between them: documents dated in the period against money received in the period, with the list behind the difference.
+- With payslips included, both reports add gross salary under one label: Total income, business and salary. Payment method shows net received, income tax and national insurance under each salary row.
+- All documents shows a summary in place of one total: requested, invoiced, received minus refunds and credited, each with its count. Quotes, cancelled and draft documents count nowhere. A type filter picks one or more types.
+- Open documents is one report for who owes you and how late: pro formas, transaction invoices, payment requests and tax invoices. Group by how late, type or client, fold a group, filter by client, type or late only. Open pro formas, Open payment requests, Aged receivables and Debtors open it with the same filter.
+- Every report shows one figure under its title with a label that says what it is. It equals the Total row. Search narrows the table, the figure and the Total row together, and a note says how many rows show.
+- Each report has one sentence under its title. Currency columns name their currency, and amounts in two currencies are never added. Empty reports say why. The Income, Expenses and Profit and loss exports end with a Total row.
+- Plainer names: Expenses by supplier, Bank against your records, What counts for income tax by category, VAT on expenses (input VAT), Turnover ceiling, Monthly pack for your accountant.
 
 ### Documents
 

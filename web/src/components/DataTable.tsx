@@ -1,4 +1,4 @@
-import { type ReactNode, useMemo, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { useT } from '../i18n';
 import { EmptyState } from './EmptyState';
 
@@ -25,6 +25,8 @@ interface DataTableProps<T> {
   tabs?: DataTableTab<T>[];
   emptyTitle?: string;
   emptyDescription?: string;
+  /** R79: told the rows left after the tab and the search, so figures above the table can follow them. */
+  onFiltered?: (rows: T[]) => void;
 }
 
 /** A list table with a tab strip and a search filter, per docs/ui-direction.md. */
@@ -37,6 +39,7 @@ export function DataTable<T>({
   tabs,
   emptyTitle,
   emptyDescription,
+  onFiltered,
 }: DataTableProps<T>) {
   const t = useT();
   const resolvedSearchPlaceholder = searchPlaceholder ?? t('dataTable.search');
@@ -51,6 +54,11 @@ export function DataTable<T>({
     if (!q || !searchText) return byTab;
     return byTab.filter((row) => searchText(row).some((v) => v.toLowerCase().includes(q)));
   }, [rows, tabs, activeTab, query, searchText]);
+
+  useEffect(() => {
+    onFiltered?.(filtered);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filtered]);
 
   return (
     <div>

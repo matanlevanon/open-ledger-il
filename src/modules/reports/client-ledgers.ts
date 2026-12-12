@@ -108,8 +108,10 @@ async function ilsDeltas(db: D1Database, entries: LedgerEntry[]): Promise<{ debi
       if (info && info.ilsMinor !== null && e.debit_minor !== 0 && Math.abs(e.debit_minor) === Math.abs(info.totalMinor)) {
         return { debit: Math.sign(e.debit_minor) * Math.abs(info.ilsMinor), credit: null };
       }
-    } else if (e.amount_ils_minor !== undefined && e.amount_ils_minor !== null && e.credit_minor !== 0) {
-      return { debit: null, credit: e.amount_ils_minor };
+    } else if (e.kind === 'payment' && e.credit_minor !== 0) {
+      // R79: a shekel payment with no ILS amount stored counts its own amount.
+      const ils = e.amount_ils_minor ?? (e.currency === 'ILS' ? e.credit_minor : null);
+      if (ils !== null) return { debit: null, credit: ils };
     }
     return { debit: null, credit: null };
   });

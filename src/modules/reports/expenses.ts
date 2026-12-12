@@ -57,7 +57,8 @@ export async function expenseDetail(db: D1Database, from: string, to: string, bu
     date: r.document_date,
     currency: r.currency,
     amountMinor: r.amount_minor,
-    amountIlsMinor: r.amount_ils_minor,
+    // R79: an ILS expense with no ILS amount stored counts its own amount, as every other expense report does.
+    amountIlsMinor: r.amount_ils_minor ?? (r.currency === 'ILS' ? r.amount_minor : null),
     supplierId: r.supplier_id,
     supplierName: r.supplier_name,
     categoryId: r.category_id,

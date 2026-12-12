@@ -57,8 +57,8 @@ vi.mock('../../api/reports', async (importOriginal) => {
                 totals: salary.totals,
                 leftOut: salary.leftOut,
                 businessIlsMinor: 500000,
-                salaryIlsMinor: salary.totals.netMinor,
-                combinedIlsMinor: 500000 + salary.totals.netMinor,
+                salaryIlsMinor: salary.totals.grossMinor,
+                combinedIlsMinor: 500000 + salary.totals.grossMinor,
               },
             }
           : {}),
@@ -89,7 +89,8 @@ describe('R76 Include payslips', () => {
     fireEvent.click(box);
     expect(await screen.findByTestId('salary-section')).toBeTruthy();
     expect(screen.getByTestId('combined-total').textContent).toContain('15,000.00');
-    expect(screen.getByText('Business income:')).toBeTruthy();
+    // R79: the headline says it is business income, with or without payslips.
+    expect(screen.getByText('Business income, documents dated in the period')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'South Example Ltd' }));
     await waitFor(() => expect(api.fetchIncomeReport).toHaveBeenLastCalledWith('2026-01-01', '2026-12-31', { include: true, employers: [2] }));
     expect(screen.getByText('Download CSV').getAttribute('href')).toBe('/api/reports/income.csv?from=2026-01-01&to=2026-12-31&includePayslips=true&employer=2');
@@ -101,7 +102,16 @@ describe('R76 Include payslips', () => {
     fireEvent.click(await screen.findByTestId('include-payslips'));
     expect(await screen.findByText('Salary: North Example Ltd')).toBeTruthy();
     expect(screen.getByText('Bank transfer')).toBeTruthy();
-    expect(screen.getByTestId('combined-total').textContent).toContain('12,700.00');
+    // R79: the row shows gross, with the net and what was withheld under it.
+    expect(screen.getByText('Net received ₪7,700.00, income tax ₪1,500.00, national insurance and health ₪800.00')).toBeTruthy();
+    expect(screen.getByTestId('combined-total').textContent).toBe('Total income, business and salary₪15,000.00');
+  });
+
+  it('R79: the Income report top area shows gross salary and the combined total', async () => {
+    renderAt('income');
+    fireEvent.click(await screen.findByTestId('include-payslips'));
+    const top = await screen.findByTestId('top-salary-totals');
+    expect(top.textContent).toBe('Salary, gross: ₪10,000.00 · Total income, business and salary: ₪15,000.00');
   });
 
   // R78: three lines, each with its own number, whatever the salary is.
@@ -123,7 +133,7 @@ describe('R76 Include payslips', () => {
     await screen.findByTestId('salary-totals');
     const amount = (id: string) => Number(line(id).replace(/[^\d.]/g, ''));
     expect(amount('total-business')).toBe(5000);
-    expect(amount('total-salary')).toBe(7700);
+    expect(amount('total-salary')).toBe(10000);
     expect(amount('combined-total')).toBe(amount('total-business') + amount('total-salary'));
   });
 

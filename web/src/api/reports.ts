@@ -33,6 +33,8 @@ export interface IncomeReport {
   totalIlsMinor: number;
   totalBeforeVatIlsMinor?: number;
   vatRegistered?: boolean;
+  /** R79: money received in the period, Income by payment method's total. */
+  receivedIlsMinor?: number;
   /** R76: present only with Include payslips. Never part of the totals above. */
   salary?: IncomeSalary;
 }
@@ -153,7 +155,7 @@ export interface PaymentMethodSalary {
   totals: SalaryTotals;
   leftOut: { otherMonths: number; incomplete: number };
   businessIlsMinor: number;
-  /** Net salary, what reached the bank. */
+  /** Gross salary, as in the Income report (R79). */
   salaryIlsMinor: number;
   combinedIlsMinor: number;
 }
@@ -197,6 +199,22 @@ export interface ReportRow {
   cells: Record<string, Cell>;
   link?: ReportLink;
   imported?: boolean;
+  /** R79: a cancelled or draft document, greyed and counted nowhere. */
+  muted?: boolean;
+}
+
+/** R79: one line of a summary block. */
+export interface SummaryLine {
+  key: string;
+  label: string;
+  count: number;
+  ilsMinor: number;
+}
+
+export interface FilterOption {
+  value: string;
+  en: string;
+  he: string;
 }
 
 export interface ReportResult {
@@ -211,6 +229,18 @@ export interface ReportResult {
   incomeVat?: 'included' | 'before';
   /** R76: Income by payment method with Include payslips ticked. */
   salary?: PaymentMethodSalary;
+  /** R79: on Income by payment method, the Income report total for the same period. */
+  documentIncomeIlsMinor?: number;
+  /** R79: All documents, in place of one total. */
+  summary?: SummaryLine[];
+  /** R79: the document types All documents can be narrowed to. */
+  typeOptions?: FilterOption[];
+  /** R79: the ways the rows can be grouped. Each key is a hidden cell on every row. The first is the default. */
+  groups?: { key: string; label: string }[];
+  /** R79: the figure under the title, with what it is. It equals the Total row of `column`. */
+  headline?: { label: string; column: string; byCurrency?: string };
+  /** R79: with a filter on, the number of rows without it. */
+  allRowCount?: number;
 }
 
 /** Query string for a report: the period plus any filters. */
@@ -246,7 +276,7 @@ export interface ClientLedgersReport {
     openingIlsMinor: number;
     closingIlsMinor: number;
     noActivity: boolean;
-    ledger: { opening: Record<string, number>; entries: ClientLedgerEntry[] };
+    ledger: { opening: Record<string, number>; closing: Record<string, number>; entries: ClientLedgerEntry[] };
   }[];
 }
 

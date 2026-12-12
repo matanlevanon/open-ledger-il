@@ -84,8 +84,9 @@ export const reports = {
   'reports.payslips.combined': 'Total income, business and salary',
   'reports.payslips.combinedBeforeVat': 'Total before VAT, business and salary',
   'reports.payslips.methodRow': 'Salary: {employer}',
-  'reports.payslips.detail': 'Gross {gross} · income tax {tax} · national insurance and health {ni}',
-  'reports.payslips.methodCombined': 'Total, business and salary',
+  'reports.payslips.methodDetail': 'Net received {net}, income tax {tax}, national insurance and health {ni}',
+  'reports.payslips.grossLabel': 'Salary, gross:',
+  'reports.payslips.combinedLabel': 'Total income, business and salary:',
 
   // Income tab
   'reports.income.colDate': 'Date',

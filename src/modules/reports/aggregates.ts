@@ -4,7 +4,7 @@ import { type OpenDemand, openDemands, openImportedDemands } from '../documents/
 import { displayNumber } from '../documents/types';
 import { FxUnavailableError, rateOn } from '../fx';
 import { externalIsCashSql, externalIsIncomeSql, externalSignSql } from '../import/external-kind';
-import { INCOME_KINDS, INVOICE_RECEIPT_JOIN, countedSql } from './net-income';
+import { INCOME_KINDS, INVOICE_RECEIPT_JOIN, beforeVat, chargesVat, countedSql } from './net-income';
 
 /**
  * R21 aggregates for the dashboard cards and the reports list. Every figure is summed in SQL,
@@ -329,15 +329,14 @@ export async function incomeByService(db: D1Database, businessId: number, from: 
   }
 
   // Imported receipts, invoices and credits count under the service set on them with Edit.
-  const imported = await all<{ item_id: number | null; name_en: string | null; name_he: string | null; currency: string; amount: number; ils: number | null; n: number }>(
+  // R79: before VAT, like the lines above. They had counted with their VAT.
+  const vat = await chargesVat(db, businessId);
+  const imported = await all<{ item_id: number | null; name_en: string | null; name_he: string | null; currency: string; sign: number; total: number; vat: number; ils: number | null }>(
     db,
-    `SELECT x.item_id, i.name_en, i.name_he, x.currency,
-       SUM(${externalSignSql('x.doc_type')} * x.total_minor) AS amount,
-       SUM(${externalSignSql('x.doc_type')} * ${ILS('x.total_minor', 'x.currency', 'x.total_ils_minor')}) AS ils,
-       COUNT(*) AS n
+    `SELECT x.item_id, i.name_en, i.name_he, x.currency, ${externalSignSql('x.doc_type')} AS sign, x.total_minor AS total, x.vat_amount_minor AS vat,
+       ${ILS('x.total_minor', 'x.currency', 'x.total_ils_minor')} AS ils
      FROM external_documents x LEFT JOIN items i ON i.id = x.item_id
-     WHERE x.business_id = ? AND x.issue_date BETWEEN ? AND ? AND ${externalIsIncomeSql('x.doc_type')}
-     GROUP BY x.item_id, x.currency`,
+     WHERE x.business_id = ? AND x.issue_date BETWEEN ? AND ? AND ${externalIsIncomeSql('x.doc_type')}`,
     businessId,
     from,
     to,
@@ -345,18 +344,20 @@ export async function incomeByService(db: D1Database, businessId: number, from: 
   for (const r of imported) {
     const key = r.item_id !== null ? `item:${r.item_id}` : 'imported:none';
     const nameEn = r.name_en ?? 'Imported, no service';
+    const amount = r.sign * (vat ? r.total - r.vat : r.total);
+    const ils = r.ils === null ? null : r.sign * (vat ? beforeVat(r.ils, r.total, r.vat) : r.ils);
     mergeShareRow(
       map,
       key,
       () => ({ key, nameEn, nameHe: r.name_he ?? (r.item_id !== null ? nameEn : 'מיובא, ללא שירות'), ilsMinor: 0, byCurrency: {}, count: 0, quantityMilli: 0 }),
       r.currency,
-      r.amount,
-      r.ils,
-      r.n,
+      amount,
+      ils,
+      1,
       false,
     );
     const row = map.get(key)!;
-    row.quantityMilli = (row.quantityMilli ?? 0) + r.n * 1000;
+    row.quantityMilli = (row.quantityMilli ?? 0) + 1000;
     delete row.imported;
   }
   return foldBreakdown([...map.values()], limit);
@@ -525,12 +526,36 @@ function importedTypeCode(docType: string): string {
 }
 
 /**
- * Every open payment request and pro forma, with client, age and bucket. Pass `demands` to reuse a load.
+ * Every open payment request, pro forma and tax invoice, with client, age and bucket. Pass `demands` to reuse a load.
  * Open imported demands join the list, flagged `imported`. They carry no due date, so they are due
  * on their issue date.
  */
+/**
+ * R79: tax invoices with money still open: the total less what receipts paid and credit invoices
+ * reversed. Their shekel value is the one fixed on the invoice, in proportion.
+ */
+async function openInvoices(db: D1Database, businessId: number): Promise<(OpenDemand & { ils_minor: number | null })[]> {
+  const rows = await all<{ id: number; client_id: number | null; date: string; due_date: string | null; currency: string; total_minor: number; total_ils_minor: number | null; settled: number }>(
+    db,
+    `SELECT d.id, d.client_id, d.date, d.due_date, d.currency, d.total_minor, d.total_ils_minor,
+       COALESCE((SELECT SUM(l.amount_minor) FROM document_links l JOIN documents t ON t.id = l.target_id
+                  WHERE l.source_id = d.id AND l.kind IN ('payment', 'credit') AND t.status <> 'cancelled'), 0) AS settled
+     FROM documents d JOIN document_types dt ON dt.code = d.type
+     WHERE dt.kind = 'invoice' AND d.status = 'final' AND d.business_id = ?`,
+    businessId,
+  );
+  return rows
+    .filter((r) => r.total_minor - r.settled > 0)
+    .map((r) => {
+      const remaining = r.total_minor - r.settled;
+      const ils = r.currency === HOME_CURRENCY ? remaining : r.total_ils_minor !== null && r.total_minor !== 0 ? Math.round((remaining * r.total_ils_minor) / r.total_minor) : null;
+      return { id: r.id, currency: r.currency, total_minor: r.total_minor, paid_minor: r.settled, remaining_minor: remaining, superseded: false, client_id: r.client_id, date: r.date, due_date: r.due_date, fx_rate: null, ils_minor: ils } as OpenDemand & { ils_minor: number | null };
+    });
+}
+
 export async function openItems(db: D1Database, today: string, businessId: number, demands?: OpenDemand[]): Promise<OpenItem[]> {
-  const list = demands ?? (await openDemands(db, businessId));
+  const invoices = await openInvoices(db, businessId);
+  const list: (OpenDemand & { ils_minor?: number | null })[] = [...(demands ?? (await openDemands(db, businessId))), ...invoices];
   const imported = await openImportedDemands(db, businessId);
   const meta = list.length === 0 ? [] : await all<{
     id: number;
@@ -567,7 +592,7 @@ export async function openItems(db: D1Database, today: string, businessId: numbe
       dueDate: d.due_date,
       currency: d.currency,
       remainingMinor: d.remaining_minor,
-      ilsMinor: await toIls(d),
+      ilsMinor: d.ils_minor !== undefined ? d.ils_minor : await toIls(d),
       daysOverdue: days,
       bucket: agingBucket(days),
     });

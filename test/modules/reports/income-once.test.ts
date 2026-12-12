@@ -148,7 +148,8 @@ describe('R72: every reader of a מורשה business', () => {
     const csv = incomeCsv(report);
     expect(csv).toContain('Income before VAT ILS');
     expect(csv).toContain('1180.00,1180.00,0.00,0.00,paid invoice 305-0001');
-    expect(incomeSheet(report).rows).toHaveLength(3);
+    // R79: header, two documents and the Total row.
+    expect(incomeSheet(report).rows).toHaveLength(4);
   });
 
   it('credit of an invoice receipt is not income twice', async () => {

@@ -69,7 +69,19 @@ describe('ReportsPage', () => {
     renderPage();
     const nav = screen.getByRole('navigation', { name: 'Reports list' });
     for (const group of ['Clients', 'Income', 'Expenses', 'Tax']) expect(within(nav).getByRole('heading', { name: group })).toBeInTheDocument();
-    expect(within(nav).getByRole('link', { name: 'Debtors and balances' })).toHaveAttribute('href', '/reports?report=debtors');
+    expect(within(nav).getByRole('link', { name: 'Open documents' })).toHaveAttribute('href', '/reports?report=open-documents');
+    // R79: Debtors, Open pro formas, Open payment requests and Aged receivables are Open documents now.
+    expect(within(nav).queryByRole('link', { name: 'Debtors and balances' })).toBeNull();
+    expect(within(nav).queryByRole('link', { name: 'Aged receivables' })).toBeNull();
+  });
+
+  it('R79: an old report id opens Open documents, filtered or grouped the same way', async () => {
+    renderPage('/reports?report=open-payment-requests');
+    await screen.findByText('Software');
+    expect(api.fetchReport).toHaveBeenCalledWith('open-documents', expect.any(String), expect.any(String), { type: 'payment-request' });
+    vi.mocked(api.fetchReport).mockClear();
+    renderPage('/reports?report=debtors');
+    await waitFor(() => expect(api.fetchReport).toHaveBeenCalledWith('open-documents', expect.any(String), expect.any(String), { group: 'clientKey' }));
   });
 
   it('opens the income report by default, with a link to each document', async () => {
@@ -88,9 +100,9 @@ describe('ReportsPage', () => {
 
   it('opens the ceiling and the monthly pack from the list', async () => {
     renderPage();
-    fireEvent.click(screen.getByRole('link', { name: 'Ceiling' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Turnover ceiling' }));
     expect(await screen.findByRole('meter')).toHaveAttribute('aria-valuenow', '70');
-    fireEvent.click(screen.getByRole('link', { name: 'Monthly pack' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Monthly pack for your accountant' }));
     expect(await screen.findByText('No pack yet')).toBeInTheDocument();
   });
 
@@ -109,9 +121,9 @@ describe('ReportsPage', () => {
   });
 
   it('takes the period and filters from a drill-down URL and shows the filter', async () => {
-    renderPage('/reports?report=aged-receivables&bucket=61-90');
+    renderPage('/reports?report=open-documents&bucket=61-90');
     await screen.findByText('Software');
-    expect(api.fetchReport).toHaveBeenCalledWith('aged-receivables', expect.any(String), expect.any(String), { bucket: '61-90' });
+    expect(api.fetchReport).toHaveBeenCalledWith('open-documents', expect.any(String), expect.any(String), { bucket: '61-90' });
     expect(screen.getByRole('button', { name: 'Remove the Days late filter' })).toBeInTheDocument();
     expect(screen.getByText('Open items as of today.')).toBeInTheDocument();
   });
@@ -141,7 +153,9 @@ describe('ReportsPage', () => {
       vatRegistered: true,
     });
     renderPage('/reports?report=income');
-    expect(await screen.findByText(/Total including VAT:/)).toBeInTheDocument();
+    expect(await screen.findByText('Business income including VAT, documents dated in the period')).toBeInTheDocument();
+    expect(screen.getByTestId('headline-value').textContent).toBe('₪118.00');
+    expect(screen.getByTestId('headline-before-vat').textContent).toContain('₪100.00');
     expect(screen.getByText(/Paid invoice/)).toBeInTheDocument();
     expect(screen.getAllByText('₪100.00').length).toBeGreaterThan(1);
   });

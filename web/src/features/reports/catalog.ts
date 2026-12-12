@@ -17,6 +17,8 @@ export interface ReportEntry {
   period: PeriodPreset | null;
   /** Offer compare-to-previous-period. The ILS column it compares. */
   compare?: string;
+  /** R79: an old id. Opens this report with these filters, so old links keep working. */
+  alias?: { id: string; filters: Record<string, string> };
 }
 
 export const REPORT_GROUPS: { id: ReportGroup; label: MessageKey }[] = [
@@ -28,16 +30,13 @@ export const REPORT_GROUPS: { id: ReportGroup; label: MessageKey }[] = [
 
 export const REPORT_ENTRIES: ReportEntry[] = [
   { id: 'client-statement', label: 'rep.clientStatement', group: 'clients', catalog: false, period: 'thisYear' },
-  { id: 'debtors', label: 'rep.debtors', group: 'clients', catalog: true, period: null },
-  { id: 'income-by-client', label: 'rep.incomeByClient', group: 'clients', catalog: true, period: 'thisYear', compare: 'totalIls' },
+  { id: 'open-documents', label: 'rep.openDocuments', group: 'clients', catalog: true, period: null },
+  { id: 'income-by-client', label: 'rep.incomeByClient', group: 'clients', catalog: true, period: 'thisYear', compare: 'ils' },
 
   { id: 'income', label: 'rep.income', group: 'income', catalog: false, period: 'thisYear' },
   { id: 'all-documents', label: 'rep.allDocuments', group: 'income', catalog: true, period: 'thisYear' },
   { id: 'sales-by-service', label: 'rep.salesByService', group: 'income', catalog: true, period: 'thisYear', compare: 'ils' },
   { id: 'income-by-payment-method', label: 'rep.incomeByPaymentMethod', group: 'income', catalog: true, period: 'thisYear', compare: 'ils' },
-  { id: 'open-proformas', label: 'rep.openProformas', group: 'income', catalog: true, period: null },
-  { id: 'open-payment-requests', label: 'rep.openPaymentRequests', group: 'income', catalog: true, period: null },
-  { id: 'aged-receivables', label: 'rep.agedReceivables', group: 'income', catalog: true, period: null },
   { id: 'credits-issued', label: 'rep.creditsIssued', group: 'income', catalog: true, period: 'thisYear' },
 
   { id: 'expenses', label: 'rep.expenses', group: 'expenses', catalog: false, period: 'thisYear' },
@@ -59,6 +58,13 @@ export const REPORT_ENTRIES: ReportEntry[] = [
 
   // Drill-down target only, not in the list.
   { id: 'expense-items', label: 'rep.expenseItems', group: null, catalog: true, period: 'thisYear' },
+  { id: 'income-vs-received', label: 'rep.incomeVsReceived', group: null, catalog: true, period: 'thisYear' },
+
+  // R79: old ids. Each opens Open documents, filtered or grouped the same way.
+  { id: 'open-proformas', label: 'rep.openDocuments', group: null, catalog: true, period: null, alias: { id: 'open-documents', filters: { type: 'proforma' } } },
+  { id: 'open-payment-requests', label: 'rep.openDocuments', group: null, catalog: true, period: null, alias: { id: 'open-documents', filters: { type: 'payment-request' } } },
+  { id: 'aged-receivables', label: 'rep.openDocuments', group: null, catalog: true, period: null, alias: { id: 'open-documents', filters: { group: 'bucket' } } },
+  { id: 'debtors', label: 'rep.openDocuments', group: null, catalog: true, period: null, alias: { id: 'open-documents', filters: { group: 'clientKey' } } },
 ];
 
 export const DEFAULT_REPORT = 'income';
@@ -68,4 +74,10 @@ export function reportEntry(id: string | null): ReportEntry {
 }
 
 /** URL filters a report may carry from a drill-down. */
-export const FILTER_KEYS = ['clientId', 'clientName', 'type', 'status', 'bucket', 'supplierId', 'categoryId', 'fixed', 'service', 'method'];
+export const FILTER_KEYS = ['clientId', 'clientName', 'type', 'status', 'bucket', 'supplierId', 'categoryId', 'fixed', 'service', 'method', 'group', 'late'];
+
+/** R79: filters a report sets with its own controls, so no chip repeats them. */
+export const OWN_CONTROL_KEYS: Record<string, string[]> = {
+  'all-documents': ['type'],
+  'open-documents': ['type', 'group', 'late', 'clientId', 'clientName'],
+};

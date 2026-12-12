@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   type AccountantPack,
+  type ExpenseRow,
   type IncomeRow,
   fetchAccountantPacks,
   fetchAdvanceBase,
@@ -17,17 +18,17 @@ import { CeilingMeter } from '../../components/CeilingMeter';
 import { DataTable } from '../../components/DataTable';
 import { EmptyState } from '../../components/EmptyState';
 import { MoneyCell } from '../../components/MoneyCell';
-import { useT } from '../../i18n';
+import { type MessageKey, useT } from '../../i18n';
 import { usePreferences } from '../../app/preferences';
 import { formatMoney } from '../../lib/money';
 import { useMonthLabel } from '../dashboard/charts';
 import { apiSend } from '../documents/api';
 import { ErrorNote, Loading, useLoad } from '../documents/ui';
 import { VatReportPanel } from '../vat-report/VatReportPanel';
-import { CatalogReport, linkPath } from './CatalogReport';
+import { CatalogReport, FilteredNote, HeadlineFigure, IncomeGapLine, linkPath } from './CatalogReport';
 import { ClientPicker } from './ClientPicker';
 import { IncomeSalarySection, PayslipControls, usePayslipChoice } from './payslips';
-import { FILTER_KEYS, REPORT_ENTRIES, REPORT_GROUPS, type ReportEntry, reportEntry } from './catalog';
+import { FILTER_KEYS, OWN_CONTROL_KEYS, REPORT_ENTRIES, REPORT_GROUPS, type ReportEntry, reportEntry } from './catalog';
 import { type Period, PeriodControl, todayIsrael, usePeriod } from './period';
 import { showDate } from '../../lib/dates';
 
@@ -55,28 +56,42 @@ function IncomePanel({ from, to }: { from: string; to: string }) {
   // R76: payslips only when ticked. The business figures above them never change.
   const [payslips, setPayslips] = usePayslipChoice('income');
   const { data, error } = useLoad(() => fetchIncomeReport(from, to, payslips), [from, to, JSON.stringify(payslips)]);
+  const [shown, setShown] = useState<IncomeRow[] | null>(null);
   if (error) return <ErrorNote error={error} />;
   if (!data) return <Loading />;
   const query = `from=${from}&to=${to}${payslipQuery(payslips)}`;
+  // R79: the headline follows the search. With nothing narrowed it equals the export's Total row.
+  const visible = shown ?? data.rows;
+  const narrowed = visible.length < data.rows.length;
+  const income = narrowed ? visible.reduce((s, r) => s + (r.incomeIlsMinor ?? 0), 0) : data.totalIlsMinor;
+  const beforeVat = narrowed ? visible.reduce((s, r) => s + (r.beforeVatIlsMinor ?? 0), 0) : (data.totalBeforeVatIlsMinor ?? 0);
   return (
     <div className="space-y-4">
       <PayslipControls choice={payslips} employers={data.salary?.employers ?? []} onChange={setPayslips} />
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted">
-          {/* With payslips shown, the business total says it is business income only. */}
-          {t(data.vatRegistered ? (data.salary ? 'reports.payslips.businessWithVat' : 'reports.income.totalWithVat') : data.salary ? 'reports.payslips.businessLabel' : 'reports.totalLabel')} <span className="ltr-nums font-semibold text-ink">{formatMoney(data.totalIlsMinor, 'ILS')}</span>
+        <div className="space-y-1">
+          <HeadlineFigure label={t(data.vatRegistered ? 'rhead.incomeWithVat' : 'rhead.income')} ilsMinor={income} />
           {data.vatRegistered && (
-            <>
-              {' · '}
-              {t('reports.income.totalBeforeVat')} <span className="ltr-nums font-semibold text-ink">{formatMoney(data.totalBeforeVatIlsMinor ?? 0, 'ILS')}</span>
-            </>
+            <p className="text-sm text-muted" data-testid="headline-before-vat">
+              {t('rhead.beforeVat')} <span className="ltr-nums font-semibold text-ink">{formatMoney(beforeVat, 'ILS')}</span>
+            </p>
           )}
-        </p>
+          <FilteredNote shown={visible.length} all={data.rows.length} />
+        </div>
+        {data.salary && (
+          // R79: with the box ticked, the top area shows business, gross salary and the two together.
+          <p className="text-sm text-muted" data-testid="top-salary-totals">
+            {t('reports.payslips.grossLabel')} <span className="ltr-nums font-semibold text-ink">{formatMoney(data.salary.salaryIlsMinor, 'ILS')}</span>
+            {' · '}
+            {t('reports.payslips.combinedLabel')} <span className="ltr-nums font-semibold text-ink">{formatMoney(data.salary.combinedIlsMinor, 'ILS')}</span>
+          </p>
+        )}
         <div className="flex gap-4">
           <DownloadLink href={`/reports/income.csv?${query}`}>{t('reports.downloadCsv')}</DownloadLink>
           <DownloadLink href={`/reports/income.xlsx?${query}`}>{t('reports.downloadXlsx')}</DownloadLink>
         </div>
       </div>
+      {data.receivedIlsMinor !== undefined && <IncomeGapLine documentIncome={data.totalIlsMinor} received={data.receivedIlsMinor} from={from} to={to} />}
       <DataTable
         columns={[
           { key: 'date', header: t('reports.income.colDate'), render: (r) => <span className="ltr-nums">{showDate(r.date)}</span> },
@@ -112,7 +127,7 @@ function IncomePanel({ from, to }: { from: string; to: string }) {
               ),
           },
           { key: 'client', header: t('reports.income.colClient'), render: (r) => r.clientName ?? '' },
-          { key: 'amount', header: t('rcol.amount'), render: (r) => <MoneyCell amountMinor={r.amountMinor} currency={r.currency} />, align: 'right' },
+          { key: 'amount', header: t('rcol.amountDoc'), render: (r) => <MoneyCell amountMinor={r.amountMinor} currency={r.currency} />, align: 'right' },
           {
             key: 'ils',
             header: t('reports.income.colAmountIls'),
@@ -135,6 +150,7 @@ function IncomePanel({ from, to }: { from: string; to: string }) {
         rowKey={(r) => `${r.externalSource ?? 'doc'}:${r.documentId}`}
         searchText={(r) => [r.clientName ?? '', r.typeNameEn, r.displayNumber ?? '']}
         emptyTitle={t('reports.income.empty')}
+        onFiltered={setShown}
       />
       {data.salary && <IncomeSalarySection salary={data.salary} businessBeforeVatIlsMinor={data.totalBeforeVatIlsMinor} />}
     </div>
@@ -144,14 +160,18 @@ function IncomePanel({ from, to }: { from: string; to: string }) {
 function ExpensesPanel({ from, to }: { from: string; to: string }) {
   const t = useT();
   const { data, error } = useLoad(() => fetchExpenseReport(from, to), [from, to]);
+  const [shown, setShown] = useState<ExpenseRow[] | null>(null);
   if (error) return <ErrorNote error={error} />;
   if (!data) return <Loading />;
+  const visible = shown ?? data.rows;
+  const total = visible.length < data.rows.length ? visible.reduce((s, r) => s + (r.amountIlsMinor ?? 0), 0) : data.totalIlsMinor;
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted">
-          {t('reports.totalLabel')} <span className="ltr-nums font-semibold text-ink">{formatMoney(data.totalIlsMinor, 'ILS')}</span>
-        </p>
+        <div className="space-y-1">
+          <HeadlineFigure label={t('rhead.expenses')} ilsMinor={total} />
+          <FilteredNote shown={visible.length} all={data.rows.length} />
+        </div>
         <div className="flex gap-4">
           <DownloadLink href={`/reports/expenses.csv?from=${from}&to=${to}`}>{t('reports.downloadCsv')}</DownloadLink>
           <DownloadLink href={`/reports/expenses.xlsx?from=${from}&to=${to}`}>{t('reports.downloadXlsx')}</DownloadLink>
@@ -170,7 +190,7 @@ function ExpensesPanel({ from, to }: { from: string; to: string }) {
           },
           { key: 'supplier', header: t('reports.expenses.colSupplier'), render: (r) => r.supplierName ?? '' },
           { key: 'category', header: t('reports.expenses.colCategory'), render: (r) => r.categoryName ?? '' },
-          { key: 'amount', header: t('rcol.amount'), render: (r) => <MoneyCell amountMinor={r.amountMinor} currency={r.currency} />, align: 'right' },
+          { key: 'amount', header: t('rcol.amountExpense'), render: (r) => <MoneyCell amountMinor={r.amountMinor} currency={r.currency} />, align: 'right' },
           {
             key: 'ils',
             header: t('reports.expenses.colAmountIls'),
@@ -194,6 +214,7 @@ function ExpensesPanel({ from, to }: { from: string; to: string }) {
         rowKey={(r) => r.expenseId}
         searchText={(r) => [r.supplierName ?? '', r.categoryName ?? '']}
         emptyTitle={t('reports.expenses.empty')}
+        onFiltered={setShown}
       />
     </div>
   );
@@ -224,6 +245,7 @@ function ProfitLossPanel({ from, to }: { from: string; to: string }) {
   const { data } = pl;
   return (
     <div className="space-y-6">
+      <HeadlineFigure label={t('rhead.net')} ilsMinor={data.netIlsMinor} />
       <div>
         <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
           <h3 className="text-sm font-semibold text-ink">{t('reports.profitLoss.title')}</h3>
@@ -273,6 +295,20 @@ function ProfitLossPanel({ from, to }: { from: string; to: string }) {
                 </tr>
               ))}
             </tbody>
+            <tfoot>
+              {/* R79: the Total row, as in the CSV and XLSX. Net equals the figure above. */}
+              <tr className="border-t-2 border-line font-semibold text-ink" data-testid="pl-total">
+                <td className="py-2">{t('dash.total')}</td>
+                <td className="py-2 text-end ltr-nums">{formatMoney(data.incomeIlsMinor, 'ILS')}</td>
+                {PL_COLUMNS.map(([label, field]) => (
+                  <td key={label} className="px-2 py-2 text-end ltr-nums">
+                    {formatMoney(data.months.reduce((s, m) => s + (m[field] ?? 0), 0), 'ILS')}
+                  </td>
+                ))}
+                <td className="py-2 text-end ltr-nums">{formatMoney(data.expensesIlsMinor, 'ILS')}</td>
+                <td className="py-2 text-end ltr-nums">{formatMoney(data.netIlsMinor, 'ILS')}</td>
+              </tr>
+            </tfoot>
           </table>
           </div>
         )}
@@ -294,6 +330,31 @@ function ProfitLossPanel({ from, to }: { from: string; to: string }) {
   );
 }
 
+/**
+ * R79: Client statement for all clients has no single total. Its summary block shows the closing
+ * balance in each currency, never added across currencies.
+ */
+function StatementSummary({ clients }: { clients: { ledger: { closing: Record<string, number> } }[] }) {
+  const t = useT();
+  const byCurrency = new Map<string, number>();
+  for (const c of clients) for (const [cur, minor] of Object.entries(c.ledger.closing ?? {})) byCurrency.set(cur, (byCurrency.get(cur) ?? 0) + minor);
+  return (
+    <div data-testid="statement-summary" className="rounded-card border border-line p-3 text-sm">
+      <p className="text-muted">
+        {t('rhead.statements')} · {t('rhead.statementClients', { count: String(clients.length) })}
+      </p>
+      <dl className="mt-1 flex flex-wrap gap-x-6 gap-y-1">
+        {[...byCurrency.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([cur, minor]) => (
+          <div key={cur} className="flex items-baseline gap-2">
+            <dt className="text-muted">{cur}</dt>
+            <dd className="ltr-nums font-semibold text-ink">{formatMoney(minor, cur)}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
 function ClientStatementPanel({ from, to, clientId }: { from: string; to: string; clientId?: string }) {
   const t = useT();
   // R76: the server narrows the report to the picked client, so the exports follow it too.
@@ -309,6 +370,12 @@ function ClientStatementPanel({ from, to, clientId }: { from: string; to: string
         <DownloadLink href={`/reports/client-ledgers.xlsx?${query}`}>{t('reports.downloadXlsx')}</DownloadLink>
       </div>
       {clients.length === 0 && <EmptyState title={t('rep.empty')} />}
+      {data.clientId === null && clients.length > 0 && <StatementSummary clients={clients} />}
+      {clients.some((c) => Object.entries(c.ledger.closing ?? {}).some(([cur, minor]) => cur !== 'ILS' && minor !== 0)) && (
+        <p className="text-xs text-muted" data-testid="statement-ils-note">
+          {t('rep.statementIlsNote')}
+        </p>
+      )}
       {clients.map((c) => (
         <div key={c.clientId}>
           <div className="mb-2 flex items-center justify-between">
@@ -404,7 +471,7 @@ function CeilingPanel() {
         <dd className="ltr-nums text-end text-ink">{formatMoney(meter.turnoverMinor, meter.currency)}</dd>
         <dt className="text-muted">{t('reports.ceiling.openPaymentRequests')}</dt>
         <dd className="ltr-nums text-end text-ink">
-          <Link to={reportPath('open-payment-requests', {})} className="hover:underline">
+          <Link to={reportPath('open-documents', { type: 'payment-request' })} className="hover:underline">
             {formatMoney(meter.openRequestsMinor, meter.currency)}
           </Link>
         </dd>
@@ -530,13 +597,20 @@ function ReportPanel({ entry, today }: { entry: ReportEntry; today: string }) {
 
   const { from, to } = period;
   // The client picker shows the client on Client reports, so no chip repeats it.
-  const chips = entry.id === 'client-statement' ? Object.fromEntries(Object.entries(filters).filter(([k]) => k !== 'clientId' && k !== 'clientName')) : filters;
+  const own = entry.id === 'client-statement' ? ['clientId', 'clientName'] : (OWN_CONTROL_KEYS[entry.id] ?? []);
+  const chips = Object.fromEntries(Object.entries(filters).filter(([k]) => !own.includes(k)));
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-heading text-xl text-ink">{t(entry.label)}</h2>
+        <div>
+          <h2 className="font-heading text-xl text-ink">{t(entry.label)}</h2>
+          {/* R79: one sentence on what the report shows. */}
+          <p className="mt-1 text-sm text-muted" data-testid="report-description">
+            {t(`rdesc.${entry.id}` as MessageKey)}
+          </p>
+        </div>
         <div className="flex flex-wrap items-center gap-3">
-          {entry.id === 'client-statement' && <ClientPicker value={filters.clientId} fallbackName={filters.clientName} onChange={(id) => setFilter('clientId', id)} />}
+          {(entry.id === 'client-statement' || entry.id === 'open-documents') && <ClientPicker value={filters.clientId} fallbackName={filters.clientName} onChange={(id) => setFilter('clientId', id)} />}
           {entry.period && <PeriodControl value={period} onChange={changePeriod} today={today} label={t(entry.label)} />}
           {entry.compare && (
             <label className="flex items-center gap-2 text-xs text-ink">
@@ -556,7 +630,7 @@ function ReportPanel({ entry, today }: { entry: ReportEntry; today: string }) {
           ))}
         </div>
       )}
-      {entry.catalog && <CatalogReport id={entry.id} from={from} to={to} filters={filters} compare={compare} compareColumn={entry.compare} payslips={entry.id === 'income-by-payment-method'} />}
+      {entry.catalog && <CatalogReport id={entry.id} from={from} to={to} filters={filters} compare={compare} compareColumn={entry.compare} payslips={entry.id === 'income-by-payment-method'} onFilter={setFilter} asOfToday={!entry.period} />}
       {entry.id === 'income' && <IncomePanel from={from} to={to} />}
       {entry.id === 'expenses' && <ExpensesPanel from={from} to={to} />}
       {entry.id === 'profit-loss' && <ProfitLossPanel from={from} to={to} />}
@@ -571,8 +645,19 @@ function ReportPanel({ entry, today }: { entry: ReportEntry; today: string }) {
 
 export function ReportsPage({ today = todayIsrael() }: { today?: string }) {
   const t = useT();
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const entry = reportEntry(params.get('report'));
+  const alias = entry.alias;
+
+  // R79: an old report id opens the report that replaced it, with the same filters.
+  useEffect(() => {
+    if (!alias) return;
+    const next = new URLSearchParams(params);
+    next.set('report', alias.id);
+    for (const [k, v] of Object.entries(alias.filters)) if (!next.has(k)) next.set(k, v);
+    setParams(next, { replace: true });
+  }, [alias, params, setParams]);
+  if (alias) return null;
 
   return (
     <section aria-labelledby="page-title" className="mx-auto max-w-6xl">

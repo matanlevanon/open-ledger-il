@@ -147,7 +147,7 @@ export interface SalaryByEmployer extends SalaryTotals {
   slips: number;
 }
 
-/** One line per employer, for Income by payment method: the net is what reached the bank. */
+/** One line per employer, for Income by payment method. R79: ranked by gross, the income figure. */
 export function salaryByEmployer(section: SalarySection): SalaryByEmployer[] {
   const map = new Map<number, SalaryByEmployer>();
   for (const r of section.rows) {
@@ -156,7 +156,7 @@ export function salaryByEmployer(section: SalarySection): SalaryByEmployer[] {
     addTo(e, r);
     map.set(r.employerId, e);
   }
-  return [...map.values()].sort((a, b) => b.netMinor - a.netMinor);
+  return [...map.values()].sort((a, b) => b.grossMinor - a.grossMinor);
 }
 
 /** The salary part of Reports > Income report, below business income. */
@@ -181,7 +181,11 @@ export function incomeSalary(section: SalarySection, business: { totalIlsMinor: 
   };
 }
 
-/** The salary part of Reports > Income by payment method: one row per employer, net. */
+/**
+ * The salary part of Reports > Income by payment method: one row per employer.
+ * R79: gross, as in the Income report, so "Total income, business and salary" is built the same
+ * way in both. Net, income tax and national insurance show under each row as detail.
+ */
 export interface PaymentMethodSalary {
   employers: SalarySection['employers'];
   employerIds: number[];
@@ -190,9 +194,9 @@ export interface PaymentMethodSalary {
   leftOut: SalarySection['leftOut'];
   /** R78: the business total of the report, unchanged by payslips. */
   businessIlsMinor: number;
-  /** Net salary: what reached the bank. */
+  /** Gross salary, as in the Income report. */
   salaryIlsMinor: number;
-  /** The business total of the report plus net salary. */
+  /** The business total of the report plus gross salary. */
   combinedIlsMinor: number;
 }
 
@@ -204,7 +208,7 @@ export function paymentMethodSalary(section: SalarySection, businessIlsMinor: nu
     totals: section.totals,
     leftOut: section.leftOut,
     businessIlsMinor,
-    salaryIlsMinor: section.totals.netMinor,
-    combinedIlsMinor: businessIlsMinor + section.totals.netMinor,
+    salaryIlsMinor: section.totals.grossMinor,
+    combinedIlsMinor: businessIlsMinor + section.totals.grossMinor,
   };
 }

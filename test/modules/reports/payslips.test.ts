@@ -120,7 +120,8 @@ describe('R76: payslips in the Income report', () => {
       ['North Example Ltd', 1540000, 2000000],
       ['South Example Ltd', 360000, 400000],
     ]);
-    expect(withSalary.salary!.combinedIlsMinor).toBe(plain.totals.ils + 1900000);
+    // R79: gross, as in the Income report.
+    expect(withSalary.salary!.combinedIlsMinor).toBe(plain.totals.ils + 2400000);
     const csv = await (await api(`/r/income-by-payment-method/csv?${PERIOD}&includePayslips=true&employer=${south}`)).text();
     expect(csv).toContain('Salary: South Example Ltd');
     expect(csv).not.toContain('North Example Ltd');
@@ -169,12 +170,12 @@ describe('R78: totals with payslips', () => {
     expect(income.salary.salaryIlsMinor).toBe(400000);
     const method = await json<MethodTotals>(`/r/income-by-payment-method?${PERIOD}&includePayslips=true`);
     expect(method.salary.businessIlsMinor).toBe(method.totals.ils);
-    expect(method.salary.salaryIlsMinor).toBe(1900000);
+    expect(method.salary.salaryIlsMinor).toBe(2400000);
     expect(method.salary.combinedIlsMinor).toBe(method.salary.businessIlsMinor + method.salary.salaryIlsMinor);
     const csv = await (await api(`/r/income-by-payment-method/csv?${PERIOD}&includePayslips=true`)).text();
     expect(csv).toContain('Business income,,');
-    expect(csv).toContain('Salary (payslips),,19000.00');
-    expect(csv).toContain('"Total, business and salary",,');
+    expect(csv).toContain('Salary (payslips),,24000.00');
+    expect(csv).toContain('"Total income, business and salary",,');
   });
 
   it('zero salary still shows the three lines with a note', async () => {

@@ -177,7 +177,7 @@ export function IncomeSalarySection({ salary, businessBeforeVatIlsMinor }: { sal
   );
 }
 
-/** Reports > Income by payment method: one row per employer, the net, apart from the business rows. */
+/** Reports > Income by payment method: one row per employer, gross, apart from the business rows. R79: same basis as the Income report. */
 export function MethodSalarySection({ salary }: { salary: PaymentMethodSalary }) {
   const t = useT();
   return (
@@ -193,10 +193,10 @@ export function MethodSalarySection({ salary }: { salary: PaymentMethodSalary })
                 <td className="px-2 py-2 text-ink">
                   {t('reports.payslips.methodRow', { employer: r.employerName })}
                   <span className="block text-xs text-muted">
-                    {t('reports.payslips.detail', { gross: ils(r.grossMinor), tax: ils(r.incomeTaxMinor), ni: ils(r.nationalInsuranceHealthMinor) })}
+                    {t('reports.payslips.methodDetail', { net: ils(r.netMinor), tax: ils(r.incomeTaxMinor), ni: ils(r.nationalInsuranceHealthMinor) })}
                   </span>
                 </td>
-                <td className="ltr-nums px-2 py-2 text-end text-ink">{ils(r.netMinor)}</td>
+                <td className="ltr-nums px-2 py-2 text-end text-ink">{ils(r.grossMinor)}</td>
               </tr>
             ))}
           </tbody>
@@ -206,7 +206,7 @@ export function MethodSalarySection({ salary }: { salary: PaymentMethodSalary })
         business={salary.businessIlsMinor}
         salary={salary.salaryIlsMinor}
         combined={salary.combinedIlsMinor}
-        combinedLabel={t('reports.payslips.methodCombined')}
+        combinedLabel={t('reports.payslips.combined')}
         leftOut={salary.leftOut}
         count={salary.rows.length}
       />

@@ -6,7 +6,7 @@ import { NotFoundError, ValidationError } from '../../core/errors';
 import type { AppEnv } from '../../env';
 import { signDownloadUrl } from '../access/downloads';
 import { advanceBaseReport } from './advance-base';
-import { REPORT_IDS, type ReportResult, reportCsv, reportXlsx, runReport } from './catalog';
+import { REPORT_IDS, type ReportResult, moneyReceivedIls, reportCsv, reportXlsx, runReport } from './catalog';
 import { type ClientLedgersReport, clientLedgersReport } from './client-ledgers';
 import { buildDocumentsZip } from './documents-zip';
 import { advanceBaseCsv, clientLedgersCsv, clientLedgersSheet, expenseCsv, expenseXlsx, incomeCsv, incomeXlsx, profitLossCsv, profitLossSheet } from './exporters';
@@ -67,7 +67,7 @@ interface AccountantPackRow {
 const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
 /** Filters a catalog report may read. Anything else in the query string is ignored. */
-const REPORT_FILTERS = ['clientId', 'clientName', 'type', 'status', 'bucket', 'supplierId', 'categoryId', 'fixed', 'service', 'method'];
+const REPORT_FILTERS = ['clientId', 'clientName', 'type', 'status', 'bucket', 'supplierId', 'categoryId', 'fixed', 'service', 'method', 'late', 'group'];
 
 function reportParams(c: Context<AppEnv>, today: string) {
   const { from, to } = dateRange(c);
@@ -83,7 +83,7 @@ function reportParams(c: Context<AppEnv>, today: string) {
 async function incomeWithPayslips(c: Context<AppEnv>): Promise<IncomeReport> {
   const { from, to } = dateRange(c);
   const businessId = businessIdOf(c);
-  const report = await incomeReport(c.env.DB, from, to, businessId);
+  const report = { ...(await incomeReport(c.env.DB, from, to, businessId)), receivedIlsMinor: await moneyReceivedIls(c.env.DB, businessId, from, to) };
   const opts = payslipOptions((k) => c.req.query(k), (k) => c.req.queries(k));
   if (!opts.includePayslips) return report;
   return { ...report, salary: incomeSalary(await payslipSection(c.env.DB, from, to, businessId, opts.employerIds), report) };

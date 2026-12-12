@@ -38,7 +38,7 @@ describe('web shell', () => {
     expect(screen.getByRole('heading', { name: 'Reports' })).toBeInTheDocument();
     const list = screen.getByRole('navigation', { name: 'Reports list' });
     expect(within(list).getByRole('link', { name: 'Income report' })).toBeInTheDocument();
-    expect(within(list).getByRole('link', { name: 'Ceiling' })).toBeInTheDocument();
+    expect(within(list).getByRole('link', { name: 'Turnover ceiling' })).toBeInTheDocument();
   });
 
   it('offers the פטור document types in Create new', async () => {

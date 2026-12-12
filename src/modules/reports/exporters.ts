@@ -46,6 +46,14 @@ function incomeRows(report: IncomeReport, cell: (minor: number, currency: string
   ]);
 }
 
+/** R79: the Total row, so the export's total is the page's. */
+function incomeTotalRow(report: IncomeReport, cell: (minor: number, currency: string) => string | number) {
+  const ils = (m: number) => cell(m, 'ILS');
+  // A business without VAT has no income column: the total goes under Amount ILS, as income.
+  if (!report.vatRegistered) return ['Total income', '', '', '', '', '', ils(report.totalIlsMinor)];
+  return ['Total income', '', '', '', '', '', '', ils(report.totalIlsMinor), ils(report.totalBeforeVatIlsMinor), ''];
+}
+
 function expenseRows(report: ExpenseReport, cell: (minor: number, currency: string) => string | number) {
   return report.rows.map((r) => [
     r.date ?? '',
@@ -60,8 +68,13 @@ function expenseRows(report: ExpenseReport, cell: (minor: number, currency: stri
   ]);
 }
 
+function expenseTotalRow(report: ExpenseReport, cell: (minor: number, currency: string) => string | number) {
+  const ils = (m: number) => cell(m, 'ILS');
+  return ['Total', '', '', '', '', ils(report.totalIlsMinor), ils(report.vatIlsMinor), ils(report.vatDeductibleIlsMinor), ils(report.recognizedIlsMinor)];
+}
+
 function profitLossRows(report: ProfitLossReport, cell: (minor: number) => string | number) {
-  return report.months.map((m) => [
+  return [...report.months, { ...report, month: 'Total' }].map((m) => [
     m.month,
     cell(m.incomeIlsMinor),
     cell(m.paidIlsMinor),
@@ -136,10 +149,10 @@ function salaryRows(salary: IncomeSalary, report: IncomeReport, cell: (minor: nu
 
 export function incomeCsv(report: IncomeReport): string {
   const salary = report.salary ? [[], ['Salary (payslips)'], ...salaryRows(report.salary, report, decimalMinor)] : [];
-  return toCsv(incomeHeaders(report), [...incomeRows(report, decimalMinor), ...salary]);
+  return toCsv(incomeHeaders(report), [...incomeRows(report, decimalMinor), incomeTotalRow(report, decimalMinor), ...salary]);
 }
 export function expenseCsv(report: ExpenseReport): string {
-  return toCsv(EXPENSE_HEADERS, expenseRows(report, decimalMinor));
+  return toCsv(EXPENSE_HEADERS, [...expenseRows(report, decimalMinor), expenseTotalRow(report, decimalMinor)]);
 }
 export function profitLossCsv(report: ProfitLossReport): string {
   return toCsv(PROFIT_LOSS_HEADERS, profitLossRows(report, (m) => decimalMinor(m)));
@@ -152,10 +165,10 @@ export function clientLedgersCsv(report: ClientLedgersReport): string {
 }
 
 export function incomeSheet(report: IncomeReport): XlsxSheet {
-  return { name: 'Income', rows: [incomeHeaders(report), ...incomeRows(report, numberMinor)] };
+  return { name: 'Income', rows: [incomeHeaders(report), ...incomeRows(report, numberMinor), incomeTotalRow(report, numberMinor)] };
 }
 export function expenseSheet(report: ExpenseReport): XlsxSheet {
-  return { name: 'Expenses', rows: [EXPENSE_HEADERS, ...expenseRows(report, numberMinor)] };
+  return { name: 'Expenses', rows: [EXPENSE_HEADERS, ...expenseRows(report, numberMinor), expenseTotalRow(report, numberMinor)] };
 }
 export function profitLossSheet(report: ProfitLossReport): XlsxSheet {
   return { name: 'Profit and loss', rows: [PROFIT_LOSS_HEADERS, ...profitLossRows(report, (m) => numberMinor(m))] };

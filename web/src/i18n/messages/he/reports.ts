@@ -82,8 +82,9 @@ export const reports: Record<keyof typeof en, string> = {
   'reports.payslips.combined': 'סה״כ הכנסות, עסק ושכר',
   'reports.payslips.combinedBeforeVat': 'סה״כ לפני מע״מ, עסק ושכר',
   'reports.payslips.methodRow': 'שכר: {employer}',
-  'reports.payslips.detail': 'ברוטו {gross} · מס הכנסה {tax} · ביטוח לאומי ובריאות {ni}',
-  'reports.payslips.methodCombined': 'סה״כ, עסק ושכר',
+  'reports.payslips.methodDetail': 'נטו שהתקבל {net}, מס הכנסה {tax}, ביטוח לאומי ובריאות {ni}',
+  'reports.payslips.grossLabel': 'שכר, ברוטו:',
+  'reports.payslips.combinedLabel': 'סה״כ הכנסות, עסק ושכר:',
 
   // Income tab
   'reports.income.colDate': 'תאריך',

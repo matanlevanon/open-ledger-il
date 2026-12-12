@@ -2,7 +2,7 @@ import { all } from '../../core/db';
 import type { PaymentMethodSalary } from './salary-income';
 import { NotFoundError, ValidationError } from '../../core/errors';
 import { displayNumber } from '../documents/types';
-import { externalIsCashSql, externalKindSql, externalSignSql } from '../import/external-kind';
+import { externalIsCashSql, externalKind, externalKindSql, externalSignSql } from '../import/external-kind';
 import {
   AGING_BUCKETS,
   type AgingBucket,
@@ -10,7 +10,6 @@ import {
   expenseParams,
   type OpenItem,
   PAYMENT_REQUEST_TYPES,
-  PROFORMA_TYPES,
   type ShareRow,
   cashFlowByMonth,
   expensesByCategory,
@@ -23,6 +22,7 @@ import { bankVsBooks } from '../financy/activity';
 import { getVatReporting } from '../legal-mode/business-type';
 import { periodOn } from '../vat-report/periods';
 import { expenseDetail } from './expenses';
+import { incomeDetail, incomeReport } from './income';
 import { assetAccumulated, assetDepreciation, assetRecognizedCost, depreciationByMonth, fixedAssets, mobileAdjustments } from './recognition';
 import { chargesVat, netIncomeByMonth } from './net-income';
 import { toCsv } from './csv';
@@ -67,6 +67,23 @@ export interface ReportRow {
   cells: Record<string, Cell>;
   link?: ReportLink;
   imported?: boolean;
+  /** R79: a cancelled or draft document. Shown greyed, counted nowhere. */
+  muted?: boolean;
+}
+
+/** R79: one line of a summary block, for a report with no single total. */
+export interface SummaryLine {
+  key: string;
+  label: string;
+  count: number;
+  ilsMinor: number;
+}
+
+/** R79: a value the report can be filtered by, with its names. */
+export interface FilterOption {
+  value: string;
+  en: string;
+  he: string;
 }
 
 export interface ReportResult {
@@ -81,6 +98,29 @@ export interface ReportResult {
   incomeVat?: 'included' | 'before';
   /** R76: Income by payment method with Include payslips ticked. Never part of rows or totals. */
   salary?: PaymentMethodSalary;
+  /** R79: Income by payment method carries the Income report total, so the page can name the gap. */
+  documentIncomeIlsMinor?: number;
+  /** R79: All documents has no single total. Its summary block, one line per meaning. */
+  summary?: SummaryLine[];
+  /** R79: the document types All documents can be narrowed to. */
+  typeOptions?: FilterOption[];
+  /** R79: the ways the rows can be grouped. Each key is a hidden cell on every row. The first is the default. */
+  groups?: { key: string; label: string }[];
+  /** R79: the figure under the title. It equals the Total row of `column`. */
+  headline?: Headline;
+  /** R79: with a filter on, the number of rows without it, for "Filtered: N of M rows". */
+  allRowCount?: number;
+}
+
+/**
+ * R79: the figure under a report's title, with a label that says what it is. `column` is the
+ * ILS column whose Total row it equals. `byCurrency` names a money column whose amounts show
+ * beside it, one per currency, never added together.
+ */
+export interface Headline {
+  label: string;
+  column: string;
+  byCurrency?: string;
 }
 
 /** The income reports, and the amount each one shows. */
@@ -99,6 +139,81 @@ interface ReportDef {
   title: string;
   columns: ReportColumn[];
   rows: (db: D1Database, p: ReportParams) => Promise<ReportRow[]>;
+  /** R79: a summary block in place of one total. */
+  summary?: (rows: ReportRow[]) => SummaryLine[];
+  /** R79: the types the report can be filtered by. */
+  typeOptions?: (db: D1Database) => Promise<FilterOption[]>;
+  groups?: { key: string; label: string }[];
+  headline?: Headline;
+}
+
+/**
+ * R79: All documents sums by what a document means, never every row together. A pro forma and
+ * the receipt that pays it would count twice. Quotes count nowhere. Cancelled and draft
+ * documents count nowhere. Each row carries its kind in the hidden cell `kind`, and a credit
+ * receipt or an imported credit its refund (negative ILS) in `refund`.
+ */
+export const DOCUMENT_SUMMARY: { key: string; label: string; kinds: string[] }[] = [
+  { key: 'requested', label: 'Requested: pro formas, transaction invoices and payment requests', kinds: ['demand'] },
+  { key: 'invoiced', label: 'Invoiced: tax invoices and invoice/receipts', kinds: ['invoice', 'invoice_receipt'] },
+  { key: 'received', label: 'Received: receipts and invoice/receipts, minus refunds', kinds: ['receipt', 'invoice_receipt'] },
+  { key: 'credited', label: 'Credited: credit receipts and credit invoices', kinds: ['credit', 'credit_invoice'] },
+];
+
+/** R79: Bank vs books has no single total. Its summary adds each line over the months. */
+export const BANK_SUMMARY: { key: string; label: string; match: (line: string) => boolean }[] = [
+  { key: 'bankOut', label: 'Bank money out', match: (l) => l.startsWith('Bank money out') },
+  { key: 'expenses', label: 'Money out recorded as expenses', match: (l) => l === 'Money out recorded as expenses' },
+  { key: 'bankIn', label: 'Bank money in', match: (l) => l === 'Bank money in' },
+  { key: 'receipts', label: 'Money in recorded as receipts', match: (l) => l === 'Money in recorded as receipts' },
+  { key: 'gapOut', label: 'Card and bank charges with no expense', match: (l) => l === 'Card and bank charges with no expense' },
+  { key: 'gapIn', label: 'Deposits with no receipt', match: (l) => l === 'Deposits with no receipt' },
+];
+
+export function bankSummary(rows: ReportRow[]): SummaryLine[] {
+  return BANK_SUMMARY.map((b) => {
+    const mine = rows.filter((r) => b.match(String(r.cells.line ?? '')));
+    return { key: b.key, label: b.label, count: mine.reduce((s, r) => s + ((r.cells.count as number) ?? 0), 0), ilsMinor: mine.reduce((s, r) => s + ((r.cells.ils as number) ?? 0), 0) };
+  });
+}
+
+/**
+ * R79: the figure under each report's title, and what it is. It always equals the Total row of
+ * its column. All documents and Bank vs books have a summary block instead. The Annual summary
+ * is a list of lines per year, each its own figure.
+ */
+const HEADLINES: Record<string, Headline> = {
+  debtors: { label: 'Open, not yet paid', column: 'openIls' },
+  'income-by-client': { label: 'Business income, documents dated in the period', column: 'ils' },
+  'sales-by-service': { label: 'Sales before VAT, documents dated in the period', column: 'ils' },
+  'income-by-payment-method': { label: 'Money received in the period', column: 'ils' },
+  'income-vs-received': { label: 'Income less money received', column: 'difference' },
+  'credits-issued': { label: 'Credits issued in the period', column: 'ils' },
+  'purchases-by-supplier': { label: 'Expenses dated in the period', column: 'ils' },
+  'expenses-by-category': { label: 'Expenses dated in the period', column: 'ils' },
+  'fixed-vs-one-off': { label: 'Expenses dated in the period', column: 'ils' },
+  'expense-items': { label: 'Expenses dated in the period', column: 'ils' },
+  'cash-flow': { label: 'Net change in the period', column: 'net' },
+  'recognition-by-category': { label: 'Recognized for income tax in the period', column: 'recognized' },
+  'fixed-assets': { label: 'Depreciation for the period', column: 'depreciation' },
+  'input-vat': { label: 'VAT deductible in the period', column: 'vatDeductible' },
+};
+
+export function documentSummary(rows: ReportRow[]): SummaryLine[] {
+  const lines = DOCUMENT_SUMMARY.map((l) => ({ key: l.key, label: l.label, count: 0, ilsMinor: 0 }));
+  const received = lines.find((l) => l.key === 'received')!;
+  for (const r of rows) {
+    if (r.muted) continue;
+    const kind = String(r.cells.kind ?? '');
+    const ils = typeof r.cells.ils === 'number' ? r.cells.ils : 0;
+    DOCUMENT_SUMMARY.forEach((l, i) => {
+      if (!l.kinds.includes(kind)) return;
+      lines[i]!.count += 1;
+      lines[i]!.ilsMinor += ils;
+    });
+    if (typeof r.cells.refund === 'number') received.ilsMinor += r.cells.refund;
+  }
+  return lines;
 }
 
 const METHOD_NAMES: Record<string, string> = {
@@ -140,23 +255,47 @@ const OPEN_ITEM_COLUMNS: ReportColumn[] = [
   { key: 'date', header: 'Date', kind: 'date' },
   { key: 'due', header: 'Due', kind: 'date' },
   { key: 'daysLate', header: 'Days late', kind: 'int' },
-  { key: 'bucket', header: 'Bucket', kind: 'text' },
-  { key: 'open', header: 'Open', kind: 'money' },
+  { key: 'bucket', header: 'How late', kind: 'text' },
+  { key: 'open', header: 'Open, original currency', kind: 'money' },
   { key: 'openIls', header: 'Open ILS', kind: 'ils', total: true },
 ];
 
-function openItemRows(items: OpenItem[], p: ReportParams, types?: string[]): ReportRow[] {
+/**
+ * R79 Open documents: the three kinds of open document, by the name the filter and the group
+ * header use. A transaction invoice (300, 332) is a pro forma by law.
+ */
+export const OPEN_TYPE_GROUPS = [
+  { value: 'proforma', en: 'Pro formas and transaction invoices', he: 'פרופורמות וחשבונות עסקה' },
+  { value: 'payment-request', en: 'Payment requests', he: 'דרישות תשלום' },
+  { value: 'invoice', en: 'Tax invoices', he: 'חשבוניות מס' },
+];
+const openTypeGroup = (type: string) => (PAYMENT_REQUEST_TYPES.includes(type) ? 'payment-request' : type === '305' ? 'invoice' : 'proforma');
+
+/** R79: the old report ids, now Open documents filtered or grouped the same way. */
+export const OPEN_DOCUMENT_ALIASES: Record<string, Record<string, string>> = {
+  'open-proformas': { type: 'proforma' },
+  'open-payment-requests': { type: 'payment-request' },
+  'aged-receivables': { group: 'bucket' },
+};
+
+function openItemRows(items: OpenItem[], p: ReportParams): ReportRow[] {
   const clientId = idFilter(p.filters.clientId, 'clientId');
   const bucket = p.filters.bucket as AgingBucket | undefined;
   if (bucket && !AGING_BUCKETS.includes(bucket)) throw new ValidationError(`bucket must be one of ${AGING_BUCKETS.join(', ')}.`);
+  const groups = p.filters.type ? p.filters.type.split(',').filter(Boolean) : null;
+  if (groups && !groups.every((g) => OPEN_TYPE_GROUPS.some((o) => o.value === g))) throw new ValidationError('type must be proforma, payment-request or invoice.');
+  const lateOnly = p.filters.late === '1' || p.filters.late === 'true';
   return items
-    .filter((i) => !types || types.includes(i.type))
+    .filter((i) => !groups || groups.includes(openTypeGroup(i.type)))
     .filter((i) => clientId === undefined || (clientId === 'none' ? i.clientId === null : i.clientId === clientId))
     .filter((i) => !bucket || i.bucket === bucket)
+    .filter((i) => !lateOnly || i.daysOverdue > 0)
     .map((i) => ({
       key: i.imported ? `x${i.documentId}` : String(i.documentId),
       cells: {
         document: `${i.typeNameEn}${i.displayNumber ? ` ${i.displayNumber}` : ''}`,
+        // R79: the Hebrew screen shows the Hebrew name. Exports keep the English one.
+        documentHe: `${i.typeNameHe}${i.displayNumber ? ` ${i.displayNumber}` : ''}`,
         client: i.clientNameEn,
         date: i.date,
         due: i.dueDate,
@@ -164,6 +303,9 @@ function openItemRows(items: OpenItem[], p: ReportParams, types?: string[]): Rep
         bucket: i.bucket,
         open: { minor: i.remainingMinor, currency: i.currency },
         openIls: i.ilsMinor,
+        // Hidden cells: the group keys. The screen groups by them, the exports leave them out.
+        typeGroup: openTypeGroup(i.type),
+        clientKey: i.clientId !== null ? `client:${i.clientId}` : `name:${i.clientNameEn}`,
       },
       // An imported document has no page of its own. Its client page lists it with the PDF.
       link: i.imported ? (i.clientId !== null ? { kind: 'client' as const, id: i.clientId } : undefined) : { kind: 'document' as const, id: i.documentId },
@@ -197,6 +339,104 @@ async function expensesByYear(db: D1Database, p: ReportParams) {
   return [...out.values()].sort((a, b) => a.year.localeCompare(b.year) || (a.category_name ?? '').localeCompare(b.category_name ?? ''));
 }
 
+
+/** Money received in a period, by payment method and currency: payments on final documents by their date, and imported receipts and credits by their issue date. */
+async function receivedByMethod(db: D1Database, businessId: number, from: string, to: string) {
+  return all<{ key: string; name: string | null; method: string; currency: string; n: number; amount: number; ils: number | null }>(
+    db,
+    `SELECT CASE WHEN p.method_id IS NOT NULL THEN 'pm:' || p.method_id ELSE 'm:' || p.method END AS key,
+       pm.display_name AS name, p.method, p.currency, COUNT(*) AS n, SUM(p.amount_minor) AS amount,
+       SUM(${ILS_SQL('p.amount_minor', 'p.currency', 'p.amount_ils_minor')}) AS ils
+     FROM payments p JOIN documents d ON d.id = p.document_id LEFT JOIN payment_methods pm ON pm.id = p.method_id
+     WHERE d.business_id = ? AND d.status = 'final' AND p.paid_on BETWEEN ? AND ?
+     GROUP BY key, p.currency
+     UNION ALL
+     SELECT 'imported', NULL, 'imported', x.currency, COUNT(*), SUM(${externalSignSql('x.doc_type')} * x.total_minor),
+       SUM(${externalSignSql('x.doc_type')} * ${ILS_SQL('x.total_minor', 'x.currency', 'x.total_ils_minor')})
+     FROM external_documents x WHERE x.business_id = ? AND ${externalIsCashSql('x.doc_type')} AND x.issue_date BETWEEN ? AND ?
+     GROUP BY x.currency`,
+    businessId,
+    from,
+    to,
+    businessId,
+    from,
+    to,
+  );
+}
+
+/** R79: the total of Income by payment method, for the line that names the gap with the Income report. */
+export async function moneyReceivedIls(db: D1Database, businessId: number, from: string, to: string): Promise<number> {
+  return (await receivedByMethod(db, businessId, from, to)).reduce((s, r) => s + (r.ils ?? 0), 0);
+}
+
+/**
+ * R79: what lies between the Income report and Income by payment method, one row per document.
+ * Income counts a document by its date, money received counts a payment by its date, so a row
+ * shows where the two differ: an unpaid tax invoice, a receipt that pays one, a payment in another
+ * period, or a payment at another rate.
+ */
+async function incomeVsReceivedRows(db: D1Database, p: ReportParams): Promise<ReportRow[]> {
+  const [income, payments, importedCash] = await Promise.all([
+    incomeDetail(db, p.from, p.to, p.businessId),
+    all<{ id: number; date: string; type_name: string; type: string; number: number | null; name_en: string | null; name_he: string | null; ils: number | null }>(
+      db,
+      `SELECT d.id, d.date, dt.name_en AS type_name, d.type, d.number, c.name_en, c.name_he, SUM(${ILS_SQL('p.amount_minor', 'p.currency', 'p.amount_ils_minor')}) AS ils
+       FROM payments p JOIN documents d ON d.id = p.document_id JOIN document_types dt ON dt.code = d.type LEFT JOIN clients c ON c.id = d.client_id
+       WHERE d.business_id = ? AND d.status = 'final' AND p.paid_on BETWEEN ? AND ? GROUP BY d.id`,
+      p.businessId,
+      p.from,
+      p.to,
+    ),
+    all<{ id: number; ils: number | null }>(
+      db,
+      `SELECT x.id, ${externalSignSql('x.doc_type')} * ${ILS_SQL('x.total_minor', 'x.currency', 'x.total_ils_minor')} AS ils
+       FROM external_documents x WHERE x.business_id = ? AND ${externalIsCashSql('x.doc_type')} AND x.issue_date BETWEEN ? AND ?`,
+      p.businessId,
+      p.from,
+      p.to,
+    ),
+  ]);
+  const rows = new Map<string, { date: string; document: string; client: string; income: number; received: number; link?: ReportLink; imported?: boolean }>();
+  for (const r of income) {
+    const key = r.externalSource ? `ext:${r.documentId}` : `doc:${r.documentId}`;
+    rows.set(key, {
+      date: r.date,
+      document: r.externalSource ? `${r.typeNameEn} ${r.displayNumber ?? ''}`.trim() : `${r.typeNameEn} ${r.displayNumber ?? ''}`.trim(),
+      client: r.clientName ?? '',
+      income: r.incomeIlsMinor ?? 0,
+      received: 0,
+      link: r.externalSource ? (r.clientId !== null ? { kind: 'client', id: r.clientId } : undefined) : { kind: 'document', id: r.documentId },
+      imported: r.externalSource ? true : undefined,
+    });
+  }
+  for (const x of importedCash) {
+    const row = rows.get(`ext:${x.id}`);
+    if (row) row.received += x.ils ?? 0;
+  }
+  for (const d of payments) {
+    const key = `doc:${d.id}`;
+    const row = rows.get(key) ?? {
+      date: d.date,
+      document: `${d.type_name} ${displayNumber(d.type, d.number) ?? ''}`.trim(),
+      client: clientName(d.name_en, d.name_he),
+      income: 0,
+      received: 0,
+      link: { kind: 'document' as const, id: d.id },
+    };
+    row.received += d.ils ?? 0;
+    rows.set(key, row);
+  }
+  return [...rows.entries()]
+    .filter(([, r]) => r.income !== r.received)
+    .sort(([, a], [, b]) => a.date.localeCompare(b.date))
+    .map(([key, r]) => ({
+      key,
+      cells: { date: r.date, document: r.document, client: r.client, income: r.income, received: r.received, difference: r.income - r.received },
+      link: r.link,
+      imported: r.imported,
+    }));
+}
+
 // ---------------------------------------------------------------------------
 // Catalog
 // ---------------------------------------------------------------------------
@@ -227,7 +467,7 @@ export const REPORTS: Record<string, ReportDef> = {
         .map(([key, a]) => ({
           key,
           cells: { client: a.name, count: a.count, open: a.open, openIls: a.openIls },
-          link: report('aged-receivables', { clientId: key }),
+          link: report('open-documents', { clientId: key, group: 'clientKey' }),
         }));
     },
   },
@@ -237,40 +477,21 @@ export const REPORTS: Record<string, ReportDef> = {
     columns: [
       { key: 'name', header: 'Client', kind: 'text' },
       { key: 'count', header: 'Documents', kind: 'int', total: true },
-      { key: 'original', header: 'Paid, original currency', kind: 'moneyList' },
-      { key: 'ils', header: 'Paid ILS', kind: 'ils', total: true },
-      { key: 'unpaidIls', header: 'Unpaid ILS', kind: 'ils', total: true },
-      { key: 'totalIls', header: 'Total ILS', kind: 'ils', total: true },
+      { key: 'original', header: 'Income, original currency', kind: 'moneyList' },
+      { key: 'ils', header: 'Income ILS', kind: 'ils', total: true },
+      { key: 'unpaidIls', header: 'Still open ILS', kind: 'ils', total: true },
     ],
     async rows(db, p) {
-      const [paid, items, unpaidImported] = await Promise.all([
-        incomeByClient(db, p.businessId, p.from, p.to),
-        openItems(db, p.today, p.businessId),
-        all<{ client_id: number | null; name_en: string | null; name_he: string | null; name_text: string; ils: number | null }>(
-          db,
-          `SELECT x.client_id, c.name_en, c.name_he, x.client_name_text AS name_text, SUM(${ILS_SQL('x.total_minor', 'x.currency', 'x.total_ils_minor')}) AS ils
-           FROM external_documents x LEFT JOIN clients c ON c.id = x.client_id
-           WHERE x.business_id = ? AND x.paid_status = 'unpaid' AND ${externalKindSql('x.doc_type')} IN ('demand', 'invoice') AND x.issue_date BETWEEN ? AND ?
-             AND NOT EXISTS (SELECT 1 FROM external_document_receipts r JOIN documents d ON d.id = r.document_id WHERE r.external_id = x.id AND d.status = 'final')
-           GROUP BY x.client_id, CASE WHEN x.client_id IS NULL THEN x.client_name_text END`,
-          p.businessId,
-          p.from,
-          p.to,
-        ),
-      ]);
-      // Imported documents count once as income. An unpaid import is also shown as unpaid.
+      // R79: income is the Income report's, by client. What is still open of the documents dated in
+      // the period stands beside it and is never added to it: an unpaid tax invoice is income
+      // already, and a pro forma or payment request is not income at all.
+      const [paid, items] = await Promise.all([incomeByClient(db, p.businessId, p.from, p.to), openItems(db, p.today, p.businessId)]);
       const unpaid = new Map<string, { name: string; ils: number }>();
       for (const i of items) {
-        if (i.date < p.from || i.date > p.to || i.clientId === null) continue;
-        const key = `client:${i.clientId}`;
-        const u = unpaid.get(key) ?? { name: i.clientNameEn, ils: 0 };
+        if (i.date < p.from || i.date > p.to) continue;
+        const key = i.clientId !== null ? `client:${i.clientId}` : `name:${i.clientNameEn}`;
+        const u = unpaid.get(key) ?? { name: i.clientNameEn || 'No client', ils: 0 };
         u.ils += i.ilsMinor ?? 0;
-        unpaid.set(key, u);
-      }
-      for (const r of unpaidImported) {
-        const key = r.client_id !== null ? `client:${r.client_id}` : `name:${r.name_text}`;
-        const u = unpaid.get(key) ?? { name: clientName(r.name_en, r.name_he, r.name_text), ils: 0 };
-        u.ils += r.ils ?? 0;
         unpaid.set(key, u);
       }
       const rows = paid.rows.map((r) => ({ ...r }));
@@ -279,10 +500,7 @@ export const REPORTS: Record<string, ReportDef> = {
       }
       const link = (r: ShareRow): ReportLink =>
         r.key.startsWith('client:') ? report('all-documents', { clientId: r.key.slice(7), from: p.from, to: p.to }) : report('all-documents', { clientName: r.key.slice(5), from: p.from, to: p.to });
-      return shareRows(rows, link, (r) => {
-        const u = unpaid.get(r.key)?.ils ?? 0;
-        return { unpaidIls: u, totalIls: r.ilsMinor + u };
-      }).sort((a, b) => (b.cells.totalIls as number) - (a.cells.totalIls as number));
+      return shareRows(rows, link, (r) => ({ unpaidIls: unpaid.get(r.key)?.ils ?? 0 })).sort((a, b) => (b.cells.ils as number) - (a.cells.ils as number));
     },
   },
 
@@ -295,9 +513,14 @@ export const REPORTS: Record<string, ReportDef> = {
       { key: 'number', header: 'Number', kind: 'text' },
       { key: 'client', header: 'Client', kind: 'text' },
       { key: 'status', header: 'Status', kind: 'text' },
-      { key: 'amount', header: 'Amount', kind: 'money' },
-      { key: 'ils', header: 'Amount ILS', kind: 'ils', total: true },
+      { key: 'amount', header: 'Amount, document currency', kind: 'money' },
+      { key: 'ils', header: 'Amount ILS', kind: 'ils' },
     ],
+    summary: documentSummary,
+    async typeOptions(db) {
+      const types = await all<{ code: string; name_en: string; name_he: string }>(db, 'SELECT code, name_en, name_he FROM document_types WHERE enabled = 1 ORDER BY sort_order, code');
+      return [...types.map((t) => ({ value: t.code, en: t.name_en, he: t.name_he })), { value: 'imported', en: 'Imported documents', he: 'מסמכים מיובאים' }];
+    },
     async rows(db, p) {
       const f = p.filters;
       const types = f.type ? f.type.split(',').filter(Boolean) : null;
@@ -337,6 +560,8 @@ export const REPORTS: Record<string, ReportDef> = {
         date: string;
         type: string;
         type_name: string;
+        type_name_he: string;
+        kind: string;
         number: number | null;
         status: string;
         name_en: string | null;
@@ -344,10 +569,12 @@ export const REPORTS: Record<string, ReportDef> = {
         currency: string;
         total_minor: number;
         ils: number | null;
+        refund: number | null;
       }>(
         db,
-        `SELECT d.id, d.date, d.type, dt.name_en AS type_name, d.number, d.status, c.name_en, c.name_he, d.currency, d.total_minor,
-           ${ILS_SQL('d.total_minor', 'd.currency', 'd.total_ils_minor')} AS ils
+        `SELECT d.id, d.date, d.type, dt.name_en AS type_name, dt.name_he AS type_name_he, dt.kind, d.number, d.status, c.name_en, c.name_he, d.currency, d.total_minor,
+           ${ILS_SQL('d.total_minor', 'd.currency', 'd.total_ils_minor')} AS ils,
+           CASE WHEN dt.kind = 'credit' THEN (SELECT SUM(${ILS_SQL('p.amount_minor', 'p.currency', 'p.amount_ils_minor')}) FROM payments p WHERE p.document_id = d.id) END AS refund
          FROM documents d JOIN document_types dt ON dt.code = d.type LEFT JOIN clients c ON c.id = d.client_id
          WHERE ${where.join(' AND ')}
          ORDER BY d.date, d.id`,
@@ -358,14 +585,18 @@ export const REPORTS: Record<string, ReportDef> = {
         cells: {
           date: d.date,
           type: d.type_name,
+          typeHe: d.type_name_he,
           number: displayNumber(d.type, d.number) ?? '',
           client: clientName(d.name_en, d.name_he),
           status: d.status,
           amount: { minor: d.total_minor, currency: d.currency },
-          // A cancelled document never counts, so its ILS figure stays out of the total.
+          // A cancelled document never counts, so its ILS figure stays out of the summary.
           ils: d.status === 'final' ? d.ils : null,
+          kind: d.kind,
+          ...(d.refund ? { refund: d.refund } : {}),
         },
         link: { kind: 'document', id: d.id },
+        ...(d.status === 'final' ? {} : { muted: true }),
       }));
 
       const wantsImported = (!types || types.includes('imported')) && !f.service && (!f.method || f.method === 'imported') && statuses.includes('final');
@@ -391,6 +622,11 @@ export const REPORTS: Record<string, ReportDef> = {
           ...xArgs,
         );
         for (const x of ext) {
+          // An imported credit is stored positive. It shows negative, as a credit issued here does.
+          const k = externalKind(x.doc_type);
+          const sign = k === 'credit' ? -1 : 1;
+          const ils = x.ils === null ? null : sign * x.ils;
+          const kind = k === 'receipt' && /invoice|חשבונית/i.test(x.doc_type) ? 'invoice_receipt' : k;
           rows.push({
             key: `ext:${x.id}`,
             cells: {
@@ -399,8 +635,11 @@ export const REPORTS: Record<string, ReportDef> = {
               number: x.original_number,
               client: clientName(x.name_en, x.name_he, x.name_text),
               status: 'imported',
-              amount: { minor: x.total_minor, currency: x.currency },
-              ils: x.ils,
+              amount: { minor: sign * x.total_minor, currency: x.currency },
+              ils,
+              kind,
+              // Money reports count an imported credit as money paid back.
+              ...(k === 'credit' && ils !== null ? { refund: ils } : {}),
             },
             imported: true,
           });
@@ -435,26 +674,7 @@ export const REPORTS: Record<string, ReportDef> = {
       { key: 'ils', header: 'Amount ILS', kind: 'ils', total: true },
     ],
     async rows(db, p) {
-      const rows = await all<{ key: string; name: string | null; method: string; currency: string; n: number; amount: number; ils: number | null }>(
-        db,
-        `SELECT CASE WHEN p.method_id IS NOT NULL THEN 'pm:' || p.method_id ELSE 'm:' || p.method END AS key,
-           pm.display_name AS name, p.method, p.currency, COUNT(*) AS n, SUM(p.amount_minor) AS amount,
-           SUM(${ILS_SQL('p.amount_minor', 'p.currency', 'p.amount_ils_minor')}) AS ils
-         FROM payments p JOIN documents d ON d.id = p.document_id LEFT JOIN payment_methods pm ON pm.id = p.method_id
-         WHERE d.business_id = ? AND d.status = 'final' AND p.paid_on BETWEEN ? AND ?
-         GROUP BY key, p.currency
-         UNION ALL
-         SELECT 'imported', NULL, 'imported', x.currency, COUNT(*), SUM(${externalSignSql('x.doc_type')} * x.total_minor),
-           SUM(${externalSignSql('x.doc_type')} * ${ILS_SQL('x.total_minor', 'x.currency', 'x.total_ils_minor')})
-         FROM external_documents x WHERE x.business_id = ? AND ${externalIsCashSql('x.doc_type')} AND x.issue_date BETWEEN ? AND ?
-         GROUP BY x.currency`,
-        p.businessId,
-        p.from,
-        p.to,
-        p.businessId,
-        p.from,
-        p.to,
-      );
+      const rows = await receivedByMethod(db, p.businessId, p.from, p.to);
       const map = new Map<string, ShareRow>();
       for (const r of rows) {
         const name = r.key === 'imported' ? 'Imported, method not recorded' : (r.name ?? METHOD_NAMES[r.method] ?? r.method);
@@ -469,25 +689,32 @@ export const REPORTS: Record<string, ReportDef> = {
     },
   },
 
-  'open-proformas': {
-    title: 'Open pro formas',
-    columns: OPEN_ITEM_COLUMNS,
-    async rows(db, p) {
-      return openItemRows(await openItems(db, p.today, p.businessId), p, PROFORMA_TYPES);
-    },
+  /** R79: drill-down from the gap line under the Income report and Income by payment method. */
+  'income-vs-received': {
+    title: 'Income against money received',
+    columns: [
+      { key: 'date', header: 'Date', kind: 'date' },
+      { key: 'document', header: 'Document', kind: 'text' },
+      { key: 'client', header: 'Client', kind: 'text' },
+      { key: 'income', header: 'Income ILS, by document date', kind: 'ils', total: true },
+      { key: 'received', header: 'Received ILS, by payment date', kind: 'ils', total: true },
+      { key: 'difference', header: 'Difference ILS', kind: 'ils', total: true },
+    ],
+    rows: incomeVsReceivedRows,
   },
 
-  'open-payment-requests': {
-    title: 'Open payment requests',
+  'open-documents': {
+    title: 'Open documents',
     columns: OPEN_ITEM_COLUMNS,
-    async rows(db, p) {
-      return openItemRows(await openItems(db, p.today, p.businessId), p, PAYMENT_REQUEST_TYPES);
+    groups: [
+      { key: 'bucket', label: 'How late' },
+      { key: 'typeGroup', label: 'Document type' },
+      { key: 'clientKey', label: 'Client' },
+    ],
+    headline: { label: 'Open, not yet paid', column: 'openIls', byCurrency: 'open' },
+    async typeOptions() {
+      return OPEN_TYPE_GROUPS;
     },
-  },
-
-  'aged-receivables': {
-    title: 'Aged receivables',
-    columns: OPEN_ITEM_COLUMNS,
     async rows(db, p) {
       return openItemRows(await openItems(db, p.today, p.businessId), p);
     },
@@ -497,11 +724,11 @@ export const REPORTS: Record<string, ReportDef> = {
     title: 'Credits issued',
     columns: [
       { key: 'date', header: 'Date', kind: 'date' },
-      { key: 'document', header: 'Credit', kind: 'text' },
+      { key: 'document', header: 'Credit document', kind: 'text' },
       { key: 'client', header: 'Client', kind: 'text' },
       { key: 'credits', header: 'Credits', kind: 'text' },
       { key: 'reason', header: 'Reason', kind: 'text' },
-      { key: 'amount', header: 'Amount', kind: 'money' },
+      { key: 'amount', header: 'Amount, document currency', kind: 'money' },
       { key: 'ils', header: 'Amount ILS', kind: 'ils', total: true },
     ],
     async rows(db, p) {
@@ -537,7 +764,32 @@ export const REPORTS: Record<string, ReportDef> = {
         p.from,
         p.to,
       );
-      return rows.map((r) => ({
+      // R79: imported credits too, as the Income report counts them.
+      const imported = await all<{ id: number; issue_date: string; doc_type: string; original_number: string; client_id: number | null; name_en: string | null; name_he: string | null; name_text: string; currency: string; total_minor: number; ils: number | null }>(
+        db,
+        `SELECT x.id, x.issue_date, x.doc_type, x.original_number, x.client_id, c.name_en, c.name_he, x.client_name_text AS name_text, x.currency, x.total_minor,
+           ${ILS_SQL('x.total_minor', 'x.currency', 'x.total_ils_minor')} AS ils
+         FROM external_documents x LEFT JOIN clients c ON c.id = x.client_id
+         WHERE x.business_id = ? AND ${externalKindSql('x.doc_type')} = 'credit' AND x.issue_date BETWEEN ? AND ?`,
+        p.businessId,
+        p.from,
+        p.to,
+      );
+      const importedRows: ReportRow[] = imported.map((x) => ({
+        key: `x${x.id}`,
+        cells: {
+          date: x.issue_date,
+          document: `${x.doc_type} ${x.original_number}`,
+          client: clientName(x.name_en, x.name_he, x.name_text),
+          credits: '',
+          reason: '',
+          amount: { minor: -x.total_minor, currency: x.currency },
+          ils: x.ils === null ? null : -x.ils,
+        },
+        link: x.client_id !== null ? { kind: 'client', id: x.client_id } : undefined,
+        imported: true,
+      }));
+      const own: ReportRow[] = rows.map((r) => ({
         key: String(r.id),
         cells: {
           date: r.date,
@@ -550,6 +802,7 @@ export const REPORTS: Record<string, ReportDef> = {
         },
         link: { kind: 'document', id: r.id },
       }));
+      return [...own, ...importedRows].sort((a, b) => String(a.cells.date).localeCompare(String(b.cells.date)));
     },
   },
 
@@ -634,7 +887,7 @@ export const REPORTS: Record<string, ReportDef> = {
       { key: 'supplier', header: 'Supplier', kind: 'text' },
       { key: 'category', header: 'Category', kind: 'text' },
       { key: 'fixed', header: 'Fixed', kind: 'text' },
-      { key: 'amount', header: 'Amount', kind: 'money' },
+      { key: 'amount', header: 'Amount, expense currency', kind: 'money' },
       { key: 'ils', header: 'Amount ILS', kind: 'ils', total: true },
     ],
     async rows(db, p) {
@@ -681,9 +934,10 @@ export const REPORTS: Record<string, ReportDef> = {
     columns: [
       { key: 'month', header: 'Month', kind: 'month' },
       { key: 'line', header: 'Line', kind: 'text' },
-      { key: 'count', header: 'Count', kind: 'int' },
-      { key: 'ils', header: 'ILS', kind: 'ils' },
+      { key: 'count', header: 'Items', kind: 'int' },
+      { key: 'ils', header: 'Amount ILS', kind: 'ils' },
     ],
+    summary: bankSummary,
     async rows(db, p) {
       return (await bankVsBooks(db, p.from, p.to, p.businessId)).map((l, i) => ({
         key: `${l.month}:${i}`,
@@ -880,9 +1134,24 @@ export const REPORTS: Record<string, ReportDef> = {
   },
 };
 
-export const REPORT_IDS = Object.keys(REPORTS);
+/** R79: with a filter on, how many rows the report has without it. Grouping is not a filter. */
+async function allRowCount(db: D1Database, def: ReportDef, p: ReportParams): Promise<{ allRowCount?: number }> {
+  if (!Object.keys(p.filters).some((k) => k !== 'group')) return {};
+  try {
+    return { allRowCount: (await def.rows(db, { ...p, filters: {} })).length };
+  } catch {
+    return {};
+  }
+}
+
+/** Every report id the API answers, the old Open documents ids included. */
+export const REPORT_IDS = [...Object.keys(REPORTS), ...Object.keys(OPEN_DOCUMENT_ALIASES)];
 
 export async function runReport(db: D1Database, id: string, p: ReportParams): Promise<ReportResult> {
+  // R79: Open pro formas, Open payment requests and Aged receivables are Open documents now.
+  const alias = OPEN_DOCUMENT_ALIASES[id];
+  // The answer keeps the id asked for, so an API or MCP caller sees the report it named.
+  if (alias) return { ...(await runReport(db, 'open-documents', { ...p, filters: { ...alias, ...p.filters } })), report: id };
   const def = REPORTS[id];
   if (!def) throw new NotFoundError('Report', id);
   const rows = await def.rows(db, p);
@@ -892,7 +1161,15 @@ export async function runReport(db: D1Database, id: string, p: ReportParams): Pr
     totals[col.key] = rows.reduce((s, r) => s + (typeof r.cells[col.key] === 'number' ? (r.cells[col.key] as number) : 0), 0);
   }
   const incomeVat = INCOME_VAT[id] && (await chargesVat(db, p.businessId)) ? INCOME_VAT[id] : undefined;
-  return { report: id, title: def.title, from: p.from, to: p.to, columns: def.columns, rows, totals, ...(incomeVat ? { incomeVat } : {}) };
+  const documentIncome = id === 'income-by-payment-method' ? { documentIncomeIlsMinor: (await incomeReport(db, p.from, p.to, p.businessId)).totalIlsMinor } : {};
+  const extra = {
+    ...(def.summary ? { summary: def.summary(rows) } : {}),
+    ...(def.typeOptions ? { typeOptions: await def.typeOptions(db) } : {}),
+    ...(def.groups ? { groups: def.groups } : {}),
+    ...((def.headline ?? HEADLINES[id]) ? { headline: def.headline ?? HEADLINES[id] } : {}),
+    ...(await allRowCount(db, def, p)),
+  };
+  return { report: id, title: def.title, from: p.from, to: p.to, columns: def.columns, rows, totals, ...(incomeVat ? { incomeVat } : {}), ...documentIncome, ...extra };
 }
 
 // ---------------------------------------------------------------------------
@@ -906,7 +1183,8 @@ function isMoney(v: Cell | undefined): v is MoneyValue {
 function exportTable(result: ReportResult, amount: (minor: number, currency: string) => string | number): (string | number)[][] {
   const headers: string[] = [];
   for (const c of result.columns) {
-    if (c.kind === 'money') headers.push(`${c.header} currency`, c.header);
+    // R79: a header that names its currency already gets a plain Currency column beside it.
+    if (c.kind === 'money') headers.push(/currency/i.test(c.header) ? 'Currency' : `${c.header} currency`, c.header);
     else headers.push(c.header);
   }
   const line = (cells: Record<string, Cell>): (string | number)[] => {
@@ -932,18 +1210,23 @@ function exportTable(result: ReportResult, amount: (minor: number, currency: str
     if (!(first.key in totalCells)) totalCells[first.key] = 'Total';
     body.push(line(totalCells));
   }
+  if (result.summary) {
+    // R79: the summary block under the rows, never a grand total.
+    body.push([], ['Summary', 'Documents', 'Amount ILS']);
+    for (const l of result.summary) body.push([l.label, l.count, amount(l.ilsMinor, 'ILS')]);
+  }
   return [headers, ...body];
 }
 
-const SALARY_BY_EMPLOYER_HEADERS = ['Salary', 'Payslips', 'Net ILS', 'Gross ILS', 'Income tax withheld ILS', 'National insurance and health withheld ILS'];
+const SALARY_BY_EMPLOYER_HEADERS = ['Salary', 'Payslips', 'Gross ILS', 'Net received ILS', 'Income tax withheld ILS', 'National insurance and health withheld ILS'];
 
 /** R76: the salary rows of Income by payment method, apart from the business rows. */
 function salaryTable(salary: PaymentMethodSalary, amount: (minor: number, currency: string) => string | number): (string | number)[][] {
   const line = (name: string, n: number | string, t: { netMinor: number; grossMinor: number; incomeTaxMinor: number; nationalInsuranceHealthMinor: number }) => [
     name,
     n,
-    amount(t.netMinor, 'ILS'),
     amount(t.grossMinor, 'ILS'),
+    amount(t.netMinor, 'ILS'),
     amount(t.incomeTaxMinor, 'ILS'),
     amount(t.nationalInsuranceHealthMinor, 'ILS'),
   ];
@@ -953,10 +1236,10 @@ function salaryTable(salary: PaymentMethodSalary, amount: (minor: number, curren
     line('Total salary', salary.rows.reduce((s, r) => s + r.slips, 0), salary.totals),
     ...(salary.rows.length === 0 ? [['No payslips in this period']] : []),
     [],
-    // R78: three lines, each with its own number. Salary here is net, what reached the bank.
+    // R78: three lines, each with its own number. R79: salary is gross, as in the Income report.
     ['Business income', '', amount(salary.businessIlsMinor, 'ILS'), '', '', ''],
     ['Salary (payslips)', '', amount(salary.salaryIlsMinor, 'ILS'), '', '', ''],
-    ['Total, business and salary', '', amount(salary.combinedIlsMinor, 'ILS'), '', '', ''],
+    ['Total income, business and salary', '', amount(salary.combinedIlsMinor, 'ILS'), '', '', ''],
   ];
 }
 

@@ -81,7 +81,7 @@ describe('DashboardPage', () => {
     renderPage();
     await screen.findByRole('heading', { name: 'Receivables aging' });
     const link = within(card('aging')).getByRole('link', { name: /61 to 90 days/ });
-    expect(link).toHaveAttribute('href', '/reports?report=aged-receivables&bucket=61-90');
+    expect(link).toHaveAttribute('href', '/reports?report=open-documents&bucket=61-90');
   });
 
   it('gives each card a View report link carrying its period', async () => {

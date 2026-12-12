@@ -197,6 +197,8 @@ export interface IncomeReport {
   totalBeforeVatIlsMinor: number;
   /** R72: the business takes the VAT off its income, so the report shows both amounts. */
   vatRegistered: boolean;
+  /** R79: money received in the period, the total of Income by payment method, to name the gap. */
+  receivedIlsMinor?: number;
   /** R76: payslips, only when the user ticks Include payslips. Never added to the totals above. */
   salary?: IncomeSalary;
 }

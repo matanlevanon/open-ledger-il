@@ -131,7 +131,7 @@ export const CARD_TITLES: Record<DashboardCard, MessageKey> = {
 
 /** The report behind each card, for its "View report" link. */
 const CARD_REPORT: Partial<Record<DashboardCard, string>> = {
-  overdue: 'aged-receivables',
+  overdue: 'open-documents',
   cashFlow: 'cash-flow',
   profitLoss: 'profit-loss',
   incomeByMonth: 'income',
@@ -139,7 +139,7 @@ const CARD_REPORT: Partial<Record<DashboardCard, string>> = {
   topServices: 'sales-by-service',
   expenseCategories: 'expenses-by-category',
   yearComparison: 'annual-summary',
-  aging: 'aged-receivables',
+  aging: 'open-documents',
   ceiling: 'ceiling',
 };
 
@@ -501,7 +501,7 @@ function AgingCard({ data }: { data: NonNullable<DashboardData['cards']['aging']
         const orig = originalAmounts(b.byCurrency);
         return (
           <li key={b.bucket}>
-            <Link to={reportLink('aged-receivables', { bucket: b.bucket })} className="block rounded-md px-2 py-1 hover:bg-surface" title={orig || undefined}>
+            <Link to={reportLink('open-documents', { bucket: b.bucket })} className="block rounded-md px-2 py-1 hover:bg-surface" title={orig || undefined}>
               <div className="flex items-center justify-between gap-2 text-sm">
                 <span className="text-ink">{t(BUCKET_LABELS[b.bucket])}</span>
                 <span className="text-xs text-muted">{t('dash.count', { count: b.count })}</span>
