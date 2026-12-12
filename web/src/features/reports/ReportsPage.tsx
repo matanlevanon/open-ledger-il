@@ -38,6 +38,17 @@ import { showDate } from '../../lib/dates';
  * row link opens the narrower report and the browser's back button returns to the summary.
  */
 
+/** A report name with a note in parentheses: the note shows smaller and never bold. */
+function ReportName({ text }: { text: string }) {
+  const at = text.indexOf(' (');
+  if (at < 0 || !text.endsWith(')')) return <>{text}</>;
+  return (
+    <>
+      {text.slice(0, at)} <span className="text-xs font-normal text-muted">{text.slice(at + 1)}</span>
+    </>
+  );
+}
+
 function DownloadLink({ href, children }: { href: string; children: string }) {
   return (
     <a href={`/api${href}`} className="text-sm font-semibold text-accent-2 hover:underline">
@@ -603,7 +614,7 @@ function ReportPanel({ entry, today }: { entry: ReportEntry; today: string }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-heading text-xl text-ink">{t(entry.label)}</h2>
+          <h2 className="font-heading text-xl text-ink"><ReportName text={t(entry.label)} /></h2>
           {/* R79: one sentence on what the report shows. */}
           <p className="mt-1 text-sm text-muted" data-testid="report-description">
             {t(`rdesc.${entry.id}` as MessageKey)}
@@ -677,7 +688,7 @@ export function ReportsPage({ today = todayIsrael() }: { today?: string }) {
                       aria-current={r.id === entry.id ? 'page' : undefined}
                       className={`block rounded-md px-2 py-1 text-sm ${r.id === entry.id ? 'bg-band font-semibold text-brand' : 'text-ink hover:bg-surface'}`}
                     >
-                      {t(r.label)}
+                      <ReportName text={t(r.label)} />
                     </Link>
                   </li>
                 ))}

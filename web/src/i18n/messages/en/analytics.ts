@@ -94,7 +94,7 @@ export const analytics = {
   'rep.bankVsBooks': "Bank against your records",
   'rep.profitLoss': "Profit and loss",
   'rep.cashFlow': "Cash flow",
-  'rep.annualSummary': "Annual summary for the tax return",
+  'rep.annualSummary': "Annual summary (for income tax return)",
   'rep.ceiling': "Turnover ceiling",
   'rep.pack': "Monthly pack for your accountant",
   'rep.documentsZip': "Download documents for a period",

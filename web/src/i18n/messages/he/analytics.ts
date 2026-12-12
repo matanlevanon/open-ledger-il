@@ -92,7 +92,7 @@ export const analytics: Record<keyof typeof en, string> = {
   'rep.bankVsBooks': "הבנק מול הרישומים",
   'rep.profitLoss': "רווח והפסד",
   'rep.cashFlow': "תזרים מזומנים",
-  'rep.annualSummary': "סיכום שנתי לדוח המס",
+  'rep.annualSummary': "סיכום שנתי (לדוח השנתי למס הכנסה)",
   'rep.ceiling': "תקרת עוסק פטור",
   'rep.pack': "חבילה חודשית לרואה החשבון",
   'rep.documentsZip': "הורדת מסמכים לתקופה",
