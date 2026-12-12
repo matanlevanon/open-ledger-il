@@ -6,6 +6,10 @@ Every release, newest first. The current version is 1.10.0.
 
 The Unified File output is unchanged. The migrations run on update: 6750, 6751, 6752 and 6753.
 
+### Look
+
+- Dark mode uses neutral grays instead of navy. The header and sidebar sit on the darkest gray. Light mode is unchanged.
+
 ### Bank activity
 
 - A card charge shows once. The pending line and the posted line of the same charge become one line, and its match or expense stays.
