@@ -17,6 +17,7 @@ The Unified File output is unchanged. The migrations run on update: 6750, 6751, 
 - A card charge shows once. The pending line and the posted line of the same charge become one line, and its match or expense stays.
 - Old pairs are cleaned up once on update. A pair with a match keeps the matched line.
 - A search box in Bank activity finds lines by merchant or description.
+- Recent transactions on the Finance dashboard use the Bank activity columns. The buttons always sit in the last column, whatever their number.
 
 ### Setup
 
@@ -39,6 +40,8 @@ The Unified File output is unchanged. The migrations run on update: 6750, 6751, 
 - The ILS balance opens with the history before the period, like the balance per currency.
 - Each client page has a Client report button for the current year.
 - Income report and Income by payment method: an "Include payslips" box, off by default, with an employer filter. Payslips show in a section of their own with a combined total. Business figures never change, and the ceiling, VAT, the Unified File, Profit and loss and the accountant pack never read payslips.
+- With "Include payslips" ticked, the totals show three lines: Business income, Salary (payslips) and the two together. Business income is the same figure as with the box clear. The CSV and XLSX carry the same lines.
+- No payslip in the period: the salary line shows 0 with "No payslips in this period", and counts the payslips in other months and those with no month or employer yet.
 
 ### Documents
 

@@ -120,8 +120,10 @@ function salaryRows(salary: IncomeSalary, report: IncomeReport, cell: (minor: nu
     SALARY_HEADERS,
     ...salary.rows.map((r) => [r.month, r.employerName, ils(r.grossMinor), ils(r.incomeTaxMinor), ils(r.nationalInsuranceHealthMinor), ils(r.netMinor)]),
     ['Total salary', '', ils(salary.totals.grossMinor), ils(salary.totals.incomeTaxMinor), ils(salary.totals.nationalInsuranceHealthMinor), ils(salary.totals.netMinor)],
+    ...(salary.rows.length === 0 ? [['No payslips in this period']] : []),
     [],
-    ['Business income', '', ils(report.totalIlsMinor)],
+    ['Business income', '', ils(salary.businessIlsMinor)],
+    ['Salary (payslips)', '', ils(salary.salaryIlsMinor)],
     ['Total income, business and salary', '', ils(salary.combinedIlsMinor)],
     ...(salary.combinedBeforeVatIlsMinor !== null
       ? [

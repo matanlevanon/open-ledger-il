@@ -137,3 +137,61 @@ describe('R76: payslips in the Income report', () => {
     expect(before).not.toContain('2400000');
   });
 });
+
+/** R78: with the box ticked, three totals lines, each with its own number. */
+describe('R78: totals with payslips', () => {
+  interface Totals {
+    totalIlsMinor: number;
+    salary: { businessIlsMinor: number; salaryIlsMinor: number; combinedIlsMinor: number; rows: unknown[]; leftOut: { otherMonths: number; incomplete: number } };
+  }
+  interface MethodTotals {
+    totals: { ils: number };
+    salary: { businessIlsMinor: number; salaryIlsMinor: number; combinedIlsMinor: number; leftOut: { otherMonths: number; incomplete: number } };
+  }
+
+  it('checked box shows business, salary and combined totals', async () => {
+    const plain = await json<{ totalIlsMinor: number }>(`/income?${PERIOD}`);
+    const body = await json<Totals>(`/income?${PERIOD}&includePayslips=true`);
+    expect(body.salary.businessIlsMinor).toBe(plain.totalIlsMinor);
+    expect(body.salary.businessIlsMinor).toBe(500000);
+    expect(body.salary.salaryIlsMinor).toBe(2400000);
+    expect(body.salary.combinedIlsMinor).toBe(2900000);
+    const csv = await (await api(`/income.csv?${PERIOD}&includePayslips=true`)).text();
+    expect(csv).toContain('Business income,,5000.00');
+    expect(csv).toContain('Salary (payslips),,24000.00');
+    expect(csv).toContain('"Total income, business and salary",,29000.00');
+    expect(csv).not.toContain('No payslips in this period');
+  });
+
+  it('combined equals business plus salary', async () => {
+    const income = await json<Totals>(`/income?${PERIOD}&includePayslips=true&employer=${south}`);
+    expect(income.salary.combinedIlsMinor).toBe(income.salary.businessIlsMinor + income.salary.salaryIlsMinor);
+    expect(income.salary.salaryIlsMinor).toBe(400000);
+    const method = await json<MethodTotals>(`/r/income-by-payment-method?${PERIOD}&includePayslips=true`);
+    expect(method.salary.businessIlsMinor).toBe(method.totals.ils);
+    expect(method.salary.salaryIlsMinor).toBe(1900000);
+    expect(method.salary.combinedIlsMinor).toBe(method.salary.businessIlsMinor + method.salary.salaryIlsMinor);
+    const csv = await (await api(`/r/income-by-payment-method/csv?${PERIOD}&includePayslips=true`)).text();
+    expect(csv).toContain('Business income,,');
+    expect(csv).toContain('Salary (payslips),,19000.00');
+    expect(csv).toContain('"Total, business and salary",,');
+  });
+
+  it('zero salary still shows the three lines with a note', async () => {
+    await run(db(), "INSERT INTO salary_slips (business_id, employer_id, period_month, status, gross_minor, net_minor) VALUES (1, ?, NULL, 'new', 100, 100)", north);
+    const empty = 'from=2031-01-01&to=2031-01-31';
+    const body = await json<Totals>(`/income?${empty}&includePayslips=true`);
+    expect(body.salary.rows).toHaveLength(0);
+    expect(body.salary.salaryIlsMinor).toBe(0);
+    expect(body.salary.combinedIlsMinor).toBe(body.salary.businessIlsMinor);
+    expect(body.salary.leftOut).toEqual({ otherMonths: 4, incomplete: 1 });
+    const csv = await (await api(`/income.csv?${empty}&includePayslips=true`)).text();
+    expect(csv).toContain('No payslips in this period');
+    expect(csv).toContain('Business income,,0.00');
+    expect(csv).toContain('Salary (payslips),,0.00');
+    expect(csv).toContain('"Total income, business and salary",,0.00');
+    const method = await json<MethodTotals>(`/r/income-by-payment-method?${empty}&includePayslips=true`);
+    expect(method.salary.salaryIlsMinor).toBe(0);
+    expect(method.salary.leftOut.incomplete).toBe(1);
+  });
+});

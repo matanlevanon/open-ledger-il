@@ -70,7 +70,7 @@ export function RowActions({ tx, onChange, onError }: { tx: BankTransaction; onC
   const out = tx.amountMinor < 0;
 
   return (
-    <div className="flex flex-wrap gap-1.5">
+    <div className="flex flex-wrap justify-end gap-1.5">
       {tx.status === 'to_match' && out && (
         <>
           <button type="button" className={primary} disabled={busy || locked} title={locked ? t('demo.readOnly') : undefined} onClick={() => void run(() => financyApi.addExpense(tx.id))}>

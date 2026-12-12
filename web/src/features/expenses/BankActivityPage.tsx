@@ -1,14 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ApiError } from '../../api/client';
-import { usePreferences } from '../../app/preferences';
 import { BackLink } from '../../components/BackLink';
 import { type MessageKey, useT } from '../../i18n';
-import { type ActivityFilter, type BankAccount, type BankTransaction, type Flow, type MatchStatus, financyApi, formatMinor } from '../financy/api';
-import { RowActions, StatusCell } from '../financy/actions';
-import { categoryText } from '../financy/categories';
+import { type ActivityFilter, type BankAccount, type BankTransaction, type Flow, type MatchStatus, financyApi } from '../financy/api';
+import { RowActions } from '../financy/actions';
+import { BankTxTable } from '../financy/BankTxTable';
 import { currentMonth } from './api';
-import { showDate } from '../../lib/dates';
 
 /**
  * R40: Expenses > Bank activity, the full list of what Financy pulled. R42: the same status column
@@ -49,7 +47,6 @@ function filterFrom(params: URLSearchParams): ActivityFilter {
 
 export function BankActivityPage() {
   const t = useT();
-  const { locale } = usePreferences();
   const [params] = useSearchParams();
   const [filter, setFilter] = useState<ActivityFilter>(() => filterFrom(params));
   const [rows, setRows] = useState<BankTransaction[] | null>(null);
@@ -189,68 +186,27 @@ export function BankActivityPage() {
             ) : rows.length === 0 ? (
               <p className="p-10 text-center text-sm text-muted">{t('expenses.bank.empty')}</p>
             ) : (
-              <table className="w-full text-start text-sm">
-                <thead className="bg-band text-xs uppercase tracking-wide text-muted">
-                  <tr>
-                    <th className="px-3 py-2">{t('expenses.bank.colDate')}</th>
-                    <th className="px-3 py-2">{t('expenses.bank.colDetails')}</th>
-                    <th className="px-3 py-2">{t('expenses.bank.colAmount')}</th>
-                    <th className="px-3 py-2">{t('expenses.bank.colStatus')}</th>
-                    <th className="px-3 py-2" />
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((r) => (
-                    <tr key={r.id} data-testid={`bank-row-${r.id}`} className="border-t border-line align-top">
-                      <td className="ltr-nums px-3 py-2">{showDate(r.date)}</td>
-                      <td className="px-3 py-2">
-                        <span className="block text-ink" dir="auto">
-                          {r.merchant ?? r.description ?? t('expenses.common.dash')}
-                        </span>
-                        {r.merchant && r.description && (
-                          <span className="block text-xs text-muted" dir="auto">
-                            {r.description}
-                          </span>
-                        )}
-                        <span className="block text-xs text-muted" dir="auto">
-                          {[
-                            r.accountName ? `${r.accountName}${r.accountLast4 ? ` ··${r.accountLast4}` : ''}` : null,
-                            categoryText(r.categoryMain, r.categorySub, locale),
-                            r.installment ? t('expenses.bank.installment', { number: String(r.installment.number), total: String(r.installment.total) }) : null,
-                          ]
-                            .filter(Boolean)
-                            .join(' · ')}
-                        </span>
-                      </td>
-                      <td className={`ltr-nums px-3 py-2 ${r.amountMinor < 0 ? 'text-ink' : 'text-success'}`}>
-                        {formatMinor(r.amountMinor, r.currency)}
-                        {r.originalCurrency && r.originalCurrency !== r.currency && r.originalAmountMinor !== null && (
-                          <span className="block text-xs text-muted">{formatMinor(r.originalAmountMinor, r.originalCurrency)}</span>
-                        )}
-                      </td>
-                      <td className="px-3 py-2">
-                        <StatusCell tx={r} />
-                      </td>
-                      <td className="px-3 py-2">
-                        {canEdit ? (
-                          <RowActions tx={r} onChange={replace} onError={(message) => setRowErrors((all) => ({ ...all, [r.id]: message }))} />
-                        ) : (
-                          r.expenseId !== null && (
-                            <Link to={`/expenses/${r.expenseId}`} className="text-sm text-brand hover:underline">
-                              {t('expenses.bank.openExpense')}
-                            </Link>
-                          )
-                        )}
-                        {rowErrors[r.id] && (
-                          <p role="alert" className="mt-1 text-xs text-danger">
-                            {rowErrors[r.id]}
-                          </p>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <BankTxTable
+                rows={rows}
+                actions={(r) => (
+                  <>
+                    {canEdit ? (
+                      <RowActions tx={r} onChange={replace} onError={(message) => setRowErrors((all) => ({ ...all, [r.id]: message }))} />
+                    ) : (
+                      r.expenseId !== null && (
+                        <Link to={`/expenses/${r.expenseId}`} className="text-sm text-brand hover:underline">
+                          {t('expenses.bank.openExpense')}
+                        </Link>
+                      )
+                    )}
+                    {rowErrors[r.id] && (
+                      <p role="alert" className="mt-1 text-xs text-danger">
+                        {rowErrors[r.id]}
+                      </p>
+                    )}
+                  </>
+                )}
+              />
             )}
           </div>
         </>

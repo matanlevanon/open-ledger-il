@@ -136,7 +136,7 @@ function IncomePanel({ from, to }: { from: string; to: string }) {
         searchText={(r) => [r.clientName ?? '', r.typeNameEn, r.displayNumber ?? '']}
         emptyTitle={t('reports.income.empty')}
       />
-      {data.salary && <IncomeSalarySection salary={data.salary} businessIlsMinor={data.totalIlsMinor} businessBeforeVatIlsMinor={data.totalBeforeVatIlsMinor} />}
+      {data.salary && <IncomeSalarySection salary={data.salary} businessBeforeVatIlsMinor={data.totalBeforeVatIlsMinor} />}
     </div>
   );
 }

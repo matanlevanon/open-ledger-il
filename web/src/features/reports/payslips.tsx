@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import type { IncomeSalary, PaymentMethodSalary, PayslipChoice } from '../../api/reports';
-import { EmptyState } from '../../components/EmptyState';
 import { useT } from '../../i18n';
 import { formatMoney } from '../../lib/money';
 
@@ -82,17 +81,48 @@ export function PayslipControls({ choice, employers, onChange }: { choice: Paysl
 
 const ils = (minor: number) => formatMoney(minor, 'ILS');
 
+/**
+ * R78: with the box ticked the totals always show three lines, each with its own number:
+ * business income, salary and the two together. A zero salary says why.
+ */
+function SalaryTotalsLines({ business, salary, combined, combinedLabel, leftOut, count }: { business: number; salary: number; combined: number; combinedLabel: string; leftOut: { otherMonths: number; incomplete: number }; count: number }) {
+  const t = useT();
+  return (
+    <div data-testid="salary-totals" className="space-y-1 border-t border-line pt-3 text-sm">
+      <dl className="space-y-1">
+        <div className="flex justify-between gap-4" data-testid="total-business">
+          <dt className="text-muted">{t('reports.payslips.businessIncome')}</dt>
+          <dd className="ltr-nums text-ink">{ils(business)}</dd>
+        </div>
+        <div className="flex justify-between gap-4" data-testid="total-salary">
+          <dt className="text-muted">{t('reports.payslips.section')}</dt>
+          <dd className="ltr-nums text-ink">{ils(salary)}</dd>
+        </div>
+        <div className="flex justify-between gap-4 font-semibold" data-testid="combined-total">
+          <dt className="text-ink">{combinedLabel}</dt>
+          <dd className="ltr-nums text-ink">{ils(combined)}</dd>
+        </div>
+      </dl>
+      {count === 0 && (
+        <p data-testid="salary-note" className="text-xs text-muted">
+          {t('reports.payslips.noneInPeriod')}
+          {leftOut.otherMonths > 0 && ` ${t('reports.payslips.otherMonths', { count: String(leftOut.otherMonths) })}`}
+          {leftOut.incomplete > 0 && ` ${t('reports.payslips.incomplete', { count: String(leftOut.incomplete) })}`}
+        </p>
+      )}
+    </div>
+  );
+}
+
 /** Reports > Income report: the payslips below business income, with their own totals. */
-export function IncomeSalarySection({ salary, businessIlsMinor, businessBeforeVatIlsMinor }: { salary: IncomeSalary; businessIlsMinor: number; businessBeforeVatIlsMinor?: number }) {
+export function IncomeSalarySection({ salary, businessBeforeVatIlsMinor }: { salary: IncomeSalary; businessBeforeVatIlsMinor?: number }) {
   const t = useT();
   return (
     <section aria-labelledby="salary-title" className="space-y-3" data-testid="salary-section">
       <h3 id="salary-title" className="font-heading text-lg text-ink">
         {t('reports.payslips.section')}
       </h3>
-      {salary.rows.length === 0 ? (
-        <EmptyState title={t('reports.payslips.none')} />
-      ) : (
+      {salary.rows.length > 0 && (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
@@ -129,22 +159,20 @@ export function IncomeSalarySection({ salary, businessIlsMinor, businessBeforeVa
           </table>
         </div>
       )}
-      <dl className="space-y-1 border-t border-line pt-3 text-sm">
-        <div className="flex justify-between gap-4">
-          <dt className="text-muted">{t('reports.payslips.businessIncome')}</dt>
-          <dd className="ltr-nums text-ink">{ils(businessIlsMinor)}</dd>
+      <SalaryTotalsLines
+        business={salary.businessIlsMinor}
+        salary={salary.salaryIlsMinor}
+        combined={salary.combinedIlsMinor}
+        combinedLabel={t('reports.payslips.combined')}
+        leftOut={salary.leftOut}
+        count={salary.rows.length}
+      />
+      {salary.combinedBeforeVatIlsMinor !== null && businessBeforeVatIlsMinor !== undefined && (
+        <div className="flex justify-between gap-4 text-sm">
+          <span className="text-muted">{t('reports.payslips.combinedBeforeVat')}</span>
+          <span className="ltr-nums text-ink">{ils(salary.combinedBeforeVatIlsMinor)}</span>
         </div>
-        <div className="flex justify-between gap-4 font-semibold" data-testid="combined-total">
-          <dt className="text-ink">{t('reports.payslips.combined')}</dt>
-          <dd className="ltr-nums text-ink">{ils(salary.combinedIlsMinor)}</dd>
-        </div>
-        {salary.combinedBeforeVatIlsMinor !== null && businessBeforeVatIlsMinor !== undefined && (
-          <div className="flex justify-between gap-4">
-            <dt className="text-muted">{t('reports.payslips.combinedBeforeVat')}</dt>
-            <dd className="ltr-nums text-ink">{ils(salary.combinedBeforeVatIlsMinor)}</dd>
-          </div>
-        )}
-      </dl>
+      )}
     </section>
   );
 }
@@ -157,9 +185,7 @@ export function MethodSalarySection({ salary }: { salary: PaymentMethodSalary })
       <h3 id="method-salary-title" className="font-heading text-lg text-ink">
         {t('reports.payslips.section')}
       </h3>
-      {salary.rows.length === 0 ? (
-        <EmptyState title={t('reports.payslips.none')} />
-      ) : (
+      {salary.rows.length > 0 && (
         <table className="w-full text-sm">
           <tbody>
             {salary.rows.map((r) => (
@@ -176,10 +202,14 @@ export function MethodSalarySection({ salary }: { salary: PaymentMethodSalary })
           </tbody>
         </table>
       )}
-      <div className="flex justify-between gap-4 border-t-2 border-line px-2 pt-2 text-sm font-semibold text-ink" data-testid="combined-total">
-        <span>{t('reports.payslips.methodCombined')}</span>
-        <span className="ltr-nums">{ils(salary.combinedIlsMinor)}</span>
-      </div>
+      <SalaryTotalsLines
+        business={salary.businessIlsMinor}
+        salary={salary.salaryIlsMinor}
+        combined={salary.combinedIlsMinor}
+        combinedLabel={t('reports.payslips.methodCombined')}
+        leftOut={salary.leftOut}
+        count={salary.rows.length}
+      />
     </section>
   );
 }

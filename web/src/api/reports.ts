@@ -137,6 +137,11 @@ export interface IncomeSalary {
   employerIds: number[];
   rows: (SalaryTotals & { slipId: number; month: string; employerId: number; employerName: string })[];
   totals: SalaryTotals;
+  /** R78: payslips not counted: a month outside the period, or no month or employer yet. */
+  leftOut: { otherMonths: number; incomplete: number };
+  businessIlsMinor: number;
+  /** Gross salary. */
+  salaryIlsMinor: number;
   combinedIlsMinor: number;
   combinedBeforeVatIlsMinor: number | null;
 }
@@ -146,6 +151,10 @@ export interface PaymentMethodSalary {
   employerIds: number[];
   rows: (SalaryTotals & { employerId: number; employerName: string; slips: number })[];
   totals: SalaryTotals;
+  leftOut: { otherMonths: number; incomplete: number };
+  businessIlsMinor: number;
+  /** Net salary, what reached the bank. */
+  salaryIlsMinor: number;
   combinedIlsMinor: number;
 }
 

@@ -57,6 +57,12 @@ export interface SalarySection {
   employerIds: number[];
   rows: SalaryRow[];
   totals: SalaryTotals;
+  /**
+   * R78: payslips this report did not count, so a zero salary line explains itself.
+   * otherMonths: a month outside the period (for the employers picked). incomplete: no month or
+   * no employer yet, so no report can place them.
+   */
+  leftOut: { otherMonths: number; incomplete: number };
 }
 
 const zero = (): SalaryTotals => ({ grossMinor: 0, incomeTaxMinor: 0, nationalInsuranceHealthMinor: 0, netMinor: 0 });
@@ -119,7 +125,20 @@ export async function payslipSection(db: D1Database, from: string, to: string, b
     addTo(totals, row);
     return row;
   });
-  return { employers, employerIds, rows, totals };
+  const counts = await all<{ other_months: number; incomplete: number }>(
+    db,
+    `SELECT
+       SUM(CASE WHEN s.employer_id IS NOT NULL AND s.period_month IS NOT NULL
+                 AND s.period_month NOT BETWEEN ? AND ? ${picked} THEN 1 ELSE 0 END) AS other_months,
+       SUM(CASE WHEN s.employer_id IS NULL OR s.period_month IS NULL THEN 1 ELSE 0 END) AS incomplete
+     FROM salary_slips s WHERE s.business_id = ? AND s.duplicate_of_id IS NULL`,
+    from.slice(0, 7),
+    to.slice(0, 7),
+    ...employerIds,
+    businessId,
+  );
+  const leftOut = { otherMonths: counts[0]?.other_months ?? 0, incomplete: counts[0]?.incomplete ?? 0 };
+  return { employers, employerIds, rows, totals, leftOut };
 }
 
 export interface SalaryByEmployer extends SalaryTotals {
@@ -142,6 +161,10 @@ export function salaryByEmployer(section: SalarySection): SalaryByEmployer[] {
 
 /** The salary part of Reports > Income report, below business income. */
 export interface IncomeSalary extends SalarySection {
+  /** R78: the three totals lines. Business income as the report totals it, unchanged by payslips. */
+  businessIlsMinor: number;
+  /** Gross salary of the payslips counted. */
+  salaryIlsMinor: number;
   /** Business income as the report totals it (VAT included), plus gross salary. */
   combinedIlsMinor: number;
   /** For a business that charges VAT: business income before VAT, plus gross salary. */
@@ -151,6 +174,8 @@ export interface IncomeSalary extends SalarySection {
 export function incomeSalary(section: SalarySection, business: { totalIlsMinor: number; totalBeforeVatIlsMinor: number; vatRegistered: boolean }): IncomeSalary {
   return {
     ...section,
+    businessIlsMinor: business.totalIlsMinor,
+    salaryIlsMinor: section.totals.grossMinor,
     combinedIlsMinor: business.totalIlsMinor + section.totals.grossMinor,
     combinedBeforeVatIlsMinor: business.vatRegistered ? business.totalBeforeVatIlsMinor + section.totals.grossMinor : null,
   };
@@ -162,6 +187,11 @@ export interface PaymentMethodSalary {
   employerIds: number[];
   rows: SalaryByEmployer[];
   totals: SalaryTotals;
+  leftOut: SalarySection['leftOut'];
+  /** R78: the business total of the report, unchanged by payslips. */
+  businessIlsMinor: number;
+  /** Net salary: what reached the bank. */
+  salaryIlsMinor: number;
   /** The business total of the report plus net salary. */
   combinedIlsMinor: number;
 }
@@ -172,6 +202,9 @@ export function paymentMethodSalary(section: SalarySection, businessIlsMinor: nu
     employerIds: section.employerIds,
     rows: salaryByEmployer(section),
     totals: section.totals,
+    leftOut: section.leftOut,
+    businessIlsMinor,
+    salaryIlsMinor: section.totals.netMinor,
     combinedIlsMinor: businessIlsMinor + section.totals.netMinor,
   };
 }

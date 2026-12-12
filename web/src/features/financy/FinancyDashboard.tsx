@@ -7,9 +7,9 @@ import { useT } from '../../i18n';
 import { formatMoney } from '../../lib/money';
 import { AXIS, GRID, MoneyTooltip, OTHER_COLOR, SERIES, compactIls, useMonthLabel } from '../dashboard/charts';
 import { type BankTransaction, type CategoryRow, type FinancyDashboardData, financyApi, shortTime } from './api';
-import { RowActions, StatusCell } from './actions';
+import { RowActions } from './actions';
+import { BankTxTable } from './BankTxTable';
 import { categoryLabel } from './categories';
-import { showDate } from '../../lib/dates';
 
 /**
  * R42: Dashboard > Financy Dashboard. Built like Financy's own dashboard:
@@ -384,33 +384,14 @@ export function FinancyDashboard() {
             {d.recent.length === 0 ? (
               <p className="py-8 text-center text-sm text-muted">{t('financy.dash.recentEmpty')}</p>
             ) : (
-              <ul className="flex flex-col divide-y divide-line">
-                {d.recent.map((r) => (
-                  <li key={r.id} data-testid={`recent-${r.id}`} className="flex flex-col gap-2 py-2.5 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="flex min-w-0 items-center gap-3">
-                      <span aria-hidden="true" className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-canvas text-xs text-muted">
-                        {(categoryLabel(r.categoryMain, locale) ?? '·').slice(0, 1)}
-                      </span>
-                      <div className="min-w-0">
-                        <p className="truncate text-sm text-ink" dir="auto">
-                          {r.merchant ?? r.description ?? t('financy.dash.noDescription')}
-                        </p>
-                        <p className="text-xs text-muted">
-                          <span dir="auto">{categoryLabel(r.categoryMain, locale) ?? t('financy.dash.noCategory')}</span> · <span className="ltr-nums">{showDate(r.date)}</span>
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-                      <span className={`ltr-nums whitespace-nowrap font-semibold ${r.amountMinor > 0 ? 'text-success' : 'text-ink'}`}>
-                        {r.amountMinor > 0 ? '+' : '−'}
-                        {formatMoney(Math.abs(r.amountMinor), r.currency)}
-                      </span>
-                      <StatusCell tx={r} />
-                      <RowActions tx={r} onChange={replaceRow} onError={setRowError} />
-                    </div>
-                  </li>
-                ))}
-              </ul>
+              <div className="-mx-1 overflow-x-auto">
+                <BankTxTable
+                  rows={d.recent}
+                  testIdPrefix="recent"
+                  formatAmount={(r) => `${r.amountMinor > 0 ? '+' : '−'}${formatMoney(Math.abs(r.amountMinor), r.currency)}`}
+                  actions={(r) => <RowActions tx={r} onChange={replaceRow} onError={setRowError} />}
+                />
+              </div>
             )}
           </Panel>
         </div>

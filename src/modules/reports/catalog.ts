@@ -951,6 +951,11 @@ function salaryTable(salary: PaymentMethodSalary, amount: (minor: number, curren
     SALARY_BY_EMPLOYER_HEADERS,
     ...salary.rows.map((r) => line(`Salary: ${r.employerName}`, r.slips, r)),
     line('Total salary', salary.rows.reduce((s, r) => s + r.slips, 0), salary.totals),
+    ...(salary.rows.length === 0 ? [['No payslips in this period']] : []),
+    [],
+    // R78: three lines, each with its own number. Salary here is net, what reached the bank.
+    ['Business income', '', amount(salary.businessIlsMinor, 'ILS'), '', '', ''],
+    ['Salary (payslips)', '', amount(salary.salaryIlsMinor, 'ILS'), '', '', ''],
     ['Total, business and salary', '', amount(salary.combinedIlsMinor, 'ILS'), '', '', ''],
   ];
 }

@@ -186,6 +186,39 @@ describe('FinancyDashboard', () => {
     expect(within(screen.getByTestId('to-match')).getAllByRole('link')[0]).toHaveAttribute('href', '/expenses/bank?status=unmatched&direction=out');
   });
 
+  // R78: the panel is the Bank activity table, so the buttons never move between columns.
+  it('recent transactions keep the actions in the last column', async () => {
+    stub(DASH);
+    show();
+    await screen.findByTestId('recent-1');
+    const table = screen.getByTestId('recent').querySelector('table')!;
+    const heads = table.querySelectorAll('thead th');
+    expect(heads).toHaveLength(5);
+    for (const id of [1, 2, 3, 5]) {
+      const row = screen.getByTestId(`recent-${id}`);
+      expect(row.tagName).toBe('TR');
+      const cells = row.querySelectorAll(':scope > td');
+      expect(cells).toHaveLength(5);
+      const last = cells[4]!;
+      expect(last).toHaveAttribute('data-col', 'actions');
+      expect(last.className).toContain('text-end');
+      for (const button of within(row).queryAllByRole('button')) expect(last.contains(button)).toBe(true);
+    }
+  });
+
+  it('a row with one button lines up with a row with three', async () => {
+    stub(DASH);
+    show();
+    const three = await screen.findByTestId('recent-1');
+    const one = screen.getByTestId('recent-2');
+    expect(within(three).getAllByRole('button')).toHaveLength(3);
+    expect(within(one).getAllByRole('button')).toHaveLength(1);
+    const cellOf = (row: HTMLElement, name: string) => Array.from(row.children).indexOf(within(row).getByRole('button', { name }).closest('td')!);
+    expect(cellOf(three, 'Add as expense')).toBe(4);
+    expect(cellOf(one, 'Match to document')).toBe(4);
+    expect(Array.from(three.children).map((c) => c.getAttribute('data-col'))).toEqual(Array.from(one.children).map((c) => c.getAttribute('data-col')));
+  });
+
   it('Count this counts the row and reloads the numbers', async () => {
     const fetchMock = stub(DASH, {
       'POST /api/financy/transactions/5/count': () => new Response(JSON.stringify({ transaction: { ...RECENT[4], flow: 'normal', status: 'to_match' } }), { status: 200 }),

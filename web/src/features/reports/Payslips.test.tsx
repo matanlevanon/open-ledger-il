@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as api from '../../api/reports';
 import { ReportsPage } from './ReportsPage';
 
-const salary = {
+const WITH_SLIPS = {
   employers: [
     { id: 1, name: 'North Example Ltd' },
     { id: 2, name: 'South Example Ltd' },
@@ -12,9 +12,22 @@ const salary = {
   employerIds: [],
   rows: [{ slipId: 9, month: '2026-03', employerId: 1, employerName: 'North Example Ltd', grossMinor: 1000000, incomeTaxMinor: 150000, nationalInsuranceHealthMinor: 80000, netMinor: 770000 }],
   totals: { grossMinor: 1000000, incomeTaxMinor: 150000, nationalInsuranceHealthMinor: 80000, netMinor: 770000 },
+  leftOut: { otherMonths: 0, incomplete: 0 },
+  businessIlsMinor: 500000,
+  salaryIlsMinor: 1000000,
   combinedIlsMinor: 1500000,
   combinedBeforeVatIlsMinor: null,
 };
+/** R78: no slip in the period, two in other months and one with no month yet. */
+const NO_SLIPS = {
+  ...WITH_SLIPS,
+  rows: [],
+  totals: { grossMinor: 0, incomeTaxMinor: 0, nationalInsuranceHealthMinor: 0, netMinor: 0 },
+  leftOut: { otherMonths: 2, incomplete: 1 },
+  salaryIlsMinor: 0,
+  combinedIlsMinor: 500000,
+};
+let salary: typeof WITH_SLIPS = WITH_SLIPS;
 
 vi.mock('../../api/reports', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../api/reports')>();
@@ -36,7 +49,18 @@ vi.mock('../../api/reports', async (importOriginal) => {
         rows: [{ key: 'm:bank_transfer', cells: { name: 'Bank transfer', ils: 500000 } }],
         totals: { ils: 500000 },
         ...(payslips?.include
-          ? { salary: { employers: salary.employers, employerIds: [], rows: [{ employerId: 1, employerName: 'North Example Ltd', slips: 1, ...salary.totals }], totals: salary.totals, combinedIlsMinor: 1270000 } }
+          ? {
+              salary: {
+                employers: salary.employers,
+                employerIds: [],
+                rows: salary.rows.length ? [{ employerId: 1, employerName: 'North Example Ltd', slips: 1, ...salary.totals }] : [],
+                totals: salary.totals,
+                leftOut: salary.leftOut,
+                businessIlsMinor: 500000,
+                salaryIlsMinor: salary.totals.netMinor,
+                combinedIlsMinor: 500000 + salary.totals.netMinor,
+              },
+            }
           : {}),
       }),
     ),
@@ -52,7 +76,10 @@ function renderAt(report: string) {
 }
 
 describe('R76 Include payslips', () => {
-  beforeEach(() => localStorage.clear());
+  beforeEach(() => {
+    localStorage.clear();
+    salary = WITH_SLIPS;
+  });
 
   it('the Income report hides payslips until the box is ticked, then shows the section, the combined total and the filter', async () => {
     renderAt('income');
@@ -75,5 +102,41 @@ describe('R76 Include payslips', () => {
     expect(await screen.findByText('Salary: North Example Ltd')).toBeTruthy();
     expect(screen.getByText('Bank transfer')).toBeTruthy();
     expect(screen.getByTestId('combined-total').textContent).toContain('12,700.00');
+  });
+
+  // R78: three lines, each with its own number, whatever the salary is.
+  const line = (id: string) => screen.getByTestId(id).textContent ?? '';
+
+  it('checked box shows business, salary and combined totals', async () => {
+    renderAt('income');
+    fireEvent.click(await screen.findByTestId('include-payslips'));
+    await screen.findByTestId('salary-totals');
+    expect(line('total-business')).toBe('Business income₪5,000.00');
+    expect(line('total-salary')).toBe('Salary (payslips)₪10,000.00');
+    expect(line('combined-total')).toBe('Total income, business and salary₪15,000.00');
+    expect(screen.queryByTestId('salary-note')).toBeNull();
+  });
+
+  it('combined equals business plus salary', async () => {
+    renderAt('income-by-payment-method');
+    fireEvent.click(await screen.findByTestId('include-payslips'));
+    await screen.findByTestId('salary-totals');
+    const amount = (id: string) => Number(line(id).replace(/[^\d.]/g, ''));
+    expect(amount('total-business')).toBe(5000);
+    expect(amount('total-salary')).toBe(7700);
+    expect(amount('combined-total')).toBe(amount('total-business') + amount('total-salary'));
+  });
+
+  it('zero salary still shows the three lines with a note', async () => {
+    salary = NO_SLIPS;
+    renderAt('income');
+    fireEvent.click(await screen.findByTestId('include-payslips'));
+    await screen.findByTestId('salary-totals');
+    expect(line('total-business')).toBe('Business income₪5,000.00');
+    expect(line('total-salary')).toBe('Salary (payslips)₪0.00');
+    expect(line('combined-total')).toBe('Total income, business and salary₪5,000.00');
+    expect(line('salary-note')).toBe(
+      'No payslips in this period. Payslips in other months: 2. Payslips with no month or employer yet: 1. Complete them on the Salary slips page.',
+    );
   });
 });
