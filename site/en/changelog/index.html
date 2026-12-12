@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Open Ledger IL changelog: what changed in each version</title>
-<meta name="description" content="Every Open Ledger IL release and what changed in it, newest first. The current version is 1.9.0.">
+<meta name="description" content="Every Open Ledger IL release and what changed in it, newest first. The current version is 1.10.0.">
 <link rel="canonical" href="https://open-ledger.dev/en/changelog/">
 <link rel="alternate" hreflang="he" href="https://open-ledger.dev/changelog/">
 <link rel="alternate" hreflang="en" href="https://open-ledger.dev/en/changelog/">
@@ -12,7 +12,7 @@
 <link rel="alternate" type="text/markdown" href="/en/changelog/index.md">
 <meta property="og:site_name" content="Open Ledger IL">
 <meta property="og:title" content="Open Ledger IL changelog: what changed in each version">
-<meta property="og:description" content="Every Open Ledger IL release and what changed in it, newest first. The current version is 1.9.0.">
+<meta property="og:description" content="Every Open Ledger IL release and what changed in it, newest first. The current version is 1.10.0.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://open-ledger.dev/en/changelog/">
 <meta property="og:image" content="https://open-ledger.dev/assets/og/en-changelog.png?v=07f30626fb">
@@ -21,7 +21,7 @@
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Open Ledger IL changelog: what changed in each version">
-<meta name="twitter:description" content="Every Open Ledger IL release and what changed in it, newest first. The current version is 1.9.0.">
+<meta name="twitter:description" content="Every Open Ledger IL release and what changed in it, newest first. The current version is 1.10.0.">
 <meta name="twitter:image" content="https://open-ledger.dev/assets/og/en-changelog.png?v=07f30626fb">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/inter-latin.3100e775.woff2" as="font" type="font/woff2" crossorigin>
@@ -455,10 +455,20 @@ section[id] { scroll-margin-top: 72px; }
   <div class="wrap page">
     <nav class="crumbs" aria-label="Breadcrumbs"><ol><li><a href="/en/">Home</a></li><li aria-current="page">Changelog</li></ol></nav>
     <h1>Changelog</h1>
-    <p class="lead">Every release, newest first. The current version is 1.9.0.</p>
+    <p class="lead">Every release, newest first. The current version is 1.10.0.</p>
   </div>
   <section class="plain">
-    <div class="wrap"><div class="prose changelog" lang="en"><h2 id="1-9-0-2026-12-11">1.9.0 (2026-12-11)</h2>
+    <div class="wrap"><div class="prose changelog" lang="en"><h2 id="1-10-0-2026-12-12">1.10.0 (2026-12-12)</h2>
+<p>The Unified File output is unchanged. The migrations run on update: 6750, 6751, 6752 and 6753.</p>
+<h3 id="bank-activity">Bank activity</h3>
+<ul><li>A card charge shows once. The pending line and the posted line of the same charge become one line, and its match or expense stays.</li><li>Old pairs are cleaned up once on update. A pair with a match keeps the matched line.</li><li>A search box in Bank activity finds lines by merchant or description.</li></ul>
+<h3 id="setup">Setup</h3>
+<ul><li>A walkthrough opens once for a new business with required steps left: business details, the Tax Authority, payment methods, bank details and the tax profile. Branding and the bank connection are optional.</li><li>Skip a step and the walkthrough says where to finish it later.</li><li>A Finish setup card on the dashboard lists what is left. Hide it, or run the walkthrough again from Settings, Business.</li></ul>
+<h3 id="expenses">Expenses</h3>
+<ul><li>Add an expense without a file. Attach the file later from the expense.</li><li>Repeats monthly: one entry makes a month of rent checks, with a check number and a deposit date for each month.</li><li>Delete the series and the months you did not change go with it. Edited months stay.</li><li>The home category now names rent: Home: rent, electricity, municipal tax, building fee, internet.</li></ul>
+<h3 id="reports">Reports</h3>
+<ul><li>Client statement: a credit note now moves the ILS balance as it moves the balance in its own currency. A receipt, its credit note and the refund end at zero in both columns.</li><li>Client statement: pick one client next to the dates, with search by name. The CSV and XLSX follow the pick and carry the client name in the file name.</li><li>A client with no activity in the period shows "No activity in this period" and its opening balance.</li><li>The ILS balance opens with the history before the period, like the balance per currency.</li><li>Each client page has a Client report button for the current year.</li><li>Income report and Income by payment method: an "Include payslips" box, off by default, with an employer filter. Payslips show in a section of their own with a combined total. Business figures never change, and the ceiling, VAT, the Unified File, Profit and loss and the accountant pack never read payslips.</li></ul>
+<h2 id="1-9-0-2026-12-11">1.9.0 (2026-12-11)</h2>
 <p>The Unified File output is unchanged. Exports keep reporting the registered version 1.8.1 (certificate 00281803). The migrations run on update: 6300, 6301, 6350, 6400, 6600, 6601, 6602, 6700, 6701 and 6702.</p>
 <h3 id="expenses-what-counts-for-tax">Expenses: what counts for tax</h3>
 <ul><li>Each expense category carries the share recognized for income tax and the share of VAT deducted. Change them per business, or reset to the default.</li><li>Pick a category on an expense and both percentages fill in, with a line that names the rule. Type your own to override.</li><li>32 categories, in English and Hebrew.</li><li>A tax profile holds the vehicle, the home office share, and the main use of the car and the phone.</li><li>Yearly caps for gifts, the mobile phone and travel abroad, under Settings, Tax. Check the amounts marked not verified with your accountant.</li><li>Computers, furniture and cars count through depreciation.</li><li>Past expenses change only when you press Apply to past expenses, after a preview.</li><li>Reports show paid, VAT deductible and recognized. P&amp;L net uses what is recognized.</li><li>P&amp;L, the annual summary and "Total income this year" use income before VAT for a business that charges it. A receipt that pays a tax invoice counts once.</li><li>Two thirds of the VAT is exact.</li><li>Taxis and buses, driving school cars and patrol or desert vehicles deduct all their VAT, on the purchase and the running costs.</li><li>Three new reports: Recognition by category, Fixed assets and depreciation, Input VAT.</li><li>The API and the MCP server take and return the percentages.</li></ul>

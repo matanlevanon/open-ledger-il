@@ -1,8 +1,40 @@
 # יומן שינויים
 
-כל הגרסאות, מהחדשה לישנה. הגרסה הנוכחית היא 1.9.0.
+כל הגרסאות, מהחדשה לישנה. הגרסה הנוכחית היא 1.10.0.
 
 יומן השינויים נכתב באנגלית.
+
+## 1.10.0 (2026-12-12)
+
+The Unified File output is unchanged. The migrations run on update: 6750, 6751, 6752 and 6753.
+
+### Bank activity
+
+- A card charge shows once. The pending line and the posted line of the same charge become one line, and its match or expense stays.
+- Old pairs are cleaned up once on update. A pair with a match keeps the matched line.
+- A search box in Bank activity finds lines by merchant or description.
+
+### Setup
+
+- A walkthrough opens once for a new business with required steps left: business details, the Tax Authority, payment methods, bank details and the tax profile. Branding and the bank connection are optional.
+- Skip a step and the walkthrough says where to finish it later.
+- A Finish setup card on the dashboard lists what is left. Hide it, or run the walkthrough again from Settings, Business.
+
+### Expenses
+
+- Add an expense without a file. Attach the file later from the expense.
+- Repeats monthly: one entry makes a month of rent checks, with a check number and a deposit date for each month.
+- Delete the series and the months you did not change go with it. Edited months stay.
+- The home category now names rent: Home: rent, electricity, municipal tax, building fee, internet.
+
+### Reports
+
+- Client statement: a credit note now moves the ILS balance as it moves the balance in its own currency. A receipt, its credit note and the refund end at zero in both columns.
+- Client statement: pick one client next to the dates, with search by name. The CSV and XLSX follow the pick and carry the client name in the file name.
+- A client with no activity in the period shows "No activity in this period" and its opening balance.
+- The ILS balance opens with the history before the period, like the balance per currency.
+- Each client page has a Client report button for the current year.
+- Income report and Income by payment method: an "Include payslips" box, off by default, with an employer filter. Payslips show in a section of their own with a combined total. Business figures never change, and the ceiling, VAT, the Unified File, Profit and loss and the accountant pack never read payslips.
 
 ## 1.9.0 (2026-12-11)
 

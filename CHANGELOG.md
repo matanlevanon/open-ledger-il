@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.10.0 (2026-12-12)
 
 The Unified File output is unchanged. The migrations run on update: 6750, 6751, 6752 and 6753.
 
