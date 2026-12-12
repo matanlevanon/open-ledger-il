@@ -122,7 +122,7 @@ export function BusinessTab({ onSaved, setup = false, entityType, legalOnly = fa
 
   return (
     <div className="flex flex-col gap-4">
-      {!setup && !legalOnly && <RunWalkthroughButton />}
+      {!setup && <RunWalkthroughButton />}
       {prefilled && (
         <p role="status" className="rounded-md bg-surface p-3 text-sm text-ink" data-testid="business-prefilled">
           {t('bdocs.prefilled')}
