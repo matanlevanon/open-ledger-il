@@ -4,6 +4,14 @@ import { describe, expect, it, vi } from 'vitest';
 import type { OnboardingApi, OnboardingState, StepId, StepState } from './api';
 import { OnboardingProvider } from './context';
 import { FinishSetupCard, RunWalkthroughButton } from './FinishSetupCard';
+import { BusinessTab } from '../settings/BusinessTab';
+import { ToastProvider } from '../../components/Toast';
+
+vi.mock('../settings/api', async (orig) => ({
+  ...(await orig<typeof import('../settings/api')>()),
+  fetchBusinessTypeStatus: vi.fn(async () => ({ entityType: 'osek_patur' })),
+  fetchBusiness: vi.fn(async () => ({ business: { name_en: 'Sample Studio', name_he: 'סטודיו לדוגמה' } })),
+}));
 
 /** R75 task 3: the walkthrough, Skip, the automatic opening and the Finish setup card. Fictional data. */
 
@@ -141,5 +149,21 @@ describe('R75: onboarding walkthrough', () => {
     expect(api.get).not.toHaveBeenCalled();
     expect(screen.queryByTestId('walkthrough')).toBeNull();
     expect(screen.queryByTestId('run-walkthrough')).toBeNull();
+  });
+
+  // Fix 6cda5ae: with several brands the Business tab shows only the legal fields (legalOnly),
+  // and Run the setup walkthrough stays on it.
+  it('walkthrough button shows on the Business tab with several brands', async () => {
+    const api = fakeApi(stateWith(ALL));
+    render(
+      <MemoryRouter>
+        <OnboardingProvider enabled api={api} renderStep={renderStep}>
+          <ToastProvider>
+            <BusinessTab legalOnly />
+          </ToastProvider>
+        </OnboardingProvider>
+      </MemoryRouter>,
+    );
+    expect(await screen.findByTestId('run-walkthrough')).toHaveTextContent('Run the setup walkthrough');
   });
 });

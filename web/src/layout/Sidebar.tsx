@@ -1,15 +1,16 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import type { Role } from '../api/client';
 import { type Locale, usePreferences } from '../app/preferences';
 import { BrandVisibility, useClientBrandVisibility } from '../components/BrandVisibility';
 import { useBrands } from '../components/brands';
-import { CLIENTS_CHANGED, type Client, type DocType, clientsApi, docsApi } from '../features/documents/api';
-import { clientName, newDocumentPath, offeredDocumentTypes } from '../features/documents/format';
+import { CLIENTS_CHANGED, type Client, clientsApi } from '../features/documents/api';
+import { CreateDocumentMenu } from '../features/documents/CreateDocumentMenu';
+import { clientName } from '../features/documents/format';
 import { ProductMark } from '../brand/ProductMark';
 import { useT } from '../i18n';
 import { useActiveNavPath } from './activeNav';
-import { CREATE_NEW_LABEL_KEYS, NAV, type NavItem, canSee } from './nav';
+import { NAV, type NavItem, canSee } from './nav';
 
 interface SidebarProps {
   role: Role | undefined;
@@ -267,40 +268,6 @@ function ClientsNavItem({ onNavigate, email }: ClientsNavItemProps) {
 
 export function Sidebar({ role, features, email, onNavigate, issuing = true }: SidebarProps) {
   const t = useT();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const [types, setTypes] = useState<DocType[] | null>(null);
-
-  useEffect(() => {
-    if (!menuOpen) return;
-    const close = (e: MouseEvent | KeyboardEvent) => {
-      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !menuRef.current?.contains(e.target as Node)) setMenuOpen(false);
-    };
-    document.addEventListener('mousedown', close);
-    document.addEventListener('keydown', close);
-    return () => {
-      document.removeEventListener('mousedown', close);
-      document.removeEventListener('keydown', close);
-    };
-  }, [menuOpen]);
-
-  /**
-   * R19 task 7: "Create new" follows the current legal mode, the same as the client page's "New
-   * document" dropdown, so Invoice (305) and Invoice/Receipt (320) join it the moment the switch
-   * enables them — no separate static list to fall out of sync.
-   */
-  useEffect(() => {
-    if (role === 'accountant' || types !== null) return;
-    let live = true;
-    docsApi
-      .types()
-      .then((res) => live && setTypes(res.types))
-      .catch(() => live && setTypes([]));
-    return () => {
-      live = false;
-    };
-  }, [role, types]);
-  const createNewItems = offeredDocumentTypes(types ?? []);
 
   return (
     <nav aria-label="Main" className="flex h-full flex-col gap-4 overflow-y-auto border-e border-line bg-canvas p-4">
@@ -308,38 +275,13 @@ export function Sidebar({ role, features, email, onNavigate, issuing = true }: S
         <ProductMark />
       </Link>
 
-      {role !== 'accountant' && issuing && (
-        <div className="relative" ref={menuRef}>
-          <button
-            type="button"
-            className="w-full rounded-control bg-brand px-4 py-3 text-sm font-semibold text-brand-ink hover:opacity-90 md:py-2"
-            aria-haspopup="menu"
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen((open) => !open)}
-          >
-            {t('nav.createNew')}
-          </button>
-          {menuOpen && (
-            <ul role="menu" className="absolute start-0 end-0 z-20 mt-2 rounded-card border border-line bg-canvas p-1 shadow-card">
-              {createNewItems.map((ty) => (
-                <li key={ty.code} role="none">
-                  <Link
-                    role="menuitem"
-                    to={newDocumentPath(ty.code)}
-                    className="block rounded-md px-3 py-3 text-sm hover:bg-surface md:py-2"
-                    onClick={() => {
-                      setMenuOpen(false);
-                      onNavigate?.();
-                    }}
-                  >
-                    {CREATE_NEW_LABEL_KEYS[ty.code] ? t(CREATE_NEW_LABEL_KEYS[ty.code]!) : ty.name_en}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      )}
+      <CreateDocumentMenu
+        role={role}
+        issuing={issuing}
+        label={t('nav.createNew')}
+        buttonClassName="w-full rounded-control bg-brand px-4 py-3 text-sm font-semibold text-brand-ink hover:opacity-90 md:py-2"
+        onNavigate={onNavigate}
+      />
 
       <ul className="flex flex-col gap-1">
         {NAV.filter((section) => canSee(section, role, features) || section.children?.some((c) => canSee(c, role, features))).map((section) =>

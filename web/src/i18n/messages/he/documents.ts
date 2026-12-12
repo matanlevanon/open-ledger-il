@@ -42,6 +42,8 @@ export const documents: Record<keyof typeof en, string> = {
   'documents.requestsRoute.newRequest': 'בקשת תשלום חדשה',
   'documents.proformasRoute.title': 'חשבונות עסקה',
   'documents.proformasRoute.newProforma': 'חשבון עסקה חדשה',
+  'documents.chooseType.title': 'בחירת סוג מסמך',
+  'documents.chooseType.body': 'בחרו את המסמך שתרצו ליצור.',
   'documents.newCreditReceipt.title': 'מסמך זיכוי חדש',
   'documents.newCreditReceipt.body': 'מסמך זיכוי תמיד מזכה קבלה. פתח את הקבלה והשתמש בהנפקת מסמך זיכוי.',
   'documents.newCreditReceipt.link': 'עבור לחשבוניות וקבלות',

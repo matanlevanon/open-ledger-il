@@ -744,6 +744,13 @@ The Unified File output is unchanged. The migrations run on update: 6750, 6751, 
 - Each client page has a Client report button for the current year.
 - Income report and Income by payment method: an "Include payslips" box, off by default, with an employer filter. Payslips show in a section of their own with a combined total. Business figures never change, and the ceiling, VAT, the Unified File, Profit and loss and the accountant pack never read payslips.
 
+### Documents
+
+- Create document on the dashboard opens the list of document types, the same list as Create new in the sidebar. It no longer opens a receipt.
+- The menu works from the keyboard: Enter or Space opens it, the arrows move, Escape closes it.
+- A new document with no type asks which document to create. It never starts a receipt you did not choose.
+- Settings, Business shows "Run the setup walkthrough" also when the business has several brands.
+
 ## 1.9.0 (2026-12-11)
 
 The Unified File output is unchanged. Exports keep reporting the registered version 1.8.1 (certificate 00281803). The migrations run on update: 6300, 6301, 6350, 6400, 6600, 6601, 6602, 6700, 6701 and 6702.
@@ -2039,6 +2046,13 @@ The Unified File output is unchanged. The migrations run on update: 6750, 6751, 
 - The ILS balance opens with the history before the period, like the balance per currency.
 - Each client page has a Client report button for the current year.
 - Income report and Income by payment method: an "Include payslips" box, off by default, with an employer filter. Payslips show in a section of their own with a combined total. Business figures never change, and the ceiling, VAT, the Unified File, Profit and loss and the accountant pack never read payslips.
+
+### Documents
+
+- Create document on the dashboard opens the list of document types, the same list as Create new in the sidebar. It no longer opens a receipt.
+- The menu works from the keyboard: Enter or Space opens it, the arrows move, Escape closes it.
+- A new document with no type asks which document to create. It never starts a receipt you did not choose.
+- Settings, Business shows "Run the setup walkthrough" also when the business has several brands.
 
 ## 1.9.0 (2026-12-11)
 

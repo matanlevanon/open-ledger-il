@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { DemoBanner, DemoOutboxPreview, DemoProvider } from '../app/demo';
 import { IssuingProvider } from '../app/issuing';
+import { RoleProvider } from '../app/role';
 import { useLocation } from 'react-router-dom';
 import { MOCK_MODE, type Me, fetchMe } from '../api/client';
 import { SetupScreen } from '../features/settings/SetupScreen';
@@ -69,6 +70,7 @@ export function AppShell({ children, loadMe = fetchMe }: AppShellProps) {
   return (
     <DemoProvider value={me?.demo ?? null}>
     <IssuingProvider value={{ issuing, setIssuing }}>
+    <RoleProvider value={me?.role}>
     {/* The page itself scrolls. The sidebar stays in view on wide screens. */}
     <div className="flex min-h-full min-w-0">
       <aside className="sticky top-0 hidden h-screen w-[var(--sidebar-width)] shrink-0 self-start md:block">{sidebar}</aside>
@@ -103,6 +105,7 @@ export function AppShell({ children, loadMe = fetchMe }: AppShellProps) {
       <BottomNav role={me?.role} features={me?.features ?? []} onMore={() => setDrawerOpen(true)} />
     </div>
     <DemoOutboxPreview />
+    </RoleProvider>
     </IssuingProvider>
     </DemoProvider>
   );

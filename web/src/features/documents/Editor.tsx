@@ -13,6 +13,7 @@ import { type Client, type DocView, type DraftInput, type PaymentMethod, type Se
 import { Dialog } from '../../components/Dialog';
 import { ChequeBankFields } from './ChequeBankFields';
 import { DocTypeExplainer } from './DocTypeExplainer';
+import { ChooseDocumentType } from './CreateDocumentMenu';
 import { CeilingCrossingDialog, type CeilingCrossingDetails } from './CeilingCrossingDialog';
 import { CURRENCIES, METHOD_LABEL_KEYS, clientName, formatMilli, formatMinor, lineTotal, money, parseMilli, parseMinor, todayLocal } from './format';
 import { Card, ErrorNote, Loading, PageTitle, btnPrimary, btnSecondary, errorText, input, label, useLoad } from './ui';
@@ -193,7 +194,18 @@ function toBody(s: EditorState, isReceipt: boolean, t: ReturnType<typeof useT>):
   };
 }
 
+/**
+ * R77: a new document with no type in the address asks which type to create. It never opens a
+ * receipt the user did not choose.
+ */
 export function DocumentEditor({ type: fixedType }: { type?: string }) {
+  const { id } = useParams();
+  const chosen = fixedType ?? new URLSearchParams(useLocation().search).get('type');
+  if (id === undefined && !chosen) return <ChooseDocumentType />;
+  return <DocumentForm type={fixedType} />;
+}
+
+function DocumentForm({ type: fixedType }: { type?: string }) {
   const t = useT();
   // R29: a demo visitor saves drafts only. The document page offers Issue as a preview.
   const demoLocked = useDemoLocked();
@@ -230,7 +242,7 @@ export function DocumentEditor({ type: fixedType }: { type?: string }) {
   const [ceilingCrossing, setCeilingCrossing] = useState<CeilingCrossingDetails | null>(null);
   const toast = useToast();
 
-  const type = editing ? existing.data?.document.type : (fixedType ?? params.get('type') ?? '400');
+  const type = editing ? existing.data?.document.type : (fixedType ?? params.get('type') ?? undefined);
   const isReceipt = type === '400';
 
   useEffect(() => {

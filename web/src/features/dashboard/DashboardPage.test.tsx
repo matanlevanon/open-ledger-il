@@ -170,7 +170,7 @@ describe('DashboardPage, R61 header, figures and attention', () => {
     expect(await screen.findByTestId('dashboard-business')).toHaveTextContent('Demo Studio');
     expect(screen.getByText('Monday, 28 September 2026')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(/^Good (morning|afternoon|evening)$/);
-    expect(screen.getByRole('link', { name: 'Create document' })).toHaveAttribute('href', '/income/documents/new');
+    expect(screen.getByRole('button', { name: 'Create document' })).toHaveAttribute('aria-haspopup', 'menu');
   });
 
   it('shows the four figures for this month', async () => {

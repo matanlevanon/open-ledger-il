@@ -46,6 +46,8 @@ export const documents = {
   'documents.requestsRoute.newRequest': 'New payment request',
   'documents.proformasRoute.title': 'Pro formas',
   'documents.proformasRoute.newProforma': 'New pro forma invoice',
+  'documents.chooseType.title': 'Choose a document type',
+  'documents.chooseType.body': 'Pick the document you want to create.',
   'documents.newCreditReceipt.title': 'New credit',
   'documents.newCreditReceipt.body': 'A credit always credits a receipt. Open the receipt and use Issue credit.',
   'documents.newCreditReceipt.link': 'Go to invoices and receipts',

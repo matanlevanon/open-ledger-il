@@ -1,5 +1,7 @@
 import { Fragment, type ReactNode, useEffect, useRef, useState } from 'react';
 import { useIssuing } from '../../app/issuing';
+import { useRole } from '../../app/role';
+import { CreateDocumentMenu } from '../documents/CreateDocumentMenu';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Bar, BarChart, CartesianGrid, ComposedChart, LabelList, Legend, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import {
@@ -712,6 +714,7 @@ export function DashboardPage({ loadDashboard = fetchDashboard, today = todayIsr
   const [search, setSearch] = useSearchParams();
   const { locale } = usePreferences();
   const issuing = useIssuing();
+  const role = useRole();
   const [data, setData] = useState<DashboardData | null>(null);
   const [layout, setLayout] = useState<LayoutEntry[]>(DEFAULT_LAYOUT);
   const [error, setError] = useState<string | null>(null);
@@ -905,11 +908,7 @@ export function DashboardPage({ loadDashboard = fetchDashboard, today = todayIsr
               {t('dash.customize')}
             </Link>
           )}
-          {issuing && (
-            <Link to="/income/documents/new" className={btnPrimary}>
-              {t('dashboard.createDocument')}
-            </Link>
-          )}
+          <CreateDocumentMenu role={role} issuing={issuing} label={t('dashboard.createDocument')} buttonClassName={btnPrimary} align="end" />
         </div>
       </div>
       <FinishSetupCard />
