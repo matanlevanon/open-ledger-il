@@ -69,7 +69,7 @@ function contrast(a: [number, number, number], b: [number, number, number]): num
 }
 
 const TEXT = ['ink', 'muted', 'accent-ink', 'accent-2', 'brand', 'danger', 'success', 'warning', 'info'];
-const GROUNDS = ['canvas', 'page', 'surface'];
+const GROUNDS = ['canvas', 'page', 'surface', 'chrome'];
 
 describe.each([
   ['light', ':root'],

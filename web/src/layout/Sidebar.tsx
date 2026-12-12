@@ -270,7 +270,7 @@ export function Sidebar({ role, features, email, onNavigate, issuing = true }: S
   const t = useT();
 
   return (
-    <nav aria-label="Main" className="flex h-full flex-col gap-4 overflow-y-auto border-e border-line bg-canvas p-4">
+    <nav aria-label="Main" className="flex h-full flex-col gap-4 overflow-y-auto border-e border-line bg-chrome p-4">
       <Link to="/" className="px-3 py-1" onClick={onNavigate}>
         <ProductMark />
       </Link>

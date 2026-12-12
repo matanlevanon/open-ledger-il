@@ -27,6 +27,8 @@
   --color-ink: 23 43 61; /* #172B3D */
   --color-muted: 95 111 133; /* #5F6F85 */
   --color-line: 227 232 239; /* #E3E8EF */
+  /* chrome: the app header and sidebar (design kit). White in light, so light looks as before. */
+  --color-chrome: 255 255 255; /* #FFFFFF */
 
   --color-brand: 20 46 74; /* #142E4A */
   --color-brand-hover: 28 66 102; /* #1C4266 */
@@ -75,16 +77,19 @@
   --font-sans: var(--font-hebrew);
 }
 
-/* Dark is a choice the user turns on (light is the default, R61). The navy palette. */
+/* Dark is a choice the user turns on (light is the default, R61). Dark follows the MTN design kit
+   (12 Dec 2026): neutral grays, no navy. */
 :root[data-theme='dark'] {
-  --color-page: 11 23 39; /* #0B1727 */
-  --color-canvas: 18 35 58; /* #12233A */
-  --color-surface: 29 51 80; /* #1D3350 */
-  --color-surface-2: 33 58 90; /* #213A5A */
-  --color-band: 29 51 80;
-  --color-ink: 230 237 245; /* #E6EDF5 */
-  --color-muted: 157 174 194; /* #9DAEC2 */
-  --color-line: 38 60 88; /* #263C58 */
+  --color-page: 48 48 48; /* #303030 */
+  --color-canvas: 58 58 58; /* #3A3A3A */
+  --color-surface: 64 64 64; /* #404040 */
+  --color-surface-2: 70 70 70; /* #464646 */
+  --color-band: 64 64 64; /* #404040 */
+  --color-ink: 236 236 234; /* #ECECEA */
+  /* Site muted is #A5A5A3. It reads 4.2:1 on surface, so this is the nearest lighter neutral that passes. */
+  --color-muted: 171 171 169; /* #ABABA9 */
+  --color-line: 74 74 74; /* #4A4A4A */
+  --color-chrome: 42 42 42; /* #2A2A2A, header and sidebar */
 
   /* In dark, navy carries text too (headings, active nav), so it lightens and its buttons take dark text. */
   --color-brand: 140 184 230; /* #8CB8E6 */
@@ -96,21 +101,23 @@
   --color-blue-2: 125 177 232;
   --color-info: 125 177 232; /* #7DB1E8 */
 
-  --color-danger: 240 124 124; /* #F07C7C */
+  /* Danger was #F07C7C. It reads 3.9:1 on surface, so it lightens on the same hue. */
+  --color-danger: 242 144 144; /* #F29090 */
   --color-success: 76 192 142; /* #4CC08E */
   --color-warning: 229 174 78; /* #E5AE4E */
 
-  --color-tile-blue: 27 52 84;
-  --color-tile-green: 22 56 52;
-  --color-tile-peach: 58 48 34;
-  --color-tile-lilac: 29 51 80;
-  --color-tile-red: 62 34 40;
+  /* Status tints on gray, warm and neutral, never navy. Ink passes 4.5:1 on each. */
+  --color-tile-blue: 52 64 78; /* #34404E */
+  --color-tile-green: 47 74 63; /* #2F4A3F */
+  --color-tile-peach: 74 63 44; /* #4A3F2C */
+  --color-tile-lilac: 64 58 78; /* #403A4E */
+  --color-tile-red: 78 52 52; /* #4E3434 */
 
   --color-series-1: 140 184 230;
-  --color-series-2: 72 94 122;
+  --color-series-2: 136 136 134; /* #888886 */
   --color-series-3: 32 182 155;
   --color-series-4: 125 177 232;
-  --color-series-5: 110 128 150;
-  --color-series-1-soft: 74 112 152;
+  --color-series-5: 194 194 191; /* #C2C2BF */
+  --color-series-1-soft: 122 138 156; /* #7A8A9C */
   --shadow-card: none;
 }

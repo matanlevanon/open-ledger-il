@@ -21,6 +21,7 @@ export default {
         ink: token('color-ink'),
         muted: token('color-muted'),
         line: token('color-line'),
+        chrome: token('color-chrome'),
         // R61, Open Ledger (BRAND.md). brand: navy, primary buttons, headings, active nav.
         // accent: teal for marks and selected indicators, never text. accent-ink: teal text and
         // icons. accent-2: links and focus rings. blue-2 and info: the calm informational blue.
