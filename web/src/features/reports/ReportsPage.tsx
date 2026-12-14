@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { BANK_REPORTS, useCanSeeBank } from '../financy/useCanSeeBank';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   type AccountantPack,
@@ -656,6 +657,7 @@ function ReportPanel({ entry, today }: { entry: ReportEntry; today: string }) {
 
 export function ReportsPage({ today = todayIsrael() }: { today?: string }) {
   const t = useT();
+  const canSeeBank = useCanSeeBank();
   const [params, setParams] = useSearchParams();
   const entry = reportEntry(params.get('report'));
   const alias = entry.alias;
@@ -681,7 +683,7 @@ export function ReportsPage({ today = todayIsrael() }: { today?: string }) {
             <div key={g.id}>
               <h2 className="px-2 text-xs font-bold uppercase tracking-wide text-ink">{t(g.label)}</h2>
               <ul className="mt-1">
-                {REPORT_ENTRIES.filter((r) => r.group === g.id).map((r) => (
+                {REPORT_ENTRIES.filter((r) => r.group === g.id && (canSeeBank || !BANK_REPORTS.includes(r.id))).map((r) => (
                   <li key={r.id}>
                     <Link
                       to={`/reports?report=${r.id}`}

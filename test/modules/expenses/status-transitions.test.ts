@@ -71,6 +71,8 @@ describe('expenses: accountant permissions (runs/R09-accountant.md)', () => {
   beforeAll(async () => {
     const acc = await run(env.DB, `INSERT INTO users (email, role) VALUES ('cpa@example.com', 'accountant')`);
     await run(env.DB, `INSERT INTO user_features (user_id, feature, enabled) VALUES (?, 'expenses', 1)`, acc.lastRowId);
+    // R80: review notes need the Notes switch.
+    await run(env.DB, `INSERT INTO user_features (user_id, feature, enabled) VALUES (?, 'notes', 1)`, acc.lastRowId);
   });
 
   it('lets the accountant change status and category, but not the full record', async () => {

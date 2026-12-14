@@ -109,12 +109,12 @@ export function createFinancyRoutes(resolveDeps: (env: AppEnv['Bindings']) => Fi
   r.delete('/data', owner, notInDemo, async (c) => c.json({ deleted: await deleteBankData(c.env.DB, actorFrom(c)) }));
 
   // Bank activity.
-  r.get('/accounts', requireFeatureOrAssistant('expenses'), async (c) => {
+  r.get('/accounts', requireFeatureOrAssistant('bank_matches'), async (c) => {
     await assertConnected(c.env.DB, businessIdOf(c));
     return c.json({ accounts: await listBankAccounts(c.env.DB, businessIdOf(c)) });
   });
 
-  r.get('/transactions', requireFeatureOrAssistant('expenses'), async (c) => {
+  r.get('/transactions', requireFeatureOrAssistant('bank_matches'), async (c) => {
     const q = ActivityQuery.parse(c.req.query());
     const businessId = businessIdOf(c);
     await assertConnected(c.env.DB, businessId);

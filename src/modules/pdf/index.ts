@@ -1,4 +1,5 @@
 import { withDemoWatermark } from '../demo/watermark';
+import { assertCanSeeType } from '../documents/service';
 import { type Context, Hono } from 'hono';
 import { requireFeature } from '../../core/auth';
 import { businessIdOf } from '../../core/business';
@@ -28,7 +29,9 @@ function parseDocumentId(value: string): number {
 /** R24: the document id from the path, refused unless it belongs to the current business. */
 async function documentIdInBusiness(c: Context<AppEnv>): Promise<number> {
   const id = parseDocumentId(c.req.param('id') ?? '');
-  await getDoc(c.env.DB, id, businessIdOf(c));
+  const doc = await getDoc(c.env.DB, id, businessIdOf(c));
+  // R80: quotes are owner only. An accountant never previews one.
+  assertCanSeeType(c.get('user'), doc.type);
   return id;
 }
 

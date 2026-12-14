@@ -1,8 +1,9 @@
 import { type Context, Hono } from 'hono';
+import { assertCanSeeType } from '../documents/service';
 import { fileResponse, r2FileResponse } from '../../core/file-response';
 import { z } from 'zod';
 import { all, first } from '../../core/db';
-import { requireFeature, requireRole } from '../../core/auth';
+import { hasFeature, requireFeature, requireRole } from '../../core/auth';
 import { NotFoundError, UnauthorizedError, ValidationError } from '../../core/errors';
 import { openSharedDocument } from '../business-documents/service';
 import type { AppEnv, Env } from '../../env';
@@ -141,7 +142,8 @@ export function createSendingRoutes(resolveMailer: (env: Env) => Mailer): Hono<A
 
   app.get('/documents/:id/log', requireFeature('income_documents'), async (c) => {
     const id = idParam(c.req.param('id'));
-    await getDoc(c.env.DB, id, businessIdOf(c));
+    // R80: quotes are owner only. An accountant never reads a quote's send log.
+    assertCanSeeType(c.get('user'), (await getDoc(c.env.DB, id, businessIdOf(c))).type);
     const rows = await all(c.env.DB, 'SELECT * FROM send_log WHERE document_id = ? ORDER BY id DESC', id);
     return c.json({ log: rows });
   });
@@ -149,7 +151,13 @@ export function createSendingRoutes(resolveMailer: (env: Env) => Mailer): Hono<A
   app.get('/clients/:id/log', requireFeature('income_documents'), async (c) => {
     const id = idParam(c.req.param('id'));
     await getClient(c.env.DB, id, businessIdOf(c));
-    const rows = await all(c.env.DB, 'SELECT * FROM send_log WHERE client_id = ? ORDER BY id DESC', id);
+    // R80: a quote's sends stay out for anyone who may not see quotes.
+    const hideQuotes = !hasFeature(c.get('user'), 'quotes');
+    const rows = await all(
+      c.env.DB,
+      `SELECT * FROM send_log WHERE client_id = ? ${hideQuotes ? "AND (document_id IS NULL OR document_id NOT IN (SELECT id FROM documents WHERE type = 'QT'))" : ''} ORDER BY id DESC`,
+      id,
+    );
     return c.json({ log: rows });
   });
 

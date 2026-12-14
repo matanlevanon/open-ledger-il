@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCanSeeBank } from '../financy/useCanSeeBank';
 import { Link } from 'react-router-dom';
 import { GuideTip } from '../../components/GuideTip';
 import { StatusChip, type ChipTone } from '../../components/StatusChip';
@@ -28,6 +29,7 @@ const statusTone: Record<string, ChipTone> = {
 
 export function ExpensesListPage() {
   const t = useT();
+  const canSeeBank = useCanSeeBank();
   const [tab, setTab] = useState<ExpenseStatus | 'all'>('new');
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [loading, setLoading] = useState(false);
@@ -105,9 +107,11 @@ export function ExpensesListPage() {
           <Link to="/expenses/categories" className="text-sm text-brand hover:underline">
             {t('expenses.list.categoriesLink')}
           </Link>
-          <Link to="/expenses/bank" className="text-sm text-brand hover:underline">
-            {t('expenses.list.bankLink')}
-          </Link>
+          {canSeeBank && (
+            <Link to="/expenses/bank" className="text-sm text-brand hover:underline">
+              {t('expenses.list.bankLink')}
+            </Link>
+          )}
           <label className="sr-only" htmlFor="import-month">
             {t('expenses.import.monthLabel')}
           </label>

@@ -133,6 +133,8 @@ export interface ReportParams {
   filters: Record<string, string>;
   /** R24: every report runs for one business. No report mixes two tax IDs. */
   businessId: number;
+  /** R80: leave quotes out, for a person who may not see them. */
+  hideQuotes?: boolean;
 }
 
 interface ReportDef {
@@ -531,6 +533,7 @@ export const REPORTS: Record<string, ReportDef> = {
       const where = ['d.business_id = ?', `d.status IN (${statuses.map(() => '?').join(',')})`, 'd.date BETWEEN ? AND ?'];
       const args: (string | number)[] = [p.businessId, ...statuses, p.from, p.to];
       const docTypes = types?.filter((t) => t !== 'imported');
+      if (p.hideQuotes) where.push("d.type <> 'QT'");
       if (docTypes) {
         where.push(docTypes.length ? `d.type IN (${docTypes.map(() => '?').join(',')})` : '0');
         args.push(...docTypes);

@@ -17,6 +17,12 @@ describe('R40: Bank activity', () => {
       "INSERT OR IGNORE INTO user_features (user_id, feature, enabled) SELECT id, 'expenses', 1 FROM users WHERE email = ?",
       ACCOUNTANT,
     );
+    // R80: bank rows need the Bank matches switch.
+    await run(
+      env.DB,
+      "INSERT OR IGNORE INTO user_features (user_id, feature, enabled) SELECT id, 'bank_matches', 1 FROM users WHERE email = ?",
+      ACCOUNTANT,
+    );
   });
 
   beforeEach(async () => {

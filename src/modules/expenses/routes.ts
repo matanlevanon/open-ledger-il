@@ -5,8 +5,8 @@ import { businessIdOf } from '../../core/business';
 import { readerStatus } from '../ai';
 import { z } from 'zod';
 import { actorFrom } from '../../core/audit';
-import { requireFeature, requireLedgerAdmin, requireRole } from '../../core/auth';
-import { NotFoundError, ValidationError } from '../../core/errors';
+import { hasFeature, requireFeature, requireLedgerAdmin, requireRole } from '../../core/auth';
+import { ForbiddenError, NotFoundError, ValidationError } from '../../core/errors';
 import type { AppEnv } from '../../env';
 import { todayIsrael } from '../../core/db';
 import * as driveImport from './drive-import';
@@ -369,6 +369,8 @@ export function createExpensesRoutes(resolveDeps: (env: AppEnv['Bindings']) => D
 
   app.patch('/:id/review', async (c) => {
     const input = ExpenseAccountantUpdateSchema.parse(await c.req.json());
+    // R80: notes need the notes switch. A category change alone does not.
+    if (input.notes !== undefined && !hasFeature(c.get('user'), 'notes')) throw new ForbiddenError();
     const expense = await service.updateExpenseCategoryAndNotes(c.env.DB, idParam(c.req.param('id')), input, actorFrom(c), resolveDeps(c.env));
     return c.json({ expense });
   });

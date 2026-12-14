@@ -1,8 +1,8 @@
 import { type Context, Hono } from 'hono';
 import { businessIdOf } from '../../core/business';
-import { requireFeature, requireRole } from '../../core/auth';
+import { type Feature, hasFeature, requireFeature, requireRole } from '../../core/auth';
 import { assertDate, first, todayIsrael } from '../../core/db';
-import { NotFoundError, ValidationError } from '../../core/errors';
+import { ForbiddenError, NotFoundError, ValidationError } from '../../core/errors';
 import type { AppEnv } from '../../env';
 import { signDownloadUrl } from '../access/downloads';
 import { advanceBaseReport } from './advance-base';
@@ -76,7 +76,8 @@ function reportParams(c: Context<AppEnv>, today: string) {
     const v = c.req.query(key);
     if (v !== undefined && v !== '') filters[key] = v;
   }
-  return { from, to, today, filters, businessId: businessIdOf(c) };
+  // R80: quotes are owner only. A report that lists documents leaves them out for the rest.
+  return { from, to, today, filters, businessId: businessIdOf(c), hideQuotes: !hasFeature(c.get('user'), 'quotes') };
 }
 
 /** R76: Reports > Income report, with the payslips when the user asked for them. */
@@ -99,9 +100,14 @@ async function catalogWithPayslips(c: Context<AppEnv>, id: string, today: string
   return { ...result, salary: paymentMethodSalary(section, result.totals.ils ?? 0) };
 }
 
+/** R80: reports that show bank or card rows need the accountant's Bank matches switch too. */
+const REPORT_EXTRA_FEATURE: Record<string, Feature> = { 'bank-vs-books': 'bank_matches' };
+
 function reportId(c: Context<AppEnv>): string {
   const id = c.req.param('id') ?? '';
   if (!REPORT_IDS.includes(id)) throw new NotFoundError('Report', id);
+  const extra = REPORT_EXTRA_FEATURE[id];
+  if (extra && !hasFeature(c.get('user'), extra)) throw new ForbiddenError();
   return id;
 }
 
@@ -172,7 +178,8 @@ export function reportsRoutes(options: { today?: () => string } = {}): Hono<AppE
   // Download documents for a period: filed PDFs are income documents, so this also needs that feature.
   r.get('/documents.zip', requireFeature('income_documents'), async (c) => {
     const { from, to } = dateRange(c);
-    const zip = await buildDocumentsZip(c.env, from, to, businessIdOf(c));
+    // R80: quotes are owner only.
+    const zip = await buildDocumentsZip(c.env, from, to, businessIdOf(c), { hideQuotes: !hasFeature(c.get('user'), 'quotes') });
     return download(c, zip.bytes, `documents-${from}-to-${to}.zip`, 'application/zip');
   });
 

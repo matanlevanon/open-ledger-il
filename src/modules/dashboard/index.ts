@@ -561,7 +561,10 @@ export function createDashboardModule(options: DashboardModuleOptions = {}): Mod
   // Phone Quick page: the latest documents and expenses, newest first.
   routes.get('/activity', requireFeatureOrAssistant('reports'), async (c) => {
     const limit = Number(c.req.query('limit') ?? ACTIVITY_DEFAULT_LIMIT);
-    return c.json({ items: await recentActivity(c.env.DB, limit, businessIdOf(c)) });
+    const user = c.get('user');
+    // R80: quotes are owner only, and each area follows its switch.
+    const scope = { quotes: hasFeature(user, 'quotes'), documents: hasFeature(user, 'income_documents'), expenses: hasFeature(user, 'expenses') };
+    return c.json({ items: await recentActivity(c.env.DB, limit, businessIdOf(c), scope) });
   });
   routes.get('/layout', requireFeatureOrAssistant('reports'), async (c) => {
     return c.json({
