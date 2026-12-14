@@ -1,8 +1,22 @@
 # יומן שינויים
 
-כל הגרסאות, מהחדשה לישנה. הגרסה הנוכחית היא 1.10.0.
+כל הגרסאות, מהחדשה לישנה. הגרסה הנוכחית היא 1.11.0.
 
 יומן השינויים נכתב באנגלית.
+
+## 1.11.0 (2026-12-14)
+
+The Unified File output is unchanged. The migrations run on update: 6754 and 6756. 6754 makes the first owner of business 1 the Ledger admin.
+
+### Security
+
+- Uploaded files open in a locked-down mode and can't run code. Logos and signatures take PNG, JPEG or WebP. An SVG logo still prints, and Settings asks you to upload it again.
+- Every page and file carries security headers that stop other sites from framing the Ledger and limit where scripts load from.
+- A contract signing code allows five tries, and a signer gets five codes a day, even when requests arrive together.
+- The expense inbox takes an email only when Cloudflare confirms who sent it. Add a private inbox address in Settings if you like. The inbox takes at most 30 emails an hour.
+- Accountant switches now cover every screen: Bank matches covers bank activity and Bank vs books, Notes covers expense notes, and quotes stay with the owner.
+- When businesses have different owners, each owner stays inside their own business. Feature switches and end dates are per business, and Ledger-wide settings need the Ledger admin.
+- Smaller fixes: spreadsheet exports can't carry formulas, ZIP imports and inbox mail have size limits, PDFs render with no scripts and no network, and connector errors no longer show database text.
 
 ## 1.10.0 (2026-12-12)
 
