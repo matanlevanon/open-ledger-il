@@ -475,11 +475,13 @@ describe('R48 isolation: Ledger-wide actions', () => {
     expect(failures).toEqual([]);
   });
 
-  it('pass the admin check for the same owner in the single edition', async () => {
+  // R80: in the single edition too, once the businesses have different owners, a business owner
+  // who is not a Ledger admin stays inside their business.
+  it('answer 403 to a business owner in the single edition when owners differ', async () => {
     const failures: string[] = [];
     for (const [method, path, body] of LEDGER_WIDE) {
       const res = await call(OWNER_A, A, method, path, body, 'single');
-      if (res.status === 403 || res.status === 401) failures.push(`${method} ${path} -> ${res.status} ${JSON.stringify(res.body).slice(0, 120)}`);
+      if (res.status !== 403) failures.push(`${method} ${path} -> ${res.status}`);
     }
     expect(failures).toEqual([]);
   });

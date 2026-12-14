@@ -5,7 +5,7 @@ import { firmLocked, newBusinessTypesFor } from '../../core/edition';
 import { isLedgerAdmin, requireFeature, requireLedgerAdmin, requireRole } from '../../core/auth';
 import { businessIdOf } from '../../core/business';
 import { todayIsrael } from '../../core/db';
-import { DomainError, NotFoundError, ValidationError } from '../../core/errors';
+import { DomainError, ForbiddenError, NotFoundError, ValidationError } from '../../core/errors';
 import type { ModuleDef } from '../../core/module';
 import type { AppEnv } from '../../env';
 import type { DocumentsModuleOptions } from '../documents';
@@ -172,6 +172,8 @@ export function createBusinessesModule(documentsOptions: DocumentsModuleOptions 
   r.post('/:id/moved-out', requireLedgerAdmin(), async (c) => {
     const id = Number(c.req.param('id'));
     if (!Number.isSafeInteger(id) || !c.get('user').businesses.some((b) => b.id === id)) throw new NotFoundError('Business', c.req.param('id'));
+    // R80: only an owner of the business itself may mark it moved out.
+    if (!c.get('user').businesses.some((b) => b.id === id && b.role === 'owner')) throw new ForbiddenError('Only an owner of that business can do this.');
     const input = movedOutInput.parse(await body(c));
     await markMovedOut(c.env.DB, actorFrom(c), id, input, hasCompleteExport);
     return c.json({ businesses: await listMyBusinesses(c.env.DB, c.get('user')) });

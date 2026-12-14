@@ -75,6 +75,11 @@ export interface AuthUser {
   ledgerAdmin?: boolean;
   /** R48, R52: the edition (src/core/edition.ts). `single` unless a licensed build turns the firm edition on. */
   edition?: Edition;
+  /**
+   * R80: single edition, false when the businesses of this Ledger have different owners. Any owner
+   * is a Ledger admin only while it is true. Undefined counts as true.
+   */
+  ownersShared?: boolean;
 }
 
 /** R48: a business a person may open, the role there, and where the grant comes from. */
@@ -156,10 +161,12 @@ async function loadFeatures(db: D1Database, user: UserRow, role: Role, grant?: B
     }
     return ACCOUNTANT_FEATURES.filter((f) => (parsed[f] ?? DEFAULT_ACCOUNTANT_FEATURES[f]) === true);
   }
+  // R80: switches belong to one business.
   const rows = await all<{ feature: string; enabled: number }>(
     db,
-    'SELECT feature, enabled FROM user_features WHERE user_id = ?',
+    'SELECT feature, enabled FROM user_features WHERE user_id = ? AND business_id = ?',
     user.id,
+    grant?.id ?? 1,
   );
   const set = new Map(rows.map((r) => [r.feature, r.enabled === 1]));
   return ACCOUNTANT_FEATURES.filter((f) => set.get(f) === true);
@@ -260,6 +267,7 @@ export function authenticate(options: AuthOptions = {}): MiddlewareHandler<AppEn
       businesses: grants.map((g) => ({ id: g.id, role: g.role })),
       ledgerAdmin: user.is_ledger_admin === 1,
       edition,
+      ...(edition === 'firm' || grant.role !== 'owner' ? {} : { ownersShared: await ownersShared(env.DB, today) }),
     });
 
     await next();
@@ -325,12 +333,36 @@ export type RoleMiddleware = MiddlewareHandler<AppEnv> & { roles: readonly Role[
 export type LedgerAdminMiddleware = MiddlewareHandler<AppEnv> & { roles: readonly Role[]; ledgerAdmin: true };
 
 /**
- * R48: true when this person may take Ledger-wide actions. Single edition: any owner of the
- * current business, as before. Firm edition: Ledger admins only.
+ * R80: true when every business of the Ledger has the same active owners, or there is one
+ * business. Then any owner may act on the whole Ledger, as before.
+ */
+export async function ownersShared(db: D1Database, today: string): Promise<boolean> {
+  const rows = await all<{ business_id: number; user_id: number | null }>(
+    db,
+    `SELECT b.id AS business_id, ub.user_id FROM businesses b
+       LEFT JOIN user_businesses ub ON ub.business_id = b.id AND ub.role = 'owner' AND (ub.ends_at IS NULL OR ub.ends_at >= ?)
+      ORDER BY b.id, ub.user_id`,
+    today,
+  );
+  const owners = new Map<number, number[]>();
+  for (const r of rows) {
+    const list = owners.get(r.business_id) ?? [];
+    if (r.user_id !== null) list.push(r.user_id);
+    owners.set(r.business_id, list);
+  }
+  const keys = new Set([...owners.values()].map((ids) => ids.join(',')));
+  return keys.size <= 1;
+}
+
+/**
+ * R48, R80: true when this person may take Ledger-wide actions. Firm edition: Ledger admins only.
+ * Single edition: any owner while the Ledger has one business or every business has the same
+ * owners. Otherwise an owner who is also a Ledger admin (users.is_ledger_admin).
  */
 export function isLedgerAdmin(user: AuthUser): boolean {
   if (user.edition === 'firm') return user.ledgerAdmin === true;
-  return user.role === 'owner';
+  if (user.role !== 'owner') return false;
+  return user.ownersShared !== false || user.ledgerAdmin === true;
 }
 
 /**

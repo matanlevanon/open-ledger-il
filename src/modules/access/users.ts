@@ -3,6 +3,7 @@ import { actorFrom, auditStatement } from '../../core/audit';
 import {
   ACCOUNTANT_FEATURES,
   DEFAULT_ACCOUNTANT_FEATURES,
+  isLedgerAdmin,
   requireRole,
   type AccountantFeature,
   type Role,
@@ -101,7 +102,8 @@ async function summarize(db: D1Database, businessId: number, firm?: { viewerIsAd
       ORDER BY CASE ub.role WHEN 'owner' THEN 0 WHEN 'assistant' THEN 1 ELSE 2 END, u.email`,
     businessId,
   );
-  const features = await all<FeatureRow>(db, 'SELECT user_id, feature, enabled FROM user_features');
+  // R80: the switches of this business only.
+  const features = await all<FeatureRow>(db, 'SELECT user_id, feature, enabled FROM user_features WHERE business_id = ?', businessId);
   const grants = await all<{ user_id: number; business_id: number; role: Role }>(db, 'SELECT user_id, business_id, role FROM user_businesses ORDER BY business_id');
   const today = todayIsrael();
   const activeOwners = members.filter((u) => u.role === 'owner' && u.active === 1 && (!u.access_ends_on || u.access_ends_on >= today));
@@ -249,14 +251,17 @@ usersRoutes.post('/', requireRole('owner'), async (c) => {
         ),
       ),
       ...(role === 'accountant'
-        ? ACCOUNTANT_FEATURES.map((f) =>
-            stmt(
-              db,
-              `INSERT INTO user_features (user_id, feature, enabled) SELECT id, ?, ? FROM users WHERE email = ?
-               ON CONFLICT (user_id, feature) DO UPDATE SET enabled = excluded.enabled`,
-              f,
-              features[f],
-              body.email,
+        ? businessIds.flatMap((businessId) =>
+            ACCOUNTANT_FEATURES.map((f) =>
+              stmt(
+                db,
+                `INSERT INTO user_features (user_id, business_id, feature, enabled) SELECT id, ?, ?, ? FROM users WHERE email = ?
+                 ON CONFLICT (user_id, business_id, feature) DO UPDATE SET enabled = excluded.enabled`,
+                businessId,
+                f,
+                features[f],
+                body.email,
+              ),
             ),
           )
         : []),
@@ -300,9 +305,10 @@ usersRoutes.patch('/:id', requireRole('owner'), async (c) => {
     }
     statements.push(stmt(db, 'UPDATE user_businesses SET role = ?, granted_by = ? WHERE user_id = ? AND business_id = ?', body.role, c.get('user').id, id, businessId));
   }
-  // R48, firm edition: the users row is shared by every business the person reaches. A business
-  // owner changes only the grant on this business, never the account itself.
-  const sharedAccount = c.get('user').edition === 'firm' && c.get('user').ledgerAdmin !== true;
+  // R48, R80: the users row is shared by every business the person reaches. An owner who is not a
+  // Ledger admin changes only the grant on this business, never the account itself, so the owner
+  // of one business can't lock a person out of another.
+  const sharedAccount = !isLedgerAdmin(c.get('user'));
   if (sharedAccount && body.accessEndsOn !== undefined) {
     statements.push(stmt(db, 'UPDATE user_businesses SET ends_at = ? WHERE user_id = ? AND business_id = ?', body.accessEndsOn, id, businessId));
   }
@@ -328,9 +334,10 @@ usersRoutes.patch('/:id', requireRole('owner'), async (c) => {
       statements.push(
         stmt(
           db,
-          `INSERT INTO user_features (user_id, feature, enabled) VALUES (?, ?, ?)
-           ON CONFLICT(user_id, feature) DO UPDATE SET enabled = excluded.enabled, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')`,
+          `INSERT INTO user_features (user_id, business_id, feature, enabled) VALUES (?, ?, ?, ?)
+           ON CONFLICT(user_id, business_id, feature) DO UPDATE SET enabled = excluded.enabled, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')`,
           id,
+          businessId,
           feature,
           enabled,
         ),
@@ -354,7 +361,7 @@ usersRoutes.delete('/:id', requireRole('owner'), async (c) => {
   const businessId = businessIdOf(c);
   const target = await loadMember(db, id, businessId);
   if (target.role === 'owner') await assertNotLastOwner(db, target, businessId);
-  const features = await all<FeatureRow>(db, 'SELECT user_id, feature, enabled FROM user_features WHERE user_id = ?', id);
+  const features = await all<FeatureRow>(db, 'SELECT user_id, feature, enabled FROM user_features WHERE user_id = ? AND business_id = ?', id, businessId);
   const others = await first<{ n: number }>(db, 'SELECT COUNT(*) AS n FROM user_businesses WHERE user_id = ? AND business_id != ?', id, businessId);
   // R48: firm staff and admins keep their account when they leave one business.
   const last = (others?.n ?? 0) === 0 && !(await isFirmTeam(db, id));
@@ -367,6 +374,7 @@ usersRoutes.delete('/:id', requireRole('owner'), async (c) => {
       ...(target.role === 'accountant' ? { features: featureMapFor(features, id) } : {}),
     }),
     stmt(db, 'DELETE FROM user_businesses WHERE user_id = ? AND business_id = ?', id, businessId),
+    stmt(db, 'DELETE FROM user_features WHERE user_id = ? AND business_id = ?', id, businessId),
     ...(last && target.role === 'accountant'
       ? [stmt(db, 'DELETE FROM user_features WHERE user_id = ?', id), stmt(db, `DELETE FROM users WHERE id = ? AND role = 'accountant'`, id)]
       : last

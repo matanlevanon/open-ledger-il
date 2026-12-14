@@ -112,8 +112,8 @@ async function packRecipients(db: D1Database, businessId: number): Promise<Accou
   return all<AccountantRecipient>(
     db,
     `SELECT u.email FROM users u
-     JOIN user_features f ON f.user_id = u.id AND f.feature = 'monthly_pack' AND f.enabled = 1
      JOIN user_businesses ub ON ub.user_id = u.id AND ub.business_id = ? AND ub.role = 'accountant'
+     JOIN user_features f ON f.user_id = u.id AND f.business_id = ub.business_id AND f.feature = 'monthly_pack' AND f.enabled = 1
      WHERE u.active = 1`,
     businessId,
   );

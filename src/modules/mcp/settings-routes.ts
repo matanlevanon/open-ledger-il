@@ -22,12 +22,12 @@ const EnabledBody = z.object({ enabled: z.boolean() });
 const TokenBody = z.object({ scope: z.enum(['ledger', 'business']).optional() });
 
 /**
- * R48: the scope Settings > MCP shows and makes tokens for. Single edition: the Ledger-wide token,
- * as before. Firm edition: a business owner sees and makes only their business's token. A Ledger
- * admin works on the Ledger-wide token, or the business's token when asked for it.
+ * R48, R80: the scope Settings > MCP shows and makes tokens for. A Ledger admin works on the
+ * Ledger-wide token, or the business's token when asked for it. Any other owner sees and makes
+ * only their own business's token. A single-owner Ledger is unchanged: every owner is a Ledger
+ * admin there. Tokens already made keep working.
  */
 function tokenScope(user: AuthUser, businessId: number, wanted?: 'ledger' | 'business'): number | null {
-  if (user.edition !== 'firm') return null;
   if (isLedgerAdmin(user) && wanted !== 'business') return null;
   return businessId;
 }
