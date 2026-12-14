@@ -103,8 +103,8 @@ describe('expenses: listing and review queue', () => {
   });
 
   it('downloads the ingested file for the preview pane', async () => {
-    const app = buildAppWithFixture('a.txt', fixture());
-    const created = ((await (await call(app, '/upload', { method: 'POST', body: uploadForm(bytesFrom('hello file'), 'a.txt', 'text/plain') })).json()) as {
+    const app = buildAppWithFixture('a.pdf', fixture());
+    const created = ((await (await call(app, '/upload', { method: 'POST', body: uploadForm(bytesFrom('hello file'), 'a.pdf', 'application/pdf') })).json()) as {
       expense: ExpenseRow;
     }).expense;
     const filesRes = await call(app, `/${created.id}`);
@@ -113,7 +113,9 @@ describe('expenses: listing and review queue', () => {
 
     const download = await call(app, `/files/${detail.file_id}/download`);
     expect(download.status).toBe(200);
-    expect(download.headers.get('Content-Type')).toBe('text/plain');
+    expect(download.headers.get('Content-Type')).toBe('application/pdf');
+    expect(download.headers.get('X-Content-Type-Options')).toBe('nosniff');
+    expect(download.headers.get('Content-Disposition')).toBe("inline; filename*=UTF-8''a.pdf");
     expect(await download.text()).toBe('hello file');
   });
 });

@@ -1,4 +1,5 @@
 import { demoMailerFor } from '../demo/outbox';
+import { fileResponse } from '../../core/file-response';
 import { type Context, Hono } from 'hono';
 import { z } from 'zod';
 import { actorFrom, auditStatement } from '../../core/audit';
@@ -156,9 +157,7 @@ export function createBusinessDocumentsModule(options: BusinessDocumentsOptions 
   r.get('/:id/file', requireFeature('business_documents'), async (c) => {
     const disposition = c.req.query('download') === '1' ? 'attachment' : 'inline';
     const { row, object } = await openBusinessDocument(c.env, actorFrom(c), businessIdOf(c), idParam(c), disposition);
-    const headers = new Headers({ 'content-type': row.content_type, 'cache-control': 'private, no-store' });
-    headers.set('content-disposition', `${disposition}; filename*=UTF-8''${encodeURIComponent(row.file_name)}`);
-    return new Response(object.body, { headers });
+    return fileResponse(object.body, { contentType: row.content_type, filename: row.file_name, download: disposition === 'attachment' });
   });
 
   r.post('/:id/share', requireRole('owner', 'assistant'), async (c) => {

@@ -16,7 +16,7 @@ async function ops(method: string, path: string, body?: BodyInit, contentType = 
   return res;
 }
 
-function imageForm(type: string, bytes: Uint8Array<ArrayBuffer> = new Uint8Array([137, 80, 78, 71])): FormData {
+function imageForm(type: string, bytes: Uint8Array<ArrayBuffer> = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10])): FormData {
   const form = new FormData();
   form.append('file', new File([bytes], 'image', { type }));
   return form;
@@ -94,12 +94,12 @@ describe('R22: logo and signature images live in R2, not in code', () => {
   });
 
   it('refuses a file that is not an image', async () => {
-    const res = await ops('POST', '/business/logo', imageForm('application/pdf'));
+    const res = await ops('POST', '/business/logo', imageForm('application/pdf', new Uint8Array(new TextEncoder().encode('%PDF-1.4'))));
     expect(res.status).toBe(400);
   });
 
   it('audits every image change', async () => {
-    await ops('POST', '/business/logo', imageForm('image/svg+xml', new Uint8Array(new TextEncoder().encode('<svg/>'))));
+    await ops('POST', '/business/logo', imageForm('image/png'));
     const row = await env.DB.prepare("SELECT action FROM audit_log WHERE action = 'ops.business_logo_update' ORDER BY id DESC").first<{ action: string }>();
     expect(row?.action).toBe('ops.business_logo_update');
   });

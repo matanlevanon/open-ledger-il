@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { r2FileResponse } from '../../core/file-response';
 import { hasFeature } from '../../core/auth';
 import { todayIsrael } from '../../core/db';
 import { ForbiddenError, NotFoundError } from '../../core/errors';
@@ -37,12 +38,9 @@ routes.get(
     const object = await c.env.FILES.get(payload.key);
     if (!object) throw new NotFoundError('file', payload.key);
 
-    const headers = new Headers();
-    object.writeHttpMetadata(headers);
-    const disposition = payload.disposition ?? 'attachment';
+    // R80: one helper sets the type from the allowlist, nosniff, the sandbox CSP and the filename.
     const filename = payload.filename ?? payload.key.split('/').pop();
-    headers.set('content-disposition', `${disposition}; filename="${filename}"`);
-    return new Response(object.body, { headers });
+    return r2FileResponse(object, { filename, download: (payload.disposition ?? 'attachment') === 'attachment' });
   },
 );
 

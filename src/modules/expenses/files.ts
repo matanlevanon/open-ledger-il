@@ -1,4 +1,27 @@
 import type { Env } from '../../env';
+import { ValidationError } from '../../core/errors';
+
+/** R80: the file types an expense upload takes, the same as the inbox: PDF and images. */
+const UPLOAD_TYPES: Record<string, string> = {
+  pdf: 'application/pdf',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  png: 'image/png',
+  webp: 'image/webp',
+  heic: 'image/heic',
+  heif: 'image/heic',
+};
+
+/**
+ * The type an uploaded expense file is stored as, from its extension against the allowlist. The
+ * type the browser sent never decides. Anything else is refused.
+ */
+export function expenseUploadType(filename: string): string {
+  const ext = /\.([a-z0-9]+)$/i.exec(filename)?.[1]?.toLowerCase() ?? '';
+  const type = UPLOAD_TYPES[ext];
+  if (!type) throw new ValidationError('Use a PDF or an image file: JPEG, PNG, WebP or HEIC.');
+  return type;
+}
 
 /** SHA-256 hex digest, used for the file-hash duplicate check. */
 export async function sha256Hex(bytes: ArrayBuffer): Promise<string> {

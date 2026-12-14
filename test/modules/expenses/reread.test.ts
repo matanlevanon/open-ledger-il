@@ -2,7 +2,10 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { run } from '../../../src/core/db';
 import { ProviderBusyError } from '../../../src/modules/ai';
 import type { Extractor, ExtractInput } from '../../../src/modules/expenses/extractor';
-import { noteWithNotRead, noteWithoutNotRead } from '../../../src/modules/expenses/service';
+import { ingestFile, noteWithNotRead, noteWithoutNotRead } from '../../../src/modules/expenses/service';
+import { FakeDriveSource } from '../../../src/modules/expenses/fakes';
+import { FakeFxHistory, FxRates } from '../../../src/modules/fx';
+import { OWNER_ACTOR } from '../../helpers';
 import type { ExpenseRow, ExtractedExpense } from '../../../src/modules/expenses/types';
 import { ACCOUNTANT_ENV, buildApp, bytesFrom, call, env, json, uploadForm } from './helpers';
 
@@ -138,7 +141,14 @@ describe('R39: Read again', () => {
   });
 
   it('reads a stored email body as its text', async () => {
-    const unread = await unreadUpload(app, 'email-2026-10-20.html', '<p>Total <b>236.00</b></p>', 'text/html');
+    // R80: the upload route takes PDF and images only. An email body arrives through the inbox.
+    const stored = await ingestFile(
+      env,
+      { drive: new FakeDriveSource(), extractor, fx: new FxRates(env.DB, new FakeFxHistory({})) },
+      { bytes: bytesFrom('<p>Total <b>236.00</b></p>'), filename: 'email-2026-10-20.html', contentType: 'text/html', source: 'upload' },
+      OWNER_ACTOR,
+    );
+    const unread = stored!.expense;
     extractor.answer = fields;
     await readAgain(app, unread.id);
     const last = extractor.calls.at(-1)!;

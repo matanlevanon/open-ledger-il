@@ -1,4 +1,5 @@
 import { withDemoWatermark } from '../demo/watermark';
+import { fileResponse } from '../../core/file-response';
 import { isDemo } from '../demo/config';
 import { demoMailerFor } from '../demo/outbox';
 import { type Context, Hono } from 'hono';
@@ -159,16 +160,13 @@ function notifierFor(env: Env, options: ContractsOptions): Notifier {
   return slackNotifier(env.SLACK_WEBHOOK_URL, options.fetchFn ?? ((input, init) => fetch(input, init)));
 }
 
+// R80: contract files go out through the one file helper.
 function pdfResponse(object: R2ObjectBody, name: string, download: boolean): Response {
-  const headers = new Headers({ 'content-type': 'application/pdf', 'cache-control': 'private, no-store' });
-  headers.set('content-disposition', `${download ? 'attachment' : 'inline'}; filename*=UTF-8''${encodeURIComponent(name)}`);
-  return new Response(object.body, { headers });
+  return fileResponse(object.body, { contentType: 'application/pdf', filename: name, download });
 }
 
 function pdfBytesResponse(bytes: Uint8Array, name: string, download: boolean): Response {
-  const headers = new Headers({ 'content-type': 'application/pdf', 'cache-control': 'private, no-store' });
-  headers.set('content-disposition', `${download ? 'attachment' : 'inline'}; filename*=UTF-8''${encodeURIComponent(name)}`);
-  return new Response(bytes, { headers });
+  return fileResponse(bytes, { contentType: 'application/pdf', filename: name, download });
 }
 
 const fileName = (title: string, signed: boolean) => `${title.replace(/[^\w֐-׿.-]+/g, '-').slice(0, 80)}${signed ? '-signed' : ''}.pdf`;

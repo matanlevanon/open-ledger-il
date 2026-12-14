@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { fileResponse } from '../../core/file-response';
 import { type ManualFile, ManualExpenseSchema, attachExpenseFile, createManualExpense, deleteSeries, getSeries } from './manual';
 import { businessIdOf } from '../../core/business';
 import { readerStatus } from '../ai';
@@ -13,7 +14,7 @@ import { addBusinessCategory, businessCategories, changeBusinessCategory, change
 import { VAT_RULES, VEHICLE_KINDS } from './recognition';
 import { applyPast, capYears, capsForYear, getTaxProfile, previewPast, saveCap, saveTaxProfile } from './recognition-service';
 import { getEntityType } from '../legal-mode/business-type';
-import { readFile } from './files';
+import { expenseUploadType, readFile } from './files';
 import * as service from './service';
 import { registerInboxSettingsRoutes } from './inbox-routes';
 import type { Deps } from './service';
@@ -229,11 +230,12 @@ export function createExpensesRoutes(resolveDeps: (env: AppEnv['Bindings']) => D
     const form = await c.req.formData();
     const file = form.get('file');
     if (!(file instanceof File)) throw new ValidationError('Attach a file under the "file" field.');
+    const contentType = expenseUploadType(file.name);
     const deps = resolveDeps(c.env);
     const result = await service.ingestFile(
       c.env,
       deps,
-      { bytes: await file.arrayBuffer(), filename: file.name, contentType: file.type || 'application/octet-stream', source: 'upload' },
+      { bytes: await file.arrayBuffer(), filename: file.name, contentType, source: 'upload' },
       actorFrom(c),
     );
     // `read: false`: the file is saved as an expense, the reader failed and the reason is in its note.
@@ -300,15 +302,9 @@ export function createExpensesRoutes(resolveDeps: (env: AppEnv['Bindings']) => D
     const file = await service.getExpenseFile(c.env.DB, fileId, businessIdOf(c));
     const object = await readFile(c.env, file.r2_key);
     if (!object) throw new NotFoundError('File', fileId);
-    return new Response(object.body, {
-      headers: {
-        'Content-Type': file.content_type,
-        'Content-Disposition': `inline; filename="${file.filename}"`,
-        // R35: an email body is stored as HTML. Sandboxed, it runs no script and loads nothing remote.
-        'Content-Security-Policy': "sandbox; default-src 'none'; img-src data:; style-src 'unsafe-inline'",
-        'X-Content-Type-Options': 'nosniff',
-      },
-    });
+    // R35: an email body is stored as HTML. R80: the file helper serves it sandboxed, so it runs no
+    // script and loads nothing remote, and names the file as filename*=UTF-8''...
+    return fileResponse(object.body, { contentType: file.content_type, filename: file.filename, download: c.req.query('download') === '1' });
   });
 
   // R75: an expense typed by hand, alone or repeating monthly. JSON, or multipart with `data` (JSON) and an optional `file`.
@@ -319,7 +315,7 @@ export function createExpensesRoutes(resolveDeps: (env: AppEnv['Bindings']) => D
       const form = await c.req.formData();
       data = JSON.parse(String(form.get('data') ?? '{}'));
       const f = form.get('file');
-      if (f instanceof File) file = { bytes: await f.arrayBuffer(), filename: f.name, contentType: f.type || 'application/octet-stream' };
+      if (f instanceof File) file = { bytes: await f.arrayBuffer(), filename: f.name, contentType: expenseUploadType(f.name) };
     } else data = await c.req.json();
     const result = await createManualExpense(c.env, resolveDeps(c.env).fx, ManualExpenseSchema.parse(data), file, actorFrom(c));
     return c.json(result, 201);
@@ -338,7 +334,7 @@ export function createExpensesRoutes(resolveDeps: (env: AppEnv['Bindings']) => D
     const form = await c.req.formData();
     const f = form.get('file');
     if (!(f instanceof File)) throw new ValidationError('Attach a file under the "file" field.');
-    const expense = await attachExpenseFile(c.env, idParam(c.req.param('id')), { bytes: await f.arrayBuffer(), filename: f.name, contentType: f.type || 'application/octet-stream' }, actorFrom(c));
+    const expense = await attachExpenseFile(c.env, idParam(c.req.param('id')), { bytes: await f.arrayBuffer(), filename: f.name, contentType: expenseUploadType(f.name) }, actorFrom(c));
     return c.json({ expense });
   });
 

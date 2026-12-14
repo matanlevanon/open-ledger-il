@@ -1,4 +1,5 @@
 import { type Context, Hono } from 'hono';
+import { fileResponse, r2FileResponse } from '../../core/file-response';
 import { z } from 'zod';
 import { all, first } from '../../core/db';
 import { requireFeature, requireRole } from '../../core/auth';
@@ -253,11 +254,8 @@ export function createSendingRoutes(resolveMailer: (env: Env) => Mailer): Hono<A
     const doc = await shareDoc(c.env.DB, documentId);
     const object = await c.env.FILES.get(doc.pdfKey);
     if (!object) throw new NotFoundError('file', doc.pdfKey);
-    const headers = new Headers();
-    object.writeHttpMetadata(headers);
     const name = `${doc.title.replace(/[^\w.-]+/g, '-')}.pdf`;
-    headers.set('content-disposition', `${c.req.query('download') ? 'attachment' : 'inline'}; filename="${name}"`);
-    return new Response(object.body, { headers });
+    return fileResponse(object.body, { contentType: 'application/pdf', filename: name, download: Boolean(c.req.query('download')) });
   });
 
   // R24: the logo of the shared document's brand, behind the same signed code as the page.
@@ -266,10 +264,9 @@ export function createSendingRoutes(resolveMailer: (env: Env) => Mailer): Hono<A
     const doc = await shareDoc(c.env.DB, documentId);
     const object = doc.logoR2Key ? await c.env.FILES.get(doc.logoR2Key) : null;
     if (!object) throw new NotFoundError('logo');
-    const headers = new Headers();
-    object.writeHttpMetadata(headers);
-    headers.set('cache-control', 'public, max-age=3600');
-    return new Response(object.body, { headers });
+    // R80: no login on this route. The helper pins the type, sets nosniff and the sandbox CSP, so a
+    // logo stored as SVG before R80 shows as an image and its script never runs.
+    return r2FileResponse(object, { filename: doc.logoR2Key?.split('/').pop() ?? 'logo', cacheControl: 'public, max-age=3600' });
   });
 
   app.get('/public/share/:token', declareManualAuth('public link, token carries its own signature and expiry'), async (c) => {
@@ -282,10 +279,7 @@ export function createSendingRoutes(resolveMailer: (env: Env) => Mailer): Hono<A
     const key = r2Key(doc.date, doc.series_id, doc.number, payload.variant);
     const object = await c.env.FILES.get(key);
     if (!object) throw new NotFoundError('file', key);
-    const headers = new Headers();
-    object.writeHttpMetadata(headers);
-    headers.set('content-disposition', `inline; filename="${key.split('/').pop()}"`);
-    return new Response(object.body, { headers });
+    return fileResponse(object.body, { contentType: 'application/pdf', filename: key.split('/').pop() });
   });
 
   // R24 Phase C: a shared business document. Under /public/ so Access lets the recipient through.
@@ -293,9 +287,7 @@ export function createSendingRoutes(resolveMailer: (env: Env) => Mailer): Hono<A
   app.get('/public/bd/:token', declareManualAuth('public link, token and link row carry signature, expiry and revocation'), async (c) => {
     try {
       const { row, object } = await openSharedDocument(c.env, c.req.param('token'), { ip: ip(c), userAgent: userAgent(c) });
-      const headers = new Headers({ 'content-type': row.content_type, 'cache-control': 'no-store' });
-      headers.set('content-disposition', `inline; filename="${encodeURIComponent(row.file_name)}"`);
-      return new Response(object.body, { headers });
+      return fileResponse(object.body, { contentType: row.content_type, filename: row.file_name, cacheControl: 'no-store' });
     } catch (err) {
       if (!(err instanceof UnauthorizedError)) throw err;
       return c.html(

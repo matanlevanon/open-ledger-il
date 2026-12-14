@@ -8,6 +8,7 @@ import { skipMissedRuns } from '../recurring/service';
 import { NotFoundError, ValidationError } from '../../core/errors';
 import { setStartNumber } from '../../core/numbering';
 import type { AppEnv } from '../../env';
+import { type RasterImageType, r2FileResponse, sniffRasterImage } from '../../core/file-response';
 import { continueFromManifest, startNumbersFromManifest } from '../import/ledger-move';
 import { brandOwnValues } from '../businesses/brand-profile';
 import { getBrand, setBrandLogo } from '../businesses/service';
@@ -52,31 +53,35 @@ async function jsonBody(c: Context<AppEnv>): Promise<unknown> {
   }
 }
 
-const IMAGE_EXTENSIONS: Record<string, string> = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/svg+xml': 'svg' };
+const IMAGE_EXTENSIONS: Record<RasterImageType, string> = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
+const IMAGE_ONLY = 'Use a PNG, JPEG or WebP file.';
 
-/** Stores an uploaded logo or signature image in R2 under business/. PNG, JPEG, WebP or SVG, up to 2 MB. */
+/**
+ * Stores an uploaded logo or signature image in R2 under business/. PNG, JPEG or WebP, up to 2 MB.
+ * R80: the first bytes decide the type, never the type the browser sent. SVG is refused.
+ */
 async function storeImage(c: Context<AppEnv>, kind: 'logo' | 'signature'): Promise<string> {
   const form = await c.req.formData();
   const file = form.get('file');
   if (!(file instanceof File)) throw new ValidationError('Attach a file under the "file" field.');
-  const ext = IMAGE_EXTENSIONS[file.type];
-  if (!ext) throw new ValidationError('Upload a PNG, JPEG, WebP or SVG image.');
   if (file.size > MAX_IMAGE_BYTES) throw new ValidationError('The image is larger than 2 MB.');
+  const bytes = await file.arrayBuffer();
+  const type = sniffRasterImage(bytes);
+  if (!type) throw new ValidationError(IMAGE_ONLY);
+  const ext = IMAGE_EXTENSIONS[type];
   // R24: business 1 keeps its keys. Another business stores under business/<id>/.
   const key = businessIdOf(c) === 1 ? `business/${kind}-${Date.now()}.${ext}` : `business/${businessIdOf(c)}/${kind}-${Date.now()}.${ext}`;
-  await c.env.FILES.put(key, await file.arrayBuffer(), { httpMetadata: { contentType: file.type } });
+  await c.env.FILES.put(key, bytes, { httpMetadata: { contentType: type } });
   return key;
 }
 
+/** R80: served through the one file helper. An SVG stored before R80 shows under the sandbox CSP. */
 async function serveImage(c: Context<AppEnv>, key: string | null, label: string): Promise<Response> {
   if (!key) throw new NotFoundError(label);
   const object = await c.env.FILES.get(key);
   if (!object) throw new NotFoundError(label);
-  const headers = new Headers();
-  object.writeHttpMetadata(headers);
-  headers.set('Cache-Control', 'private, no-cache');
-  return new Response(object.body, { headers });
+  return r2FileResponse(object, { filename: key.split('/').pop() ?? label, cacheControl: 'private, no-cache' });
 }
 
 /** Routes under /api/ops. Every route is owner only, the `settings` feature (CLAUDE.md rule 6). */

@@ -12,8 +12,14 @@ function toBase64(bytes: ArrayBuffer): string {
   return btoa(binary);
 }
 
-/** Only raster and SVG images reach a document. Anything else reads as no image. */
-export const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml'];
+/** R80: only raster images are accepted for upload. SVG is refused at upload. */
+export const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
+
+/**
+ * A logo stored as SVG before R80 keeps printing. The PDF engine runs with JavaScript off and no
+ * network (R80 task 7), and an <img> data URI never runs script, so it is safe to embed.
+ */
+const LEGACY_EMBED_TYPES = [...IMAGE_TYPES, 'image/svg+xml'];
 
 /** data:<type>;base64,... for an R2 object, or null when the key is empty, missing or not an image. */
 export async function imageDataUri(files: R2Bucket | null | undefined, key: string | null | undefined): Promise<string | null> {
@@ -21,6 +27,6 @@ export async function imageDataUri(files: R2Bucket | null | undefined, key: stri
   const object = await files.get(key);
   if (!object) return null;
   const type = object.httpMetadata?.contentType ?? '';
-  if (!IMAGE_TYPES.includes(type)) return null;
+  if (!LEGACY_EMBED_TYPES.includes(type)) return null;
   return `data:${type};base64,${toBase64(await object.arrayBuffer())}`;
 }

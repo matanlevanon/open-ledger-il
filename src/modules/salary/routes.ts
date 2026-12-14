@@ -1,4 +1,5 @@
 import { type Context, Hono } from 'hono';
+import { fileResponse } from '../../core/file-response';
 import { z } from 'zod';
 import { actorFrom } from '../../core/audit';
 import { requireFeature, requireRole } from '../../core/auth';
@@ -65,14 +66,7 @@ export function createSalaryRoutes(resolveExtractor: (env: AppEnv['Bindings']) =
     const file = await service.getSalaryFile(c.env.DB, id, businessIdOf(c));
     const object = await readFile(c.env, file.r2_key);
     if (!object) throw new NotFoundError('File', id);
-    return new Response(object.body, {
-      headers: {
-        'Content-Type': file.content_type,
-        'Content-Disposition': `inline; filename*=UTF-8''${encodeURIComponent(file.filename)}`,
-        'Cache-Control': 'private, no-store',
-        'X-Content-Type-Options': 'nosniff',
-      },
-    });
+    return fileResponse(object.body, { contentType: file.content_type, filename: file.filename });
   });
   return app;
 }

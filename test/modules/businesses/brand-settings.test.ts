@@ -72,7 +72,7 @@ describe('R56 brand values for Settings', () => {
 
   it('a brand has its own signature image, served and removed through its own route', async () => {
     const form = new FormData();
-    form.set('file', new File([new Uint8Array([137, 80, 78, 71])], 'sig.png', { type: 'image/png' }));
+    form.set('file', new File([new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10])], 'sig.png', { type: 'image/png' }));
     const up = await app.request(`/api/ops/brands/${ol}/signature`, { method: 'POST', body: form }, ENV);
     expect(up.status).toBe(200);
     const key = (await up.json<{ signatureR2Key: string }>()).signatureR2Key;

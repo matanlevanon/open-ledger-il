@@ -10,10 +10,11 @@ interface ImageUploadProps {
   hint: string;
 }
 
-/** Upload, preview and remove one business image (logo or signature). PNG, JPEG, WebP or SVG, up to 2 MB. */
+/** Upload, preview and remove one business image (logo or signature). PNG, JPEG or WebP, up to 2 MB. R80: an SVG stored before shows a note to upload it again. */
 export function ImageUpload({ path, title, hint }: ImageUploadProps) {
   const [version, setVersion] = useState(0);
   const [present, setPresent] = useState<boolean | null>(null);
+  const [isSvg, setIsSvg] = useState(false);
   const [busy, setBusy] = useState(false);
   const toast = useToast();
   const t = useT();
@@ -22,7 +23,11 @@ export function ImageUpload({ path, title, hint }: ImageUploadProps) {
   useEffect(() => {
     let live = true;
     fetch(url, { method: 'GET' })
-      .then((res) => live && setPresent(res.ok))
+      .then((res) => {
+        if (!live) return;
+        setPresent(res.ok);
+        setIsSvg(res.ok && (res.headers.get('content-type') ?? '').startsWith('image/svg+xml'));
+      })
       .catch(() => live && setPresent(false));
     return () => {
       live = false;
@@ -76,7 +81,7 @@ export function ImageUpload({ path, title, hint }: ImageUploadProps) {
           {present ? t('settings.image.replace') : t('settings.image.upload')}
           <input
             type="file"
-            accept="image/png,image/jpeg,image/webp,image/svg+xml"
+            accept="image/png,image/jpeg,image/webp"
             className="sr-only"
             disabled={busy}
             onChange={(e) => {
@@ -92,6 +97,11 @@ export function ImageUpload({ path, title, hint }: ImageUploadProps) {
           </button>
         )}
       </div>
+      {present && isSvg && (
+        <p className="text-sm text-warning" role="status">
+          {t(path.endsWith('/signature') ? 'settings.image.svgSignature' : 'settings.image.svgLogo')}
+        </p>
+      )}
     </section>
   );
 }

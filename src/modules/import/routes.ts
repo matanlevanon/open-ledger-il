@@ -1,4 +1,5 @@
 import type { Context } from 'hono';
+import { fileResponse } from '../../core/file-response';
 import { Hono } from 'hono';
 import { businessIdOf } from '../../core/business';
 import { actorFrom } from '../../core/audit';
@@ -141,9 +142,7 @@ export function createImportRoutes(resolveUploadDeps: (env: AppEnv['Bindings']) 
     if (!row) throw new NotFoundError('Document', id);
     const object = await c.env.FILES.get(row.r2_key);
     if (!object) throw new NotFoundError('Document file', id);
-    return new Response(object.body, {
-      headers: { 'Content-Type': 'application/pdf', 'Content-Disposition': `inline; filename="${row.original_number.replace(/[^\w.-]/g, '_')}.pdf"` },
-    });
+    return fileResponse(object.body, { contentType: 'application/pdf', filename: `${row.original_number.replace(/[^\w.-]/g, '_')}.pdf` });
   });
 
   app.get('/external-documents', async (c) => {

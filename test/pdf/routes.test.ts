@@ -137,7 +137,7 @@ describe('POST /api/pdf/documents/:id/download', () => {
     const download = await get(`/api${body.url}`);
     expect(download.status).toBe(200);
     expect(download.headers.get('content-disposition')).toBe(
-      `attachment; filename="${seriesId}-${String(finalized.number).padStart(4, '0')}-Test-Client-Ltd.pdf"`,
+      `attachment; filename*=UTF-8''${seriesId}-${String(finalized.number).padStart(4, '0')}-Test-Client-Ltd.pdf`,
     );
   });
 });

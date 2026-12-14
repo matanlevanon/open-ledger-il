@@ -1,4 +1,5 @@
 import { type Context, Hono } from 'hono';
+import { fileResponse } from '../../core/file-response';
 import { actorFrom } from '../../core/audit';
 import { isLedgerAdmin, requireFeature, requireLedgerAdmin, requireRole } from '../../core/auth';
 import { businessIdOf, forEachBusiness } from '../../core/business';
@@ -118,9 +119,7 @@ export function createVatReportModule(options: VatReportOptions = {}): ModuleDef
   });
   r.get('/filings/:id/file', async (c) => {
     const f = await filingFile(c.env, businessIdOf(c), idParam(c));
-    return new Response(f.body, {
-      headers: { 'content-type': f.type, 'cache-control': 'private, no-store', 'content-disposition': `inline; filename*=UTF-8''${encodeURIComponent(f.name)}` },
-    });
+    return fileResponse(f.body, { contentType: f.type, filename: f.name });
   });
 
   r.get('/settings', async (c) => c.json(await vatReportSettings(c.env.DB, businessIdOf(c), today())));
