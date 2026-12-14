@@ -569,10 +569,63 @@ describe('the email code', () => {
     for (let i = 0; i < 4; i++) await publicCall(`${url}/sign`, 'POST', signBody(wrong));
     const blocked = await publicCall(`${url}/sign`, 'POST', signBody(good));
     expect(((await blocked.json()) as any).error.message).toContain('Too many tries');
-    // A new code works.
-    await publicCall(`${url}/code`, 'POST');
-    const res = await publicCall(`${url}/sign`, 'POST', signBody(codeFromLastEmail()));
-    expect(res.status).toBe(200);
+    // R80: the cooldown applies after a lock too. After it, a new code works.
+    const soon = await publicCall(`${url}/code`, 'POST');
+    expect(soon.status).toBe(400);
+    expect(((await soon.json()) as any).error.message).toContain('ask again in a minute');
+    offsetMs = 2 * 60 * 1000;
+    try {
+      expect((await publicCall(`${url}/code`, 'POST')).status).toBe(200);
+      const res = await publicCall(`${url}/sign`, 'POST', signBody(codeFromLastEmail()));
+      expect(res.status).toBe(200);
+    } finally {
+      offsetMs = 0;
+    }
+  });
+
+  it('R80: 20 parallel wrong guesses leave the code locked at 5 tries, with no match', async () => {
+    const { id, url } = await sentBilingual();
+    await publicCall(url);
+    expect((await publicCall(`${url}/code`, 'POST')).status).toBe(200);
+    const good = codeFromLastEmail();
+    const wrong = good === '000000' ? '111111' : '000000';
+    const body = { values: { signer_name: 'Dana Cohen' }, code: wrong, signaturePng: SIGNATURE, consent: true };
+    const results = await Promise.all(Array.from({ length: 20 }, () => publicCall(`${url}/sign`, 'POST', body)));
+    expect(results.every((r) => r.status === 400)).toBe(true);
+    const codeRow = (await first<{ attempts: number; confirmed_at: string | null }>(env.DB, 'SELECT attempts, confirmed_at FROM contract_codes WHERE contract_id = ? ORDER BY id DESC LIMIT 1', id))!;
+    expect(codeRow.attempts).toBe(5);
+    expect(codeRow.confirmed_at).toBeNull();
+    const failed = await first<{ n: number }>(env.DB, "SELECT COUNT(*) AS n FROM contract_events WHERE contract_id = ? AND kind = 'code_failed'", id);
+    expect(failed!.n).toBe(5);
+    // The right code is refused too, until a new code.
+    const blocked = await publicCall(`${url}/sign`, 'POST', { ...body, code: good });
+    expect(((await blocked.json()) as any).error.message).toContain('Too many tries');
+  });
+
+  it('R80: the 6th code of the day is refused', async () => {
+    const { url } = await sentBilingual();
+    await publicCall(url);
+    try {
+      for (let i = 0; i < 5; i++) {
+        offsetMs = i * 2 * 60 * 1000;
+        expect((await publicCall(`${url}/code`, 'POST')).status).toBe(200);
+      }
+      offsetMs = 12 * 60 * 1000;
+      const sixth = await publicCall(`${url}/code`, 'POST');
+      expect(sixth.status).toBe(400);
+      expect(((await sixth.json()) as any).error.message).toBe('Too many codes today. Try again tomorrow, or ask the sender for a new link.');
+    } finally {
+      offsetMs = 0;
+    }
+  });
+
+  it('R80: requests at once send one email', async () => {
+    const { url } = await sentBilingual();
+    await publicCall(url);
+    const before = mailer.sent.length;
+    const results = await Promise.all(Array.from({ length: 6 }, () => publicCall(`${url}/code`, 'POST')));
+    expect(results.filter((r) => r.status === 200)).toHaveLength(1);
+    expect(mailer.sent.length - before).toBe(1);
   });
 
   it('a code expires after 15 minutes', async () => {

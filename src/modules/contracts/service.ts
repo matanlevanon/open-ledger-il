@@ -1060,35 +1060,57 @@ function sixDigits(): string {
 }
 
 /** Emails a new 6-digit code. Earlier codes stop working. */
+/** R80: at most this many codes per contract and signer in 24 hours. */
+export const CODE_MAX_PER_DAY = 5;
+
 export async function requestCode(deps: ContractDeps, row: ContractRow, req: PublicRequest, opts: { code?: string } = {}): Promise<{ sentTo: string; demoCode?: string }> {
   if (!deps.mailer && !deps.demoCodes) throw new ConflictError('code_not_needed', 'No code is needed for this link.');
   if (!row.signer_email) throw new ValidationError('This contract has no signer email.');
+  const db = deps.env.DB;
   const now = nowOf(deps);
+  const nowText = now.toISOString();
+  const cooldownFrom = new Date(now.getTime() - CODE_COOLDOWN_MS).toISOString();
+  const dayFrom = new Date(now.getTime() - DAY_MS).toISOString();
   // Earlier codes stay valid until they expire: emails arrive late or out of order, so whichever
   // one reaches the inbox works. A locked code (too many tries) never comes back.
-  const last = await first<CodeRow>(deps.env.DB, 'SELECT * FROM contract_codes WHERE contract_id = ? ORDER BY id DESC LIMIT 1', row.id);
-  if (last && last.attempts < CODE_MAX_TRIES && now.getTime() - Date.parse(last.created_at) < CODE_COOLDOWN_MS) {
-    throw new ValidationError('A code is on its way. Check your inbox and spam, and ask again in a minute.');
-  }
+  // R80: one statement checks the cooldown (after a lock too) and the daily cap, then inserts. Two
+  // requests at once cannot both pass, so the signer gets at most one email per cooldown.
   const code = opts.code ?? sixDigits();
   const minutes = Math.round(CODE_TTL_MS / 60000);
-  await transaction(deps.env.DB, [
-    stmt(
-      deps.env.DB,
-      'INSERT INTO contract_codes (contract_id, code_hash, sent_to, expires_at) VALUES (?, ?, ?, ?)',
+  const inserted = await db
+    .prepare(
+      `INSERT INTO contract_codes (contract_id, code_hash, sent_to, expires_at, created_at)
+       SELECT ?, ?, ?, ?, ?
+        WHERE NOT EXISTS (SELECT 1 FROM contract_codes WHERE contract_id = ? AND created_at > ?)
+          AND (SELECT COUNT(*) FROM contract_codes WHERE contract_id = ? AND sent_to = ? AND created_at > ?) < ?
+       RETURNING id`,
+    )
+    .bind(
       row.id,
       await codeHash(deps.env, row.id, code),
       row.signer_email,
       new Date(now.getTime() + CODE_TTL_MS).toISOString(),
-    ),
-    eventStatement(deps.env.DB, row, 'code_sent', signerActor(row, req), { to: row.signer_email }),
-  ]);
+      nowText,
+      row.id,
+      cooldownFrom,
+      row.id,
+      row.signer_email,
+      dayFrom,
+      CODE_MAX_PER_DAY,
+    )
+    .first<{ id: number }>();
+  if (!inserted) {
+    const today = await first<{ n: number }>(db, 'SELECT COUNT(*) AS n FROM contract_codes WHERE contract_id = ? AND sent_to = ? AND created_at > ?', row.id, row.signer_email, dayFrom);
+    if ((today?.n ?? 0) >= CODE_MAX_PER_DAY) throw new ValidationError('Too many codes today. Try again tomorrow, or ask the sender for a new link.');
+    throw new ValidationError('A code is on its way. Check your inbox and spam, and ask again in a minute.');
+  }
+  await transaction(db, [eventStatement(db, row, 'code_sent', signerActor(row, req), { to: row.signer_email })]);
   if (deps.demoCodes) return { sentTo: row.signer_email, demoCode: code };
-  const sender = await senderLabel(deps.env.DB, row.business_id, row.brand_id ?? null);
+  const sender = await senderLabel(db, row.business_id, row.brand_id ?? null);
   await deps.mailer!.send({
     to: row.signer_email,
     fromName: sender,
-    ...(await brandMail(deps.env.DB, row.business_id, row.brand_id ?? null)),
+    ...(await brandMail(db, row.business_id, row.brand_id ?? null)),
     subject: `Your code to sign ${row.title}`,
     html: `<!doctype html><html><body style="font-family:sans-serif;line-height:1.5"><p>Your code to sign ${escapeHtml(row.title)} from ${escapeHtml(sender)}:</p><p style="font-size:24px;font-weight:700;letter-spacing:4px">${code}</p><p>It works for ${minutes} minutes.</p></body></html>`,
     text: `Your code to sign ${row.title} from ${sender}: ${code}\nIt works for ${minutes} minutes.\n`,
@@ -1096,32 +1118,39 @@ export async function requestCode(deps: ContractDeps, row: ContractRow, req: Pub
   return { sentTo: row.signer_email };
 }
 
-/** Checks a typed code: any unexpired code works, 5 wrong tries lock them all, then a new code. */
+/**
+ * Checks a typed code: any unexpired code works, 5 wrong tries lock them all, then a new code.
+ * R80: the try is counted before the compare, in one statement on the newest code. Parallel
+ * guesses each take one of the 5 counts, and a guess that gets no count is never compared.
+ */
 async function checkCode(deps: ContractDeps, row: ContractRow, code: string, req: PublicRequest): Promise<void> {
   const db = deps.env.DB;
   const latest = await first<CodeRow>(db, 'SELECT * FROM contract_codes WHERE contract_id = ? ORDER BY id DESC LIMIT 1', row.id);
   if (!latest) throw new ValidationError('Ask for a code first.');
-  if (latest.attempts >= CODE_MAX_TRIES) throw new ValidationError('Too many tries. Ask for a new code.');
   const nowIsoText = nowOf(deps).toISOString();
+  const counted = await db
+    .prepare('UPDATE contract_codes SET attempts = attempts + 1 WHERE id = ? AND attempts < ? AND superseded = 0 AND expires_at > ? RETURNING attempts')
+    .bind(latest.id, CODE_MAX_TRIES, nowIsoText)
+    .first<{ attempts: number }>();
+  if (!counted) {
+    if (latest.attempts >= CODE_MAX_TRIES || latest.superseded) throw new ValidationError('Too many tries. Ask for a new code.');
+    throw new ValidationError('The code expired. Ask for a new one.');
+  }
   const live = await all<CodeRow>(
     db,
-    'SELECT * FROM contract_codes WHERE contract_id = ? AND superseded = 0 AND attempts < ? AND expires_at > ? ORDER BY id DESC',
+    'SELECT * FROM contract_codes WHERE contract_id = ? AND superseded = 0 AND expires_at > ? ORDER BY id DESC',
     row.id,
-    CODE_MAX_TRIES,
     nowIsoText,
   );
-  if (live.length === 0) throw new ValidationError('The code expired. Ask for a new one.');
   const hash = await codeHash(deps.env, row.id, code.replace(/\s+/g, ''));
   const match = live.find((c) => c.code_hash === hash);
   if (!match) {
-    const newest = live[0]!;
-    const lock = newest.attempts + 1 >= CODE_MAX_TRIES;
+    const lock = counted.attempts >= CODE_MAX_TRIES;
     await transaction(db, [
-      stmt(db, 'UPDATE contract_codes SET attempts = attempts + 1 WHERE id = ?', newest.id),
-      ...(lock ? [stmt(db, 'UPDATE contract_codes SET superseded = 1 WHERE contract_id = ? AND id <> ? AND superseded = 0', row.id, newest.id)] : []),
-      eventStatement(db, row, 'code_failed', signerActor(row, req), { attempt: newest.attempts + 1 }),
+      ...(lock ? [stmt(db, 'UPDATE contract_codes SET superseded = 1 WHERE contract_id = ? AND id <> ? AND superseded = 0', row.id, latest.id)] : []),
+      eventStatement(db, row, 'code_failed', signerActor(row, req), { attempt: counted.attempts }),
     ]);
-    const left = CODE_MAX_TRIES - newest.attempts - 1;
+    const left = CODE_MAX_TRIES - counted.attempts;
     throw new ValidationError(left > 0 ? `The code is not right. ${left} ${left === 1 ? 'try' : 'tries'} left.` : 'Too many tries. Ask for a new code.');
   }
   await transaction(db, [
