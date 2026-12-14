@@ -1,4 +1,5 @@
 import { zipSync } from 'fflate';
+import { safeCellText } from '../../core/cell-safety';
 
 /**
  * A minimal .xlsx writer: no dependency exists in package.json (runs/_common.md: add one with
@@ -33,7 +34,8 @@ function colRef(index: number): string {
 
 function cellXml(value: string | number, ref: string): string {
   if (typeof value === 'number' && Number.isFinite(value)) return `<c r="${ref}"><v>${value}</v></c>`;
-  return `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${xmlEscape(String(value))}</t></is></c>`;
+  // R80: a text cell that could run as a formula gets a leading apostrophe.
+  return `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${xmlEscape(safeCellText(String(value)))}</t></is></c>`;
 }
 
 function sheetXml(rows: (string | number)[][]): string {

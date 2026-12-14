@@ -9,6 +9,9 @@ import type { AppEnv, Env } from '../../env';
 import { declareManualAuth } from '../access/route-guard';
 import {
   INBOX_KEYS,
+  INBOX_MAX_BODY_BYTES,
+  gatewayHeadersPlausible,
+  readBodyCapped,
   allowedSenders,
   gmailConfirmation,
   hmacHex,
@@ -34,7 +37,10 @@ export function createInboxModule(resolveDeps: (env: Env) => Deps): ModuleDef {
   const r = new Hono<AppEnv>();
   r.post('/', declareManualAuth('HMAC signature with INBOX_SECRET, checked in verifyGatewayRequest'), async (c) => {
     if (!inboxAvailable(c.env)) return c.json({ error: { code: 'not_found', message: 'No such endpoint.' } }, 404);
-    const raw = await c.req.arrayBuffer();
+    // R80: refuse what fails the header checks before reading a byte, then read under a cap.
+    if (!gatewayHeadersPlausible(c.env, c.req.raw.headers)) return c.json(REFUSED, 401);
+    const raw = await readBodyCapped(c.req.raw.body, INBOX_MAX_BODY_BYTES);
+    if (!raw) return c.json(REFUSED, 401);
     if (!(await verifyGatewayRequest(c.env, c.req.raw.headers, raw))) return c.json(REFUSED, 401);
     const result = await processInboundEmail(c.env, resolveDeps(c.env), raw, c.req.header('X-Ledger-Envelope-From') ?? '');
     // The inbox switched off refuses the email for good, so the sender sees it bounce.

@@ -11,6 +11,7 @@ import { consentHistory, forwardLeadEvents, unsubscribeLead } from './leads';
 import { lastReset, lastSweep, runReset } from './reset';
 import { ensureMasterOwner } from './sample';
 import { createSession, sessionCookie } from './session';
+import { safeCellText } from '../../core/cell-safety';
 
 /**
  * R26 task 8, R29 task 8: the demo admin, at /admin (page) and /admin/api/* plus /api/admin/* (JSON). Every
@@ -46,7 +47,8 @@ export async function adminEmail(env: Env, jwt: string | undefined, options: Adm
 }
 
 function csvCell(v: unknown): string {
-  const s = v === null || v === undefined ? '' : String(v);
+  // R80: text that could run as a formula gets a leading apostrophe. Numbers stay numbers.
+  const s = v === null || v === undefined ? '' : typeof v === 'number' ? String(v) : safeCellText(String(v));
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 

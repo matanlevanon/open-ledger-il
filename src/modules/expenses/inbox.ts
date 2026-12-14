@@ -171,6 +171,51 @@ function sameText(a: string, b: string): boolean {
  * True when the gateway signed this body with INBOX_SECRET in the last 5 minutes and the signature
  * was not seen before. A good signature is stored, so a replay within its window is refused.
  */
+/**
+ * R80 task 7: the largest gateway body taken. Cloudflare Email Routing accepts messages up to
+ * 25 MiB, so a real forward never comes near this.
+ */
+export const INBOX_MAX_BODY_BYTES = 25 * 1024 * 1024;
+
+/**
+ * R80 task 7: the checks that need no body, run before the body is read. The secret is set, the
+ * timestamp is fresh, the signature is 64 hex characters and the declared length fits. The HMAC
+ * covers the body, so verifyGatewayRequest still runs on the bytes after this.
+ */
+export function gatewayHeadersPlausible(env: Env, headers: { get(name: string): string | null }, now = Date.now()): boolean {
+  const ts = Number(headers.get('X-Inbox-Timestamp') ?? '');
+  const fresh = Number.isFinite(ts) && Math.abs(now / 1000 - ts) <= SIGNATURE_WINDOW_S;
+  const shaped = /^[0-9a-f]{64}$/i.test(headers.get('X-Inbox-Signature') ?? '');
+  const length = headers.get('Content-Length');
+  const fits = length === null || (Number(length) >= 0 && Number(length) <= INBOX_MAX_BODY_BYTES);
+  return (env.INBOX_SECRET ?? '') !== '' && fresh && shaped && fits;
+}
+
+/** R80 task 7: reads a request body, stopping at `max` bytes. Null when the body is larger. */
+export async function readBodyCapped(body: ReadableStream<Uint8Array> | null, max: number): Promise<ArrayBuffer | null> {
+  if (!body) return new ArrayBuffer(0);
+  const reader = body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > max) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+  const out = new Uint8Array(size);
+  let at = 0;
+  for (const chunk of chunks) {
+    out.set(chunk, at);
+    at += chunk.byteLength;
+  }
+  return out.buffer;
+}
+
 export async function verifyGatewayRequest(
   env: Env,
   headers: { get(name: string): string | null },

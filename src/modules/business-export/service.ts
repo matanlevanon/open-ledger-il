@@ -7,6 +7,7 @@ import type { Env } from '../../env';
 import { APP_VERSION } from '../../version';
 import { buildUnifiedFile } from '../exports/unified-file/build';
 import { buildDocumentsZip } from '../reports/documents-zip';
+import { safeCellText } from '../../core/cell-safety';
 
 /**
  * R48 task 4: export one business. No single giant zip, since a Worker has 128 MB of memory.
@@ -183,7 +184,8 @@ export async function buildDataJson(db: D1Database, businessId: number): Promise
 }
 
 function csvCell(value: unknown): string {
-  const s = value === null || value === undefined ? '' : String(value);
+  // R80: text that could run as a formula gets a leading apostrophe. Numbers stay numbers.
+  const s = value === null || value === undefined ? '' : typeof value === 'number' ? String(value) : safeCellText(String(value));
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 

@@ -21,14 +21,36 @@ function findEntry(files: Record<string, Uint8Array>, suffix: string): Uint8Arra
   return name ? files[name]! : null;
 }
 
+/**
+ * R80 task 7: limits for an uploaded unified-file ZIP. The demo Ledger's BKMVDATA.TXT is about
+ * 0.7 MB for a year of documents. 50 MB per entry leaves room for roughly seventy times that, and
+ * stays well inside a Worker's memory. Text compresses about tenfold, so a 20 MB ZIP covers it.
+ */
+export const UNIFIED_ZIP_MAX_BYTES = 20 * 1024 * 1024;
+export const UNIFIED_ENTRY_MAX_BYTES = 50 * 1024 * 1024;
+const UNIFIED_ENTRY = /(INI|BKMVDATA)\.TXT$/i;
+
 /** Extracts INI.TXT and BKMVDATA.TXT from an ITA unified-file (מבנה אחיד) ZIP. */
 export function extractUnifiedFile(zipBytes: ArrayBuffer): UnifiedFileParts {
+  if (zipBytes.byteLength > UNIFIED_ZIP_MAX_BYTES) throw new ValidationError('This ZIP is larger than 20 MB. Export a shorter period.');
   let files: Record<string, Uint8Array>;
+  let tooLarge = false;
   try {
-    files = unzipSync(new Uint8Array(zipBytes));
+    // Only the two files the import reads are inflated, and only when their stated size fits.
+    files = unzipSync(new Uint8Array(zipBytes), {
+      filter: (f) => {
+        if (!UNIFIED_ENTRY.test(f.name)) return false;
+        if (f.originalSize > UNIFIED_ENTRY_MAX_BYTES) {
+          tooLarge = true;
+          return false;
+        }
+        return true;
+      },
+    });
   } catch {
     throw new ValidationError('This file is not a readable ZIP archive.');
   }
+  if (tooLarge) throw new ValidationError('A file in this ZIP is larger than 50 MB. Export a shorter period.');
   const ini = findEntry(files, 'INI.TXT');
   const bkmvdata = findEntry(files, 'BKMVDATA.TXT');
   if (!ini || !bkmvdata) {

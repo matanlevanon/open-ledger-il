@@ -38,11 +38,14 @@ function mcpActor(headers: { get(name: string): string | null }): AuditActor {
   };
 }
 
-function toolErrorMessage(err: unknown): string {
+export function toolErrorMessage(err: unknown): string {
   const mapped = mapDbError(err);
   if (mapped instanceof DomainError) return mapped.message;
   if (mapped instanceof ZodError) return mapped.issues.map((i) => i.message).join('; ') || 'Some fields are not valid.';
-  return mapped instanceof Error ? mapped.message : 'Something went wrong.';
+  // R80 task 7: an unexpected error stays in the Worker log. The client gets an id to quote.
+  const errorId = crypto.randomUUID().slice(0, 8);
+  console.error(`mcp tool error ${errorId}:`, mapped instanceof Error ? mapped.message : String(mapped));
+  return `Something went wrong. Error id ${errorId}.`;
 }
 
 /** Handles one JSON-RPC message. Returns null for a notification (no id), which gets no reply. */
