@@ -6,6 +6,7 @@ import { type AuthOptions, type AuthUser, authenticate, isLedgerAdmin } from './
 import { assertBusinessActive } from './core/business';
 import { nowIso, run } from './core/db';
 import { issuingEnabled } from './core/issuing';
+import { appCspForHtml, securityHeaders } from './core/security-headers';
 import { DomainError, mapDbError } from './core/errors';
 import type { ModuleDef } from './core/module';
 import type { AppEnv, Env } from './env';
@@ -52,6 +53,9 @@ const MOVED_OUT_OPEN = [
 export function createApp(options: AppOptions = {}): Hono<AppEnv> {
   const app = new Hono<AppEnv>();
   const api = new Hono<AppEnv>();
+
+  // R80 task 2: HSTS, nosniff and a referrer policy on every response, a CSP on every HTML page.
+  app.use('*', securityHeaders());
 
   // R26: demo mode. Nothing here runs unless DEMO_MODE=1. The demo refuses to start next to real
   // credentials, then every request runs with the demo bindings (demo certificate, fake Tax
@@ -185,12 +189,15 @@ export function createApp(options: AppOptions = {}): Hono<AppEnv> {
   app.notFound(async (c) => {
     if (c.req.path.startsWith('/api/')) return c.json(errorBody('not_found', 'No such endpoint.'), 404);
     if (c.env.ASSETS) {
-      const res = await c.env.ASSETS.fetch(c.req.raw);
+      let res = await c.env.ASSETS.fetch(c.req.raw);
+      if (!(res.headers.get('content-type') ?? '').includes('text/html')) return res;
       // Demo: mark the app page so its first-paint script defaults to the light theme.
-      if (isDemo(c.env) && (res.headers.get('content-type') ?? '').includes('text/html')) {
-        return new HTMLRewriter().on('html', { element: (e) => { e.setAttribute('data-demo', '1'); } }).transform(res);
-      }
-      return res;
+      if (isDemo(c.env)) res = new HTMLRewriter().on('html', { element: (e) => { e.setAttribute('data-demo', '1'); } }).transform(res);
+      // R80: the app's HTML carries the app CSP, with a hash for each inline script it holds.
+      const html = await res.text();
+      const headers = new Headers(res.headers);
+      headers.set('Content-Security-Policy', await appCspForHtml(html));
+      return new Response(html, { status: res.status, headers });
     }
     return c.text('Not found', 404);
   });

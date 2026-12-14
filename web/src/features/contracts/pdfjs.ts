@@ -21,7 +21,7 @@ export interface PdfDoc {
 
 export interface PdfJsModule {
   GlobalWorkerOptions: { workerSrc: string };
-  getDocument(src: { url: string; withCredentials?: boolean } | { data: Uint8Array }): {
+  getDocument(src: { url: string; withCredentials?: boolean; isEvalSupported?: boolean } | { data: Uint8Array }): {
     promise: Promise<{
       numPages: number;
       getPage(n: number): Promise<{
@@ -44,7 +44,8 @@ function pdfjs(): Promise<PdfJsModule> {
 }
 
 export async function openPdf(url: string): Promise<PdfDoc> {
-  return openWith(await pdfjs(), { url, withCredentials: true });
+  // R80: the app CSP allows no eval. pdf.js then draws fonts without it, and logs no CSP error.
+  return openWith(await pdfjs(), { url, withCredentials: true, isEvalSupported: false });
 }
 
 /** R69: pdf.js 6 closes a document through its loading task. The document itself has no destroy. */

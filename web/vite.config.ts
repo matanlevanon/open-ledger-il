@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import autoprefixer from 'autoprefixer';
@@ -32,9 +33,44 @@ function pdfjsVendor(): Plugin {
   };
 }
 
+/**
+ * R80 task 2: `_headers` for Workers Static Assets, which serves the app's pages and files without
+ * the Worker. The CSP comes from src/core/app-csp.json, the same file the Worker reads, with a
+ * sha256 hash for each inline script in the built index.html. Keep in step with
+ * src/core/security-headers.ts.
+ */
+function securityHeadersFile(): Plugin {
+  return {
+    name: 'security-headers-file',
+    apply: 'build',
+    writeBundle(options) {
+      const dir = options.dir ?? fileURLToPath(new URL('./dist', import.meta.url));
+      const html = readFileSync(`${dir}/index.html`, 'utf8');
+      const hashes: string[] = [];
+      for (const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+        if (/\ssrc\s*=/i.test(m[1] ?? '') || !m[2]) continue;
+        hashes.push(`'sha256-${createHash('sha256').update(m[2]).digest('base64')}'`);
+      }
+      const policy = JSON.parse(readFileSync(fileURLToPath(new URL('../src/core/app-csp.json', import.meta.url)), 'utf8')) as Record<string, string[]>;
+      const csp = Object.entries(policy)
+        .map(([name, values]) => `${name} ${(name === 'script-src' ? [...values, ...hashes] : values).join(' ')}`)
+        .join('; ');
+      const lines = [
+        '/*',
+        '  Strict-Transport-Security: max-age=31536000; includeSubDomains',
+        '  X-Content-Type-Options: nosniff',
+        '  Referrer-Policy: strict-origin-when-cross-origin',
+        `  Content-Security-Policy: ${csp}`,
+        '',
+      ];
+      writeFileSync(`${dir}/_headers`, lines.join('\n'));
+    },
+  };
+}
+
 export default defineConfig({
   root,
-  plugins: [react(), pdfjsVendor()],
+  plugins: [react(), pdfjsVendor(), securityHeadersFile()],
   css: {
     postcss: {
       plugins: [tailwindcss({ config: fileURLToPath(new URL('./tailwind.config.ts', import.meta.url)) }), autoprefixer()],
