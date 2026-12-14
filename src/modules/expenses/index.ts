@@ -1,4 +1,5 @@
 import type { ModuleDef } from '../../core/module';
+import { pruneInbox } from './inbox';
 import type { Env } from '../../env';
 import { systemActorFor } from '../../core/audit';
 import { forEachBusiness, listBusinessIds } from '../../core/business';
@@ -68,6 +69,8 @@ export function createExpensesModule(resolveDeps: (env: Env) => Deps = defaultDe
       } finally {
         // R39: on the same daily cron, unread expenses get another read. The account is near its cron limit.
         await retryUnreadDaily(env, resolveDeps(env), businessIds);
+        // R80: inbox events and arrivals keep 90 days.
+        await pruneInbox(env.DB);
       }
     },
   };

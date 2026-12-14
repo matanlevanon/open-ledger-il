@@ -4,6 +4,7 @@ import { all, first, stmt, todayIsrael, transaction } from '../../core/db';
 import type { Env } from '../../env';
 import { isDemo } from '../demo/config';
 import { htmlToText } from './files';
+import { checkSender, headerFields } from './inbox-auth';
 import { ingestInboxFile, type Deps } from './service';
 
 /**
@@ -24,7 +25,15 @@ export const INBOX_KEYS = {
   enabled: 'expenses.inbox_enabled',
   senders: 'expenses.inbox_senders',
   gmail: 'expenses.inbox_gmail_confirmation',
+  /** R80: receipts+<random>@<domain>. When set, mail to the plain address is refused. */
+  privateAddress: 'expenses.inbox_private_address',
 } as const;
+
+/** R80: caps. Over either, the message is logged once an hour and nothing is processed. */
+export const INBOX_MAX_PER_HOUR = 30;
+export const INBOX_MAX_ATTACHMENTS = 10;
+/** R80: inbox_events and inbox_arrivals keep this many days. */
+export const INBOX_KEEP_DAYS = 90;
 
 export const INBOX_BUSINESS_ID = 1;
 export const SIGNATURE_WINDOW_S = 300;
@@ -44,7 +53,7 @@ const BY_EXTENSION: Record<string, string> = { pdf: 'application/pdf', jpg: 'ima
 
 export const INBOX_ACTOR: AuditActor = { userId: null, email: 'inbox', role: 'system', ip: null, userAgent: null, businessId: INBOX_BUSINESS_ID };
 
-export type InboxOutcome = 'expense' | 'duplicate' | 'ignored' | 'confirmation' | 'empty' | 'off';
+export type InboxOutcome = 'expense' | 'duplicate' | 'ignored' | 'confirmation' | 'empty' | 'off' | 'unverified' | 'refused' | 'capped';
 
 export interface GmailConfirmation {
   code: string | null;
@@ -219,17 +228,74 @@ export interface InboxResult {
   expenseIds: number[];
 }
 
-/** Reads one raw email from `envelopeFrom` and files what it holds. Never throws for a bad email. */
-export async function processInboundEmail(env: Env, deps: Deps, raw: ArrayBuffer, envelopeFrom: string): Promise<InboxResult> {
+/** R80: one 'capped' event an hour at most, so a flood leaves one line. */
+async function logCapped(db: D1Database, from: string, subject: string | null): Promise<void> {
+  const since = new Date(Date.now() - 3600_000).toISOString();
+  const recent = await first<{ id: number }>(db, "SELECT id FROM inbox_events WHERE business_id = ? AND outcome = 'capped' AND at > ? LIMIT 1", INBOX_BUSINESS_ID, since);
+  if (!recent) await transaction(db, [eventStatement(db, from, subject, 'capped')]);
+}
+
+/** R80: counts this message, then says whether the last hour holds more than the cap. */
+async function overHourlyCap(db: D1Database): Promise<boolean> {
+  const since = new Date(Date.now() - 3600_000).toISOString();
+  const [, count] = await db.batch([
+    db.prepare('INSERT INTO inbox_arrivals (business_id) VALUES (?)').bind(INBOX_BUSINESS_ID),
+    db.prepare('SELECT COUNT(*) AS n FROM inbox_arrivals WHERE business_id = ? AND at > ?').bind(INBOX_BUSINESS_ID, since),
+  ]);
+  return Number((count?.results?.[0] as { n?: number } | undefined)?.n ?? 0) > INBOX_MAX_PER_HOUR;
+}
+
+/** R80: removes inbox events and arrivals older than 90 days. Runs on the daily cron. */
+export async function pruneInbox(db: D1Database, now = Date.now()): Promise<void> {
+  const cutoff = new Date(now - INBOX_KEEP_DAYS * 86_400_000).toISOString();
+  await db.batch([
+    db.prepare('DELETE FROM inbox_events WHERE at < ?').bind(cutoff),
+    db.prepare('DELETE FROM inbox_arrivals WHERE at < ?').bind(cutoff),
+  ]);
+}
+
+export async function privateInboxAddress(db: D1Database): Promise<string | null> {
+  return (await setting(db, INBOX_KEYS.privateAddress)) || null;
+}
+
+/**
+ * Reads one raw email from `envelopeFrom` and files what it holds. Never throws for a bad email.
+ * `envelopeTo` is the address it was sent to, known on the Ledger's own domain (handleLedgerEmail).
+ *
+ * R80 order: inbox on, hourly cap, private address, sender check, then the sender list. A message
+ * that fails a check before the list creates no expense and runs no AI call.
+ */
+export async function processInboundEmail(env: Env, deps: Deps, raw: ArrayBuffer, envelopeFrom: string, envelopeTo?: string): Promise<InboxResult> {
   const db = env.DB;
   const from = normaliseSender(envelopeFrom);
-  const email = await PostalMime.parse(raw, { attachmentEncoding: 'arraybuffer' });
-  const subject = email.subject ?? null;
+  const rawSubject = headerFields(raw).find(([name]) => name === 'subject')?.[1] ?? null;
 
   if (!(await inboxEnabled(db))) {
-    await transaction(db, [eventStatement(db, from, subject, 'off')]);
+    await transaction(db, [eventStatement(db, from, rawSubject, 'off')]);
     return { outcome: 'off', expenseIds: [] };
   }
+
+  if (await overHourlyCap(db)) {
+    await logCapped(db, from, rawSubject);
+    return { outcome: 'capped', expenseIds: [] };
+  }
+
+  if (envelopeTo !== undefined) {
+    const privateAddress = await privateInboxAddress(db);
+    if (privateAddress && envelopeTo.trim().toLowerCase() !== privateAddress.toLowerCase()) {
+      await transaction(db, [eventStatement(db, from, rawSubject, 'refused')]);
+      return { outcome: 'refused', expenseIds: [] };
+    }
+  }
+
+  // The sender's domain must pass SPF or DKIM by Cloudflare's own results (inbox-auth.ts).
+  if (!checkSender(raw, envelopeFrom).verified) {
+    await transaction(db, [eventStatement(db, from, rawSubject, 'unverified')]);
+    return { outcome: 'unverified', expenseIds: [] };
+  }
+
+  const email = await PostalMime.parse(raw, { attachmentEncoding: 'arraybuffer' });
+  const subject = email.subject ?? null;
 
   // Gmail's forwarding check: accepted from this one sender, stored, and no expense.
   if (from === GMAIL_CONFIRMATION_SENDER) {
@@ -245,6 +311,11 @@ export async function processInboundEmail(env: Env, deps: Deps, raw: ArrayBuffer
   if (!allowed.includes(from)) {
     await transaction(db, [eventStatement(db, from, subject, 'ignored')]);
     return { outcome: 'ignored', expenseIds: [] };
+  }
+
+  if ((email.attachments ?? []).length > INBOX_MAX_ATTACHMENTS) {
+    await logCapped(db, from, subject);
+    return { outcome: 'capped', expenseIds: [] };
   }
 
   const who = senderLine(email.from?.name, email.from?.address);
@@ -296,6 +367,7 @@ export const MAX_EMAIL_BYTES = 20 * 1024 * 1024;
 /** The parts of an Email Worker message this handler uses. */
 export interface IncomingEmail {
   from: string;
+  to: string;
   rawSize: number;
   raw: ReadableStream<Uint8Array>;
   setReject(reason: string): void;
@@ -312,11 +384,14 @@ export async function handleLedgerEmail(message: IncomingEmail, env: Env, deps: 
   let result: InboxResult;
   try {
     const raw = await new Response(message.raw).arrayBuffer();
-    result = await processInboundEmail(env, deps, raw, message.from);
+    result = await processInboundEmail(env, deps, raw, message.from, message.to);
   } catch {
     return message.setReject('Temporary problem, try again later');
   }
   if (result.outcome === 'off') message.setReject('This inbox is off');
+  // R80: the plain address is closed while a private one is set. A forged sender is dropped
+  // without a bounce, so no reply goes to whoever the forger named.
+  if (result.outcome === 'refused') message.setReject('Unknown address');
 }
 
 /** True where the inbox runs: never in the public demo. */

@@ -18,6 +18,7 @@ function message(raw: string, from: string, rawSize?: number): IncomingEmail & {
   const bytes = new TextEncoder().encode(raw);
   const m = {
     from,
+    to: 'receipts@acme.test',
     rawSize: rawSize ?? bytes.byteLength,
     raw: new Blob([bytes]).stream(),
     rejected: null as string | null,
@@ -30,6 +31,7 @@ function message(raw: string, from: string, rawSize?: number): IncomingEmail & {
 
 const pdfMail = (subject: string) =>
   [
+    'Authentication-Results: mx.cloudflare.net; dkim=pass header.d=example.com; dkim=pass header.d=google.com; dkim=pass header.d=else.test; spf=pass smtp.mailfrom=supplier.test',
     'From: Shop <shop@vendor.test>',
     'To: receipts@acme.test',
     `Subject: ${subject}`,

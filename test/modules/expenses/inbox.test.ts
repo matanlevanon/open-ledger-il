@@ -45,7 +45,8 @@ interface Part {
 
 function mime(opts: { subject?: string; from?: string; text?: string; html?: string; parts?: Part[] }): string {
   const b = `b-${unique()}`;
-  const lines = [`From: ${opts.from ?? 'Billing Team <billing@supplier.test>'}`, `To: inbox@in.example.test`, `Subject: ${opts.subject ?? 'Your receipt'}`, 'MIME-Version: 1.0', `Content-Type: multipart/mixed; boundary="${b}"`, ''];
+  // R80: Cloudflare's own results, first. Each test domain passes. Tests of the check build their own.
+  const lines = ['Authentication-Results: mx.cloudflare.net; dkim=pass header.d=example.com; dkim=pass header.d=google.com; dkim=pass header.d=else.test; spf=pass smtp.mailfrom=supplier.test', `From: ${opts.from ?? 'Billing Team <billing@supplier.test>'}`, `To: inbox@in.example.test`, `Subject: ${opts.subject ?? 'Your receipt'}`, 'MIME-Version: 1.0', `Content-Type: multipart/mixed; boundary="${b}"`, ''];
   if (opts.text !== undefined) lines.push(`--${b}`, 'Content-Type: text/plain; charset=utf-8', '', opts.text);
   if (opts.html !== undefined) lines.push(`--${b}`, 'Content-Type: text/html; charset=utf-8', '', opts.html);
   for (const p of opts.parts ?? []) {

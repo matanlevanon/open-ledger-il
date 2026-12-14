@@ -14,7 +14,7 @@ import { showDate } from '../../lib/dates';
  * confirmation code, the setup steps, the last 10 emails, and a new address. Owner only. The
  * Settings page hides it in the demo.
  */
-export type InboxOutcome = 'expense' | 'duplicate' | 'ignored' | 'confirmation' | 'empty' | 'off';
+export type InboxOutcome = 'expense' | 'duplicate' | 'ignored' | 'confirmation' | 'empty' | 'off' | 'unverified' | 'refused' | 'capped';
 
 export interface InboxState {
   configured: boolean;
@@ -24,6 +24,9 @@ export interface InboxState {
   gmail: { code: string | null; link: string | null; at: string } | null;
   events: { id: number; at: string; sender: string; subject: string | null; outcome: InboxOutcome; expense_id: number | null }[];
   canRotate: boolean;
+  /** R80: receipts+<random>@<domain>. While set, mail to the plain address is refused. */
+  privateAddress?: string | null;
+  canUsePrivate?: boolean;
 }
 
 export const inboxApi = {
@@ -31,6 +34,8 @@ export const inboxApi = {
   setSenders: (senders: string[]) => apiSend<{ senders: string[] }>('PUT', '/expenses/settings/inbox/senders', { senders }),
   setEnabled: (enabled: boolean) => apiSend<{ enabled: boolean }>('PUT', '/expenses/settings/inbox/enabled', { enabled }),
   rotate: () => apiSend<InboxState>('POST', '/expenses/settings/inbox/rotate'),
+  makePrivate: () => apiSend<InboxState>('POST', '/expenses/settings/inbox/private-address'),
+  removePrivate: () => apiSend<InboxState>('DELETE', '/expenses/settings/inbox/private-address'),
 };
 
 export const GMAIL_SEARCH = 'has:attachment (invoice OR receipt OR חשבונית OR קבלה)';
@@ -42,6 +47,9 @@ const OUTCOME_KEYS: Record<InboxOutcome, MessageKey> = {
   confirmation: 'settings.inbox.outcome.confirmation',
   empty: 'settings.inbox.outcome.empty',
   off: 'settings.inbox.outcome.off',
+  unverified: 'settings.inbox.outcome.unverified',
+  refused: 'settings.inbox.outcome.refused',
+  capped: 'settings.inbox.outcome.capped',
 };
 
 const day = (iso: string) => showDate(iso);
@@ -137,6 +145,33 @@ export function InboxSection() {
               </button>
             </div>
           </div>
+
+          {state.canUsePrivate && (
+            <div data-testid="inbox-private">
+              <span className={label}>{t('settings.inbox.private')}</span>
+              <p className="text-xs text-muted">{t('settings.inbox.privateHint')}</p>
+              {state.privateAddress ? (
+                <div className="mt-1 flex flex-wrap items-center gap-2">
+                  <code dir="ltr" data-testid="inbox-private-address" className="rounded-md border border-line bg-surface px-3 py-2 font-mono text-sm text-ink">
+                    {state.privateAddress}
+                  </code>
+                  <button type="button" className={btnSecondary} onClick={() => void copy(state.privateAddress!)}>
+                    {t('settings.inbox.copy')}
+                  </button>
+                  <button type="button" className={btnSecondary} disabled={busy} onClick={() => void act(async () => setState(await inboxApi.makePrivate()))}>
+                    {t('settings.inbox.privateRegenerate')}
+                  </button>
+                  <button type="button" className="text-sm text-danger underline" disabled={busy} onClick={() => void act(async () => setState(await inboxApi.removePrivate()))}>
+                    {t('settings.inbox.remove')}
+                  </button>
+                </div>
+              ) : (
+                <button type="button" className={`${btnSecondary} mt-1`} disabled={busy} onClick={() => void act(async () => setState(await inboxApi.makePrivate()))}>
+                  {t('settings.inbox.privateGenerate')}
+                </button>
+              )}
+            </div>
+          )}
 
           <label className="flex items-center gap-2 text-sm text-ink">
             <input type="checkbox" role="switch" checked={state.enabled} disabled={busy} onChange={(e) => void toggle(e.target.checked)} />

@@ -2,7 +2,7 @@ import { Hono, type MiddlewareHandler } from 'hono';
 import { z } from 'zod';
 import { actorFrom } from '../../core/audit';
 import { requireLedgerAdmin } from '../../core/auth';
-import { transaction } from '../../core/db';
+import { stmt, transaction } from '../../core/db';
 import { DomainError, ForbiddenError } from '../../core/errors';
 import type { ModuleDef } from '../../core/module';
 import type { AppEnv, Env } from '../../env';
@@ -15,6 +15,7 @@ import {
   inboxAudit,
   inboxAvailable,
   inboxEnabled,
+  privateInboxAddress,
   processInboundEmail,
   recentEvents,
   settingStatement,
@@ -57,7 +58,20 @@ async function inboxState(env: Env) {
     gmail: await gmailConfirmation(env.DB),
     events: await recentEvents(env.DB, 10),
     canRotate: Boolean((await get(INBOX_KEYS.gateway)) && (await get(INBOX_KEYS.id)) && env.INBOX_SECRET),
+    // R80: a private address for an inbox on the Ledger's own domain. A gateway address is
+    // already random and has its own "Make a new address".
+    privateAddress: await privateInboxAddress(env.DB),
+    canUsePrivate: Boolean(address && !(await get(INBOX_KEYS.gateway))),
   };
+}
+
+/** R80: receipts+<16 random hex>@<the inbox address's domain>. */
+function makePrivateAddress(address: string): string {
+  const at = address.lastIndexOf('@');
+  const local = address.slice(0, at).split('+')[0] || 'receipts';
+  const bytes = crypto.getRandomValues(new Uint8Array(8));
+  const tag = [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
+  return `${local}+${tag}${address.slice(at)}`.toLowerCase();
 }
 
 /** R35: Settings > Expenses > Email inbox, under /api/expenses/settings/inbox. Owner only. */
@@ -82,6 +96,25 @@ export function registerInboxSettingsRoutes(app: Hono<AppEnv>, resolveDeps: (env
     const { enabled } = EnabledBody.parse(await c.req.json());
     await transaction(c.env.DB, [settingStatement(c.env.DB, INBOX_KEYS.enabled, enabled ? '1' : '0'), inboxAudit(c.env.DB, actorFrom(c), 'inbox.enabled', { enabled })]);
     return c.json({ enabled });
+  });
+
+  // R80: Private inbox address. Generate and Regenerate both make a new one. The old one stops
+  // at once, and so does the plain address. Remove opens the plain address again.
+  app.post('/settings/inbox/private-address', owner, notInDemo, async (c) => {
+    const address = (await c.env.DB.prepare('SELECT value FROM settings WHERE key = ?').bind(INBOX_KEYS.address).first<{ value: string }>())?.value ?? null;
+    const gateway = (await c.env.DB.prepare('SELECT value FROM settings WHERE key = ?').bind(INBOX_KEYS.gateway).first<{ value: string }>())?.value ?? null;
+    if (!address || !address.includes('@') || gateway) throw new DomainError('inbox_private_unavailable', 'A private address needs an inbox on your own domain.', 409);
+    const value = makePrivateAddress(address);
+    await transaction(c.env.DB, [settingStatement(c.env.DB, INBOX_KEYS.privateAddress, value), inboxAudit(c.env.DB, actorFrom(c), 'inbox.private_address', { set: true })]);
+    return c.json(await inboxState(c.env));
+  });
+
+  app.delete('/settings/inbox/private-address', owner, notInDemo, async (c) => {
+    await transaction(c.env.DB, [
+      stmt(c.env.DB, 'DELETE FROM settings WHERE key = ?', INBOX_KEYS.privateAddress),
+      inboxAudit(c.env.DB, actorFrom(c), 'inbox.private_address', { set: false }),
+    ]);
+    return c.json(await inboxState(c.env));
   });
 
   // A new address from the gateway. The old one stops at once.
