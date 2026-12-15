@@ -66,17 +66,36 @@ export const currencySymbol = (currency: string): string => SYMBOLS[currency] ??
 /** Integer division of positive amounts, half up, as the server rounds. */
 const divRound = (n: bigint, d: bigint): bigint => (n + d / 2n) / d;
 
-/** R81: one amount over another to 4 decimals, "3.4932". Null until both are above zero. */
-export function rateBetween(over: number | null, under: number | null): string | null {
-  if (over === null || under === null || over <= 0 || under <= 0) return null;
-  const scaled = divRound(BigInt(over) * 10_000n, BigInt(under));
-  return `${scaled / 10_000n}.${(scaled % 10_000n).toString().padStart(4, '0')}`;
-}
-
 const microRate = (rate: string): bigint => {
   const [whole, fraction = ''] = rate.split('.');
   return BigInt(whole!) * 1_000_000n + BigInt(fraction.slice(0, 6).padEnd(6, '0'));
 };
+
+/** "3.556800" -> "3.5568". Keeps at least 4 decimals. */
+const trimRate = (rate: string): string => {
+  const [whole, fraction = ''] = rate.split('.');
+  return `${whole}.${fraction.replace(/0+$/, '').padEnd(4, '0')}`;
+};
+
+/** R82: a typed rate, trimmed. Null when it is not a number the server takes (0.0001 to 10000, up to 6 decimals). */
+export function parseRate(text: string): string | null {
+  const rate = text.trim();
+  if (!/^\d{1,6}(\.\d{1,6})?$/.test(rate)) return null;
+  const micro = microRate(rate);
+  return micro >= 100n && micro <= 10_000_000_000n ? trimRate(rate) : null;
+}
+
+/** R82: one rate over another, to 6 decimals. Both are rates to the shekel. */
+export function crossRate(over: string, under: string): string {
+  const micro = divRound(microRate(over) * 1_000_000n, microRate(under));
+  return trimRate(`${micro / 1_000_000n}.${(micro % 1_000_000n).toString().padStart(6, '0')}`);
+}
+
+/** R82: more than 10% away from the document's rate. */
+export function rateIsFar(rate: string, from: string): boolean {
+  const gap = microRate(rate) - microRate(from);
+  return (gap < 0n ? -gap : gap) * 10n > microRate(from);
+}
 
 /** R81: money in one currency, in another, from each one's rate to the shekel. */
 export function convertBetween(minor: number, fromRate: string, toRate: string): number {

@@ -237,19 +237,20 @@ describe('R81 Match to document opens Record payment in the bank currency', () =
     routes['GET /api/documents/25'] = () => ({ document: doc({ id: 25, ...over }), lines: [], payments: [], meta: null, source: null, links: { outgoing: [], incoming: [] }, events: [] });
     renderAt(`/income/documents/25?${query}`);
   };
-  const eur = { currency: 'EUR', total_minor: 50000, remaining_minor: 50000, paid_minor: 0 };
+  const eur = { currency: 'EUR', total_minor: 50000, remaining_minor: 50000, paid_minor: 0, fx_rate: '3.556800' };
 
-  it('matching a ₪1,746.60 deposit to a €500 document opens with ILS picked and €500 settled', async () => {
+  it("match to document prefills the deposit and the document's rate", async () => {
     routes['POST /api/documents/25/record-payment'] = () => ({ document: doc({ id: 25 }) });
     open(eur, 'payAmount=174660&payCurrency=ILS&payOn=2026-12-09');
     expect(await screen.findByLabelText('Currency received')).toHaveValue('ILS');
     expect(screen.getByLabelText('Received (₪)')).toHaveValue('1746.60');
-    expect(screen.getByLabelText('Settles (€)')).toHaveValue('500.00');
-    expect(screen.getByTestId('implied-rate')).toHaveTextContent('3.4932');
+    expect(screen.getByLabelText('Rate')).toHaveValue('3.5568');
+    expect(screen.getByLabelText('Settles (€)')).toHaveValue('491.06');
+    expect(screen.getByText('Still open after this payment: €8.94 (₪31.80)')).toBeInTheDocument();
     expect(screen.getByLabelText('Paid on')).toHaveValue('2026-12-09');
     fireEvent.click(screen.getByRole('button', { name: 'Record payment' }));
     await waitFor(() => expect(calls.some((c) => c.path === '/api/documents/25/record-payment')).toBe(true));
-    expect(calls.find((c) => c.path === '/api/documents/25/record-payment')!.body).toMatchObject({ payments: [{ amountMinor: 50000, paidCurrency: 'ILS', paidAmountMinor: 174660, paidOn: '2026-12-09' }] });
+    expect(calls.find((c) => c.path === '/api/documents/25/record-payment')!.body).toMatchObject({ payments: [{ amountMinor: 49106, paidCurrency: 'ILS', paidAmountMinor: 174660, rate: '3.5568', paidOn: '2026-12-09' }] });
   });
 
   it('Back returns to the bank list that opened the document, and to its parent with no valid from', async () => {

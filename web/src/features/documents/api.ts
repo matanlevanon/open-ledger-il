@@ -285,6 +285,8 @@ export interface PaymentInput {
   /** R81: what arrived, when it came in another currency. `amountMinor` is then what it settles. */
   paidCurrency?: string | null;
   paidAmountMinor?: number | null;
+  /** R82: the rate of that payment. The server works out the settled amount from it. */
+  rate?: string | null;
 }
 
 export interface DraftInput {

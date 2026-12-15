@@ -526,6 +526,8 @@ export function DocumentPage() {
                 remaining={d.remaining_minor!}
                 prefill={prefill}
                 currency={d.currency}
+                documentRate={d.fx_rate}
+                documentDate={d.date}
                 busy={busy}
                 methods={methodsOfBrand(paymentMethods.data?.paymentMethods ?? [], brands, d.brand_id)}
                 onSubmit={({ overrideRate, latestRate, ...payment }) => act(() => docsApi.recordPayment(id, { payments: [payment], overrideRate, latestRate }), true)}
