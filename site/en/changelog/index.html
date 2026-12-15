@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Open Ledger IL changelog: what changed in each version</title>
-<meta name="description" content="Every Open Ledger IL release and what changed in it, newest first. The current version is 1.11.0.">
+<meta name="description" content="Every Open Ledger IL release and what changed in it, newest first. The current version is 1.11.1.">
 <link rel="canonical" href="https://open-ledger.dev/en/changelog/">
 <link rel="alternate" hreflang="he" href="https://open-ledger.dev/changelog/">
 <link rel="alternate" hreflang="en" href="https://open-ledger.dev/en/changelog/">
@@ -12,7 +12,7 @@
 <link rel="alternate" type="text/markdown" href="/en/changelog/index.md">
 <meta property="og:site_name" content="Open Ledger IL">
 <meta property="og:title" content="Open Ledger IL changelog: what changed in each version">
-<meta property="og:description" content="Every Open Ledger IL release and what changed in it, newest first. The current version is 1.11.0.">
+<meta property="og:description" content="Every Open Ledger IL release and what changed in it, newest first. The current version is 1.11.1.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://open-ledger.dev/en/changelog/">
 <meta property="og:image" content="https://open-ledger.dev/assets/og/en-changelog.png?v=07f30626fb">
@@ -21,7 +21,7 @@
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Open Ledger IL changelog: what changed in each version">
-<meta name="twitter:description" content="Every Open Ledger IL release and what changed in it, newest first. The current version is 1.11.0.">
+<meta name="twitter:description" content="Every Open Ledger IL release and what changed in it, newest first. The current version is 1.11.1.">
 <meta name="twitter:image" content="https://open-ledger.dev/assets/og/en-changelog.png?v=07f30626fb">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/inter-latin.3100e775.woff2" as="font" type="font/woff2" crossorigin>
@@ -455,10 +455,16 @@ section[id] { scroll-margin-top: 72px; }
   <div class="wrap page">
     <nav class="crumbs" aria-label="Breadcrumbs"><ol><li><a href="/en/">Home</a></li><li aria-current="page">Changelog</li></ol></nav>
     <h1>Changelog</h1>
-    <p class="lead">Every release, newest first. The current version is 1.11.0.</p>
+    <p class="lead">Every release, newest first. The current version is 1.11.1.</p>
   </div>
   <section class="plain">
-    <div class="wrap"><div class="prose changelog" lang="en"><h2 id="1-11-0-2026-12-14">1.11.0 (2026-12-14)</h2>
+    <div class="wrap"><div class="prose changelog" lang="en"><h2 id="1-11-1-2026-12-15">1.11.1 (2026-12-15)</h2>
+<p>The Unified File output is unchanged. No migrations.</p>
+<h3 id="documents">Documents</h3>
+<ul><li>Record payment takes the currency that arrived. A €500 request paid with shekels closes in full, and the receipt shows the exact shekel amount.</li><li>The payment method list shows only the methods of the document's brand. Settings &gt; Payment methods groups them by brand.</li></ul>
+<h3 id="bank-activity-and-the-financy-dashboard">Bank activity and the Financy Dashboard</h3>
+<ul><li>Match to document opens Record payment with the bank amount in its own currency. A shekel deposit can match a foreign-currency document.</li><li>Back returns to the page that opened Bank activity, a document or an expense, with your filters on.</li><li>Recent transactions shows the whole current month. To match money in counts every deposit with no document, and says how many have a suggested one.</li></ul>
+<h2 id="1-11-0-2026-12-14">1.11.0 (2026-12-14)</h2>
 <p>The Unified File output is unchanged. The migrations run on update: 6754 and 6756. 6754 makes the first owner of business 1 the Ledger admin.</p>
 <h3 id="security">Security</h3>
 <ul><li>Uploaded files open in a locked-down mode and can't run code. Logos and signatures take PNG, JPEG or WebP. An SVG logo still prints, and Settings asks you to upload it again.</li><li>Every page and file carries security headers that stop other sites from framing the Ledger and limit where scripts load from.</li><li>A contract signing code allows five tries, and a signer gets five codes a day, even when requests arrive together.</li><li>The expense inbox takes an email only when Cloudflare confirms who sent it. Add a private inbox address in Settings if you like. The inbox takes at most 30 emails an hour.</li><li>Accountant switches now cover every screen: Bank matches covers bank activity and Bank vs books, Notes covers expense notes, and quotes stay with the owner.</li><li>When businesses have different owners, each owner stays inside their own business. Feature switches and end dates are per business, and Ledger-wide settings need the Ledger admin.</li><li>Smaller fixes: spreadsheet exports can't carry formulas, ZIP imports and inbox mail have size limits, PDFs render with no scripts and no network, and connector errors no longer show database text.</li></ul>

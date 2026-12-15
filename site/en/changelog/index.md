@@ -1,6 +1,21 @@
 # Changelog
 
-Every release, newest first. The current version is 1.11.0.
+Every release, newest first. The current version is 1.11.1.
+
+## 1.11.1 (2026-12-15)
+
+The Unified File output is unchanged. No migrations.
+
+### Documents
+
+- Record payment takes the currency that arrived. A €500 request paid with shekels closes in full, and the receipt shows the exact shekel amount.
+- The payment method list shows only the methods of the document's brand. Settings > Payment methods groups them by brand.
+
+### Bank activity and the Financy Dashboard
+
+- Match to document opens Record payment with the bank amount in its own currency. A shekel deposit can match a foreign-currency document.
+- Back returns to the page that opened Bank activity, a document or an expense, with your filters on.
+- Recent transactions shows the whole current month. To match money in counts every deposit with no document, and says how many have a suggested one.
 
 ## 1.11.0 (2026-12-14)
 
