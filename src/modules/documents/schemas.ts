@@ -89,9 +89,27 @@ export const finalizeInput = z.object({
   backdateReason: z.string().trim().max(500).nullish(),
 });
 
+/**
+ * R81: a payment that arrived in another currency than the document. `amountMinor` is what it
+ * settles, in the document's currency. `paidAmountMinor` is what arrived, in `paidCurrency`.
+ */
+export const receivedPaymentInput = paymentInput
+  .extend({
+    paidCurrency: currency.nullish(),
+    paidAmountMinor: minor.positive('The amount received must be above zero.').nullish(),
+  })
+  .superRefine((p, issue) => {
+    if ((p.paidCurrency == null) !== (p.paidAmountMinor == null)) {
+      issue.addIssue({ code: 'custom', path: ['paidAmountMinor'], message: 'Send the amount received together with its currency.' });
+    }
+    if (p.paidCurrency != null && p.amountMinor <= 0) {
+      issue.addIssue({ code: 'custom', path: ['amountMinor'], message: 'The settled amount must be above zero.' });
+    }
+  });
+
 export const recordPaymentInput = z.object({
   date: dateString.optional(),
-  payments: z.array(paymentInput).min(1).max(50),
+  payments: z.array(receivedPaymentInput).min(1).max(50),
   notes: z.string().max(5000).nullish(),
   finalize: z.boolean().default(true),
   backdateReason: z.string().trim().max(500).nullish(),
@@ -136,3 +154,4 @@ export type DraftInput = z.infer<typeof draftInput>;
 export type DraftPatch = z.infer<typeof draftPatch>;
 export type LineInput = z.infer<typeof lineInput>;
 export type PaymentInput = z.infer<typeof paymentInput>;
+export type ReceivedPaymentInput = z.infer<typeof receivedPaymentInput>;

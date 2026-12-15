@@ -282,6 +282,9 @@ export interface PaymentInput {
   bankNumber?: string | null;
   branchNumber?: string | null;
   accountNumber?: string | null;
+  /** R81: what arrived, when it came in another currency. `amountMinor` is then what it settles. */
+  paidCurrency?: string | null;
+  paidAmountMinor?: number | null;
 }
 
 export interface DraftInput {
@@ -397,6 +400,10 @@ export const sendingApi = {
 };
 
 /** R17 task 2: the payment methods catalog, shared by document editors and the Settings tab. */
+/** The Bank of Israel rate of a day, or the last one before it. */
+export const boiRate = (currency: string, date: string): Promise<string> =>
+  currency === 'ILS' ? Promise.resolve('1') : apiGet<{ rate: { rate: string } }>(`/fx/rate?currency=${currency}&date=${date}`).then((r) => r.rate.rate);
+
 export const paymentMethodsApi = {
   list: (activeOnly = false) => apiGet<{ paymentMethods: PaymentMethod[] }>(`/payment-methods${activeOnly ? '?active=1' : ''}`),
   create: (body: Record<string, unknown>) => apiSend<{ paymentMethods: PaymentMethod[] }>('POST', '/payment-methods', body),

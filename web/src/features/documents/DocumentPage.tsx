@@ -6,10 +6,10 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ApiError } from '../../api/client';
 import { usePreferences } from '../../app/preferences';
 import { type MessageKey, useT } from '../../i18n';
-import { type DocEvent, type DocView, type PaymentMethod, docsApi, paymentMethodsApi, pdfApi, sendingApi } from './api';
-import { METHOD_LABEL_KEYS, clientName, formatMilli, formatMinor, money, parseMinor, todayLocal, currencyTag } from './format';
-import { ChequeBankFields } from './ChequeBankFields';
+import { type DocEvent, type DocView, docsApi, paymentMethodsApi, pdfApi, sendingApi } from './api';
+import { METHOD_LABEL_KEYS, clientName, formatMilli, money, parseMinor, currencyTag } from './format';
 import { DocTypeExplainer } from './DocTypeExplainer';
+import { RecordPayment } from './RecordPayment';
 import { Card, ErrorNote, Loading, PageTitle, StatusChip, btnDanger, btnPrimary, btnSecondary, errorText, input, label, useLoad } from './ui';
 import { showDate, showDateTime } from '../../lib/dates';
 import { documentListPath, setActiveNavPath } from '../../layout/activeNav';
@@ -26,11 +26,18 @@ const CONVERT_TO: Record<string, { type: string; labelKey: MessageKey }[]> = {
   PR: [{ type: '300', labelKey: 'documents.page.createProforma' }],
 };
 
+/** R81: what arrived, when the payment came in another currency than the document. */
+function receivedText(t: ReturnType<typeof useT>, received: unknown): string {
+  if (!Array.isArray(received)) return '';
+  const amounts = received.map((r: { amountMinor: number; currency: string }) => money(r.amountMinor, r.currency)).join(', ');
+  return amounts ? `. ${t('documents.event.received', { amount: amounts })}` : '';
+}
+
 function eventText(t: ReturnType<typeof useT>, e: DocEvent): string {
   switch (e.kind) {
     case 'created':
       return e.details?.from
-        ? t('documents.event.createdFrom', { from: String(e.details.from) })
+        ? t('documents.event.createdFrom', { from: String(e.details.from) }) + receivedText(t, e.details.received)
         : e.details?.revises
           ? t('documents.event.revisionOf', { revises: String(e.details.revises) })
           : t('documents.event.created');
@@ -688,145 +695,6 @@ function PaymentsTable({ view }: { view: DocView }) {
         })}
       </tbody>
     </table>
-  );
-}
-
-function RecordPayment({
-  remaining,
-  prefill,
-  currency,
-  busy,
-  methods,
-  onSubmit,
-}: {
-  remaining: number;
-  /** R40: from Bank activity, the deposit's amount and day. Method stays Bank transfer. */
-  prefill?: { amountMinor: number; paidOn: string | null } | null;
-  currency: string;
-  busy: boolean;
-  methods: PaymentMethod[];
-  onSubmit: (p: {
-    method: string;
-    methodId: number | null;
-    paidOn: string;
-    amountMinor: number;
-    reference: string | null;
-    chequeCrossed: boolean;
-    bankNumber: string | null;
-    branchNumber: string | null;
-    accountNumber: string | null;
-    overrideRate: string | null;
-    latestRate: boolean;
-  }) => void;
-}) {
-  const t = useT();
-  const [method, setMethod] = useState('bank_transfer');
-  const [methodId, setMethodId] = useState<number | null>(null);
-  const [paidOn, setPaidOn] = useState(prefill?.paidOn ?? todayLocal());
-  const [amount, setAmount] = useState(formatMinor(prefill?.amountMinor ?? remaining).replace(/,/g, ''));
-  const [reference, setReference] = useState('');
-  const [crossed, setCrossed] = useState(false);
-  const [bank, setBank] = useState({ bankNumber: '', branchNumber: '', accountNumber: '' });
-  const [rate, setRate] = useState('');
-  const [latest, setLatest] = useState(false);
-  const foreign = currency !== 'ILS';
-  const [error, setError] = useState<string | null>(null);
-  const isCheque = methodId !== null ? methods.find((m) => m.id === methodId)?.type === 'cheque' : method === 'cheque';
-  return (
-    <form
-      className="mt-4 grid gap-2 md:grid-cols-[160px_150px_1fr_130px_auto]"
-      onSubmit={(e) => {
-        e.preventDefault();
-        const amountMinor = parseMinor(amount);
-        if (amountMinor === null || amountMinor <= 0) return setError(t('documents.page.checkAmountError'));
-        setError(null);
-        onSubmit({
-          method,
-          methodId,
-          paidOn,
-          amountMinor,
-          reference: reference || null,
-          chequeCrossed: crossed,
-          bankNumber: isCheque ? bank.bankNumber || null : null,
-          branchNumber: isCheque ? bank.branchNumber || null : null,
-          accountNumber: isCheque ? bank.accountNumber || null : null,
-          overrideRate: foreign && !latest && rate.trim() ? rate.trim() : null,
-          latestRate: foreign && latest,
-        });
-      }}
-    >
-      {methods.length > 0 ? (
-        <select
-          aria-label={t('documents.page.paymentMethodAriaLabel')}
-          className={input}
-          value={methodId ?? ''}
-          onChange={(e) => setMethodId(e.target.value ? Number(e.target.value) : null)}
-        >
-          <option value="" disabled>
-            {t('documents.page.paymentMethodAriaLabel')}
-          </option>
-          {methods.map((m) => (
-            <option key={m.id} value={m.id}>
-              {m.display_name}
-            </option>
-          ))}
-        </select>
-      ) : (
-        <select aria-label={t('documents.page.paymentMethodAriaLabel')} className={input} value={method} onChange={(e) => setMethod(e.target.value)}>
-          {Object.entries(METHOD_LABEL_KEYS).map(([k, messageKey]) => (
-            <option key={k} value={k}>
-              {t(messageKey)}
-            </option>
-          ))}
-        </select>
-      )}
-      <input aria-label={t('documents.page.paidOnAriaLabel')} type="date" dir="ltr" className={input} value={paidOn} onChange={(e) => setPaidOn(e.target.value)} />
-      <input
-        aria-label={t('documents.page.referenceAriaLabel')}
-        placeholder={t('documents.page.referenceAriaLabel')}
-        className={input}
-        value={reference}
-        onChange={(e) => setReference(e.target.value)}
-      />
-      <input
-        aria-label={t('documents.page.amountInCurrency', { currency })}
-        inputMode="decimal"
-        className={input}
-        value={amount}
-        onChange={(e) => setAmount(e.target.value)}
-      />
-      <button type="submit" className={btnPrimary} disabled={busy}>
-        {t('documents.page.recordPayment')}
-      </button>
-      {isCheque && (
-        <label className="flex items-center gap-2 text-sm md:col-span-5">
-          <input type="checkbox" checked={crossed} onChange={(e) => setCrossed(e.target.checked)} /> {t('documents.page.crossedCheque')}
-        </label>
-      )}
-      {isCheque && <ChequeBankFields index={1} value={bank} onChange={(patch) => setBank({ ...bank, ...patch })} />}
-      {foreign && (
-        <label className="block md:col-span-2">
-          <span className={label}>{t('documents.page.receiptRateLabel', { currency })}</span>
-          <input
-            aria-label={t('documents.page.receiptRateLabel', { currency })}
-            inputMode="decimal"
-            dir="ltr"
-            className={input}
-            value={rate}
-            disabled={latest}
-            placeholder={t('documents.page.receiptRatePlaceholder')}
-            onChange={(e) => setRate(e.target.value)}
-          />
-        </label>
-      )}
-      {foreign && (
-        <label className="flex items-center gap-2 text-sm md:col-span-3 md:self-end">
-          <input type="checkbox" checked={latest} onChange={(e) => setLatest(e.target.checked)} /> {t('documents.editor.latestRateLabel')}
-        </label>
-      )}
-      <p className="text-xs text-muted md:col-span-5">{t('documents.page.recordPaymentHint')}</p>
-      <ErrorNote error={error} />
-    </form>
   );
 }
 

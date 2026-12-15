@@ -60,6 +60,29 @@ export function money(minor: number, currency: string): string {
   return text.startsWith('-') ? `-${symbol}${text.slice(1)}` : `${symbol}${text}`;
 }
 
+/** "₪" for ILS. The code itself for a currency without a known symbol. */
+export const currencySymbol = (currency: string): string => SYMBOLS[currency] ?? currency;
+
+/** Integer division of positive amounts, half up, as the server rounds. */
+const divRound = (n: bigint, d: bigint): bigint => (n + d / 2n) / d;
+
+/** R81: one amount over another to 4 decimals, "3.4932". Null until both are above zero. */
+export function rateBetween(over: number | null, under: number | null): string | null {
+  if (over === null || under === null || over <= 0 || under <= 0) return null;
+  const scaled = divRound(BigInt(over) * 10_000n, BigInt(under));
+  return `${scaled / 10_000n}.${(scaled % 10_000n).toString().padStart(4, '0')}`;
+}
+
+const microRate = (rate: string): bigint => {
+  const [whole, fraction = ''] = rate.split('.');
+  return BigInt(whole!) * 1_000_000n + BigInt(fraction.slice(0, 6).padEnd(6, '0'));
+};
+
+/** R81: money in one currency, in another, from each one's rate to the shekel. */
+export function convertBetween(minor: number, fromRate: string, toRate: string): number {
+  return Number(divRound(BigInt(minor) * microRate(fromRate), microRate(toRate)));
+}
+
 /** Parses "1,234.5" into minor units. Returns null when the text is not an amount. */
 export function parseMinor(text: string): number | null {
   const match = /^(-)?(\d+)(?:\.(\d{1,2}))?$/.exec(text.trim().replace(/,/g, ''));

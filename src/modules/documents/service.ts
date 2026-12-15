@@ -7,8 +7,8 @@ import { all, first, nowIso, run, stmt, transaction } from '../../core/db';
 import { ConflictError, ForbiddenError, NotFoundError } from '../../core/errors';
 import { assertIssuing } from '../../core/issuing';
 import { finalizeDocument } from '../../core/numbering';
-import { type Currency, HOME_CURRENCY, assertCurrency, convert, divRound, normalizeRate, percentOf } from '../../core/money';
-import { assertMethodIdsExist, assertMethodIdsOfBrand, getPaymentMethod, legacyMethodBucket, methodIdsOfBrand, parseMethodIds } from '../payment-methods';
+import { CURRENCIES, type Currency, HOME_CURRENCY, assertCurrency, convert, divRound, formatMinor, normalizeRate, percentOf } from '../../core/money';
+import { assertMethodIdsExist, assertMethodIdsOfBrand, getPaymentMethod, legacyMethodBucket, listPaymentMethods, methodIdsOfBrand, parseMethodIds } from '../payment-methods';
 import { type AllocationCheckClient, type AllocationRequester, needsAllocation } from './allocation';
 import { demandBalance } from './balances';
 import type { CeilingGuard } from './ceiling';
@@ -23,7 +23,8 @@ import {
   getDoc,
   loadFull,
 } from './repo';
-import type { DraftInput, DraftPatch, LineInput, PaymentInput } from './schemas';
+import { receivedRate } from './received';
+import type { DraftInput, DraftPatch, LineInput, PaymentInput, ReceivedPaymentInput } from './schemas';
 import { backdateDays, quotesEditableUntilConverted, signatureMode } from './settings';
 import { CONVERSIONS, type DocTypeRow, RECEIPT_TYPES, REVISABLE_TYPES, displayNumber, getType } from './types';
 
@@ -50,7 +51,7 @@ export const bizOf = (ctx: Ctx): number => ctx.user.businessId;
 // ---------------------------------------------------------------------------
 
 interface PaymentState extends PaymentInput {
-  /** Rate and ILS fixed by the caller, for credit documents. */
+  /** Rate and ILS fixed by the caller: credit documents, and a payment received in another currency (R81). */
   preset?: { fxRate: string | null; fxRateDate: string | null; fxSource: string | null; amountIls: number };
 }
 
@@ -568,8 +569,24 @@ function paymentsFromRows(payments: PaymentRow[], keepRates: boolean): PaymentSt
     accountNumber: p.account_number,
     ...(keepRates
       ? { preset: { fxRate: p.fx_rate, fxRateDate: p.fx_rate_date, fxSource: p.fx_source, amountIls: p.amount_ils_minor ?? 0 } }
-      : {}),
+      : // R81: a typed rate keeps the shekels stored with it. For money received in another currency
+        // that is the amount that arrived, which rate times amount can miss by some agorot.
+        p.fx_source === 'agreed' && p.amount_ils_minor !== null
+        ? { preset: { fxRate: p.fx_rate, fxRateDate: p.fx_rate_date, fxSource: 'agreed', amountIls: p.amount_ils_minor } }
+        : {}),
   }));
+}
+
+/**
+ * R81: after an edit, a payment keeps its fixed shekels only while its amount, its day and the
+ * typed rate stay the same. Anything else converts again.
+ */
+function keepReceivedIls(before: PaymentState[], s: DraftState): PaymentState[] {
+  const rate = s.overrideRate && !s.latestRate && s.currency !== HOME_CURRENCY ? normalizeRate(s.overrideRate) : null;
+  return s.payments.map(({ preset: _preset, ...p }) => {
+    const old = rate === null ? undefined : before.find((b) => b.preset?.fxSource === 'agreed' && b.preset.fxRate === rate && b.amountMinor === p.amountMinor && b.paidOn === p.paidOn);
+    return old?.preset ? { ...p, preset: { ...old.preset, fxRateDate: s.overrideRateDate ?? old.preset.fxRateDate } } : p;
+  });
 }
 
 async function stateFromDb(db: D1Database, loaded: LoadedDraft): Promise<DraftState> {
@@ -683,6 +700,7 @@ export async function updateDraft(ctx: Ctx, id: number, patch: DraftPatch): Prom
   assertCanSeeType(ctx.user, loaded.doc.type);
   if (loaded.doc.status !== 'draft') throw new ConflictError('not_draft', 'Only a draft can be edited. Cancel or credit instead.');
   const s = await stateFromDb(db, loaded);
+  const paymentsBefore = s.payments;
   if (s.type.kind === 'credit') conflict('credit_locked', 'A credit draft cannot be edited. Delete it and credit again.');
   if (patch.clientId !== undefined && patch.clientId !== s.clientId) {
     if (s.sourceId) conflict('client_locked', 'The client comes from the source document.');
@@ -707,6 +725,9 @@ export async function updateDraft(ctx: Ctx, id: number, patch: DraftPatch): Prom
   }
   if (patch.carryRate !== undefined) s.carryRate = patch.carryRate;
   if (patch.latestRate !== undefined) s.latestRate = patch.latestRate;
+  if (s.type.kind !== 'credit_invoice' && [patch.payments, patch.overrideRate, patch.latestRate, patch.currency].some((v) => v !== undefined)) {
+    s.payments = keepReceivedIls(paymentsBefore, s);
+  }
   if (patch.brandId !== undefined) {
     if (patch.brandId !== null) await assertBrand(db, patch.brandId, bizOf(ctx));
     // R56: a brand change drops the payment methods of the old brand. The editor shows a note.
@@ -988,7 +1009,7 @@ async function hasLiveTargets(db: D1Database, sourceId: number, kinds: string[])
 export async function convertDocument(
   ctx: Ctx,
   sourceId: number,
-  input: { type: string; date?: string; payments?: PaymentInput[]; notes?: string | null; overrideRate?: string | null; latestRate?: boolean },
+  input: { type: string; date?: string; payments?: PaymentState[]; notes?: string | null; overrideRate?: string | null; latestRate?: boolean; received?: ReceivedAmount[] },
 ): Promise<number> {
   await assertIssuing(ctx.db, bizOf(ctx));
   const { db } = ctx;
@@ -1018,7 +1039,7 @@ export async function convertDocument(
   }
 
   const date = input.date ?? ctx.services.today();
-  const payments: PaymentInput[] =
+  const payments: PaymentState[] =
     input.payments ?? (type.kind === 'receipt' ? [{ method: 'bank_transfer', paidOn: date, amountMinor: remaining, chequeCrossed: false }] : []);
   const label = displayNumber(src.type, src.number);
   return insertDraft(
@@ -1049,15 +1070,78 @@ export async function convertDocument(
       creditReason: null,
       brandId: src.brand_id ?? null,
     },
-    { kind: 'created', details: { from: label } },
+    { kind: 'created', details: { from: label, ...(input.received?.length ? { received: input.received } : {}) } },
   );
+}
+
+/** What arrived, in the currency it arrived in. Kept on the receipt's timeline. */
+interface ReceivedAmount {
+  amountMinor: number;
+  currency: string;
+}
+
+/**
+ * R81: turns payments received in another currency into the document's currency. The settled amount
+ * closes the document. The shekels are the ones that arrived (another foreign currency converts at
+ * the Bank of Israel rate of the payment day), and the rate is shekels over the settled amount.
+ * Every value is checked here, whatever the screen sent.
+ */
+async function resolveReceived(
+  ctx: Ctx,
+  src: DocRow,
+  isDemand: boolean,
+  input: { payments: ReceivedPaymentInput[]; overrideRate?: string | null; latestRate?: boolean },
+): Promise<{ payments: PaymentState[]; received: ReceivedAmount[] }> {
+  const { db, services } = ctx;
+  const docCurrency = assertCurrency(src.currency);
+  const received: ReceivedAmount[] = [];
+  const payments: PaymentState[] = [];
+  const foreign = input.payments.filter((p) => p.paidCurrency != null && p.paidCurrency !== docCurrency);
+  if (foreign.length > 0) {
+    if (input.overrideRate || input.latestRate) invalid('Send the amount received or a rate, not both. The rate comes from the amount received.');
+    const brandMethods = await listPaymentMethods(db, bizOf(ctx), true);
+    const brandIds = new Set(await methodIdsOfBrand(db, brandMethods.map((m) => m.id), bizOf(ctx), src.brand_id ?? null));
+    const allowed = new Set<string>([HOME_CURRENCY, ...brandMethods.filter((m) => brandIds.has(m.id) && m.currency).map((m) => m.currency!)]);
+    for (const p of foreign) {
+      if (!allowed.has(p.paidCurrency!)) invalid(`No payment method takes ${p.paidCurrency}. Add one in Settings first.`);
+    }
+    if (isDemand) {
+      const bal = await demandBalance(db, src.id, bizOf(ctx));
+      const settled = input.payments.reduce((sum, p) => sum + p.amountMinor, 0);
+      if (bal && bal.remaining_minor > 0 && settled > bal.remaining_minor) {
+        conflict('payment_exceeds_balance', `This pays more than the open ${CURRENCIES[docCurrency].symbol}${formatMinor(bal.remaining_minor, docCurrency)}.`);
+      }
+    }
+  }
+  for (const { paidCurrency, paidAmountMinor, ...p } of input.payments) {
+    if (paidCurrency == null || paidAmountMinor == null) {
+      payments.push(p);
+      continue;
+    }
+    if (paidCurrency === docCurrency) {
+      if (paidAmountMinor !== p.amountMinor) invalid('The amount received and the settled amount must match in the same currency.');
+      payments.push(p);
+      continue;
+    }
+    const paid = assertCurrency(paidCurrency);
+    received.push({ amountMinor: paidAmountMinor, currency: paid });
+    if (docCurrency === HOME_CURRENCY) {
+      // A shekel document records shekels. The implied rate is checked, not stored.
+      receivedRate(p.amountMinor, paidAmountMinor);
+      payments.push(p);
+      continue;
+    }
+    const amountIls = paid === HOME_CURRENCY ? paidAmountMinor : convert(paidAmountMinor, (await services.fx.rateFor(paid, p.paidOn)).rate);
+    payments.push({ ...p, preset: { fxRate: receivedRate(amountIls, p.amountMinor), fxRateDate: p.paidOn, fxSource: 'agreed', amountIls } });
+  }
+  return { payments, received };
 }
 
 /** Records a payment against a demand: creates the receipt and, by default, finalizes it in the same step. */
 export async function recordPayment(
   ctx: Ctx,
   sourceId: number,
-  input: { date?: string; payments: PaymentInput[]; notes?: string | null; finalize: boolean; backdateReason?: string | null; overrideRate?: string | null; latestRate?: boolean },
+  input: { date?: string; payments: ReceivedPaymentInput[]; notes?: string | null; finalize: boolean; backdateReason?: string | null; overrideRate?: string | null; latestRate?: boolean },
 ): Promise<{ receiptId: number; finalized: FinalizeOutcome | null }> {
   await assertIssuing(ctx.db, bizOf(ctx));
   const src = await getDoc(ctx.db, sourceId, bizOf(ctx));
@@ -1073,10 +1157,12 @@ export async function recordPayment(
   const date = input.date ?? ctx.services.today();
   const mode = (await legalModeOn(ctx.db, date, bizOf(ctx))).mode;
   const receiptType = srcType.kind === 'invoice' ? RECEIPT_TYPES[0]! : mode === 'murshe' ? '320' : RECEIPT_TYPES[0]!;
+  const { payments, received } = await resolveReceived(ctx, src, srcType.kind === 'demand', input);
   const receiptId = await convertDocument(ctx, sourceId, {
     type: receiptType,
     date: input.date,
-    payments: input.payments,
+    payments,
+    received,
     overrideRate: input.overrideRate ?? null,
     latestRate: input.latestRate ?? false,
     ...(input.notes !== undefined ? { notes: input.notes } : {}),

@@ -32,6 +32,16 @@ Shekels appear only when money arrives. Quotes, payment requests and proformas l
 
 Allowed. The ILS figure on the receipt is the amount paid in shekels. For a payment made in foreign currency, ILS = foreign amount × carried rate.
 
+## Payment received in another currency
+
+A €500 request can be paid with shekels. Record payment takes the currency that arrived.
+
+- Received is what arrived. Settles is what it closes, in the document's currency.
+- The receipt's ILS figure is the amount received, to the agora. The rate is received over settled, to 4 decimals, source `agreed`.
+- The rate is rounded, the ILS figure is not. Rate times amount can differ from it by some agorot.
+- Another foreign currency (one a payment method of the brand takes) converts to ILS at the Bank of Israel rate of the payment day. The timeline keeps the amount that arrived.
+- The server refuses a settled amount above the open balance, a rate outside 0.0001 to 10000, and a currency outside the list.
+
 ## Balances
 
 - Client balance is kept per currency. A client with USD and EUR requests shows two balances.
