@@ -253,6 +253,15 @@ describe('R81 Match to document opens Record payment in the bank currency', () =
     expect(calls.find((c) => c.path === '/api/documents/25/record-payment')!.body).toMatchObject({ payments: [{ amountMinor: 49106, paidCurrency: 'ILS', paidAmountMinor: 174660, rate: '3.5568', paidOn: '2026-12-09' }] });
   });
 
+  it('match to document, on a document that stores no rate, starts at the rate of its date', async () => {
+    routes['GET /api/fx/rate'] = () => ({ rate: { rate: '3.556800' } });
+    open({ ...eur, fx_rate: null, date: '2026-12-01' }, 'payAmount=174660&payCurrency=ILS&payOn=2026-12-09');
+    expect(await screen.findByLabelText('Received (₪)')).toHaveValue('1746.60');
+    await waitFor(() => expect(screen.getByLabelText('Rate')).toHaveValue('3.5568'));
+    expect(screen.getByLabelText('Settles (€)')).toHaveValue('491.06');
+    expect(calls.filter((c) => c.path.startsWith('/api/fx/rate')).length).toBe(1);
+  });
+
   it('the timeline says what a partial payment left open', async () => {
     routes['GET /api/documents/25'] = () => ({
       document: doc({ id: 25, ...eur, remaining_minor: 894, paid_minor: 49106 }),
