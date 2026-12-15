@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Me } from '../../api/client';
@@ -250,6 +250,14 @@ describe('R81 Match to document opens Record payment in the bank currency', () =
     fireEvent.click(screen.getByRole('button', { name: 'Record payment' }));
     await waitFor(() => expect(calls.some((c) => c.path === '/api/documents/25/record-payment')).toBe(true));
     expect(calls.find((c) => c.path === '/api/documents/25/record-payment')!.body).toMatchObject({ payments: [{ amountMinor: 50000, paidCurrency: 'ILS', paidAmountMinor: 174660, paidOn: '2026-12-09' }] });
+  });
+
+  it('Back returns to the bank list that opened the document, and to its parent with no valid from', async () => {
+    open(eur, `payAmount=174660&payCurrency=ILS&payOn=2026-12-09&from=${encodeURIComponent('/expenses/bank?status=unmatched')}`);
+    expect(await screen.findByTestId('back-link')).toHaveAttribute('href', '/expenses/bank?status=unmatched');
+    cleanup();
+    open(eur, 'from=https%3A%2F%2Fevil.example');
+    expect((await screen.findByTestId('back-link')).getAttribute('href')).toMatch(/^\/(income|clients\/)/);
   });
 
   it('an old link with no currency is read as shekels on a foreign document', async () => {

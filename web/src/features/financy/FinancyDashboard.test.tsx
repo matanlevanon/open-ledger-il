@@ -176,14 +176,14 @@ describe('FinancyDashboard', () => {
     expect(within(screen.getByTestId('recent-2')).getByText('+₪7,500.00')).toBeInTheDocument();
     const suggested = screen.getByTestId('recent-3');
     expect(within(suggested).getByText('Suggested')).toBeInTheDocument();
-    expect(within(suggested).getByRole('link', { name: 'Record payment on PR-0004' })).toHaveAttribute('href', '/income/documents/12?payAmount=123400&payCurrency=ILS&payOn=2026-10-15');
+    expect(within(suggested).getByRole('link', { name: 'Record payment on PR-0004' })).toHaveAttribute('href', '/income/documents/12?payAmount=123400&payCurrency=ILS&payOn=2026-10-15&from=%2F%3Fview%3Dfinancy');
     expect(within(suggested).getByRole('button', { name: 'Unmatch' })).toBeInTheDocument();
     const matched = screen.getByTestId('recent-4');
-    expect(within(matched).getByRole('link', { name: 'Matched' })).toHaveAttribute('href', '/expenses/77');
+    expect(within(matched).getByRole('link', { name: 'Matched' })).toHaveAttribute('href', '/expenses/77?from=%2F%3Fview%3Dfinancy');
     expect(within(screen.getByTestId('recent-5')).getByText('Not counted')).toBeInTheDocument();
     expect(within(screen.getByTestId('recent-5')).getByRole('button', { name: 'Count this' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Show all' })).toHaveAttribute('href', '/expenses/bank?month=2026-10');
-    expect(within(screen.getByTestId('to-match')).getAllByRole('link')[0]).toHaveAttribute('href', '/expenses/bank?status=unmatched&direction=out');
+    expect(screen.getByRole('link', { name: 'Show all' })).toHaveAttribute('href', '/expenses/bank?month=2026-10&from=%2F%3Fview%3Dfinancy');
+    expect(within(screen.getByTestId('to-match')).getAllByRole('link')[0]).toHaveAttribute('href', '/expenses/bank?status=unmatched&direction=out&from=%2F%3Fview%3Dfinancy');
   });
 
   // R78: the panel is the Bank activity table, so the buttons never move between columns.

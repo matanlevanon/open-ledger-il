@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useLocation, useNavigationType } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BankActivityPage } from './BankActivityPage';
 
@@ -51,6 +51,10 @@ function stub(body: unknown, status = 200, actions: Record<string, unknown> = {}
   return fn;
 }
 
+/** R81: a link from this page names it, on its current month, so Back returns here. */
+const HERE = `/expenses/bank?month=${new Date().toISOString().slice(0, 7)}`;
+const withBack = (path: string) => `${path}${path.includes('?') ? '&' : '?'}from=${encodeURIComponent(HERE)}`;
+
 const page = (path = '/expenses/bank') =>
   render(
     <MemoryRouter initialEntries={[path]}>
@@ -69,7 +73,7 @@ describe('BankActivityPage', () => {
     expect(within(row).getByText('ILS -118.00')).toBeInTheDocument();
     expect(within(row).getByText('To match')).toBeInTheDocument();
     for (const name of ['Add as expense', 'Match to expense', 'Not a business expense']) expect(within(row).getByRole('button', { name })).toBeInTheDocument();
-    expect(within(screen.getByTestId('bank-row-2')).getByRole('link', { name: 'Matched' })).toHaveAttribute('href', '/expenses/77');
+    expect(within(screen.getByTestId('bank-row-2')).getByRole('link', { name: 'Matched' })).toHaveAttribute('href', withBack('/expenses/77'));
     expect(within(screen.getByTestId('bank-row-2')).getByRole('button', { name: 'Unmatch' })).toBeInTheDocument();
     expect(within(screen.getByTestId('bank-row-4')).getByText('Not counted')).toBeInTheDocument();
     expect(within(screen.getByTestId('bank-row-4')).getByRole('button', { name: 'Count this' })).toBeInTheDocument();
@@ -92,7 +96,7 @@ describe('BankActivityPage', () => {
     });
     page();
     fireEvent.click(await screen.findByRole('button', { name: 'Add as expense' }));
-    expect(await screen.findByRole('link', { name: 'Matched' })).toHaveAttribute('href', '/expenses/91');
+    expect(await screen.findByRole('link', { name: 'Matched' })).toHaveAttribute('href', withBack('/expenses/91'));
     expect(within(screen.getByTestId('bank-row-1')).queryByRole('button', { name: 'Add as expense' })).toBeNull();
   });
 
@@ -112,7 +116,50 @@ describe('BankActivityPage', () => {
     stub({ transactions: [DEPOSIT], accounts: [], canEdit: true });
     page();
     const link = await screen.findByRole('link', { name: 'Record payment on PR-0004' });
-    expect(link).toHaveAttribute('href', '/income/documents/12?payAmount=123400&payCurrency=ILS&payOn=2026-10-17');
+    expect(link).toHaveAttribute('href', withBack('/income/documents/12?payAmount=123400&payCurrency=ILS&payOn=2026-10-17'));
+  });
+
+  it('back from Bank activity opened from the Financy Dashboard returns to the dashboard', async () => {
+    stub({ transactions: [MATCHED], accounts: [], canEdit: true });
+    page('/expenses/bank?status=unmatched&direction=in&from=%2F%3Fview%3Dfinancy');
+    expect(await screen.findByTestId('back-link')).toHaveAttribute('href', '/?view=financy');
+    // What a row opens comes back here, with the filters and the dashboard still named.
+    const href = (await screen.findByRole('link', { name: 'Matched' })).getAttribute('href')!;
+    expect(new URL(href, 'https://x.example').searchParams.get('from')).toBe('/expenses/bank?direction=in&status=unmatched&from=%2F%3Fview%3Dfinancy');
+  });
+
+  it('back with no from goes to Expenses', async () => {
+    stub({ transactions: [OUT], accounts: [], canEdit: true });
+    page();
+    expect(await screen.findByTestId('back-link')).toHaveAttribute('href', '/expenses');
+  });
+
+  it('an outside from value is ignored', async () => {
+    stub({ transactions: [OUT], accounts: [], canEdit: true });
+    page('/expenses/bank?from=https%3A%2F%2Fevil.example%2F');
+    expect(await screen.findByTestId('back-link')).toHaveAttribute('href', '/expenses');
+  });
+
+  it('filters add no history entries, so browser Back still leaves the page', async () => {
+    stub({ transactions: [OUT], accounts: [], canEdit: true });
+    const before = window.history.length;
+    let at = '';
+    const At = () => {
+      const l = useLocation();
+      at = `${useNavigationType()} ${l.pathname}${l.search}`;
+      return null;
+    };
+    render(
+      <MemoryRouter initialEntries={['/', '/expenses/bank?status=unmatched']} initialIndex={1}>
+        <BankActivityPage />
+        <At />
+      </MemoryRouter>,
+    );
+    await screen.findByTestId('bank-row-1');
+    fireEvent.change(screen.getByLabelText('Money'), { target: { value: 'out' } });
+    await screen.findByTestId('bank-row-1');
+    expect(at).toBe('POP /expenses/bank?status=unmatched');
+    expect(window.history.length).toBe(before);
   });
 
   it('the accountant reads only', async () => {
@@ -121,7 +168,7 @@ describe('BankActivityPage', () => {
     await screen.findByTestId('bank-row-1');
     expect(screen.queryByRole('button', { name: 'Add as expense' })).toBeNull();
     expect(screen.queryByRole('link', { name: /Record payment/ })).toBeNull();
-    expect(within(screen.getByTestId('bank-row-2')).getByRole('link', { name: 'Open expense' })).toHaveAttribute('href', '/expenses/77');
+    expect(within(screen.getByTestId('bank-row-2')).getByRole('link', { name: 'Open expense' })).toHaveAttribute('href', withBack('/expenses/77'));
   });
 
   it('R75: search waits 300 ms, asks the server with the filters, and offers Clear when nothing matches', async () => {

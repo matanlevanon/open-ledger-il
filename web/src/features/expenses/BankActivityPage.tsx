@@ -6,6 +6,7 @@ import { type MessageKey, useT } from '../../i18n';
 import { type ActivityFilter, type BankAccount, type BankTransaction, type Flow, type MatchStatus, financyApi } from '../financy/api';
 import { RowActions } from '../financy/actions';
 import { BankTxTable } from '../financy/BankTxTable';
+import { safeFrom, withFrom } from '../../lib/from';
 import { currentMonth } from './api';
 
 /**
@@ -45,9 +46,22 @@ function filterFrom(params: URLSearchParams): ActivityFilter {
   };
 }
 
+/**
+ * R81: this page with the filters on screen, for the Back link of what a row opens. With no filter
+ * on, an empty month keeps it on all months.
+ */
+function pathOf(filter: ActivityFilter, from: string | null): string {
+  const q = new URLSearchParams();
+  for (const k of ['month', 'account', 'direction', 'status', 'flow'] as const) if (filter[k]) q.set(k, filter[k]);
+  if (!q.toString()) q.set('month', '');
+  return withFrom(`/expenses/bank?${q}`, from);
+}
+
 export function BankActivityPage() {
   const t = useT();
   const [params] = useSearchParams();
+  // R81: the Financy Dashboard names itself here. No name, or one we don't know, goes to Expenses.
+  const from = safeFrom(params.get('from'));
   const [filter, setFilter] = useState<ActivityFilter>(() => filterFrom(params));
   const [rows, setRows] = useState<BankTransaction[] | null>(null);
   const [accounts, setAccounts] = useState<BankAccount[]>([]);
@@ -87,11 +101,12 @@ export function BankActivityPage() {
   };
 
   const set = (patch: Partial<ActivityFilter>) => setFilter((f) => ({ ...f, ...patch }));
+  const here = pathOf(filter, from);
   const select = 'rounded-md border border-line bg-surface px-2 py-1.5 text-sm';
 
   return (
     <section aria-labelledby="page-title" className="mx-auto max-w-5xl">
-      <BackLink to="/expenses" />
+      <BackLink to={from ?? '/expenses'} />
       <h1 id="page-title" className="font-heading text-3xl text-ink">
         {t('expenses.bank.title')}
       </h1>
@@ -188,13 +203,14 @@ export function BankActivityPage() {
             ) : (
               <BankTxTable
                 rows={rows}
+                from={here}
                 actions={(r) => (
                   <>
                     {canEdit ? (
-                      <RowActions tx={r} onChange={replace} onError={(message) => setRowErrors((all) => ({ ...all, [r.id]: message }))} />
+                      <RowActions tx={r} from={here} onChange={replace} onError={(message) => setRowErrors((all) => ({ ...all, [r.id]: message }))} />
                     ) : (
                       r.expenseId !== null && (
-                        <Link to={`/expenses/${r.expenseId}`} className="text-sm text-brand hover:underline">
+                        <Link to={withFrom(`/expenses/${r.expenseId}`, here)} className="text-sm text-brand hover:underline">
                           {t('expenses.bank.openExpense')}
                         </Link>
                       )

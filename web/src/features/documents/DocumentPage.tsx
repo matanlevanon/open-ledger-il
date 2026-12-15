@@ -13,6 +13,7 @@ import { DocTypeExplainer } from './DocTypeExplainer';
 import { RecordPayment } from './RecordPayment';
 import { Card, ErrorNote, Loading, PageTitle, StatusChip, btnDanger, btnPrimary, btnSecondary, errorText, input, label, useLoad } from './ui';
 import { showDate, showDateTime } from '../../lib/dates';
+import { safeFrom, withFrom } from '../../lib/from';
 import { documentListPath, setActiveNavPath } from '../../layout/activeNav';
 
 // R18 task 10: 300 is the one proforma type now (merged with PF's behaviour); PF is disabled for
@@ -92,6 +93,8 @@ export function DocumentPage() {
   const navigate = useNavigate();
   // R40: Bank activity opens Record payment with the deposit's amount and date. The person confirms.
   const [search] = useSearchParams();
+  // R81: opened from a bank line, Back returns to that list, also after the receipt is issued.
+  const from = safeFrom(search.get('from'));
   const payAmount = Number(search.get('payAmount'));
   const payOn = search.get('payOn');
   // R81: the amount is in the bank's currency, never assumed to be the document's. Links from before
@@ -128,7 +131,7 @@ export function DocumentPage() {
     setActionError(null);
     try {
       const next = await work();
-      if (go || next.document.id !== id) navigate(`/income/documents/${next.document.id}`);
+      if (go || next.document.id !== id) navigate(withFrom(`/income/documents/${next.document.id}`, from));
       else setData(next);
       return true;
     } catch (e) {
@@ -280,7 +283,7 @@ export function DocumentPage() {
 
   return (
     <section aria-labelledby="page-title" className="mx-auto max-w-5xl">
-      <BackLink to={documentParent(d.client_id)} />
+      <BackLink to={from ?? documentParent(d.client_id)} />
       <PageTitle
         actions={
           <>

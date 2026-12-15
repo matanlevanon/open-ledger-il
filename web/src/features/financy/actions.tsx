@@ -7,6 +7,7 @@ import { type MessageKey, useT } from '../../i18n';
 import { btnSecondary, input } from '../documents/ui';
 import { type BankTransaction, type MatchCandidate, type RowStatus, financyApi, formatMinor } from './api';
 import { showDate } from '../../lib/dates';
+import { withFrom } from '../../lib/from';
 
 /**
  * R42: what the Financy Dashboard and Expenses > Bank activity share, so both screens act the
@@ -30,12 +31,12 @@ const STATUS_CLASS: Record<RowStatus, string> = {
 };
 
 /** The status chip. A matched row links to its expense. */
-export function StatusCell({ tx }: { tx: BankTransaction }) {
+export function StatusCell({ tx, from }: { tx: BankTransaction; from?: string }) {
   const t = useT();
   const chip = <span className={`whitespace-nowrap rounded-control px-2 py-0.5 text-xs font-semibold ${STATUS_CLASS[tx.status]}`}>{t(STATUS_KEYS[tx.status])}</span>;
   if (tx.status === 'matched' && tx.expenseId !== null) {
     return (
-      <Link to={`/expenses/${tx.expenseId}`} className="hover:underline" title={t('financy.action.openExpense')}>
+      <Link to={withFrom(`/expenses/${tx.expenseId}`, from)} className="hover:underline" title={t('financy.action.openExpense')}>
         {chip}
       </Link>
     );
@@ -54,8 +55,9 @@ export const recordPaymentPath = (documentId: number, tx: Pick<BankTransaction, 
 /**
  * The row's actions by status: Add as expense, Match to expense or document, Not a business
  * expense, Record payment on a suggestion, Unmatch, Count this. Nothing records a payment here.
+ * `from` is the page showing the row, so Back on the opened page returns to it (R81).
  */
-export function RowActions({ tx, onChange, onError }: { tx: BankTransaction; onChange: (next: BankTransaction) => void; onError: (message: string) => void }) {
+export function RowActions({ tx, from, onChange, onError }: { tx: BankTransaction; from?: string; onChange: (next: BankTransaction) => void; onError: (message: string) => void }) {
   const t = useT();
   // R43: the demo shows the buttons, read-only.
   const locked = useDemoLocked();
@@ -99,7 +101,7 @@ export function RowActions({ tx, onChange, onError }: { tx: BankTransaction; onC
         </button>
       )}
       {tx.status === 'suggested' && tx.suggestion && (
-        <Link to={recordPaymentPath(tx.suggestion.documentId, tx)} className={primary}>
+        <Link to={withFrom(recordPaymentPath(tx.suggestion.documentId, tx), from)} className={primary}>
           {t('financy.action.recordPayment', { number: tx.suggestion.displayNumber ?? String(tx.suggestion.documentId) })}
         </Link>
       )}
@@ -113,7 +115,7 @@ export function RowActions({ tx, onChange, onError }: { tx: BankTransaction; onC
           {t('financy.action.count')}
         </button>
       )}
-      {picking && <MatchPicker tx={tx} onClose={() => setPicking(false)} onMatched={onChange} onError={onError} />}
+      {picking && <MatchPicker tx={tx} from={from} onClose={() => setPicking(false)} onMatched={onChange} onError={onError} />}
     </div>
   );
 }
@@ -123,7 +125,7 @@ export function RowActions({ tx, onChange, onError }: { tx: BankTransaction; onC
  * first. Money in lists open payment requests and transaction invoices. Picking a document makes
  * it the suggestion and opens Record payment filled in, where the person confirms.
  */
-export function MatchPicker({ tx, onClose, onMatched, onError }: { tx: BankTransaction; onClose: () => void; onMatched: (next: BankTransaction) => void; onError: (message: string) => void }) {
+export function MatchPicker({ tx, from, onClose, onMatched, onError }: { tx: BankTransaction; from?: string; onClose: () => void; onMatched: (next: BankTransaction) => void; onError: (message: string) => void }) {
   const t = useT();
   const navigate = useNavigate();
   const [q, setQ] = useState('');
@@ -148,7 +150,7 @@ export function MatchPicker({ tx, onClose, onMatched, onError }: { tx: BankTrans
       const res = await financyApi.match(tx.id, c.kind === 'expense' ? { expenseId: c.id } : { documentId: c.id });
       onMatched(res.transaction);
       onClose();
-      if (c.kind === 'document') navigate(recordPaymentPath(c.id, tx));
+      if (c.kind === 'document') navigate(withFrom(recordPaymentPath(c.id, tx), from));
     } catch (err) {
       onError(err instanceof ApiError && err.code === 'demo_read_only' ? t('demo.readOnly') : err instanceof Error && err.message ? err.message : t('financy.action.error'));
     }

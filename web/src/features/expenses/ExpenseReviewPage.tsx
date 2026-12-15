@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { SeriesPanel } from './SeriesPanel';
 import { BackLink } from '../../components/BackLink';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { usePreferences } from '../../app/preferences';
 import { useT } from '../../i18n';
 import { useToast } from '../../components/Toast';
 import { DemoReadOnlyNote, useDemoReadOnly } from '../../app/demo';
+import { safeFrom } from '../../lib/from';
 import {
   type Category,
   type Expense,
@@ -70,6 +71,8 @@ export function ExpenseReviewPage() {
   const t = useT();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  // R81: opened from a bank line, Back returns to that list.
+  const [search] = useSearchParams();
   const [expense, setExpense] = useState<Expense | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
@@ -197,7 +200,7 @@ export function ExpenseReviewPage() {
 
   return (
     <section aria-labelledby="page-title" className="mx-auto max-w-5xl">
-      <BackLink to="/expenses" />
+      <BackLink to={safeFrom(search.get('from')) ?? '/expenses'} />
       <h1 id="page-title" className="font-heading text-3xl text-ink">
         {t('expenses.review.title')}
       </h1>

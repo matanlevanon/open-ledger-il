@@ -15,11 +15,14 @@ import { categoryText } from './categories';
 export function BankTxTable({
   rows,
   actions,
+  from,
   testIdPrefix = 'bank-row',
   formatAmount = (r) => formatMinor(r.amountMinor, r.currency),
 }: {
   rows: BankTransaction[];
   actions: (r: BankTransaction) => ReactNode;
+  /** R81: the page showing the table, for the Back link of what a row opens. */
+  from?: string;
   testIdPrefix?: string;
   /** Each page keeps its own money format. The column stays the same. */
   formatAmount?: (r: BankTransaction) => string;
@@ -67,7 +70,7 @@ export function BankTxTable({
               )}
             </td>
             <td className="px-3 py-2">
-              <StatusCell tx={r} />
+              <StatusCell tx={r} from={from} />
             </td>
             <td data-col="actions" className="px-3 py-2 text-end">
               {actions(r)}

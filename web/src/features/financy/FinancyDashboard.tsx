@@ -4,6 +4,7 @@ import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer,
 import { DemoReadOnlyNote, useDemoLocked } from '../../app/demo';
 import { usePreferences } from '../../app/preferences';
 import { useT } from '../../i18n';
+import { FINANCY_DASHBOARD_PATH, withFrom } from '../../lib/from';
 import { formatMoney } from '../../lib/money';
 import { AXIS, GRID, MoneyTooltip, OTHER_COLOR, SERIES, compactIls, useMonthLabel } from '../dashboard/charts';
 import { type BankTransaction, type CategoryRow, type FinancyDashboardData, financyApi, shortTime } from './api';
@@ -356,11 +357,11 @@ export function FinancyDashboard() {
 
           {/* What waits to be matched. */}
           <section data-testid="to-match" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <Link to="/expenses/bank?status=unmatched&direction=out" className="rounded-card border border-line bg-surface p-4 shadow-card hover:bg-canvas">
+            <Link to={withFrom('/expenses/bank?status=unmatched&direction=out', FINANCY_DASHBOARD_PATH)} className="rounded-card border border-line bg-surface p-4 shadow-card hover:bg-canvas">
               <p className="text-sm text-muted">{t('financy.dash.toMatchOutTitle')}</p>
               <p className="text-ink">{t('financy.dash.toMatchOut', { count: String(d.toMatch.out.count), amount: wholeIls(d.toMatch.out.sum) })}</p>
             </Link>
-            <Link to="/expenses/bank?status=unmatched&direction=in" className="rounded-card border border-line bg-surface p-4 shadow-card hover:bg-canvas">
+            <Link to={withFrom('/expenses/bank?status=unmatched&direction=in', FINANCY_DASHBOARD_PATH)} className="rounded-card border border-line bg-surface p-4 shadow-card hover:bg-canvas">
               <p className="text-sm text-muted">{t('financy.dash.toMatchInTitle')}</p>
               <p className="text-ink">{t('financy.dash.toMatchIn', { count: String(d.toMatch.in.count), amount: wholeIls(d.toMatch.in.sum) })}</p>
             </Link>
@@ -371,7 +372,7 @@ export function FinancyDashboard() {
             testid="recent"
             title={t('financy.dash.recent')}
             aside={
-              <Link to={`/expenses/bank?month=${thisMonth}`} className="text-sm font-semibold text-accent-2 hover:underline">
+              <Link to={withFrom(`/expenses/bank?month=${thisMonth}`, FINANCY_DASHBOARD_PATH)} className="text-sm font-semibold text-accent-2 hover:underline">
                 {t('financy.dash.showAll')}
               </Link>
             }
@@ -387,9 +388,10 @@ export function FinancyDashboard() {
               <div className="-mx-1 overflow-x-auto">
                 <BankTxTable
                   rows={d.recent}
+                  from={FINANCY_DASHBOARD_PATH}
                   testIdPrefix="recent"
                   formatAmount={(r) => `${r.amountMinor > 0 ? '+' : '−'}${formatMoney(Math.abs(r.amountMinor), r.currency)}`}
-                  actions={(r) => <RowActions tx={r} onChange={replaceRow} onError={setRowError} />}
+                  actions={(r) => <RowActions tx={r} from={FINANCY_DASHBOARD_PATH} onChange={replaceRow} onError={setRowError} />}
                 />
               </div>
             )}
