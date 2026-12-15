@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PreferencesProvider } from '../../app/preferences';
@@ -77,8 +77,13 @@ describe('R56 payment methods by brand', () => {
     brands = [brand(1, 'MTN', 1), brand(2, 'Open Ledger IL')];
     renderTab();
     await screen.findByTestId('payment-methods-brand-filter');
+    // R81: no brand picked, so every brand shows under its own name.
+    const group = (name: string) => within(screen.getByRole('region', { name }));
+    expect(group('MTN').getByText('MTN bank')).toBeTruthy();
+    expect(group('MTN').queryByText('Open Ledger bank')).toBeNull();
+    expect(group('Open Ledger IL').getByText('Open Ledger bank')).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: 'MTN' }));
     await waitFor(() => expect(screen.queryByText('Open Ledger bank')).toBeNull());
-    expect(screen.getByText('MTN bank')).toBeTruthy();
     fireEvent.click(screen.getByRole('tab', { name: 'Open Ledger IL' }));
     await screen.findByText('Open Ledger bank');
     expect(screen.queryByText('MTN bank')).toBeNull();

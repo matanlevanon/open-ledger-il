@@ -34,7 +34,7 @@ import { Card, ErrorNote, Loading, PageTitle, btnPrimary, btnSecondary, errorTex
 import { showDate } from '../../lib/dates';
 import { ClientRecurring } from './Recurring';
 import { BrandVisibility, useClientBrandVisibility } from '../../components/BrandVisibility';
-import { BrandChip, BrandSelect, manyBrands, useBrands } from '../../components/brands';
+import { BrandChip, BrandSelect, manyBrands, methodsOfBrand, useBrands } from '../../components/brands';
 import { DeleteButton } from '../../components/DeleteButton';
 
 const CONSENT_SOURCE_LABEL_KEYS: Record<string, MessageKey> = {
@@ -260,6 +260,9 @@ export function ClientForm() {
   };
   const setConsentField = <K extends keyof ConsentFields>(key: K, value: ConsentFields[K]) => setConsent({ ...currentConsent, [key]: value });
 
+  // R81: the methods of the client's home brand. A pick of another brand stays saved, for a document
+  // made under that brand.
+  const brandMethods = methodsOfBrand(methods.data?.paymentMethods ?? [], brands, current.brandId);
   const wasGranted = editing ? loaded.data?.consent.status === 'granted' : false;
 
   async function submit(e: FormEvent) {
@@ -354,11 +357,11 @@ export function ClientForm() {
               placeholder={t('clients.form.paymentInstructionsPlaceholder')}
             />
           </label>
-          {methods.data && methods.data.paymentMethods.length > 0 && (
+          {brandMethods.length > 0 && (
             <fieldset className="mt-4" data-testid="default-payment-methods">
               <legend className={label}>{t('clients.form.defaultPaymentMethods')}</legend>
               <div className="mt-1 flex flex-wrap gap-3">
-                {methods.data.paymentMethods.map((m) => (
+                {brandMethods.map((m) => (
                   <label key={m.id} className="flex items-center gap-1.5 text-sm">
                     <input
                       type="checkbox"

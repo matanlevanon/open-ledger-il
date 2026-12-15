@@ -233,6 +233,12 @@ function DocumentForm({ type: fixedType }: { type?: string }) {
   const defBrand = brands.data?.find((b) => b.is_default === 1)?.id ?? null;
   const brandMethods = (brandId: number | null | undefined) =>
     ofBrand(paymentMethods.data?.paymentMethods ?? [], (brands.data?.length ?? 0) > 1 ? (brandId ?? defBrand) : null, defBrand);
+  // R81: a receipt's payment rows list the same methods. A saved pick of another brand stays visible.
+  const paymentChoices = (picked: number | null) => {
+    const mine = brandMethods(state?.brandId);
+    const other = mine.some((m) => m.id === picked) ? undefined : paymentMethods.data?.paymentMethods.find((m) => m.id === picked);
+    return other ? [...mine, other] : mine;
+  };
   const [methodsNote, setMethodsNote] = useState<string | null>(null);
   const [state, setState] = useState<EditorState | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -341,12 +347,15 @@ function DocumentForm({ type: fixedType }: { type?: string }) {
   // method, so the dropdown's visible selection and the saved value always agree.
   useEffect(() => {
     if (editing || !state || !isReceipt) return;
-    const first = paymentMethods.data?.paymentMethods[0]?.id;
-    if (first === undefined) return;
-    if (state.payments.every((p) => p.methodId !== null)) return;
-    setState((s) => (s ? { ...s, payments: s.payments.map((p) => (p.methodId === null ? { ...p, methodId: first } : p)) } : s));
+    if (!paymentMethods.data || !brands.data) return;
+    // R81: the first method of the document's brand. A pick of another brand moves to it.
+    const mine = brandMethods(state.brandId);
+    const first = mine[0]?.id ?? null;
+    const fits = (methodId: number | null) => (methodId === null ? first === null : mine.some((m) => m.id === methodId));
+    if (state.payments.every((p) => fits(p.methodId))) return;
+    setState((s) => (s ? { ...s, payments: s.payments.map((p) => (fits(p.methodId) ? p : { ...p, methodId: first })) } : s));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [paymentMethods.data, isReceipt]);
+  }, [paymentMethods.data, brands.data, isReceipt, state?.brandId]);
 
   if (!state || !type) return <>{existing.error ? <ErrorNote error={existing.error} /> : <Loading />}</>;
   const set = (patch: Partial<EditorState>) => setState({ ...state, ...patch });
@@ -678,7 +687,7 @@ function DocumentForm({ type: fixedType }: { type?: string }) {
             <div className="space-y-3">
               {state.payments.map((p, i) => (
                 <div key={i} className="grid gap-2 md:grid-cols-[160px_150px_1fr_130px_auto_auto]">
-                  {(paymentMethods.data?.paymentMethods.length ?? 0) > 0 ? (
+                  {paymentChoices(p.methodId).length > 0 ? (
                     <select
                       aria-label={t('documents.editor.methodAriaLabel', { index: i + 1 })}
                       className={input}
@@ -687,7 +696,7 @@ function DocumentForm({ type: fixedType }: { type?: string }) {
                         set({ payments: state.payments.map((x, j) => (j === i ? { ...x, methodId: e.target.value ? Number(e.target.value) : null } : x)) })
                       }
                     >
-                      {paymentMethods.data!.paymentMethods.map((m) => (
+                      {paymentChoices(p.methodId).map((m) => (
                         <option key={m.id} value={m.id}>
                           {m.display_name}
                         </option>
@@ -757,7 +766,7 @@ function DocumentForm({ type: fixedType }: { type?: string }) {
               <button
                 type="button"
                 className={btnSecondary}
-                onClick={() => set({ payments: [...state.payments, emptyPayment(state.date, paymentMethods.data?.paymentMethods[0]?.id ?? null)] })}
+                onClick={() => set({ payments: [...state.payments, emptyPayment(state.date, brandMethods(state.brandId)[0]?.id ?? null)] })}
               >
                 {t('documents.editor.addPayment')}
               </button>

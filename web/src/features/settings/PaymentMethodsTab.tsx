@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import type { Brand } from '../../api/businesses';
 import { CopyFromBrand } from '../../components/CopyFromBrand';
 import { DeleteButton } from '../../components/DeleteButton';
 import { BrandFilter, brandName, defaultBrand, manyBrands, useBrands, useRememberedBrand } from '../../components/brands';
@@ -134,7 +135,9 @@ export function PaymentMethodsTab({ brandId }: { brandId?: number | null } = {})
   const brands = useBrands();
   const many = manyBrands(brands);
   const [remembered, setFilter] = useRememberedBrand('payment-methods', brands);
-  const filter = brandId ?? remembered;
+  // R81: with no brand picked the list shows every brand, each under its own name.
+  const [all, setAll] = useState(true);
+  const filter = brandId ?? (all ? null : remembered);
   const defId = defaultBrand(brands)?.id ?? null;
 
   const load = () =>
@@ -157,6 +160,10 @@ export function PaymentMethodsTab({ brandId }: { brandId?: number | null } = {})
 
   // R56: one brand's methods. A method with no brand counts as the default brand.
   const shown = many && filter !== null ? methods.filter((m) => (m.brand_id ?? defId) === filter) : methods;
+  const groups: { brand: Brand | null; methods: PaymentMethod[] }[] =
+    many && filter === null
+      ? brands.map((b) => ({ brand: b, methods: shown.filter((m) => (m.brand_id ?? defId) === b.id) })).filter((g) => g.methods.length > 0)
+      : [{ brand: null, methods: shown }];
 
   const save = async () => {
     if (!form) return;
@@ -184,12 +191,12 @@ export function PaymentMethodsTab({ brandId }: { brandId?: number | null } = {})
   };
 
   // Moves within the shown brand's list. The server takes the whole order, so swap the two in it.
-  const move = async (index: number, dir: -1 | 1) => {
+  const move = async (list: PaymentMethod[], index: number, dir: -1 | 1) => {
     const target = index + dir;
-    if (target < 0 || target >= shown.length) return;
+    if (target < 0 || target >= list.length) return;
     const ids = methods.map((m) => m.id);
-    const a = ids.indexOf(shown[index]!.id);
-    const b = ids.indexOf(shown[target]!.id);
+    const a = ids.indexOf(list[index]!.id);
+    const b = ids.indexOf(list[target]!.id);
     [ids[a], ids[b]] = [ids[b]!, ids[a]!];
     const body = await paymentMethodsApi.reorder(ids);
     setMethods(body.paymentMethods);
@@ -204,7 +211,11 @@ export function PaymentMethodsTab({ brandId }: { brandId?: number | null } = {})
         <BrandFilter
           brands={brands}
           value={filter === null ? '' : String(filter)}
-          onChange={(id) => setFilter(Number(id))}
+          onChange={(id) => {
+            setAll(id === '');
+            if (id !== '') setFilter(Number(id));
+          }}
+          allLabel={t('clients.brands.all')}
           label={t('settings.paymentMethods.brandFilter')}
           testId="payment-methods-brand-filter"
         />
@@ -212,45 +223,50 @@ export function PaymentMethodsTab({ brandId }: { brandId?: number | null } = {})
 
       {shown.length === 0 && !form && <p className="text-sm text-muted">{t('settings.paymentMethods.empty')}</p>}
 
-      <ul className="flex flex-col gap-2">
-        {shown.map((m, i) => (
-          <li key={m.id} className="flex items-center justify-between gap-3 rounded-md border border-line px-3 py-2">
-            <div className="text-sm">
-              <span className={m.active === 0 ? 'text-muted' : ''}>{m.display_name}</span>
-              <span className="ms-2 text-xs text-muted">
-                {t(TYPE_KEYS[m.type])}
-                {m.currency ? ` · ${m.currency}` : ` · ${t('settings.paymentMethods.anyCurrency')}`}
-              </span>
-              {m.active === 0 && <span className="ms-2 rounded-control bg-surface px-2 py-0.5 text-xs text-muted">{t('settings.paymentMethods.inactiveLabel')}</span>}
-            </div>
-            <div className="flex shrink-0 gap-1 text-xs">
-              <button type="button" className="rounded-control border border-line px-2 py-1 hover:bg-surface" onClick={() => move(i, -1)} disabled={i === 0}>
-                {t('settings.paymentMethods.moveUpButton')}
-              </button>
-              <button
-                type="button"
-                className="rounded-control border border-line px-2 py-1 hover:bg-surface"
-                onClick={() => move(i, 1)}
-                disabled={i === shown.length - 1}
-              >
-                {t('settings.paymentMethods.moveDownButton')}
-              </button>
-              <button type="button" className="rounded-control border border-line px-2 py-1 hover:bg-surface" onClick={() => setForm(toForm(m))}>
-                {t('settings.paymentMethods.editButton')}
-              </button>
-              <button type="button" className="rounded-control border border-line px-2 py-1 hover:bg-surface" onClick={() => void toggleActive(m)}>
-                {m.active === 1 ? t('settings.paymentMethods.deactivateButton') : t('settings.paymentMethods.activateButton')}
-              </button>
-              <DeleteButton
-                name={m.display_name}
-                className="rounded-control border border-danger px-2 py-1 text-danger hover:bg-surface"
-                onDelete={async () => setMethods((await paymentMethodsApi.remove(m.id)).paymentMethods)}
-                onSwitchOff={m.active === 1 ? async () => setMethods((await paymentMethodsApi.deactivate(m.id)).paymentMethods) : undefined}
-              />
-            </div>
-          </li>
-        ))}
-      </ul>
+      {groups.map((group) => (
+        <section key={group.brand?.id ?? 'one'} aria-label={group.brand ? brandName(group.brand, t('brands.sameAsBusiness')) : undefined}>
+          {group.brand && <h3 className="mb-2 text-sm font-semibold text-ink">{brandName(group.brand, t('brands.sameAsBusiness'))}</h3>}
+          <ul className="flex flex-col gap-2">
+            {group.methods.map((m, i) => (
+              <li key={m.id} className="flex items-center justify-between gap-3 rounded-md border border-line px-3 py-2">
+                <div className="text-sm">
+                  <span className={m.active === 0 ? 'text-muted' : ''}>{m.display_name}</span>
+                  <span className="ms-2 text-xs text-muted">
+                    {t(TYPE_KEYS[m.type])}
+                    {m.currency ? ` · ${m.currency}` : ` · ${t('settings.paymentMethods.anyCurrency')}`}
+                  </span>
+                  {m.active === 0 && <span className="ms-2 rounded-control bg-surface px-2 py-0.5 text-xs text-muted">{t('settings.paymentMethods.inactiveLabel')}</span>}
+                </div>
+                <div className="flex shrink-0 gap-1 text-xs">
+                  <button type="button" className="rounded-control border border-line px-2 py-1 hover:bg-surface" onClick={() => move(group.methods, i, -1)} disabled={i === 0}>
+                    {t('settings.paymentMethods.moveUpButton')}
+                  </button>
+                  <button
+                    type="button"
+                    className="rounded-control border border-line px-2 py-1 hover:bg-surface"
+                    onClick={() => move(group.methods, i, 1)}
+                    disabled={i === group.methods.length - 1}
+                  >
+                    {t('settings.paymentMethods.moveDownButton')}
+                  </button>
+                  <button type="button" className="rounded-control border border-line px-2 py-1 hover:bg-surface" onClick={() => setForm(toForm(m))}>
+                    {t('settings.paymentMethods.editButton')}
+                  </button>
+                  <button type="button" className="rounded-control border border-line px-2 py-1 hover:bg-surface" onClick={() => void toggleActive(m)}>
+                    {m.active === 1 ? t('settings.paymentMethods.deactivateButton') : t('settings.paymentMethods.activateButton')}
+                  </button>
+                  <DeleteButton
+                    name={m.display_name}
+                    className="rounded-control border border-danger px-2 py-1 text-danger hover:bg-surface"
+                    onDelete={async () => setMethods((await paymentMethodsApi.remove(m.id)).paymentMethods)}
+                    onSwitchOff={m.active === 1 ? async () => setMethods((await paymentMethodsApi.deactivate(m.id)).paymentMethods) : undefined}
+                  />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
 
       {form ? (
         <div className="flex flex-col gap-3 rounded-md border border-line p-4">

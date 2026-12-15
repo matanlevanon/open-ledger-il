@@ -1,5 +1,6 @@
 import { announceDemoSend, DemoReadOnlyNote, openDemoPdf, previewDemoSend, useDemoLocked } from '../../app/demo';
 import { BackLink, documentParent } from '../../components/BackLink';
+import { methodsOfBrand, useBrands } from '../../components/brands';
 import { type ReactNode, useEffect, useState } from 'react';
 import { useIssuing } from '../../app/issuing';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -98,6 +99,7 @@ export function DocumentPage() {
   const payCurrency = /^[A-Z]{3}$/.test(search.get('payCurrency') ?? '') ? search.get('payCurrency')! : 'ILS';
   const prefill = Number.isSafeInteger(payAmount) && payAmount > 0 ? { amountMinor: payAmount, currency: payCurrency, paidOn: payOn && /^\d{4}-\d{2}-\d{2}$/.test(payOn) ? payOn : null } : null;
   const { data, error, setData } = useLoad(() => docsApi.get(id), [id]);
+  const brands = useBrands();
   const paymentMethods = useLoad(() => paymentMethodsApi.list(true), []);
   const [actionError, setActionError] = useState<string | null>(null);
   const [sendNotice, setSendNotice] = useState<string | null>(null);
@@ -522,7 +524,7 @@ export function DocumentPage() {
                 prefill={prefill}
                 currency={d.currency}
                 busy={busy}
-                methods={paymentMethods.data?.paymentMethods ?? []}
+                methods={methodsOfBrand(paymentMethods.data?.paymentMethods ?? [], brands, d.brand_id)}
                 onSubmit={({ overrideRate, latestRate, ...payment }) => act(() => docsApi.recordPayment(id, { payments: [payment], overrideRate, latestRate }), true)}
               />
             )}

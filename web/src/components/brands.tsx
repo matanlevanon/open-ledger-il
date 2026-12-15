@@ -199,3 +199,12 @@ export function ofBrand<T extends { brand_id?: number | null } | { brandId?: num
   const own = (x: T) => ('brand_id' in x ? x.brand_id : 'brandId' in x ? x.brandId : null) ?? defaultBrandId;
   return items.filter((x) => own(x) === brandId);
 }
+
+/**
+ * R81: the payment methods of the brand a document or client is tied to, so a method copied to
+ * another brand shows once, a turned-off brand's copy included. A null brand is the default brand.
+ */
+export function methodsOfBrand<T extends { brand_id?: number | null }>(methods: T[], brands: Brand[], brandId: number | null | undefined): T[] {
+  const def = defaultBrand(brands)?.id ?? null;
+  return ofBrand(methods, brands.length > 1 ? (brandId ?? def) : null, def);
+}
