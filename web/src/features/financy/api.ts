@@ -120,7 +120,7 @@ export interface FinancyDashboardData {
     cards: { totalCurrent: number; rows: { id: string; provider: string | null; name: string | null; last4: string | null; currentMinor: number; statementMinor: number | null; dueDay: string | null; blocked: boolean }[] };
   };
   recent: BankTransaction[];
-  toMatch: { out: { count: number; sum: number }; in: { count: number; sum: number } };
+  toMatch: { out: { count: number; sum: number }; in: { count: number; sum: number; suggested: number } };
   excluded: { sum: number; ownTransfer: number; cardPayment: number };
   unconverted: string[];
 }

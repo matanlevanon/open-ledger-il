@@ -47,7 +47,7 @@ export interface FinancyDashboard {
     };
   };
   recent: BankTransactionView[];
-  toMatch: { out: { count: number; sum: number }; in: { count: number; sum: number } };
+  toMatch: { out: { count: number; sum: number }; in: { count: number; sum: number; suggested: number } };
   excluded: { sum: number; ownTransfer: number; cardPayment: number };
   unconverted: string[];
 }
@@ -88,6 +88,9 @@ interface Row {
   match_status: string;
   matched_document_id: number | null;
 }
+
+/** R81: the Recent panel shows at least this many rows when the bank has them. */
+const RECENT_MIN = 20;
 
 export async function financyDashboard(db: D1Database, fx: RateSource, businessId: number, today: string, months = 3): Promise<FinancyDashboard | null> {
   // R49: Financy with a picked account, a Wise connection, or both.
@@ -200,20 +203,27 @@ export async function financyDashboard(db: D1Database, fx: RateSource, businessI
     cashflow.push({ month: m, income: t.income, expenses: t.expenses });
   }
 
-  // To match: counted money out with no expense, and deposits with a suggested document. All months pulled.
+  // To match: counted money out with no expense, and counted deposits with no document. All months
+  // pulled. R81: a deposit counts with or without a suggested document, and the suggested ones are
+  // counted apart.
   const open = await all<{ amount_minor: number; currency: string; matched_document_id: number | null }>(
     db,
     `SELECT amount_minor, currency, matched_document_id FROM bank_transactions
-      WHERE business_id = ? AND flow = 'normal' AND match_status = 'unmatched' AND (amount_minor < 0 OR matched_document_id IS NOT NULL)`,
+      WHERE business_id = ? AND flow = 'normal' AND match_status = 'unmatched' AND amount_minor != 0`,
     businessId,
   );
-  const toMatch = { out: { count: 0, sum: 0 }, in: { count: 0, sum: 0 } };
+  const toMatch = { out: { count: 0, sum: 0 }, in: { count: 0, sum: 0, suggested: 0 } };
   for (const r of open) {
     const ils = (await toIls(Math.abs(r.amount_minor), r.currency)) ?? 0;
     const side = r.amount_minor < 0 ? toMatch.out : toMatch.in;
     side.count += 1;
     side.sum += ils;
+    if (r.amount_minor > 0 && r.matched_document_id !== null) toMatch.in.suggested += 1;
   }
+
+  // R81: every row of the month, newest first. A month with fewer than 20 is filled from earlier ones.
+  const recent = await listBankTransactions(db, businessId, { month: thisMonth, limit: 1000 });
+  if (recent.length < RECENT_MIN) recent.push(...(await listBankTransactions(db, businessId, { before: `${thisMonth}-01`, limit: RECENT_MIN - recent.length })));
 
   return {
     accountCount: accounts.length,
@@ -234,7 +244,7 @@ export async function financyDashboard(db: D1Database, fx: RateSource, businessI
       checking: { totals, rows: checkingRows },
       cards: { totalCurrent: cardsCurrent, rows: cardRows },
     },
-    recent: await listBankTransactions(db, businessId, { limit: 20 }),
+    recent,
     toMatch,
     excluded,
     unconverted: [...unconverted].sort(),

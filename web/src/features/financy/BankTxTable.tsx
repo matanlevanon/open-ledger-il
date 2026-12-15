@@ -31,7 +31,7 @@ export function BankTxTable({
   const { locale } = usePreferences();
   return (
     <table className="w-full text-start text-sm">
-      <thead className="bg-band text-xs uppercase tracking-wide text-muted">
+      <thead className="sticky top-0 z-[1] bg-band text-xs uppercase tracking-wide text-muted">
         <tr>
           <th className="px-3 py-2">{t('expenses.bank.colDate')}</th>
           <th className="px-3 py-2">{t('expenses.bank.colDetails')}</th>

@@ -363,7 +363,7 @@ export function FinancyDashboard() {
             </Link>
             <Link to={withFrom('/expenses/bank?status=unmatched&direction=in', FINANCY_DASHBOARD_PATH)} className="rounded-card border border-line bg-surface p-4 shadow-card hover:bg-canvas">
               <p className="text-sm text-muted">{t('financy.dash.toMatchInTitle')}</p>
-              <p className="text-ink">{t('financy.dash.toMatchIn', { count: String(d.toMatch.in.count), amount: wholeIls(d.toMatch.in.sum) })}</p>
+              <p className="text-ink">{t('financy.dash.toMatchIn', { count: String(d.toMatch.in.count), amount: wholeIls(d.toMatch.in.sum), suggested: String(d.toMatch.in.suggested) })}</p>
             </Link>
           </section>
 
@@ -385,7 +385,8 @@ export function FinancyDashboard() {
             {d.recent.length === 0 ? (
               <p className="py-8 text-center text-sm text-muted">{t('financy.dash.recentEmpty')}</p>
             ) : (
-              <div className="-mx-1 overflow-x-auto">
+              // R81: the whole month can be long, so past about 15 rows the panel scrolls and the header stays.
+              <div data-testid="recent-scroll" className={`-mx-1 overflow-x-auto ${d.recent.length > 15 ? 'max-h-[75vh] overflow-y-auto md:max-h-[60rem]' : ''}`}>
                 <BankTxTable
                   rows={d.recent}
                   from={FINANCY_DASHBOARD_PATH}

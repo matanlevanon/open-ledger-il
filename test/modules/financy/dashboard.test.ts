@@ -137,6 +137,45 @@ describe('R42: the Financy Dashboard numbers', () => {
     expect(statuses['חיוב ישראכרט']).toBe('not_counted');
   });
 
+  it('recent lists all current-month rows when more than 20', async () => {
+    const fake = new FakeFinancy();
+    fake.transactions = Array.from({ length: 25 }, (_, i) => bankRow(`now-${i}`, -10 - i));
+    const before = daysAgo(Number(today.slice(8)));
+    fake.transactions.push(bankRow('last-month', -5, { date: { transactionDate: null, bookingDate: before, valueDate: before } }));
+    const { app } = financyApp(fake, fakeFx());
+    await connect(app, ['acc-checking']);
+    const { recent } = await dashboard(app);
+    expect(recent).toHaveLength(25);
+    expect(recent.every((r: any) => r.date.startsWith(thisMonth))).toBe(true);
+  });
+
+  it('recent fills up to 20 from earlier months when the month is short', async () => {
+    const fake = new FakeFinancy();
+    const before = daysAgo(Number(today.slice(8)));
+    fake.transactions = [
+      ...Array.from({ length: 3 }, (_, i) => bankRow(`now-${i}`, -10 - i)),
+      ...Array.from({ length: 30 }, (_, i) => bankRow(`old-${i}`, -50 - i, { date: { transactionDate: null, bookingDate: before, valueDate: before } })),
+    ];
+    const { app } = financyApp(fake, fakeFx());
+    await connect(app, ['acc-checking']);
+    const { recent } = await dashboard(app);
+    expect(recent).toHaveLength(20);
+    expect(recent.slice(0, 3).every((r: any) => r.date === today)).toBe(true);
+    expect(recent.slice(3).every((r: any) => r.date === before)).toBe(true);
+  });
+
+  it('to match in counts deposits without a suggestion', async () => {
+    const fake = new FakeFinancy();
+    fake.transactions = [bankRow('dep-1', 100), bankRow('dep-2', 250), bankRow('dep-moved', 900), bankRow('charge', -40)];
+    const { app } = financyApp(fake, fakeFx());
+    await connect(app, ['acc-checking']);
+    await run(env.DB, "UPDATE bank_transactions SET flow = 'own_transfer' WHERE financy_id = 'dep-moved'");
+    expect((await dashboard(app)).toMatch.in).toEqual({ count: 2, sum: minor(350), suggested: 0 });
+    const { id: docId } = await finalPaymentRequest(businessesApp(), 1, 777700);
+    await run(env.DB, "UPDATE bank_transactions SET matched_document_id = ? WHERE financy_id = 'dep-1'", docId);
+    expect((await dashboard(app)).toMatch.in).toEqual({ count: 2, sum: minor(350), suggested: 1 });
+  });
+
   it('knows each card company in English and Hebrew, Latin names as whole words', () => {
     const all = companiesOf(CARD_COMPANIES.flatMap((c) => c.providers));
     expect(all.map((c) => c.key)).toEqual(['isracard', 'max', 'cal', 'amex', 'diners']);

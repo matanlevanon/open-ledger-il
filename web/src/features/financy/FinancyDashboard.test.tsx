@@ -86,7 +86,7 @@ const DASH: FinancyDashboardData = {
     },
   },
   recent: RECENT,
-  toMatch: { out: { count: 7, sum: 1250000 }, in: { count: 1, sum: 123400 } },
+  toMatch: { out: { count: 7, sum: 1250000 }, in: { count: 12, sum: 123400, suggested: 2 } },
   excluded: { sum: 757000, ownTransfer: 500000, cardPayment: 257000 },
   unconverted: [],
 };
@@ -204,6 +204,23 @@ describe('FinancyDashboard', () => {
       expect(last.className).toContain('text-end');
       for (const button of within(row).queryAllByRole('button')) expect(last.contains(button)).toBe(true);
     }
+  });
+
+  it('the money-in card counts every deposit and says how many have a suggested document', async () => {
+    stub(DASH);
+    show();
+    const card = within(await screen.findByTestId('to-match')).getAllByRole('link')[1]!;
+    expect(card).toHaveTextContent('Deposits with no document');
+    expect(card).toHaveTextContent('12 deposits, ₪1,234. 2 with a suggested document.');
+    expect(card).toHaveAttribute('href', '/expenses/bank?status=unmatched&direction=in&from=%2F%3Fview%3Dfinancy');
+  });
+
+  it('the recent panel scrolls inside past 15 rows, with the header in view', async () => {
+    stub({ ...DASH, recent: Array.from({ length: 21 }, (_, i) => ({ ...RECENT[0]!, id: 100 + i })) });
+    show();
+    expect(await screen.findByTestId('recent-120')).toBeInTheDocument();
+    expect(screen.getByTestId('recent-scroll')).toHaveClass('overflow-y-auto');
+    expect(screen.getByTestId('recent').querySelector('thead')).toHaveClass('sticky');
   });
 
   it('a row with one button lines up with a row with three', async () => {

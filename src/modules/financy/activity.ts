@@ -66,6 +66,8 @@ export interface BankTransactionView {
 export interface ActivityFilter {
   /** YYYY-MM */
   month?: string;
+  /** R81: YYYY-MM-DD. Only rows booked before that day. The dashboard uses it, no route takes it. */
+  before?: string;
   accountId?: string;
   direction?: 'in' | 'out';
   status?: MatchStatus;
@@ -151,6 +153,10 @@ export async function listBankTransactions(db: D1Database, businessId: number, f
     if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(filter.month)) throw new ValidationError('Use YYYY-MM for the month.');
     clauses.push("strftime('%Y-%m', t.booked_on) = ?");
     params.push(filter.month);
+  }
+  if (filter.before) {
+    clauses.push('t.booked_on < ?');
+    params.push(filter.before);
   }
   if (filter.accountId) {
     clauses.push('t.account_financy_id = ?');
