@@ -26,25 +26,28 @@ export function RecordPayment({
   onSubmit,
 }: {
   remaining: number;
-  /** R40: from Bank activity, the deposit's amount and day. Method stays Bank transfer. */
-  prefill?: { amountMinor: number; paidOn: string | null } | null;
+  /** R40, R81: from Bank activity, the deposit's amount, its own currency and its day. Method stays Bank transfer. */
+  prefill?: { amountMinor: number; currency: string; paidOn: string | null } | null;
   currency: string;
   busy: boolean;
   methods: PaymentMethod[];
   onSubmit: (p: RecordPaymentSubmit) => void;
 }) {
   const t = useT();
+  // A deposit in the document's currency fills the amount, never above the open balance. In another
+  // currency it is what arrived, and it settles the open balance until the person says otherwise.
+  const sameCurrency = prefill?.currency === currency;
   const [method, setMethod] = useState('bank_transfer');
   const [methodId, setMethodId] = useState<number | null>(null);
   const [paidOn, setPaidOn] = useState(prefill?.paidOn ?? todayLocal());
-  const [amount, setAmount] = useState(plain(prefill?.amountMinor ?? remaining));
+  const [amount, setAmount] = useState(plain(sameCurrency ? Math.min(prefill!.amountMinor, remaining) : remaining));
   const [reference, setReference] = useState('');
   const [crossed, setCrossed] = useState(false);
   const [bank, setBank] = useState({ bankNumber: '', branchNumber: '', accountNumber: '' });
   const [rate, setRate] = useState('');
   const [latest, setLatest] = useState(false);
-  const [pickedCurrency, setPickedCurrency] = useState(currency);
-  const [received, setReceived] = useState('');
+  const [pickedCurrency, setPickedCurrency] = useState(prefill?.currency ?? currency);
+  const [received, setReceived] = useState(prefill && !sameCurrency ? plain(prefill.amountMinor) : '');
   const [settles, setSettles] = useState(plain(remaining));
   const [error, setError] = useState<string | null>(null);
   const foreign = currency !== 'ILS';

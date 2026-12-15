@@ -1,12 +1,12 @@
 import { type AuditActor, actorBiz, auditStatement } from '../../core/audit';
 import { all, first, nowIso, stmt, transaction } from '../../core/db';
 import { ConflictError, NotFoundError, ValidationError } from '../../core/errors';
-import { formatMinor, isCurrency } from '../../core/money';
+import { convert, formatMinor, isCurrency } from '../../core/money';
 import type { Env } from '../../env';
 import { openDemands } from '../documents/balances';
 import { displayNumber } from '../documents/types';
 import { recordGivenExpense } from '../expenses/service';
-import { boiRateSource } from '../fx';
+import { boiRateSource, rateOn } from '../fx';
 import { categoryLabel } from './categories';
 import { bankFeed, loadConnection } from './connection';
 import { FLOWS, type Flow } from './flows';
@@ -308,8 +308,9 @@ export interface MatchCandidate {
 /**
  * R42 task 5: what a row can be matched to. Money out: expenses of the business within 15 days, in
  * the row's currency, not matched to another row, closest amount first. Money in: open payment
- * requests and transaction invoices in the row's currency, closest amount first. `q` narrows by
- * supplier, client or number.
+ * requests and transaction invoices in the row's currency, closest amount first. R81: a shekel
+ * deposit can pay a foreign document, so those follow, closest first at the last known rate. `q`
+ * narrows by supplier, client or number.
  */
 export async function matchCandidates(db: D1Database, id: number, businessId: number, q?: string): Promise<MatchCandidate[]> {
   const tx = await loadTx(db, id, businessId);
@@ -336,14 +337,26 @@ export async function matchCandidates(db: D1Database, id: number, businessId: nu
       .sort(closest)
       .slice(0, 30);
   }
-  const demands = (await openDemands(db, businessId)).filter((d) => d.currency === tx.currency);
+  const demands = (await openDemands(db, businessId)).filter((d) => d.currency === tx.currency || tx.currency === 'ILS');
   if (demands.length === 0) return [];
   const docs = await all<{ id: number; type: string; number: number | null; name_en: string | null; name_he: string | null }>(
     db,
-    `SELECT d.id, d.type, d.number, c.name_en, c.name_he FROM documents d LEFT JOIN clients c ON c.id = d.client_id WHERE d.id IN (${demands.map(() => '?').join(',')})`,
-    ...demands.map((d) => d.id),
+    `SELECT d.id, d.type, d.number, c.name_en, c.name_he FROM documents d LEFT JOIN clients c ON c.id = d.client_id WHERE d.id IN (SELECT value FROM json_each(?))`,
+    JSON.stringify(demands.map((d) => d.id)),
   );
   const byId = new Map(docs.map((d) => [d.id, d]));
+  // Only the order depends on this rate. Cached rates only, no call to the Bank of Israel.
+  const rates = new Map<string, string | null>();
+  for (const { currency } of demands) {
+    if (currency === tx.currency || rates.has(currency)) continue;
+    rates.set(currency, isCurrency(currency) ? await rateOn(db, currency, tx.booked_on).then((r) => r.rate, () => null) : null);
+  }
+  const gap = (c: MatchCandidate) => {
+    if (c.currency === tx.currency) return Math.abs(c.amountMinor - amount);
+    const rate = rates.get(c.currency);
+    return rate ? Math.abs(convert(c.amountMinor, rate) - amount) : Number.MAX_SAFE_INTEGER;
+  };
+  const sameFirst = (c: MatchCandidate) => (c.currency === tx.currency ? 0 : 1);
   return demands
     .map((d): MatchCandidate => {
       const doc = byId.get(d.id);
@@ -351,7 +364,7 @@ export async function matchCandidates(db: D1Database, id: number, businessId: nu
       return { kind: 'document', id: d.id, label, date: d.date, amountMinor: d.remaining_minor, currency: d.currency };
     })
     .filter((c) => !needle || c.label.toLowerCase().includes(needle))
-    .sort(closest)
+    .sort((a, b) => sameFirst(a) - sameFirst(b) || gap(a) - gap(b) || a.id - b.id)
     .slice(0, 30);
 }
 

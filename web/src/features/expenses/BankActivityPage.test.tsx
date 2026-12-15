@@ -112,7 +112,7 @@ describe('BankActivityPage', () => {
     stub({ transactions: [DEPOSIT], accounts: [], canEdit: true });
     page();
     const link = await screen.findByRole('link', { name: 'Record payment on PR-0004' });
-    expect(link).toHaveAttribute('href', '/income/documents/12?payAmount=123400&payOn=2026-10-17');
+    expect(link).toHaveAttribute('href', '/income/documents/12?payAmount=123400&payCurrency=ILS&payOn=2026-10-17');
   });
 
   it('the accountant reads only', async () => {

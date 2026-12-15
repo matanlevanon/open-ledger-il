@@ -4,7 +4,7 @@ import type { FinancyTransaction } from '../../../src/modules/financy/client';
 import { CARD_COMPANIES, companiesOf, isCardPayment } from '../../../src/modules/financy/flows';
 import { FakeFxHistory, FxRates } from '../../../src/modules/fx';
 import { createApp } from '../../../src/index';
-import { businessesApp, finalPaymentRequest } from '../businesses/helpers';
+import { OWNER, businessesApp, finalPaymentRequest, okIn } from '../businesses/helpers';
 import { BUSINESS_ACCOUNTS, FakeFinancy, call, connect, env, fenv, financyApp, put, resetFinancy } from './helpers';
 
 /** R42 tasks 2, 3 and 5: the Financy Dashboard numbers, money not counted twice, Count this, and matching by hand. */
@@ -216,6 +216,23 @@ describe('R42: matching by hand', () => {
     const res = await call(app, `/transactions/${id}/match`, put({ documentId: pr.id }));
     expect(res.body.transaction).toMatchObject({ status: 'suggested', matchStatus: 'unmatched', suggestion: { documentId: pr.id } });
     expect((await first<{ n: number }>(env.DB, 'SELECT COUNT(*) AS n FROM payments WHERE document_id = ?', pr.id))?.n).toBe(0);
+  });
+
+  it('R81: a shekel deposit also lists foreign documents, after the shekel ones', async () => {
+    const { app } = financyApp(new FakeFinancy(), fakeFx());
+    await connect(app);
+    const docs = businessesApp();
+    const ils = await finalPaymentRequest(docs, 1, 999900);
+    const client = await okIn(docs, OWNER, 1, 'POST', '/clients', { nameEn: 'Euro client', country: 'DE', currency: 'EUR' });
+    const draft = await okIn(docs, OWNER, 1, 'POST', '/documents', { type: 'PR', clientId: client.client.id, lines: [{ description: 'Work', unitPriceMinor: 50000 }] });
+    await okIn(docs, OWNER, 1, 'POST', `/documents/${draft.document.id}/finalize`, {});
+    const id = (await first<{ id: number }>(env.DB, "SELECT id FROM bank_transactions WHERE financy_id = 'tx-005'"))!.id;
+    const list = (await call(app, `/transactions/${id}/candidates`)).body.candidates as { id: number; currency: string }[];
+    const eur = list.findIndex((c) => c.id === draft.document.id);
+    expect(list[eur]).toMatchObject({ currency: 'EUR', amountMinor: 50000 });
+    expect(eur).toBeGreaterThan(list.findIndex((c) => c.id === ils.id));
+    const res = await call(app, `/transactions/${id}/match`, put({ documentId: draft.document.id }));
+    expect(res.body.transaction).toMatchObject({ status: 'suggested', suggestion: { documentId: draft.document.id } });
   });
 
   it('another business\'s row is not found, and a row that is not counted cannot be matched', async () => {

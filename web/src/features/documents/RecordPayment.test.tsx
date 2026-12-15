@@ -60,7 +60,7 @@ describe('R81 Record payment currency', () => {
   it('BOI checkbox fills the settled amount, and it stays editable', async () => {
     const fetchMock = vi.fn(async () => new Response(JSON.stringify({ rate: { rate: '3.500000' } }), { status: 200 }));
     vi.stubGlobal('fetch', fetchMock);
-    const onSubmit = show({ prefill: { amountMinor: 50000, paidOn: '2026-12-09' } });
+    const onSubmit = show({ prefill: { amountMinor: 50000, currency: 'EUR', paidOn: '2026-12-09' } });
     pick('ILS');
     type('Received (₪)', '1746.60');
     fireEvent.click(screen.getByRole('checkbox'));

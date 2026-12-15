@@ -93,7 +93,10 @@ export function DocumentPage() {
   const [search] = useSearchParams();
   const payAmount = Number(search.get('payAmount'));
   const payOn = search.get('payOn');
-  const prefill = Number.isSafeInteger(payAmount) && payAmount > 0 ? { amountMinor: payAmount, paidOn: payOn && /^\d{4}-\d{2}-\d{2}$/.test(payOn) ? payOn : null } : null;
+  // R81: the amount is in the bank's currency, never assumed to be the document's. Links from before
+  // payCurrency carried shekels.
+  const payCurrency = /^[A-Z]{3}$/.test(search.get('payCurrency') ?? '') ? search.get('payCurrency')! : 'ILS';
+  const prefill = Number.isSafeInteger(payAmount) && payAmount > 0 ? { amountMinor: payAmount, currency: payCurrency, paidOn: payOn && /^\d{4}-\d{2}-\d{2}$/.test(payOn) ? payOn : null } : null;
   const { data, error, setData } = useLoad(() => docsApi.get(id), [id]);
   const paymentMethods = useLoad(() => paymentMethodsApi.list(true), []);
   const [actionError, setActionError] = useState<string | null>(null);

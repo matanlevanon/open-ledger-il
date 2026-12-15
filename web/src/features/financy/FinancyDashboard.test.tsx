@@ -176,7 +176,7 @@ describe('FinancyDashboard', () => {
     expect(within(screen.getByTestId('recent-2')).getByText('+₪7,500.00')).toBeInTheDocument();
     const suggested = screen.getByTestId('recent-3');
     expect(within(suggested).getByText('Suggested')).toBeInTheDocument();
-    expect(within(suggested).getByRole('link', { name: 'Record payment on PR-0004' })).toHaveAttribute('href', '/income/documents/12?payAmount=123400&payOn=2026-10-15');
+    expect(within(suggested).getByRole('link', { name: 'Record payment on PR-0004' })).toHaveAttribute('href', '/income/documents/12?payAmount=123400&payCurrency=ILS&payOn=2026-10-15');
     expect(within(suggested).getByRole('button', { name: 'Unmatch' })).toBeInTheDocument();
     const matched = screen.getByTestId('recent-4');
     expect(within(matched).getByRole('link', { name: 'Matched' })).toHaveAttribute('href', '/expenses/77');

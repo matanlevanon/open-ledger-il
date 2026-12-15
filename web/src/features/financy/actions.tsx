@@ -47,6 +47,10 @@ const link = 'rounded-control border px-3 py-1 text-xs font-semibold disabled:op
 const primary = `${link} border-brand text-brand hover:bg-band`;
 const quiet = `${link} border-line text-ink hover:bg-canvas`;
 
+/** R81: Record payment on a document, filled with the deposit's amount, its own currency and its day. */
+export const recordPaymentPath = (documentId: number, tx: Pick<BankTransaction, 'amountMinor' | 'currency' | 'date'>) =>
+  `/income/documents/${documentId}?payAmount=${tx.amountMinor}&payCurrency=${tx.currency}&payOn=${tx.date}`;
+
 /**
  * The row's actions by status: Add as expense, Match to expense or document, Not a business
  * expense, Record payment on a suggestion, Unmatch, Count this. Nothing records a payment here.
@@ -95,7 +99,7 @@ export function RowActions({ tx, onChange, onError }: { tx: BankTransaction; onC
         </button>
       )}
       {tx.status === 'suggested' && tx.suggestion && (
-        <Link to={`/income/documents/${tx.suggestion.documentId}?payAmount=${tx.amountMinor}&payOn=${tx.date}`} className={primary}>
+        <Link to={recordPaymentPath(tx.suggestion.documentId, tx)} className={primary}>
           {t('financy.action.recordPayment', { number: tx.suggestion.displayNumber ?? String(tx.suggestion.documentId) })}
         </Link>
       )}
@@ -144,7 +148,7 @@ export function MatchPicker({ tx, onClose, onMatched, onError }: { tx: BankTrans
       const res = await financyApi.match(tx.id, c.kind === 'expense' ? { expenseId: c.id } : { documentId: c.id });
       onMatched(res.transaction);
       onClose();
-      if (c.kind === 'document') navigate(`/income/documents/${c.id}?payAmount=${tx.amountMinor}&payOn=${tx.date}`);
+      if (c.kind === 'document') navigate(recordPaymentPath(c.id, tx));
     } catch (err) {
       onError(err instanceof ApiError && err.code === 'demo_read_only' ? t('demo.readOnly') : err instanceof Error && err.message ? err.message : t('financy.action.error'));
     }

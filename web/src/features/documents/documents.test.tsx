@@ -232,6 +232,47 @@ describe('income screens', () => {
   });
 });
 
+describe('R81 Match to document opens Record payment in the bank currency', () => {
+  const open = (over: Record<string, unknown>, query: string) => {
+    routes['GET /api/documents/25'] = () => ({ document: doc({ id: 25, ...over }), lines: [], payments: [], meta: null, source: null, links: { outgoing: [], incoming: [] }, events: [] });
+    renderAt(`/income/documents/25?${query}`);
+  };
+  const eur = { currency: 'EUR', total_minor: 50000, remaining_minor: 50000, paid_minor: 0 };
+
+  it('matching a ₪1,746.60 deposit to a €500 document opens with ILS picked and €500 settled', async () => {
+    routes['POST /api/documents/25/record-payment'] = () => ({ document: doc({ id: 25 }) });
+    open(eur, 'payAmount=174660&payCurrency=ILS&payOn=2026-12-09');
+    expect(await screen.findByLabelText('Currency received')).toHaveValue('ILS');
+    expect(screen.getByLabelText('Received (₪)')).toHaveValue('1746.60');
+    expect(screen.getByLabelText('Settles (€)')).toHaveValue('500.00');
+    expect(screen.getByTestId('implied-rate')).toHaveTextContent('3.4932');
+    expect(screen.getByLabelText('Paid on')).toHaveValue('2026-12-09');
+    fireEvent.click(screen.getByRole('button', { name: 'Record payment' }));
+    await waitFor(() => expect(calls.some((c) => c.path === '/api/documents/25/record-payment')).toBe(true));
+    expect(calls.find((c) => c.path === '/api/documents/25/record-payment')!.body).toMatchObject({ payments: [{ amountMinor: 50000, paidCurrency: 'ILS', paidAmountMinor: 174660, paidOn: '2026-12-09' }] });
+  });
+
+  it('an old link with no currency is read as shekels on a foreign document', async () => {
+    open(eur, 'payAmount=174660&payOn=2026-12-09');
+    expect(await screen.findByLabelText('Received (₪)')).toHaveValue('1746.60');
+    expect(screen.queryByLabelText('Amount in EUR')).toBeNull();
+  });
+
+  it('same-currency match prefills as before', async () => {
+    open(eur, 'payAmount=20000&payCurrency=EUR&payOn=2026-12-09');
+    expect(await screen.findByLabelText('Amount in EUR')).toHaveValue('200.00');
+    expect(screen.getByLabelText('Paid on')).toHaveValue('2026-12-09');
+  });
+
+  it('never prefills above the open balance, nor an amount in a currency the document cannot take', async () => {
+    open(eur, 'payAmount=90000&payCurrency=EUR');
+    expect(await screen.findByLabelText('Amount in EUR')).toHaveValue('500.00');
+    document.body.innerHTML = '';
+    open(eur, 'payAmount=90000&payCurrency=CAD');
+    expect(await screen.findByLabelText('Amount in EUR')).toHaveValue('500.00');
+  });
+});
+
 describe('client screens', () => {
   it('lists clients with balances per currency', async () => {
     routes['GET /api/clients'] = () => ({
