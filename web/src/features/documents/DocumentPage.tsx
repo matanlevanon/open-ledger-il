@@ -35,6 +35,12 @@ function receivedText(t: ReturnType<typeof useT>, received: unknown): string {
   return amounts ? `. ${t('documents.event.received', { amount: amounts })}` : '';
 }
 
+/** R82: what a partial payment left open, as written when the receipt was issued. */
+function openText(t: ReturnType<typeof useT>, details: DocEvent['details']): string {
+  const open = Number(details?.openMinor);
+  return open > 0 ? `. ${t('documents.event.stillOpen', { amount: money(open, String(details?.currency)) })}` : '';
+}
+
 function eventText(t: ReturnType<typeof useT>, e: DocEvent): string {
   switch (e.kind) {
     case 'created':
@@ -44,11 +50,11 @@ function eventText(t: ReturnType<typeof useT>, e: DocEvent): string {
           ? t('documents.event.revisionOf', { revises: String(e.details.revises) })
           : t('documents.event.created');
     case 'finalized':
-      return t('documents.event.finalizedAs', { label: String(e.details?.label ?? '') });
+      return t('documents.event.finalizedAs', { label: String(e.details?.label ?? '') }) + openText(t, e.details);
     case 'sent':
       return t('documents.event.sentBy', { channel: String(e.details?.channel ?? 'other') });
     case 'payment':
-      return t('documents.event.paymentRecordedOn', { label: String(e.details?.label ?? '') });
+      return t('documents.event.paymentRecordedOn', { label: String(e.details?.label ?? '') }) + openText(t, e.details);
     case 'paid':
       return t('documents.event.paidInFull');
     case 'converted':

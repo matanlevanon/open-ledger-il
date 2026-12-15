@@ -90,11 +90,15 @@ export const finalizeInput = z.object({
 });
 
 /**
- * R81: a payment that arrived in another currency than the document. `amountMinor` is what it
- * settles, in the document's currency. `paidAmountMinor` is what arrived, in `paidCurrency`.
+ * R81, R82: a payment that arrived in another currency than the document. `paidAmountMinor` is
+ * what arrived, in `paidCurrency`, and `rate` is its rate: one unit of the document's currency in
+ * the currency that arrived, or shekels for one unit of it on a shekel document. The server works
+ * out what it settles. `amountMinor`, when sent, is only compared with that.
  */
 export const receivedPaymentInput = paymentInput
   .extend({
+    amountMinor: minor.nullish(),
+    rate: rateString.nullish(),
     paidCurrency: currency.nullish(),
     paidAmountMinor: minor.positive('The amount received must be above zero.').nullish(),
   })
@@ -102,7 +106,13 @@ export const receivedPaymentInput = paymentInput
     if ((p.paidCurrency == null) !== (p.paidAmountMinor == null)) {
       issue.addIssue({ code: 'custom', path: ['paidAmountMinor'], message: 'Send the amount received together with its currency.' });
     }
-    if (p.paidCurrency != null && p.amountMinor <= 0) {
+    if (p.paidCurrency == null && p.amountMinor == null) {
+      issue.addIssue({ code: 'custom', path: ['amountMinor'], message: 'Enter the amount.' });
+    }
+    if (p.paidCurrency == null && p.rate != null) {
+      issue.addIssue({ code: 'custom', path: ['rate'], message: 'Send the rate together with the amount received.' });
+    }
+    if (p.paidCurrency != null && p.amountMinor != null && p.amountMinor <= 0) {
       issue.addIssue({ code: 'custom', path: ['amountMinor'], message: 'The settled amount must be above zero.' });
     }
   });

@@ -136,6 +136,8 @@ export interface RenderDocument {
   signed?: boolean;
   /** The document this one converted from, when linked (R17 task 6). */
   source: RenderSource | null;
+  /** R82: on a receipt that pays part of a document, what stayed open on it at issue. Absent on a full payment and on receipts issued before 1.11.2. */
+  openAfterMinor?: number | null;
   lines: RenderLine[];
   payments: RenderPayment[];
   client: RenderClient | null;

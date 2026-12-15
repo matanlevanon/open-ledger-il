@@ -23,7 +23,7 @@ import {
   getDoc,
   loadFull,
 } from './repo';
-import { receivedRate } from './received';
+import { paymentRate, receivedRate, settledAmount } from './received';
 import type { DraftInput, DraftPatch, LineInput, PaymentInput, ReceivedPaymentInput } from './schemas';
 import { backdateDays, quotesEditableUntilConverted, signatureMode } from './settings';
 import { CONVERSIONS, type DocTypeRow, RECEIPT_TYPES, REVISABLE_TYPES, displayNumber, getType } from './types';
@@ -158,6 +158,17 @@ export async function assertPaymentMethods(db: D1Database, type: DocTypeRow, pay
   }
 }
 
+/** The rate of a foreign-currency document: its own, or the Bank of Israel rate of its date. Null when there is none. */
+async function documentRate(ctx: Ctx, doc: DocRow): Promise<{ rate: string; rateDate: string | null } | null> {
+  if (doc.fx_rate) return { rate: doc.fx_rate, rateDate: doc.fx_rate_date };
+  try {
+    const q = await ctx.services.fx.rateFor(assertCurrency(doc.currency), doc.date);
+    return { rate: q.rate, rateDate: q.rateDate };
+  } catch {
+    return null;
+  }
+}
+
 async function compute(ctx: Ctx, s: DraftState): Promise<Computed> {
   const { db, services } = ctx;
   const mode = await assertModeAllows(db, s.type, s.date, bizOf(ctx));
@@ -177,16 +188,9 @@ async function compute(ctx: Ctx, s: DraftState): Promise<Computed> {
     const src = await first<DocRow>(db, 'SELECT * FROM documents WHERE id = ? AND business_id = ?', s.sourceId, bizOf(ctx));
     if (src && src.currency === s.currency) {
       const label = displayNumber(src.type, src.number) ?? '';
-      if (src.fx_rate) {
-        carried = { rate: src.fx_rate, rateDate: src.fx_rate_date, label };
-      } else {
-        try {
-          const q = await services.fx.rateFor(s.currency, src.date);
-          carried = { rate: q.rate, rateDate: q.rateDate, label };
-        } catch {
-          // No rate on file for that day: each payment falls back to its own day's rate.
-        }
-      }
+      // No rate on file for that day: each payment falls back to its own day's rate.
+      const own = await documentRate(ctx, src);
+      if (own) carried = { ...own, label };
     }
   }
 
@@ -889,6 +893,9 @@ async function finalizeDraft(ctx: Ctx, loaded: LoadedDraft, opts: { backdateReas
 
   const source = s.sourceId ? await getDoc(db, s.sourceId, bizOf(ctx)) : null;
   const sourceBalance = source && s.sourceKind === 'payment' ? await demandBalance(db, source.id, bizOf(ctx)) : null;
+  // R82: what stays open on the document it pays, fixed at issue. The receipt's PDF and both timelines show it.
+  const openAfter = sourceBalance ? sourceBalance.remaining_minor - doc.total_minor : 0;
+  const stillOpen = openAfter > 0 ? { openMinor: openAfter, currency: doc.currency } : {};
   const carried = fresh.payments.some((p) => p.fx_source === 'carried');
   const client = doc.client_id ? await loadClient(db, doc.client_id, bizOf(ctx)) : null;
   const needsAlloc = await needsAllocation(
@@ -904,7 +911,7 @@ async function finalizeDraft(ctx: Ctx, loaded: LoadedDraft, opts: { backdateReas
       status: targetStatus,
       extraStatements: (fc) => {
         const label = displayNumber(doc.type, fc.number);
-        const out: D1PreparedStatement[] = [eventStatement(db, actor, id, 'finalized', { number: fc.number, label })];
+        const out: D1PreparedStatement[] = [eventStatement(db, actor, id, 'finalized', { number: fc.number, label, ...stillOpen })];
         // R16 task 7 (payment_instructions) and R17 task 2 (payment_method_ids): a quote,
         // payment request, proforma or transaction invoice's payment note and method selection,
         // as finalized, become the client's own defaults, so the next one for them starts there.
@@ -937,9 +944,10 @@ async function finalizeDraft(ctx: Ctx, loaded: LoadedDraft, opts: { backdateReas
               label,
               amountMinor: amount,
               currency: doc.currency,
+              ...stillOpen,
             }),
           );
-          if (sourceBalance && sourceBalance.remaining_minor - doc.total_minor === 0) {
+          if (sourceBalance && openAfter === 0) {
             out.push(eventStatement(db, actor, source.id, 'paid', { by: label }));
           }
           if (carried) {
@@ -1081,10 +1089,11 @@ interface ReceivedAmount {
 }
 
 /**
- * R81: turns payments received in another currency into the document's currency. The settled amount
- * closes the document. The shekels are the ones that arrived (another foreign currency converts at
- * the Bank of Israel rate of the payment day), and the rate is shekels over the settled amount.
- * Every value is checked here, whatever the screen sent.
+ * R81, R82: turns payments received in another currency into the document's currency. The amount
+ * that arrived and the rate decide what it settles, worked out here and never taken from the
+ * caller. Without a rate, shekels take the document's own. The shekels kept are the ones that
+ * arrived. Another foreign currency converts at the Bank of Israel rate of the payment day, and
+ * then the stored rate is those shekels over the settled amount.
  */
 async function resolveReceived(
   ctx: Ctx,
@@ -1105,34 +1114,41 @@ async function resolveReceived(
     for (const p of foreign) {
       if (!allowed.has(p.paidCurrency!)) invalid(`No payment method takes ${p.paidCurrency}. Add one in Settings first.`);
     }
-    if (isDemand) {
-      const bal = await demandBalance(db, src.id, bizOf(ctx));
-      const settled = input.payments.reduce((sum, p) => sum + p.amountMinor, 0);
-      if (bal && bal.remaining_minor > 0 && settled > bal.remaining_minor) {
-        conflict('payment_exceeds_balance', `This pays more than the open ${CURRENCIES[docCurrency].symbol}${formatMinor(bal.remaining_minor, docCurrency)}.`);
-      }
-    }
   }
-  for (const { paidCurrency, paidAmountMinor, ...p } of input.payments) {
+  const open = foreign.length > 0 && isDemand ? ((await demandBalance(db, src.id, bizOf(ctx)))?.remaining_minor ?? null) : null;
+  let settledSoFar = 0;
+  for (const { paidCurrency, paidAmountMinor, rate, amountMinor: sent, ...p } of input.payments) {
     if (paidCurrency == null || paidAmountMinor == null) {
-      payments.push(p);
+      const amountMinor = sent ?? invalid('Enter the amount.');
+      payments.push({ ...p, amountMinor });
+      settledSoFar += amountMinor;
       continue;
     }
     if (paidCurrency === docCurrency) {
-      if (paidAmountMinor !== p.amountMinor) invalid('The amount received and the settled amount must match in the same currency.');
-      payments.push(p);
+      if (rate != null) invalid('A payment in the currency of the document takes no rate here.');
+      if (sent != null && paidAmountMinor !== sent) invalid('The amount received and the settled amount must match in the same currency.');
+      payments.push({ ...p, amountMinor: paidAmountMinor });
+      settledSoFar += paidAmountMinor;
       continue;
     }
     const paid = assertCurrency(paidCurrency);
+    const ownRate = rate == null && paid === HOME_CURRENCY ? (await documentRate(ctx, src))?.rate : rate;
+    const used = paymentRate(ownRate ?? invalid('Send the rate of this payment.'));
+    const amountMinor = settledAmount(paidAmountMinor, used, docCurrency === HOME_CURRENCY, open === null ? null : open - settledSoFar);
+    if (sent != null && Math.abs(sent - amountMinor) > 1) conflict('amount_mismatch', 'The amounts do not match. Reload and try again.');
+    settledSoFar += amountMinor;
     received.push({ amountMinor: paidAmountMinor, currency: paid });
     if (docCurrency === HOME_CURRENCY) {
-      // A shekel document records shekels. The implied rate is checked, not stored.
-      receivedRate(p.amountMinor, paidAmountMinor);
-      payments.push(p);
+      // A shekel document records shekels, so its receipt stores no rate.
+      payments.push({ ...p, amountMinor });
       continue;
     }
     const amountIls = paid === HOME_CURRENCY ? paidAmountMinor : convert(paidAmountMinor, (await services.fx.rateFor(paid, p.paidOn)).rate);
-    payments.push({ ...p, preset: { fxRate: receivedRate(amountIls, p.amountMinor), fxRateDate: p.paidOn, fxSource: 'agreed', amountIls } });
+    const fxRate = paid === HOME_CURRENCY ? used : receivedRate(amountIls, amountMinor);
+    payments.push({ ...p, amountMinor, preset: { fxRate, fxRateDate: p.paidOn, fxSource: 'agreed', amountIls } });
+  }
+  if (open !== null && open > 0 && settledSoFar > open) {
+    conflict('payment_exceeds_balance', `This pays more than the open ${CURRENCIES[docCurrency].symbol}${formatMinor(open, docCurrency)}. Check the amount or the rate.`);
   }
   return { payments, received };
 }

@@ -292,6 +292,13 @@ function paymentMethodTableHtml(doc: RenderDocument, lang: Lang, t: Record<strin
 </table>`;
 }
 
+/** R82: under the payments of a partial payment, what stays open, in the document's currency (docs/currency-and-fx.md, Balances). */
+function stillOpenHtml(doc: RenderDocument, label: string): string {
+  if (!doc.openAfterMinor) return '';
+  return `
+<div class="payment-method-line">${label}: <bdi dir="ltr">${currencySymbol(doc.currency)}${formatAmount(doc.openAfterMinor, doc.currency)}</bdi></div>`;
+}
+
 /**
  * The visible signature image at right, above a signer line (R16 task 8, right-aligned per the
  * SUMIT reference in R17 task 6). Printed on every finalized document, both copies; never on a
@@ -533,7 +540,7 @@ function bilingualRenderSection(doc: RenderDocument): string {
   ${allocation}
   ${printNote}
   ${notTaxInvoiceNote}
-  ${isReceiptLike ? bilingualPaymentMethodTableHtml(doc) : bilingualPaymentTransferMethodHtml(doc)}
+  ${isReceiptLike ? bilingualPaymentMethodTableHtml(doc) + stillOpenHtml(doc, bl('stillOpen')) : bilingualPaymentTransferMethodHtml(doc)}
   ${bilingualPaymentInstructionsHtml(doc)}
   ${notes}
   ${bilingualSignatureBlockHtml(doc)}${bilingualDesignFooterHtml(doc)}
@@ -570,7 +577,7 @@ function renderSection(doc: RenderDocument, lang: Lang): string {
   ${allocation}
   ${printNote}
   ${notTaxInvoiceNote}
-  ${isReceiptLike ? paymentMethodTableHtml(doc, lang, t) : paymentTransferMethodHtml(doc, lang, t)}
+  ${isReceiptLike ? paymentMethodTableHtml(doc, lang, t) + stillOpenHtml(doc, esc(t.stillOpen)) : paymentTransferMethodHtml(doc, lang, t)}
   ${paymentInstructionsHtml(doc, t)}
   ${notes}
   ${signatureBlockHtml(doc, t)}${designFooterHtml(doc, lang)}

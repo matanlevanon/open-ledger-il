@@ -161,6 +161,7 @@ export const documents = {
   'documents.event.finalizedAs': 'Finalized as {label}',
   'documents.event.sentBy': 'Sent by {channel}',
   'documents.event.paymentRecordedOn': 'Payment recorded on {label}',
+  'documents.event.stillOpen': '{amount} still open',
   'documents.event.paidInFull': 'Paid in full',
   'documents.event.convertedTo': 'Converted to {label}',
   'documents.event.creditedBy': 'Credited by {label}',

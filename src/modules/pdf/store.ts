@@ -143,6 +143,19 @@ async function fetchSource(db: D1Database, sourceId: number | null | undefined):
   return { typeNameEn: row.type_name_en, typeNameHe: row.type_name_he ?? row.type_name_en, number: row.number };
 }
 
+/**
+ * R82: what stayed open on the document this receipt pays, as written on its timeline at issue.
+ * Never worked out again, so a later copy prints what the original printed.
+ */
+async function fetchOpenAfter(db: D1Database, documentId: number): Promise<number | null> {
+  const row = await first<{ open: number | null }>(
+    db,
+    "SELECT json_extract(details, '$.openMinor') AS open FROM document_events WHERE document_id = ? AND kind = 'finalized' ORDER BY id LIMIT 1",
+    documentId,
+  );
+  return row?.open ?? null;
+}
+
 function toRenderPaymentMethod(row: { display_name: string; type: string; details: string }): RenderPaymentMethod {
   return {
     displayName: row.display_name,
@@ -184,12 +197,13 @@ export async function loadRenderDocument(
 
   const businessId = Number(row.business_id ?? 1);
   const brandId = row.brand_id === null || row.brand_id === undefined ? null : Number(row.brand_id);
-  const [client, series, business, kind, source, paymentMethods] = await Promise.all([
+  const [client, series, business, kind, source, openAfterMinor, paymentMethods] = await Promise.all([
     fetchClient(db, row.client_id === null || row.client_id === undefined ? null : Number(row.client_id)),
     fetchSeries(db, String(row.series_id)),
     fetchBusiness(db, businessId, brandId, options.ownerTaxId, options.files),
     fetchKind(db, String(row.type)),
     fetchSource(db, meta?.source_id ?? null),
+    fetchOpenAfter(db, documentId),
     fetchPaymentMethods(db, (row.payment_method_ids as string | null) ?? null, businessId),
   ]);
 
@@ -237,6 +251,7 @@ export async function loadRenderDocument(
     paymentMethods,
     isOriginal,
     source,
+    openAfterMinor,
     lines: loaded.lines
       .slice()
       .sort((a, b) => Number(a.position) - Number(b.position))

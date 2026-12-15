@@ -157,6 +157,7 @@ export const documents: Record<keyof typeof en, string> = {
   'documents.event.finalizedAs': 'הונפק כ-{label}',
   'documents.event.sentBy': 'נשלח באמצעות {channel}',
   'documents.event.paymentRecordedOn': 'תשלום נרשם בתאריך {label}',
+  'documents.event.stillOpen': 'נותרו פתוחים {amount}',
   'documents.event.paidInFull': 'שולם במלואו',
   'documents.event.convertedTo': 'הומר ל-{label}',
   'documents.event.creditedBy': 'זוכה על ידי {label}',

@@ -253,6 +253,20 @@ describe('R81 Match to document opens Record payment in the bank currency', () =
     expect(calls.find((c) => c.path === '/api/documents/25/record-payment')!.body).toMatchObject({ payments: [{ amountMinor: 49106, paidCurrency: 'ILS', paidAmountMinor: 174660, rate: '3.5568', paidOn: '2026-12-09' }] });
   });
 
+  it('the timeline says what a partial payment left open', async () => {
+    routes['GET /api/documents/25'] = () => ({
+      document: doc({ id: 25, ...eur, remaining_minor: 894, paid_minor: 49106 }),
+      lines: [],
+      payments: [],
+      meta: null,
+      source: null,
+      links: { outgoing: [], incoming: [] },
+      events: [{ id: 1, kind: 'payment', at: '2026-12-15T08:00:00Z', user_email: null, details: { label: '400-0009', amountMinor: 49106, openMinor: 894, currency: 'EUR' } }],
+    });
+    renderAt('/income/documents/25');
+    expect(await screen.findByText('Payment recorded on 400-0009. €8.94 still open')).toBeInTheDocument();
+  });
+
   it('Back returns to the bank list that opened the document, and to its parent with no valid from', async () => {
     open(eur, `payAmount=174660&payCurrency=ILS&payOn=2026-12-09&from=${encodeURIComponent('/expenses/bank?status=unmatched')}`);
     expect(await screen.findByTestId('back-link')).toHaveAttribute('href', '/expenses/bank?status=unmatched');

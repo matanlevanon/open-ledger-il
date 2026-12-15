@@ -36,9 +36,13 @@ Allowed. The ILS figure on the receipt is the amount paid in shekels. For a paym
 
 A €500 request can be paid with shekels. Record payment takes the currency that arrived.
 
-- Received is what arrived. Settles is what it closes, in the document's currency.
-- The receipt's ILS figure is the amount received, to the agora. The rate is received over settled, to 4 decimals, source `agreed`.
-- The rate is rounded, the ILS figure is not. Rate times amount can differ from it by some agorot.
+- Received is what arrived. Rate starts at the document's rate (its own, or the Bank of Israel rate of its date) and can be changed.
+- Settles is worked out: received ÷ rate, rounded half up to the cent. Nobody types it. The server works it out again and stores its own figure.
+- A smaller amount is a partial payment. The rest stays open in the document's currency.
+- Settles within 0.01 of the open balance counts as full payment.
+- The receipt's ILS figure is the amount received, to the agora. The rate is the one used, source `agreed`. Rate times settled can differ from the ILS figure by some agorot.
+- A shekel document paid in foreign currency has no rate of its own. It starts at the Bank of Israel rate of the payment day, and settles received × rate.
+- A partial receipt prints what stays open. The figure is fixed at issue, so every copy prints the same one.
 - Another foreign currency (one a payment method of the brand takes) converts to ILS at the Bank of Israel rate of the payment day. The timeline keeps the amount that arrived.
 - The server refuses a settled amount above the open balance, a rate outside 0.0001 to 10000, and a currency outside the list.
 
