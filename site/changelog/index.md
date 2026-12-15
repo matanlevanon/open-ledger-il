@@ -1,8 +1,23 @@
 # יומן שינויים
 
-כל הגרסאות, מהחדשה לישנה. הגרסה הנוכחית היא 1.11.1.
+כל הגרסאות, מהחדשה לישנה. הגרסה הנוכחית היא 1.11.2.
 
 יומן השינויים נכתב באנגלית.
+
+## 1.11.2 (2026-12-15)
+
+The Unified File output of existing documents is unchanged. No migrations.
+
+### Documents
+
+- A payment in another currency uses the document's rate. ₪1,746.60 on a €500 request at 3.5568 pays €491.06 and leaves €8.94 open. Before, it closed the whole request at a lower rate.
+- Record payment shows Received, Rate and Settles. You can change the rate or tick the Bank of Israel rate of the payment day. Settles is worked out for you.
+- Record payment shows what stays open before you record. It refuses a payment above the open balance and warns when the rate is more than 10% from the document's rate.
+- A receipt for part of a document prints what is still open. The timeline shows it too.
+
+### Bank activity and the Financy Dashboard
+
+- Match to document opens with the deposit amount and the document's rate.
 
 ## 1.11.1 (2026-12-15)
 
