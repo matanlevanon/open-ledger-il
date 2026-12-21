@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Open Ledger IL changelog: what changed in each version</title>
-<meta name="description" content="Every Open Ledger IL release and what changed in it, newest first. The current version is 1.11.2.">
+<meta name="description" content="Every Open Ledger IL release and what changed in it, newest first. The current version is 1.11.3.">
 <link rel="canonical" href="https://open-ledger.dev/en/changelog/">
 <link rel="alternate" hreflang="he" href="https://open-ledger.dev/changelog/">
 <link rel="alternate" hreflang="en" href="https://open-ledger.dev/en/changelog/">
@@ -12,7 +12,7 @@
 <link rel="alternate" type="text/markdown" href="/en/changelog/index.md">
 <meta property="og:site_name" content="Open Ledger IL">
 <meta property="og:title" content="Open Ledger IL changelog: what changed in each version">
-<meta property="og:description" content="Every Open Ledger IL release and what changed in it, newest first. The current version is 1.11.2.">
+<meta property="og:description" content="Every Open Ledger IL release and what changed in it, newest first. The current version is 1.11.3.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://open-ledger.dev/en/changelog/">
 <meta property="og:image" content="https://open-ledger.dev/assets/og/en-changelog.png?v=07f30626fb">
@@ -21,7 +21,7 @@
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Open Ledger IL changelog: what changed in each version">
-<meta name="twitter:description" content="Every Open Ledger IL release and what changed in it, newest first. The current version is 1.11.2.">
+<meta name="twitter:description" content="Every Open Ledger IL release and what changed in it, newest first. The current version is 1.11.3.">
 <meta name="twitter:image" content="https://open-ledger.dev/assets/og/en-changelog.png?v=07f30626fb">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/inter-latin.3100e775.woff2" as="font" type="font/woff2" crossorigin>
@@ -455,10 +455,14 @@ section[id] { scroll-margin-top: 72px; }
   <div class="wrap page">
     <nav class="crumbs" aria-label="Breadcrumbs"><ol><li><a href="/en/">Home</a></li><li aria-current="page">Changelog</li></ol></nav>
     <h1>Changelog</h1>
-    <p class="lead">Every release, newest first. The current version is 1.11.2.</p>
+    <p class="lead">Every release, newest first. The current version is 1.11.3.</p>
   </div>
   <section class="plain">
-    <div class="wrap"><div class="prose changelog" lang="en"><h2 id="1-11-2-2026-12-15">1.11.2 (2026-12-15)</h2>
+    <div class="wrap"><div class="prose changelog" lang="en"><h2 id="1-11-3-2026-12-22">1.11.3 (2026-12-22)</h2>
+<p>The Unified File output is unchanged. No migrations.</p>
+<h3 id="security">Security</h3>
+<ul><li>The PDF engine moves to @cloudflare/puppeteer 3.0. The old version carried packages with published security advisories, used only for downloading a browser, which the Ledger never does.</li><li>Dependencies updated to versions without published advisories: vite, react-router, zod, hono, ws, undici, sharp and others. The weekly security scan passes again.</li></ul>
+<h2 id="1-11-2-2026-12-15">1.11.2 (2026-12-15)</h2>
 <p>The Unified File output of existing documents is unchanged. No migrations.</p>
 <h3 id="documents">Documents</h3>
 <ul><li>A payment in another currency uses the document's rate. ₪1,746.60 on a €500 request at 3.5568 pays €491.06 and leaves €8.94 open. Before, it closed the whole request at a lower rate.</li><li>Record payment shows Received, Rate and Settles. You can change the rate or tick the Bank of Israel rate of the payment day. Settles is worked out for you.</li><li>Record payment shows what stays open before you record. It refuses a payment above the open balance and warns when the rate is more than 10% from the document's rate.</li><li>A receipt for part of a document prints what is still open. The timeline shows it too.</li></ul>

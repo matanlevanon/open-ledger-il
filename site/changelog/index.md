@@ -1,8 +1,17 @@
 # יומן שינויים
 
-כל הגרסאות, מהחדשה לישנה. הגרסה הנוכחית היא 1.11.2.
+כל הגרסאות, מהחדשה לישנה. הגרסה הנוכחית היא 1.11.3.
 
 יומן השינויים נכתב באנגלית.
+
+## 1.11.3 (2026-12-22)
+
+The Unified File output is unchanged. No migrations.
+
+### Security
+
+- The PDF engine moves to @cloudflare/puppeteer 3.0. The old version carried packages with published security advisories, used only for downloading a browser, which the Ledger never does.
+- Dependencies updated to versions without published advisories: vite, react-router, zod, hono, ws, undici, sharp and others. The weekly security scan passes again.
 
 ## 1.11.2 (2026-12-15)
 
