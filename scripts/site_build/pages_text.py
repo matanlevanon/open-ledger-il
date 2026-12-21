@@ -93,14 +93,14 @@ PAGES = {
 
 NAV = {
     # R62: the header. "how" is the How it works section of the pricing page.
-    'en': [('features', 'Features'), ('how', 'How it works'), ('pricing', 'Pricing'), ('guides', 'Guides'), ('firms', 'For accountants')],
-    'he': [('features', 'יכולות'), ('how', 'איך זה עובד'), ('pricing', 'מחירים'), ('guides', 'מדריכים'), ('firms', 'לרואי חשבון')],
+    'en': [('features', 'Features'), ('how', 'How it works'), ('pricing', 'Pricing'), ('guides', 'Guides'), ('help', 'Help'), ('firms', 'For accountants')],
+    'he': [('features', 'יכולות'), ('how', 'איך זה עובד'), ('pricing', 'מחירים'), ('guides', 'מדריכים'), ('help', 'עזרה'), ('firms', 'לרואי חשבון')],
 }
 
-# Pages that left the header in R62. The footer and the phone menu still list them.
+# Pages that left the header in R62. The footer and the phone menu still list them. Help came back to the header on 2026-12-21.
 NAV_MORE = {
-    'en': [('demo', 'Demo'), ('registration', 'Registration'), ('help', 'Help')],
-    'he': [('demo', 'הדגמה'), ('registration', 'רישום'), ('help', 'עזרה')],
+    'en': [('demo', 'Demo'), ('registration', 'Registration')],
+    'he': [('demo', 'הדגמה'), ('registration', 'רישום')],
 }
 
 FOOT = {

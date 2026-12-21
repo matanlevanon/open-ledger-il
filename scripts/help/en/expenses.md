@@ -1,7 +1,7 @@
 ---
 title: Get your expenses into the Ledger
 description: Forward receipts by email, upload them, or import a month from Google Drive. Each one is read by AI and waits for your check.
-updated: 2026-11-12
+updated: 2026-12-21
 published: true
 nav: Expenses
 order: 10
@@ -53,6 +53,10 @@ Settings shows no address for this route, since you picked it. The allowed sende
 
 If the address leaks or gets spam, click **Make a new address**. The old one stops at once. Update the Gmail filter with the new one.
 
+### Who may send
+
+The inbox takes an email only when Cloudflare confirms who sent it, and only from your allowed senders. Mail that fails the check shows **Sender not verified** under **Last received**. The inbox reads at most 30 emails an hour.
+
 ## Upload
 
 The quickest way.
@@ -63,6 +67,17 @@ The quickest way.
 4. Without a key, type the details yourself.
 
 To add a reading key after the install, see [Add or change a key](/en/help/keys-later/).
+
+## An expense without a file
+
+For an expense with no file yet, like rent paid by check:
+
+1. In **Expenses**, click **New expense**.
+2. Fill in the supplier, the amount, the date and the category. Add a **Check number** if you like.
+3. For rent, tick **Repeats monthly** and set the **Deposit day of the month**. One entry makes a month for each check, each with its own check number and deposit date.
+4. Attach the file later from the expense. In a series, one file can serve every month, for example the rent contract.
+
+To remove a series, open one of its months and click **Delete the series**. Months you changed on their own and filed months stay.
 
 ## A month from Google Drive
 
@@ -180,6 +195,10 @@ It keeps the picked accounts' balances and transactions: date, amount, currency,
 **Choose accounts** changes the picks. Unticking an account deletes its stored transactions. **Disconnect** stops the sync. **Delete bank data** removes everything pulled.
 
 The Financy link is a partner link. If you join a paid plan, the Ledger's developer earns a commission.
+
+### Search and card charges
+
+**Bank activity** has a search box. Type a business or a description. A card charge shows once: the pending line and the posted line of the same charge become one line, and its match or expense stays.
 
 ## Wise Business
 

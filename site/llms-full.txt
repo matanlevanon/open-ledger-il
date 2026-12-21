@@ -688,7 +688,10 @@ Source: https://open-ledger.dev/guides/
 - [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)סדר המסמכים בלדג'ר, מהצעת מחיר ודרישת תשלום ועד הקבלה, ולמה הקבלה היא המסמך שנחשב.
 - [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)הכללים למשלוח קבלות וחשבוניות במייל, לפי סעיף 18ב וחוק חתימה אלקטרונית, היכולת בלדג'ר שעונה על כל כלל, והצעד היחיד שנשאר לכם.
 - [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)סולק גובה את הכסף והלדג'ר מוציא את הקבלות, ידנית או אוטומטית, בלי שני מסמכים לאותו תשלום.
+- [דוחות](https://open-ledger.dev/help/reports/)כל הדוחות בלדג'ר, מה כל אחד מציג, ואיך הסכומים מסכימים בין הדוחות.
 - [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)העברת קבלות במייל, העלאה, או ייבוא חודש מגוגל דרייב. כל אחת נקראת עם AI ומחכה לבדיקה שלכם.
+- [מה מוכר למס](https://open-ledger.dev/help/what-counts-for-tax/)כל קטגוריית הוצאה קובעת כמה מוכר למס הכנסה וכמה מע"מ מקזזים. מגדירים פרופיל מס, בודקים את התקרות השנתיות ומחילים שיעורים חדשים על הוצאות קודמות.
+- [תלושי שכר](https://open-ledger.dev/help/salary-slips/)עובדים גם כשכירים? מעלים תלושי שכר וטופס 106. הם מופיעים בדשבורד, ולפי בקשה בשני דוחות הכנסה. נתוני העסק לא משתנים.
 - [שליחת מסמכים במייל, בלי ספאם](https://open-ledger.dev/help/email/)חיבור Resend כדי שהלדג'ר ישלח קבלות וחשבוניות מהדומיין שלכם, והגדרות ה-DNS והניסוח שמשאירים אותן בתיבה הראשית.
 - [חיבור Claude או אפליקציית AI אחרת (MCP)](https://open-ledger.dev/help/connect-claude/)נותנים ל-Claude Desktop או ל-Claude Code גישה ללדג'ר עם כתובת ה-MCP והטוקן, ומה עושים כשהטוקן אבד.
 - [API לאפליקציות אחרות](https://open-ledger.dev/help/api/)מחברים את Financy, Make, Zapier, n8n או את התוכנה של רואה החשבון ללדג'ר עם מפתח API, ומה ה-API יכול ולא יכול לעשות.
@@ -2055,6 +2058,9 @@ Step-by-step instructions, in the order you need them. Start at the top if this 
 - [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)The rules for emailing receipts and invoices under instruction 18ב, the Ledger feature behind each rule, and the one step left to you.
 - [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)Use a card payment provider for collecting money and the Ledger for the receipts, by hand or automatically, without two documents for one payment.
 - [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)Forward receipts by email, upload them, or import a month from Google Drive. Each one is read by AI and waits for your check.
+- [Reports](https://open-ledger.dev/en/help/reports/)Every report in the Ledger, what each one shows, and how the totals agree across reports.
+- [Salary slips](https://open-ledger.dev/en/help/salary-slips/)Upload payslips and Form 106 from a job beside the business. Salary shows on the dashboard and, if you ask, in two income reports.
+- [What counts for tax](https://open-ledger.dev/en/help/what-counts-for-tax/)How much of each expense counts for income tax and VAT. Set your tax profile, check the yearly caps, apply new rates to past expenses.
 - [Send documents by email, and keep them out of spam](https://open-ledger.dev/en/help/email/)Connect Resend so the Ledger emails receipts and invoices from your own domain, and the DNS and wording that keep them in the inbox.
 - [Connect Claude or another AI app (MCP)](https://open-ledger.dev/en/help/connect-claude/)Give Claude Desktop or Claude Code access to your Ledger with the MCP address and token, and what to do when the token is lost.
 - [API for other apps](https://open-ledger.dev/en/help/api/)Connect Financy, Make, Zapier, n8n or your accountant's software to your Ledger with an API key, and what the API can and cannot do.
@@ -4750,7 +4756,7 @@ Source: https://open-ledger.dev/en/guides/unified-file/
 
 מחברים את Financy, Make, Zapier, n8n או את התוכנה של רואה החשבון ללדג'ר עם מפתח API, ומה ה-API יכול ולא יכול לעשות.
 
-עודכן 2026-10-20
+עודכן 2026-12-21
 
 ה-API נותן לאפליקציה אחרת לקרוא את הלדג'ר: Financy שמשווה חיובים בבנק, Make, Zapier או n8n שמעבירים נתונים בין אפליקציות, או התוכנה של רואה החשבון. כל אפליקציה מקבלת מפתח משלה, ואפשר לנתק כל אחת מהן בכל רגע.
 
@@ -4844,6 +4850,10 @@ Source: https://open-ledger.dev/en/guides/unified-file/
 
 הלדג'ר שלכם מפרסם אותו, עם כל שדה ודוגמה, בכתובת `https://<your-ledger>/v1/openapi.json`. לא צריך מפתח. מייבאים אותו ל-Postman, ל-Make או לכל כלי OpenAPI.
 
+## אחוזי מס
+
+הוצאות ב-API ובשרת ה-MCP מקבלות ומחזירות את האחוז המוכר למס הכנסה ואת אחוז המע"מ שמקזזים. ראו [מה מוכר למס](https://open-ledger.dev/help/what-counts-for-tax/).
+
 עדיין תקועים? [כתבו לנו מעמוד המחירים.](https://open-ledger.dev/pricing/#setup)
 
 ## עוד עזרה
@@ -4857,7 +4867,10 @@ Source: https://open-ledger.dev/en/guides/unified-file/
 - [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
 - [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
 - [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
+- [דוחות](https://open-ledger.dev/help/reports/)
 - [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)
+- [מה מוכר למס](https://open-ledger.dev/help/what-counts-for-tax/)
+- [תלושי שכר](https://open-ledger.dev/help/salary-slips/)
 - [שליחת מסמכים במייל, בלי ספאם](https://open-ledger.dev/help/email/)
 - [חיבור Claude או אפליקציית AI אחרת (MCP)](https://open-ledger.dev/help/connect-claude/)
 - [הוספה או החלפה של מפתח אחרי ההתקנה](https://open-ledger.dev/help/keys-later/)
@@ -4919,7 +4932,10 @@ Source: https://open-ledger.dev/help/api/
 - [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
 - [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
 - [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
+- [דוחות](https://open-ledger.dev/help/reports/)
 - [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)
+- [מה מוכר למס](https://open-ledger.dev/help/what-counts-for-tax/)
+- [תלושי שכר](https://open-ledger.dev/help/salary-slips/)
 - [שליחת מסמכים במייל, בלי ספאם](https://open-ledger.dev/help/email/)
 - [חיבור Claude או אפליקציית AI אחרת (MCP)](https://open-ledger.dev/help/connect-claude/)
 - [API לאפליקציות אחרות](https://open-ledger.dev/help/api/)
@@ -5073,7 +5089,10 @@ Source: https://open-ledger.dev/help/before-you-start/
 - [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
 - [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
 - [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
+- [דוחות](https://open-ledger.dev/help/reports/)
 - [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)
+- [מה מוכר למס](https://open-ledger.dev/help/what-counts-for-tax/)
+- [תלושי שכר](https://open-ledger.dev/help/salary-slips/)
 - [שליחת מסמכים במייל, בלי ספאם](https://open-ledger.dev/help/email/)
 - [חיבור Claude או אפליקציית AI אחרת (MCP)](https://open-ledger.dev/help/connect-claude/)
 - [API לאפליקציות אחרות](https://open-ledger.dev/help/api/)
@@ -5157,7 +5176,10 @@ Source: https://open-ledger.dev/help/brands/
 - [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
 - [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
 - [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
+- [דוחות](https://open-ledger.dev/help/reports/)
 - [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)
+- [מה מוכר למס](https://open-ledger.dev/help/what-counts-for-tax/)
+- [תלושי שכר](https://open-ledger.dev/help/salary-slips/)
 - [שליחת מסמכים במייל, בלי ספאם](https://open-ledger.dev/help/email/)
 - [חיבור Claude או אפליקציית AI אחרת (MCP)](https://open-ledger.dev/help/connect-claude/)
 - [API לאפליקציות אחרות](https://open-ledger.dev/help/api/)
@@ -5254,7 +5276,10 @@ Cloudflare לא מציג סוד שוב, אז יוצרים טוקן חדש. הי�
 - [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
 - [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
 - [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
+- [דוחות](https://open-ledger.dev/help/reports/)
 - [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)
+- [מה מוכר למס](https://open-ledger.dev/help/what-counts-for-tax/)
+- [תלושי שכר](https://open-ledger.dev/help/salary-slips/)
 - [שליחת מסמכים במייל, בלי ספאם](https://open-ledger.dev/help/email/)
 - [API לאפליקציות אחרות](https://open-ledger.dev/help/api/)
 - [הוספה או החלפה של מפתח אחרי ההתקנה](https://open-ledger.dev/help/keys-later/)
@@ -5376,7 +5401,10 @@ Source: https://open-ledger.dev/help/connect-claude/
 - [חיבור לרשות המסים למספרי הקצאה](https://open-ledger.dev/help/tax-authority/)
 - [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
 - [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
+- [דוחות](https://open-ledger.dev/help/reports/)
 - [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)
+- [מה מוכר למס](https://open-ledger.dev/help/what-counts-for-tax/)
+- [תלושי שכר](https://open-ledger.dev/help/salary-slips/)
 - [שליחת מסמכים במייל, בלי ספאם](https://open-ledger.dev/help/email/)
 - [חיבור Claude או אפליקציית AI אחרת (MCP)](https://open-ledger.dev/help/connect-claude/)
 - [API לאפליקציות אחרות](https://open-ledger.dev/help/api/)
@@ -5472,7 +5500,10 @@ Source: https://open-ledger.dev/help/digital-signature/
 - [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
 - [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
 - [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
+- [דוחות](https://open-ledger.dev/help/reports/)
 - [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)
+- [מה מוכר למס](https://open-ledger.dev/help/what-counts-for-tax/)
+- [תלושי שכר](https://open-ledger.dev/help/salary-slips/)
 - [שליחת מסמכים במייל, בלי ספאם](https://open-ledger.dev/help/email/)
 - [חיבור Claude או אפליקציית AI אחרת (MCP)](https://open-ledger.dev/help/connect-claude/)
 - [API לאפליקציות אחרות](https://open-ledger.dev/help/api/)
@@ -5533,7 +5564,10 @@ Source: https://open-ledger.dev/help/document-design/
 - [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
 - [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
 - [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
+- [דוחות](https://open-ledger.dev/help/reports/)
 - [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)
+- [מה מוכר למס](https://open-ledger.dev/help/what-counts-for-tax/)
+- [תלושי שכר](https://open-ledger.dev/help/salary-slips/)
 - [חיבור Claude או אפליקציית AI אחרת (MCP)](https://open-ledger.dev/help/connect-claude/)
 - [API לאפליקציות אחרות](https://open-ledger.dev/help/api/)
 - [הוספה או החלפה של מפתח אחרי ההתקנה](https://open-ledger.dev/help/keys-later/)
@@ -5554,7 +5588,7 @@ Source: https://open-ledger.dev/help/email/
 
 העברת קבלות במייל, העלאה, או ייבוא חודש מגוגל דרייב. כל אחת נקראת עם AI ומחכה לבדיקה שלכם.
 
-עודכן 2026-11-12
+עודכן 2026-12-21
 
 ## העברת קבלות במייל
 
@@ -5602,6 +5636,10 @@ Source: https://open-ledger.dev/help/email/
 
 אם הכתובת דלפה או מקבלת ספאם, לוחצים **Make a new address**. הישנה מפסיקה מיד. מעדכנים את המסנן בג'ימייל עם החדשה.
 
+### מי רשאי לשלוח
+
+התיבה מקבלת מייל רק כש-Cloudflare מאשר מי שלח אותו, ורק מהשולחים המורשים. מייל שלא עובר את הבדיקה מופיע כ-**Sender not verified** תחת **Last received**. התיבה קוראת עד 30 מיילים בשעה.
+
 ## העלאה
 
 הדרך המהירה.
@@ -5612,6 +5650,17 @@ Source: https://open-ledger.dev/help/email/
 4. בלי מפתח, מקלידים את הפרטים לבד.
 
 להוספת מפתח קריאה אחרי ההתקנה ראו [הוספה או החלפה של מפתח](https://open-ledger.dev/help/keys-later/).
+
+## הוצאה בלי קובץ
+
+להוצאה שעוד אין לה קובץ, כמו שכר דירה בצ'קים:
+
+1. ב**הוצאות** לוחצים **New expense** (הוצאה חדשה).
+2. ממלאים ספק, סכום, תאריך וקטגוריה. אפשר להוסיף **Check number** (מספר צ'ק).
+3. לשכר דירה מסמנים **Repeats monthly** (חוזרת כל חודש) וקובעים את **Deposit day of the month** (יום ההפקדה בחודש). רישום אחד יוצר חודש לכל צ'ק, כל אחד עם מספר צ'ק ותאריך הפקדה משלו.
+4. את הקובץ מצרפים אחר כך מתוך ההוצאה. בסדרה, קובץ אחד משמש את כל החודשים, למשל חוזה השכירות.
+
+כדי למחוק סדרה, פותחים אחד החודשים ולוחצים **Delete the series** (מחיקת הסדרה). חודשים ששיניתם לחוד וחודשים שתויקו נשארים.
 
 ## חודש מגוגל דרייב
 
@@ -5730,6 +5779,10 @@ Source: https://open-ledger.dev/help/email/
 
 הקישור ל-Financy הוא קישור שותפים. אם תצטרפו לתוכנית בתשלום, המפתח של הלדג'ר מקבל עמלה.
 
+### חיפוש וחיובי כרטיס
+
+ב**Bank activity** (תנועות בבנק) יש תיבת חיפוש. מקלידים שם עסק או תיאור. חיוב כרטיס מופיע פעם אחת: השורה הממתינה והשורה הסופית של אותו חיוב הופכות לשורה אחת, וההתאמה או ההוצאה שלה נשארות.
+
 ## Wise Business
 
 עסק שמקבל תשלומים מחו"ל מחזיק לא פעם חשבון Wise Business. הלדג'ר קורא את היתרות והתנועות שלו, לקריאה בלבד, ו-Wise מודיע ל-Ledger ברגע שנכנס כסף. הפקדה שמתאימה לדרישת תשלום פתוחה מקבלת **Record payment**, ממולא מראש לאישור שלכם. הלדג'ר לעולם לא מעביר כסף: אין לו קריאה ששולחת, ממירה או מושכת.
@@ -5776,6 +5829,9 @@ Source: https://open-ledger.dev/help/email/
 - [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
 - [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
 - [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
+- [דוחות](https://open-ledger.dev/help/reports/)
+- [מה מוכר למס](https://open-ledger.dev/help/what-counts-for-tax/)
+- [תלושי שכר](https://open-ledger.dev/help/salary-slips/)
 - [שליחת מסמכים במייל, בלי ספאם](https://open-ledger.dev/help/email/)
 - [חיבור Claude או אפליקציית AI אחרת (MCP)](https://open-ledger.dev/help/connect-claude/)
 - [API לאפליקציות אחרות](https://open-ledger.dev/help/api/)
@@ -5797,7 +5853,7 @@ Source: https://open-ledger.dev/help/expenses/
 
 סדר המסמכים בלדג'ר, מהצעת מחיר ודרישת תשלום ועד הקבלה, ולמה הקבלה היא המסמך שנחשב.
 
-עודכן 2026-10-17
+עודכן 2026-12-21
 
 ## הסדר
 
@@ -5821,6 +5877,18 @@ Source: https://open-ledger.dev/help/expenses/
 2. ממלאים איך ומתי הלקוח שילם ואת הסכום.
 3. מאשרים. הלדג'ר מוציא קבלה ממוספרת וחתומה ומקשר אותה לדרישה.
 4. שולחים את הקבלה באותה דרך.
+
+## תשלום במטבע אחר
+
+דרישה ביורו או בדולר אפשר לשלם בשקלים, או בחלקים. **Record payment** (רשום תשלום) מציג שלושה שדות:
+
+- **Received** (התקבל): הסכום שהגיע, במטבע שבו הגיע.
+- השער: השער של המסמך כברירת מחדל. אפשר לשנות, או לבחור **Bank of Israel rate** (שער בנק ישראל) של יום התשלום.
+- **Settles** (סוגר): כמה מהמסמך התשלום הזה סוגר. הלדג'ר מחשב את זה.
+
+לפני האישור הלדג'ר מציג מה יישאר פתוח. הוא מסרב לתשלום גבוה מהיתרה הפתוחה, ומזהיר כשהשער רחוק ביותר מ-10% מהשער של המסמך. קבלה על חלק ממסמך מדפיסה מה עוד פתוח, וגם ציר הזמן מציג את זה.
+
+רשימת אמצעי התשלום מציגה רק את האמצעים של המותג של המסמך.
 
 ## טעויות
 
@@ -5847,7 +5915,10 @@ Source: https://open-ledger.dev/help/expenses/
 - [חיבור לרשות המסים למספרי הקצאה](https://open-ledger.dev/help/tax-authority/)
 - [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
 - [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
+- [דוחות](https://open-ledger.dev/help/reports/)
 - [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)
+- [מה מוכר למס](https://open-ledger.dev/help/what-counts-for-tax/)
+- [תלושי שכר](https://open-ledger.dev/help/salary-slips/)
 - [שליחת מסמכים במייל, בלי ספאם](https://open-ledger.dev/help/email/)
 - [חיבור Claude או אפליקציית AI אחרת (MCP)](https://open-ledger.dev/help/connect-claude/)
 - [API לאפליקציות אחרות](https://open-ledger.dev/help/api/)
@@ -5869,7 +5940,7 @@ Source: https://open-ledger.dev/help/first-invoice/
 
 הכניסה הראשונה ללדג'ר, פרטי העסק, לוגו, חתימה ומספור, ובדיקה של קבלה אחת לפני שמתחילים לעבוד.
 
-עודכן 2026-10-17
+עודכן 2026-12-21
 
 ## כניסה
 
@@ -5879,6 +5950,14 @@ Source: https://open-ledger.dev/help/first-invoice/
 
 כל כניסה עובדת כך. מי שהמייל שלו לא ברשימה לא מגיע ללדג'ר בכלל, Cloudflare עוצר אותו קודם.
 
+## אשף ההגדרה
+
+עסק חדש פותח אשף קצר: סוג העסק, פרטי העסק, רשות המסים, אמצעי תשלום, פרטי בנק ופרופיל מס. לוגו, חתימה וחיבור הבנק הם רשות.
+
+מדלגים על שלב והאשף אומר מה לא יעבוד ואיפה להשלים אחר כך. כרטיס **Finish setup** (השלמת ההגדרה) בדשבורד מציג מה נשאר. אפשר להסתיר אותו, או להפעיל שוב מ-**Settings > Business > Run the setup walkthrough** (הפעלת אשף ההגדרה).
+
+הסעיפים הבאים עוברים על אותם שלבים ידנית.
+
 ## פרטי העסק
 
 הכניסה הראשונה פותחת את מסך ההגדרה. הלדג'ר לא יוצר אף מסמך עד שהשדות החובה מלאים: שם העסק באנגלית ובעברית, מספר העוסק והכתובת. אותו טופס נמצא ב-**Settings > Business**.
@@ -5887,7 +5966,7 @@ Source: https://open-ledger.dev/help/first-invoice/
 
 ## לוגו וחתימה
 
-- **Settings > Business > Logo > Upload image.** קובץ PNG, JPEG, WebP או SVG, עד 2MB.
+- **Settings > Business > Logo > Upload image.** כשיש כמה מותגים, לכל מותג לוגו משלו תחת **Settings > Brands** (מותגים). קובץ PNG, JPEG או WebP, עד 2MB. לוגו SVG מגרסה קודמת עדיין מודפס, וההגדרות מבקשות להעלות אותו שוב כ-PNG, JPEG או WebP.
 - **Settings > Signature > Signature image > Upload image.** הכי טוב PNG עם רקע שקוף. החתימה מודפסת מעל שורת החותם בכל מסמך.
 
 ## מספור, אם עבדתם קודם בתוכנה אחרת
@@ -5922,7 +6001,10 @@ Source: https://open-ledger.dev/help/first-invoice/
 - [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
 - [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
 - [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
+- [דוחות](https://open-ledger.dev/help/reports/)
 - [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)
+- [מה מוכר למס](https://open-ledger.dev/help/what-counts-for-tax/)
+- [תלושי שכר](https://open-ledger.dev/help/salary-slips/)
 - [שליחת מסמכים במייל, בלי ספאם](https://open-ledger.dev/help/email/)
 - [חיבור Claude או אפליקציית AI אחרת (MCP)](https://open-ledger.dev/help/connect-claude/)
 - [API לאפליקציות אחרות](https://open-ledger.dev/help/api/)
@@ -5944,7 +6026,7 @@ Source: https://open-ledger.dev/help/first-sign-in/
 
 ניהול הספרים של כל הלקוחות בלדג'ר אחד. מה משתנה במהדורת המשרד, מי ניגש למה, מפתחות חתימה, מעבר לקוח, תקופת שמירה ועלויות.
 
-עודכן 2026-12-07
+עודכן 2026-12-21
 
 מהדורת המשרד מנהלת עסקי לקוחות רבים בלדג'ר אחד. לכל לקוח יש מספור, שרשרת hash, מפתח חתימה, קבצים ובעלים משלו. בעלים של שני לקוחות לא רואים זה את זה.
 
@@ -6003,6 +6085,10 @@ Source: https://open-ledger.dev/help/first-sign-in/
 
 אפשר גם לדג'ר לכל לקוח: לכל לקוח התקנה משלו. כל לדג'ר משתמש ב-5 מתוך 250 טריגרי ה-cron שחשבון Cloudflare בתשלום מאפשר, כלומר כ-50 לקוחות לחשבון, וכל אחד מתעדכן בנפרד.
 
+## בעלים ומתגים לכל עסק
+
+לקוח שהוא בעל העסק רואה רק את העסק שלו. המתגים ותאריך הסיום של רואה חשבון נקבעים לכל עסק, כך שאפשר לתת לאדם הכנסות בעסק של לקוח אחד והוצאות בעסק של לקוח אחר. הגדרות לכל הלדג'ר נשארות אצל מנהל הלדג'ר.
+
 עדיין תקועים? [כתבו לנו מעמוד המחירים.](https://open-ledger.dev/pricing/#setup)
 
 ## עוד עזרה
@@ -6016,7 +6102,10 @@ Source: https://open-ledger.dev/help/first-sign-in/
 - [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
 - [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
 - [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
+- [דוחות](https://open-ledger.dev/help/reports/)
 - [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)
+- [מה מוכר למס](https://open-ledger.dev/help/what-counts-for-tax/)
+- [תלושי שכר](https://open-ledger.dev/help/salary-slips/)
 - [שליחת מסמכים במייל, בלי ספאם](https://open-ledger.dev/help/email/)
 - [חיבור Claude או אפליקציית AI אחרת (MCP)](https://open-ledger.dev/help/connect-claude/)
 - [API לאפליקציות אחרות](https://open-ledger.dev/help/api/)
@@ -6154,7 +6243,10 @@ Source: https://open-ledger.dev/help/for-accounting-firms/
 - [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
 - [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
 - [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
+- [דוחות](https://open-ledger.dev/help/reports/)
 - [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)
+- [מה מוכר למס](https://open-ledger.dev/help/what-counts-for-tax/)
+- [תלושי שכר](https://open-ledger.dev/help/salary-slips/)
 - [שליחת מסמכים במייל, בלי ספאם](https://open-ledger.dev/help/email/)
 - [חיבור Claude או אפליקציית AI אחרת (MCP)](https://open-ledger.dev/help/connect-claude/)
 - [API לאפליקציות אחרות](https://open-ledger.dev/help/api/)
@@ -6222,7 +6314,10 @@ Source: https://open-ledger.dev/help/install/
 - [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
 - [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
 - [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
+- [דוחות](https://open-ledger.dev/help/reports/)
 - [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)
+- [מה מוכר למס](https://open-ledger.dev/help/what-counts-for-tax/)
+- [תלושי שכר](https://open-ledger.dev/help/salary-slips/)
 - [שליחת מסמכים במייל, בלי ספאם](https://open-ledger.dev/help/email/)
 - [חיבור Claude או אפליקציית AI אחרת (MCP)](https://open-ledger.dev/help/connect-claude/)
 - [API לאפליקציות אחרות](https://open-ledger.dev/help/api/)
@@ -6295,7 +6390,10 @@ Source: https://open-ledger.dev/help/keys-later/
 - [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
 - [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
 - [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
+- [דוחות](https://open-ledger.dev/help/reports/)
 - [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)
+- [מה מוכר למס](https://open-ledger.dev/help/what-counts-for-tax/)
+- [תלושי שכר](https://open-ledger.dev/help/salary-slips/)
 - [שליחת מסמכים במייל, בלי ספאם](https://open-ledger.dev/help/email/)
 - [חיבור Claude או אפליקציית AI אחרת (MCP)](https://open-ledger.dev/help/connect-claude/)
 - [API לאפליקציות אחרות](https://open-ledger.dev/help/api/)
@@ -6358,7 +6456,10 @@ Source: https://open-ledger.dev/help/osek-to-company/
 - [חיבור לרשות המסים למספרי הקצאה](https://open-ledger.dev/help/tax-authority/)
 - [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
 - [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
+- [דוחות](https://open-ledger.dev/help/reports/)
 - [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)
+- [מה מוכר למס](https://open-ledger.dev/help/what-counts-for-tax/)
+- [תלושי שכר](https://open-ledger.dev/help/salary-slips/)
 - [שליחת מסמכים במייל, בלי ספאם](https://open-ledger.dev/help/email/)
 - [חיבור Claude או אפליקציית AI אחרת (MCP)](https://open-ledger.dev/help/connect-claude/)
 - [API לאפליקציות אחרות](https://open-ledger.dev/help/api/)
@@ -6372,6 +6473,163 @@ Source: https://open-ledger.dev/help/osek-to-company/
 - [איך מוצאים הגדרה](https://open-ledger.dev/help/settings/)
 
 Source: https://open-ledger.dev/help/payment-providers/
+
+
+---
+
+# דוחות
+
+כל הדוחות בלדג'ר, מה כל אחד מציג, ואיך הסכומים מסכימים בין הדוחות.
+
+עודכן 2026-12-21
+
+פותחים **Reports** (דוחות) בתפריט. בוחרים דוח ותקופה.
+
+## איך קוראים כל דוח
+
+- משפט אחד מתחת לכותרת אומר מה הדוח מציג.
+- מספר אחד מתחת לכותרת, עם תווית. הוא שווה לשורת הסיכום.
+- החיפוש מצמצם את הטבלה, את המספר ואת שורת הסיכום יחד. הערה אומרת כמה שורות מוצגות.
+- עמודות סכום מציינות את המטבע שלהן. סכומים בשני מטבעות לא מחוברים לעולם.
+- דוח ריק אומר למה.
+- קובצי CSV ו-XLSX מסתיימים בשורת סיכום.
+
+הדוחות מסכימים זה עם זה. דוח הכנסות, הכנסות לפי לקוח, מכירות לפי שירות, רווח והפסד, הסיכום השנתי והדשבורד מציגים את אותה הכנסה. מסמכים פתוחים, כרטסת לקוח והדשבורד מסכימים על מה שחייבים לכם.
+
+## הכנסות
+
+- **דוח הכנסות**: מסמכים שתאריכם בתקופה. סימון **Include payslips** מוסיף שכר, ראו [תלושי שכר](https://open-ledger.dev/help/salary-slips/).
+- **הכנסות לפי אמצעי תשלום**: כסף שהתקבל בתקופה, לפי אמצעי תשלום.
+- **הכנסות מול כסף שהתקבל**: למה שני הדוחות שלמעלה שונים, עם המסמכים שיוצרים את הפער.
+- **הכנסות לפי לקוח**: הכנסה ומה שעדיין פתוח, זה לצד זה.
+- **מכירות לפי שירות**
+- **זיכויים שהונפקו**
+
+## מי חייב לכם
+
+- **מסמכים פתוחים**: דוח אחד לחשבונות עסקה, חשבוניות עסקה, דרישות תשלום וחשבוניות מס שעדיין פתוחים. מקבצים לפי איחור, סוג או לקוח. מסננים לפי לקוח, סוג או רק מאחרים.
+- **כרטסת לקוח**: בוחרים לקוח אחד ליד התאריכים. היתרה מוצגת בכל מטבע ובשקלים. גם בעמוד הלקוח יש כפתור לדוח של אותו לקוח לשנה הנוכחית.
+- **כל המסמכים**: סיכום של מה שנדרש, מה שחויב, מה שהתקבל פחות החזרים ומה שזוכה, כל אחד עם הכמות. הצעות מחיר, מסמכים מבוטלים וטיוטות לא נספרים. מסנן סוג בוחר סוג אחד או יותר.
+
+## הוצאות
+
+- **דוח הוצאות**
+- **הוצאות לפי ספק**
+- **הוצאות לפי קטגוריה**
+- **הוצאות קבועות וחד פעמיות**
+- **מה מוכר למס הכנסה, לפי קטגוריה**, **רכוש קבוע ופחת** ו-**מע"מ על הוצאות (מס תשומות)**, ראו [מה מוכר למס](https://open-ledger.dev/help/what-counts-for-tax/).
+- **הבנק מול הרישומים**
+
+## השנה ורואה החשבון
+
+- **רווח והפסד**: הכנסה לפני מע"מ לעסק שגובה מע"מ, והחלק של כל הוצאה שמוכר למס הכנסה.
+- **תזרים מזומנים**
+- **סיכום שנתי (לדוח השנתי למס הכנסה)**
+- **תקרת עוסק פטור**
+- **חבילה חודשית לרואה החשבון**
+- **הורדת מסמכים לתקופה**: קובץ ZIP של קובצי ה-PDF.
+
+עדיין תקועים? [כתבו לנו מעמוד המחירים.](https://open-ledger.dev/pricing/#setup)
+
+## עוד עזרה
+
+- [לפני ההתקנה: מה צריך להכין](https://open-ledger.dev/help/before-you-start/)
+- [התקנת Open Ledger IL צעד אחר צעד](https://open-ledger.dev/help/install/)
+- [יצירת ה-API token ב-Cloudflare](https://open-ledger.dev/help/cloudflare-token/)
+- [כניסה ראשונה והגדרות](https://open-ledger.dev/help/first-sign-in/)
+- [גישה לרואה חשבון או לעוזר](https://open-ledger.dev/help/users/)
+- [חיבור לרשות המסים למספרי הקצאה](https://open-ledger.dev/help/tax-authority/)
+- [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
+- [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
+- [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
+- [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)
+- [מה מוכר למס](https://open-ledger.dev/help/what-counts-for-tax/)
+- [תלושי שכר](https://open-ledger.dev/help/salary-slips/)
+- [שליחת מסמכים במייל, בלי ספאם](https://open-ledger.dev/help/email/)
+- [חיבור Claude או אפליקציית AI אחרת (MCP)](https://open-ledger.dev/help/connect-claude/)
+- [API לאפליקציות אחרות](https://open-ledger.dev/help/api/)
+- [הוספה או החלפה של מפתח אחרי ההתקנה](https://open-ledger.dev/help/keys-later/)
+- [עדכונים וגיבויים](https://open-ledger.dev/help/updates-backups/)
+- [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
+- [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
+- [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
+- [מותגים כזהות מלאה](https://open-ledger.dev/help/brands/)
+- [מעוסק לחברה בע"מ](https://open-ledger.dev/help/osek-to-company/)
+- [איך מוצאים הגדרה](https://open-ledger.dev/help/settings/)
+
+Source: https://open-ledger.dev/help/reports/
+
+
+---
+
+# תלושי שכר
+
+עובדים גם כשכירים? מעלים תלושי שכר וטופס 106. הם מופיעים בדשבורד, ולפי בקשה בשני דוחות הכנסה. נתוני העסק לא משתנים.
+
+עודכן 2026-12-21
+
+הרבה פרילנסרים עובדים גם כשכירים. הלדג'ר שומר את התלושים ליד העסק, בנפרד ממנו.
+
+## העלאת תלוש
+
+1. פותחים **Income > Salary slips** (הכנסות > תלושי שכר).
+2. לוחצים **Upload payslips** (העלאת תלושים), גוררים קבצי PDF או תמונה, או לוחצים **Take a photo** (צילום תלוש) בטלפון.
+3. AI קורא כל תלוש. שדות עם מסגרת טורקיז מקווקוות נקראו על ידי AI. בודקים אותם.
+4. בוחרים **Employer** (מעסיק). בפעם הראשונה התלוש מוסיף את המעסיק לבד.
+5. לוחצים **Save** (שמירה).
+
+אם ברוטו פחות הניכויים לא יוצא כמו הנטו, מופיעה אזהרה. בודקים את השדות לפני השמירה.
+
+## טופס 106
+
+בסוף השנה לוחצים **Upload Form 106** (העלאת טופס 106). הוא מחליף את התלושים של אותו מעסיק ושנה, ומציג את ההפרש בין הטופס לתלושים שהעליתם.
+
+## מעסיקים
+
+ברשימת **Employers** (מעסיקים) נמצאים שם המעסיק, מספר תיק הניכויים ומספר החברה. מעסיק שכבר לא עובדים אצלו מכבים.
+
+## איפה השכר מופיע
+
+- **בדשבורד**: כרטיס שכר עם ברוטו, חייב במס, מס הכנסה שנוכה, ביטוח לאומי ונטו, לפי מעסיק, ושורת **Total income this year** (סך ההכנסות השנה) עם העסק והשכר יחד.
+- **בדוח הכנסות** וב**הכנסות לפי אמצעי תשלום**: מסמנים **Include payslips** (כולל תלושי שכר). בוחרים מעסיק אחד או את כולם תחת **Employers**. התלושים מופיעים בחלק נפרד, והסיכום מציג שלוש שורות: הכנסה מהעסק, שכר, ושניהם יחד. התיבה כבויה כברירת מחדל.
+
+השכר לא נכנס למע"מ, לתקרת עוסק פטור, לקובץ האחיד, לרווח והפסד ולחבילה החודשית לרואה החשבון. ההכנסה מהעסק זהה עם התיבה ובלעדיה.
+
+שני מעסיקים באותו חודש? הכרטיס מציין את זה. ייתכן שנדרש תיאום מס. כדאי לשאול את רואה החשבון.
+
+## מי רואה תלושים
+
+הבעלים, ורואה חשבון שמתג ההכנסות שלו פתוח. עוזר לא רואה.
+
+עדיין תקועים? [כתבו לנו מעמוד המחירים.](https://open-ledger.dev/pricing/#setup)
+
+## עוד עזרה
+
+- [לפני ההתקנה: מה צריך להכין](https://open-ledger.dev/help/before-you-start/)
+- [התקנת Open Ledger IL צעד אחר צעד](https://open-ledger.dev/help/install/)
+- [יצירת ה-API token ב-Cloudflare](https://open-ledger.dev/help/cloudflare-token/)
+- [כניסה ראשונה והגדרות](https://open-ledger.dev/help/first-sign-in/)
+- [גישה לרואה חשבון או לעוזר](https://open-ledger.dev/help/users/)
+- [חיבור לרשות המסים למספרי הקצאה](https://open-ledger.dev/help/tax-authority/)
+- [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
+- [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
+- [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
+- [דוחות](https://open-ledger.dev/help/reports/)
+- [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)
+- [מה מוכר למס](https://open-ledger.dev/help/what-counts-for-tax/)
+- [שליחת מסמכים במייל, בלי ספאם](https://open-ledger.dev/help/email/)
+- [חיבור Claude או אפליקציית AI אחרת (MCP)](https://open-ledger.dev/help/connect-claude/)
+- [API לאפליקציות אחרות](https://open-ledger.dev/help/api/)
+- [הוספה או החלפה של מפתח אחרי ההתקנה](https://open-ledger.dev/help/keys-later/)
+- [עדכונים וגיבויים](https://open-ledger.dev/help/updates-backups/)
+- [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
+- [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
+- [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
+- [מותגים כזהות מלאה](https://open-ledger.dev/help/brands/)
+- [מעוסק לחברה בע"מ](https://open-ledger.dev/help/osek-to-company/)
+- [איך מוצאים הגדרה](https://open-ledger.dev/help/settings/)
+
+Source: https://open-ledger.dev/help/salary-slips/
 
 
 ---
@@ -6407,7 +6665,10 @@ Source: https://open-ledger.dev/help/payment-providers/
 - [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
 - [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
 - [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
+- [דוחות](https://open-ledger.dev/help/reports/)
 - [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)
+- [מה מוכר למס](https://open-ledger.dev/help/what-counts-for-tax/)
+- [תלושי שכר](https://open-ledger.dev/help/salary-slips/)
 - [שליחת מסמכים במייל, בלי ספאם](https://open-ledger.dev/help/email/)
 - [חיבור Claude או אפליקציית AI אחרת (MCP)](https://open-ledger.dev/help/connect-claude/)
 - [API לאפליקציות אחרות](https://open-ledger.dev/help/api/)
@@ -6477,7 +6738,10 @@ Source: https://open-ledger.dev/help/settings/
 - [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
 - [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
 - [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
+- [דוחות](https://open-ledger.dev/help/reports/)
 - [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)
+- [מה מוכר למס](https://open-ledger.dev/help/what-counts-for-tax/)
+- [תלושי שכר](https://open-ledger.dev/help/salary-slips/)
 - [שליחת מסמכים במייל, בלי ספאם](https://open-ledger.dev/help/email/)
 - [חיבור Claude או אפליקציית AI אחרת (MCP)](https://open-ledger.dev/help/connect-claude/)
 - [API לאפליקציות אחרות](https://open-ledger.dev/help/api/)
@@ -6552,7 +6816,10 @@ Source: https://open-ledger.dev/help/tax-authority/
 - [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
 - [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
 - [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
+- [דוחות](https://open-ledger.dev/help/reports/)
 - [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)
+- [מה מוכר למס](https://open-ledger.dev/help/what-counts-for-tax/)
+- [תלושי שכר](https://open-ledger.dev/help/salary-slips/)
 - [שליחת מסמכים במייל, בלי ספאם](https://open-ledger.dev/help/email/)
 - [חיבור Claude או אפליקציית AI אחרת (MCP)](https://open-ledger.dev/help/connect-claude/)
 - [API לאפליקציות אחרות](https://open-ledger.dev/help/api/)
@@ -6610,7 +6877,10 @@ Source: https://open-ledger.dev/help/troubleshooting/
 - [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
 - [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
 - [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
+- [דוחות](https://open-ledger.dev/help/reports/)
 - [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)
+- [מה מוכר למס](https://open-ledger.dev/help/what-counts-for-tax/)
+- [תלושי שכר](https://open-ledger.dev/help/salary-slips/)
 - [שליחת מסמכים במייל, בלי ספאם](https://open-ledger.dev/help/email/)
 - [חיבור Claude או אפליקציית AI אחרת (MCP)](https://open-ledger.dev/help/connect-claude/)
 - [API לאפליקציות אחרות](https://open-ledger.dev/help/api/)
@@ -6631,7 +6901,7 @@ Source: https://open-ledger.dev/help/updates-backups/
 
 הוספת רואה חשבון, עוזר או מייל נוסף שלכם ללדג'ר, בלדג'ר וב-Cloudflare Access, והסרה שלהם.
 
-עודכן 2026-11-12
+עודכן 2026-12-21
 
 לכל אדם יש תפקיד בכל עסק.
 
@@ -6678,6 +6948,18 @@ Source: https://open-ledger.dev/help/updates-backups/
 
 בעלים של לקוח רואים את צוות המשרד ב**משתמשים** כ-**צוות המשרד**, בלי אימייל, ומשנים רק את הגישה לעסק שלהם.
 
+## מה כל מתג מכסה
+
+המתגים של רואה החשבון מכסים כל מסך, לא רק את התפריט:
+
+- **Notes** (הערות) מכסה הערות על הוצאות.
+- **Income documents** (מסמכי הכנסה) מכסה גם תלושי שכר.
+- הצעות מחיר נשארות אצל הבעלים, בלי קשר למתגים.
+
+## כמה בעלים
+
+כשלעסקים באותו לדג'ר יש בעלים שונים, כל בעלים נשאר בתוך העסק שלו. מתגים ותאריכי סיום נקבעים לכל עסק בנפרד. הגדרות שחלות על כל הלדג'ר דורשות את מנהל הלדג'ר, הבעלים הראשון של העסק הראשון.
+
 עדיין תקועים? [כתבו לנו מעמוד המחירים.](https://open-ledger.dev/pricing/#setup)
 
 ## עוד עזרה
@@ -6690,7 +6972,10 @@ Source: https://open-ledger.dev/help/updates-backups/
 - [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
 - [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
 - [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
+- [דוחות](https://open-ledger.dev/help/reports/)
 - [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)
+- [מה מוכר למס](https://open-ledger.dev/help/what-counts-for-tax/)
+- [תלושי שכר](https://open-ledger.dev/help/salary-slips/)
 - [שליחת מסמכים במייל, בלי ספאם](https://open-ledger.dev/help/email/)
 - [חיבור Claude או אפליקציית AI אחרת (MCP)](https://open-ledger.dev/help/connect-claude/)
 - [API לאפליקציות אחרות](https://open-ledger.dev/help/api/)
@@ -6708,11 +6993,114 @@ Source: https://open-ledger.dev/help/users/
 
 ---
 
+# מה מוכר למס
+
+כל קטגוריית הוצאה קובעת כמה מוכר למס הכנסה וכמה מע"מ מקזזים. מגדירים פרופיל מס, בודקים את התקרות השנתיות ומחילים שיעורים חדשים על הוצאות קודמות.
+
+עודכן 2026-12-21
+
+לא כל שקל שמוציאים מוכר במלואו. רכב, טלפון או משרד בבית מוכרים בחלקם, ולמתנות ולנסיעות לחו"ל יש תקרות שנתיות. הלדג'ר מחשב לכל הוצאה שני מספרים: החלק המוכר למס הכנסה והחלק של המע"מ שמקזזים.
+
+## השיעורים לפי קטגוריה
+
+בלדג'ר 32 קטגוריות הוצאה, באנגלית ובעברית. לכל אחת שני אחוזים: מס הכנסה ומע"מ.
+
+1. פותחים **Settings > Expenses** (הגדרות > הוצאות).
+2. לוחצים **Rates** (שיעורים) ליד הקטגוריה.
+3. משנים את **Income tax, %** או את כלל ה-**VAT**, ולוחצים **Save rates** (שמירת השיעורים).
+
+הכפתור **Reset to the legal default** (חזרה לברירת המחדל בחוק) מחזיר את השיעור שהחוק קובע. השינוי חל על העסק שבו אתם נמצאים.
+
+עוסק פטור לא מקזז מע"מ, ולכן שיעורי המע"מ מוסתרים.
+
+## פרופיל המס שלכם
+
+חלק מהשיעורים תלויים בעובדות עליכם. פותחים **Settings > Business > Tax profile** (פרופיל מס) וממלאים:
+
+- **Vehicle** (רכב): רכב פרטי, אופנוע, מונית או אוטובוס, רכב ללימוד נהיגה, או רכב סיור או מדברי. הוצאות הרכב מוכרות לפי סוג הרכב.
+- **The car serves mainly the business** (הרכב משמש בעיקר את העסק): כן מקזז 2/3 מהמע"מ על הוצאות הרכב, לא מקזז 1/4.
+- **The phone serves mainly the business** (הטלפון משמש בעיקר את העסק): אותו כלל לטלפון.
+- **Home office share, %** (חלק המשרד בבית): החלק מהבית שבו עובדים, לפי שטח או חדרים. הוצאות הבית מוכרות לפי החלק הזה.
+- **Home is the main place of business** (הבית הוא מקום העסק העיקרי): עונים כן רק כשאין משרד אחר.
+
+לוחצים **Save tax profile**. הוצאות שמוסיפים מאותו רגע משתמשות בו.
+
+מונית ואוטובוס, רכב ללימוד נהיגה ורכב סיור או מדברי מקזזים את כל המע"מ, ברכישה ובהוצאות השוטפות.
+
+## בכל הוצאה
+
+בוחרים קטגוריה בהוצאה, והחלק **Recognition** (הכרה בהוצאה) ממלא את **% recognized for income tax** (אחוז מוכר למס הכנסה) ואת **% recognized for VAT** (אחוז מוכר למע"מ), עם שורה שמסבירה את הכלל. אפשר להקליד אחוז משלכם. **Reset** (איפוס) מחזיר את השיעור של הקטגוריה.
+
+חלק מהקטגוריות מבקשות שדה נוסף:
+
+- מתנה צריכה את **Gift recipient** (מקבל המתנה). בלעדיו שום דבר לא מוכר.
+- לינה בחו"ל צריכה את מספר ה-**Nights** (לילות), ואש"ל בחו"ל את מספר ה-**Days** (ימים).
+- מחשב, ריהוט או רכב הם רכוש קבוע. הם מוכרים לאורך השנים דרך **Depreciation a year, %** (פחת שנתי), מתאריך **In service from** (בשימוש מתאריך).
+
+## תקרות שנתיות
+
+למתנות, לטלפון הנייד ולנסיעות לחו"ל יש סכומים שהחוק קובע כל שנה. הם נמצאים תחת **Settings > Tax > Annual caps** (מיסוי > תקרות שנתיות). מנהל הלדג'ר עורך אותם.
+
+שנה חדשה מתחילה עם הסכומים של השנה הקודמת, מסומנים כלא מאומתים. בודקים כל סכום מול המקור עם רואה החשבון, ואז מסמנים **Verified** (מאומת). הוצאה תחת תקרה שלא אומתה מציגה אזהרה.
+
+## החלת שיעורים חדשים על הוצאות קודמות
+
+הוצאות קודמות שומרות על הטיפול הקודם עד שמחליטים אחרת. הוצאות שבהן הקלדתם אחוז משלכם לא משתנות.
+
+1. פותחים **Settings > Expenses > Apply to past expenses** (החלה על הוצאות קודמות).
+2. לוחצים **Show what changes** (מה ישתנה). טבלה מציגה כל קטגוריה ושנה, עם מס הכנסה ומע"מ לפני ואחרי.
+3. לוחצים **Apply to** עם מספר ההוצאות.
+
+## איפה רואים את זה
+
+דוחות ההוצאות מציגים כמה שולם, כמה מע"מ מקזזים וכמה מוכר למס הכנסה. דוח רווח והפסד משתמש בחלק המוכר. שלושה דוחות מכסים את הנושא:
+
+- **מה מוכר למס הכנסה, לפי קטגוריה**
+- **רכוש קבוע ופחת**
+- **מע"מ על הוצאות (מס תשומות)**
+
+ה-API ושרת ה-MCP מקבלים ומחזירים את שני האחוזים.
+
+השיעורים עוקבים אחרי כללי המס בישראל כפי שפורסמו. למקרה שלכם, המילה האחרונה של רואה החשבון.
+
+עדיין תקועים? [כתבו לנו מעמוד המחירים.](https://open-ledger.dev/pricing/#setup)
+
+## עוד עזרה
+
+- [לפני ההתקנה: מה צריך להכין](https://open-ledger.dev/help/before-you-start/)
+- [התקנת Open Ledger IL צעד אחר צעד](https://open-ledger.dev/help/install/)
+- [יצירת ה-API token ב-Cloudflare](https://open-ledger.dev/help/cloudflare-token/)
+- [כניסה ראשונה והגדרות](https://open-ledger.dev/help/first-sign-in/)
+- [גישה לרואה חשבון או לעוזר](https://open-ledger.dev/help/users/)
+- [חיבור לרשות המסים למספרי הקצאה](https://open-ledger.dev/help/tax-authority/)
+- [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
+- [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
+- [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
+- [דוחות](https://open-ledger.dev/help/reports/)
+- [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)
+- [תלושי שכר](https://open-ledger.dev/help/salary-slips/)
+- [שליחת מסמכים במייל, בלי ספאם](https://open-ledger.dev/help/email/)
+- [חיבור Claude או אפליקציית AI אחרת (MCP)](https://open-ledger.dev/help/connect-claude/)
+- [API לאפליקציות אחרות](https://open-ledger.dev/help/api/)
+- [הוספה או החלפה של מפתח אחרי ההתקנה](https://open-ledger.dev/help/keys-later/)
+- [עדכונים וגיבויים](https://open-ledger.dev/help/updates-backups/)
+- [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
+- [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
+- [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
+- [מותגים כזהות מלאה](https://open-ledger.dev/help/brands/)
+- [מעוסק לחברה בע"מ](https://open-ledger.dev/help/osek-to-company/)
+- [איך מוצאים הגדרה](https://open-ledger.dev/help/settings/)
+
+Source: https://open-ledger.dev/help/what-counts-for-tax/
+
+
+---
+
 # API for other apps
 
 Connect Financy, Make, Zapier, n8n or your accountant's software to your Ledger with an API key, and what the API can and cannot do.
 
-Updated 2026-10-20
+Updated 2026-12-21
 
 The API lets another app read your Ledger: Financy matching bank charges, Make, Zapier or n8n moving data between apps, or your accountant's software. Each app gets its own key, and you can cut any one of them off at any time.
 
@@ -6806,6 +7194,10 @@ The draft's answer carries `editUrl`, the Ledger page where you check and issue 
 
 Your own Ledger publishes it, with every field and example, at `https://<your ledger>/v1/openapi.json`. It needs no key. Import it into Postman, Make or any OpenAPI tool.
 
+## Tax percentages
+
+Expenses in the API and the MCP server take and return the percent recognized for income tax and the percent of VAT deducted. See [What counts for tax](https://open-ledger.dev/en/help/what-counts-for-tax/).
+
 Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pricing/#setup)
 
 ## More help
@@ -6820,6 +7212,9 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
 - [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
 - [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
+- [Reports](https://open-ledger.dev/en/help/reports/)
+- [Salary slips](https://open-ledger.dev/en/help/salary-slips/)
+- [What counts for tax](https://open-ledger.dev/en/help/what-counts-for-tax/)
 - [Send documents by email, and keep them out of spam](https://open-ledger.dev/en/help/email/)
 - [Connect Claude or another AI app (MCP)](https://open-ledger.dev/en/help/connect-claude/)
 - [Add or change a key after the install](https://open-ledger.dev/en/help/keys-later/)
@@ -6882,6 +7277,9 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
 - [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
 - [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
+- [Reports](https://open-ledger.dev/en/help/reports/)
+- [Salary slips](https://open-ledger.dev/en/help/salary-slips/)
+- [What counts for tax](https://open-ledger.dev/en/help/what-counts-for-tax/)
 - [Send documents by email, and keep them out of spam](https://open-ledger.dev/en/help/email/)
 - [Connect Claude or another AI app (MCP)](https://open-ledger.dev/en/help/connect-claude/)
 - [API for other apps](https://open-ledger.dev/en/help/api/)
@@ -7036,6 +7434,9 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
 - [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
 - [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
+- [Reports](https://open-ledger.dev/en/help/reports/)
+- [Salary slips](https://open-ledger.dev/en/help/salary-slips/)
+- [What counts for tax](https://open-ledger.dev/en/help/what-counts-for-tax/)
 - [Send documents by email, and keep them out of spam](https://open-ledger.dev/en/help/email/)
 - [Connect Claude or another AI app (MCP)](https://open-ledger.dev/en/help/connect-claude/)
 - [API for other apps](https://open-ledger.dev/en/help/api/)
@@ -7120,6 +7521,9 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
 - [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
 - [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
+- [Reports](https://open-ledger.dev/en/help/reports/)
+- [Salary slips](https://open-ledger.dev/en/help/salary-slips/)
+- [What counts for tax](https://open-ledger.dev/en/help/what-counts-for-tax/)
 - [Send documents by email, and keep them out of spam](https://open-ledger.dev/en/help/email/)
 - [Connect Claude or another AI app (MCP)](https://open-ledger.dev/en/help/connect-claude/)
 - [API for other apps](https://open-ledger.dev/en/help/api/)
@@ -7217,6 +7621,9 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
 - [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
 - [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
+- [Reports](https://open-ledger.dev/en/help/reports/)
+- [Salary slips](https://open-ledger.dev/en/help/salary-slips/)
+- [What counts for tax](https://open-ledger.dev/en/help/what-counts-for-tax/)
 - [Send documents by email, and keep them out of spam](https://open-ledger.dev/en/help/email/)
 - [API for other apps](https://open-ledger.dev/en/help/api/)
 - [Add or change a key after the install](https://open-ledger.dev/en/help/keys-later/)
@@ -7339,6 +7746,9 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [From quote to receipt: your first documents](https://open-ledger.dev/en/help/first-invoice/)
 - [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
 - [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
+- [Reports](https://open-ledger.dev/en/help/reports/)
+- [Salary slips](https://open-ledger.dev/en/help/salary-slips/)
+- [What counts for tax](https://open-ledger.dev/en/help/what-counts-for-tax/)
 - [Send documents by email, and keep them out of spam](https://open-ledger.dev/en/help/email/)
 - [Connect Claude or another AI app (MCP)](https://open-ledger.dev/en/help/connect-claude/)
 - [API for other apps](https://open-ledger.dev/en/help/api/)
@@ -7435,6 +7845,9 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
 - [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
 - [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
+- [Reports](https://open-ledger.dev/en/help/reports/)
+- [Salary slips](https://open-ledger.dev/en/help/salary-slips/)
+- [What counts for tax](https://open-ledger.dev/en/help/what-counts-for-tax/)
 - [Send documents by email, and keep them out of spam](https://open-ledger.dev/en/help/email/)
 - [Connect Claude or another AI app (MCP)](https://open-ledger.dev/en/help/connect-claude/)
 - [API for other apps](https://open-ledger.dev/en/help/api/)
@@ -7496,6 +7909,9 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
 - [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
 - [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
+- [Reports](https://open-ledger.dev/en/help/reports/)
+- [Salary slips](https://open-ledger.dev/en/help/salary-slips/)
+- [What counts for tax](https://open-ledger.dev/en/help/what-counts-for-tax/)
 - [Connect Claude or another AI app (MCP)](https://open-ledger.dev/en/help/connect-claude/)
 - [API for other apps](https://open-ledger.dev/en/help/api/)
 - [Add or change a key after the install](https://open-ledger.dev/en/help/keys-later/)
@@ -7516,7 +7932,7 @@ Source: https://open-ledger.dev/en/help/email/
 
 Forward receipts by email, upload them, or import a month from Google Drive. Each one is read by AI and waits for your check.
 
-Updated 2026-11-12
+Updated 2026-12-21
 
 ## Forward receipts by email
 
@@ -7564,6 +7980,10 @@ Settings shows no address for this route, since you picked it. The allowed sende
 
 If the address leaks or gets spam, click **Make a new address**. The old one stops at once. Update the Gmail filter with the new one.
 
+### Who may send
+
+The inbox takes an email only when Cloudflare confirms who sent it, and only from your allowed senders. Mail that fails the check shows **Sender not verified** under **Last received**. The inbox reads at most 30 emails an hour.
+
 ## Upload
 
 The quickest way.
@@ -7574,6 +7994,17 @@ The quickest way.
 4. Without a key, type the details yourself.
 
 To add a reading key after the install, see [Add or change a key](https://open-ledger.dev/en/help/keys-later/).
+
+## An expense without a file
+
+For an expense with no file yet, like rent paid by check:
+
+1. In **Expenses**, click **New expense**.
+2. Fill in the supplier, the amount, the date and the category. Add a **Check number** if you like.
+3. For rent, tick **Repeats monthly** and set the **Deposit day of the month**. One entry makes a month for each check, each with its own check number and deposit date.
+4. Attach the file later from the expense. In a series, one file can serve every month, for example the rent contract.
+
+To remove a series, open one of its months and click **Delete the series**. Months you changed on their own and filed months stay.
 
 ## A month from Google Drive
 
@@ -7692,6 +8123,10 @@ It keeps the picked accounts' balances and transactions: date, amount, currency,
 
 The Financy link is a partner link. If you join a paid plan, the Ledger's developer earns a commission.
 
+### Search and card charges
+
+**Bank activity** has a search box. Type a business or a description. A card charge shows once: the pending line and the posted line of the same charge become one line, and its match or expense stays.
+
 ## Wise Business
 
 A business paid from abroad often holds a Wise Business account. The Ledger reads its balances and transactions, read only, and Wise tells the Ledger the moment money arrives. A deposit that matches an open payment request gets **Record payment**, filled in for you to confirm. The Ledger never moves money: it has no call that sends, converts or withdraws.
@@ -7738,6 +8173,9 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [From quote to receipt: your first documents](https://open-ledger.dev/en/help/first-invoice/)
 - [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
 - [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
+- [Reports](https://open-ledger.dev/en/help/reports/)
+- [Salary slips](https://open-ledger.dev/en/help/salary-slips/)
+- [What counts for tax](https://open-ledger.dev/en/help/what-counts-for-tax/)
 - [Send documents by email, and keep them out of spam](https://open-ledger.dev/en/help/email/)
 - [Connect Claude or another AI app (MCP)](https://open-ledger.dev/en/help/connect-claude/)
 - [API for other apps](https://open-ledger.dev/en/help/api/)
@@ -7759,7 +8197,7 @@ Source: https://open-ledger.dev/en/help/expenses/
 
 The order of documents in the Ledger, from a quote and a payment request to the receipt, and why the receipt is the one that counts.
 
-Updated 2026-10-17
+Updated 2026-12-21
 
 ## The order
 
@@ -7783,6 +8221,18 @@ You skip steps you do not need. A client who already paid gets a receipt straigh
 2. Fill in how and when the client paid, and the amount.
 3. Confirm. The Ledger issues the receipt, numbered and signed, and links it to the request.
 4. Send the receipt the same way.
+
+## A payment in another currency
+
+A request in euros or dollars can be paid in shekels, or in part. **Record payment** shows three fields:
+
+- **Received**: the amount that arrived, in the currency it arrived in.
+- The rate: the document's rate by default. Change it, or pick the **Bank of Israel rate** of the payment day.
+- **Settles**: how much of the document this payment closes. The Ledger works it out.
+
+Before you confirm, the Ledger shows what stays open. It refuses a payment above the open balance, and warns when the rate is more than 10% from the document's rate. A receipt for part of a document prints what is still open, and the timeline shows it too.
+
+The payment method list shows only the methods of the document's brand.
 
 ## Mistakes
 
@@ -7810,6 +8260,9 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
 - [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
 - [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
+- [Reports](https://open-ledger.dev/en/help/reports/)
+- [Salary slips](https://open-ledger.dev/en/help/salary-slips/)
+- [What counts for tax](https://open-ledger.dev/en/help/what-counts-for-tax/)
 - [Send documents by email, and keep them out of spam](https://open-ledger.dev/en/help/email/)
 - [Connect Claude or another AI app (MCP)](https://open-ledger.dev/en/help/connect-claude/)
 - [API for other apps](https://open-ledger.dev/en/help/api/)
@@ -7831,7 +8284,7 @@ Source: https://open-ledger.dev/en/help/first-invoice/
 
 Sign in to your Ledger for the first time, fill in the business profile, logo, signature and numbering, and check one receipt before you go live.
 
-Updated 2026-10-17
+Updated 2026-12-21
 
 ## Sign in
 
@@ -7841,6 +8294,14 @@ Updated 2026-10-17
 
 Every sign-in works this way. A person whose email is not on the list never reaches the Ledger, Cloudflare stops them first.
 
+## The setup walkthrough
+
+A new business opens a short walkthrough: business type, business details, the Tax Authority, payment methods, bank details and the tax profile. Logo, signature and the bank connection are optional.
+
+Skip a step and the walkthrough says what stops working and where to finish it later. A **Finish setup** card on the dashboard lists what is left. Hide it, or run it again from **Settings > Business > Run the setup walkthrough**.
+
+The sections below cover the same steps by hand.
+
 ## Business profile
 
 The first sign-in opens the setup screen. The Ledger creates no document until the required fields hold a value: the business name in English and Hebrew, the tax number and the address. The same form lives in **Settings > Business**.
@@ -7849,7 +8310,7 @@ Optional fields print on documents when set: tagline, email, phone, website, and
 
 ## Logo and signature
 
-- **Settings > Business > Logo > Upload image.** PNG, JPEG, WebP or SVG, up to 2 MB.
+- **Settings > Business > Logo > Upload image.** With several brands, each brand has its own logo under **Settings > Brands**. PNG, JPEG or WebP, up to 2 MB. An SVG logo from an earlier version still prints, and Settings asks you to upload it again as PNG, JPEG or WebP.
 - **Settings > Signature > Signature image > Upload image.** A transparent PNG works best. It prints above the signer line on every issued document.
 
 ## Numbering, if you used another system before
@@ -7885,6 +8346,9 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
 - [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
 - [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
+- [Reports](https://open-ledger.dev/en/help/reports/)
+- [Salary slips](https://open-ledger.dev/en/help/salary-slips/)
+- [What counts for tax](https://open-ledger.dev/en/help/what-counts-for-tax/)
 - [Send documents by email, and keep them out of spam](https://open-ledger.dev/en/help/email/)
 - [Connect Claude or another AI app (MCP)](https://open-ledger.dev/en/help/connect-claude/)
 - [API for other apps](https://open-ledger.dev/en/help/api/)
@@ -7906,7 +8370,7 @@ Source: https://open-ledger.dev/en/help/first-sign-in/
 
 Run your clients' books in one Ledger. What the firm edition changes, who reaches what, signing keys, moving a client out, retention and the costs.
 
-Updated 2026-12-07
+Updated 2026-12-21
 
 The firm edition runs many client businesses in one Ledger. Each client has its own numbers, hash chain, signing key, files and owner. The owners of two clients never see each other.
 
@@ -7965,6 +8429,10 @@ The firm edition has two costs on Cloudflare:
 
 A Ledger per client is also possible: each client gets their own install. Each Ledger uses 5 of the 250 cron triggers a paid Cloudflare account allows, so about 50 clients per account, each updated on its own.
 
+## Owners and switches per business
+
+A client who owns their business sees only that business. An accountant's feature switches and end date are set per business, so you can give a person income in one client's business and expenses in another's. Settings for the whole Ledger stay with the Ledger admin.
+
 Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pricing/#setup)
 
 ## More help
@@ -7979,6 +8447,9 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
 - [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
 - [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
+- [Reports](https://open-ledger.dev/en/help/reports/)
+- [Salary slips](https://open-ledger.dev/en/help/salary-slips/)
+- [What counts for tax](https://open-ledger.dev/en/help/what-counts-for-tax/)
 - [Send documents by email, and keep them out of spam](https://open-ledger.dev/en/help/email/)
 - [Connect Claude or another AI app (MCP)](https://open-ledger.dev/en/help/connect-claude/)
 - [API for other apps](https://open-ledger.dev/en/help/api/)
@@ -8117,6 +8588,9 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
 - [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
 - [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
+- [Reports](https://open-ledger.dev/en/help/reports/)
+- [Salary slips](https://open-ledger.dev/en/help/salary-slips/)
+- [What counts for tax](https://open-ledger.dev/en/help/what-counts-for-tax/)
 - [Send documents by email, and keep them out of spam](https://open-ledger.dev/en/help/email/)
 - [Connect Claude or another AI app (MCP)](https://open-ledger.dev/en/help/connect-claude/)
 - [API for other apps](https://open-ledger.dev/en/help/api/)
@@ -8185,6 +8659,9 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
 - [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
 - [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
+- [Reports](https://open-ledger.dev/en/help/reports/)
+- [Salary slips](https://open-ledger.dev/en/help/salary-slips/)
+- [What counts for tax](https://open-ledger.dev/en/help/what-counts-for-tax/)
 - [Send documents by email, and keep them out of spam](https://open-ledger.dev/en/help/email/)
 - [Connect Claude or another AI app (MCP)](https://open-ledger.dev/en/help/connect-claude/)
 - [API for other apps](https://open-ledger.dev/en/help/api/)
@@ -8258,6 +8735,9 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
 - [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
 - [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
+- [Reports](https://open-ledger.dev/en/help/reports/)
+- [Salary slips](https://open-ledger.dev/en/help/salary-slips/)
+- [What counts for tax](https://open-ledger.dev/en/help/what-counts-for-tax/)
 - [Send documents by email, and keep them out of spam](https://open-ledger.dev/en/help/email/)
 - [Connect Claude or another AI app (MCP)](https://open-ledger.dev/en/help/connect-claude/)
 - [API for other apps](https://open-ledger.dev/en/help/api/)
@@ -8321,6 +8801,9 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [From quote to receipt: your first documents](https://open-ledger.dev/en/help/first-invoice/)
 - [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
 - [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
+- [Reports](https://open-ledger.dev/en/help/reports/)
+- [Salary slips](https://open-ledger.dev/en/help/salary-slips/)
+- [What counts for tax](https://open-ledger.dev/en/help/what-counts-for-tax/)
 - [Send documents by email, and keep them out of spam](https://open-ledger.dev/en/help/email/)
 - [Connect Claude or another AI app (MCP)](https://open-ledger.dev/en/help/connect-claude/)
 - [API for other apps](https://open-ledger.dev/en/help/api/)
@@ -8334,6 +8817,163 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Find a setting](https://open-ledger.dev/en/help/settings/)
 
 Source: https://open-ledger.dev/en/help/payment-providers/
+
+
+---
+
+# Reports
+
+Every report in the Ledger, what each one shows, and how the totals agree across reports.
+
+Updated 2026-12-21
+
+Open **Reports** in the menu. Pick a report and a period.
+
+## How every report reads
+
+- One sentence under the title says what the report shows.
+- One figure under the title, with a label. It equals the Total row.
+- Search narrows the table, the figure and the Total row together. A note says how many rows show.
+- Currency columns name their currency. Amounts in two currencies are never added together.
+- An empty report says why.
+- The CSV and XLSX exports end with a Total row.
+
+The reports agree with each other. Income report, Income by client, Sales by service, Profit and loss, the Annual summary and the dashboard show the same income. Open documents, the Client statement and the dashboard agree on what is owed.
+
+## Income
+
+- **Income report**: documents dated in the period. Tick **Include payslips** to add salary, see [Salary slips](https://open-ledger.dev/en/help/salary-slips/).
+- **Income by payment method**: money received in the period, by method.
+- **Income against money received**: why the two reports above differ, with the documents behind the gap.
+- **Income by client**: income and what is still open, side by side.
+- **Sales by service**
+- **Credits issued**
+
+## Who owes you
+
+- **Open documents**: one report for pro formas, transaction invoices, payment requests and tax invoices still open. Group by how late, type or client. Filter by client, type, or late only.
+- **Client statement**: pick one client next to the dates. The balance shows in each currency and in ILS. A client page also has a button for that client's report for the current year.
+- **All documents**: a summary of what you requested, invoiced, received minus refunds, and credited, each with its count. Quotes, cancelled and draft documents count nowhere. A type filter picks one or more types.
+
+## Expenses
+
+- **Expenses report**
+- **Expenses by supplier**
+- **Expenses by category**
+- **Fixed and one-off expenses**
+- **What counts for income tax, by category**, **Fixed assets and depreciation** and **VAT on expenses (input VAT)**, see [What counts for tax](https://open-ledger.dev/en/help/what-counts-for-tax/).
+- **Bank against your records**
+
+## The year and your accountant
+
+- **Profit and loss**: income before VAT for a business that charges it, and the part of each expense that counts for income tax.
+- **Cash flow**
+- **Annual summary (for income tax return)**
+- **Turnover ceiling**: for an עוסק פטור.
+- **Monthly pack for your accountant**
+- **Download documents for a period**: a ZIP of the PDFs.
+
+Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pricing/#setup)
+
+## More help
+
+- [Before you install: what you need](https://open-ledger.dev/en/help/before-you-start/)
+- [Install Open Ledger IL step by step](https://open-ledger.dev/en/help/install/)
+- [Create the Cloudflare API token](https://open-ledger.dev/en/help/cloudflare-token/)
+- [First sign-in and setup](https://open-ledger.dev/en/help/first-sign-in/)
+- [Give your accountant or assistant access](https://open-ledger.dev/en/help/users/)
+- [Connect to the Tax Authority for allocation numbers](https://open-ledger.dev/en/help/tax-authority/)
+- [From quote to receipt: your first documents](https://open-ledger.dev/en/help/first-invoice/)
+- [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
+- [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
+- [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
+- [Salary slips](https://open-ledger.dev/en/help/salary-slips/)
+- [What counts for tax](https://open-ledger.dev/en/help/what-counts-for-tax/)
+- [Send documents by email, and keep them out of spam](https://open-ledger.dev/en/help/email/)
+- [Connect Claude or another AI app (MCP)](https://open-ledger.dev/en/help/connect-claude/)
+- [API for other apps](https://open-ledger.dev/en/help/api/)
+- [Add or change a key after the install](https://open-ledger.dev/en/help/keys-later/)
+- [Updates and backups](https://open-ledger.dev/en/help/updates-backups/)
+- [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
+- [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
+- [Document design](https://open-ledger.dev/en/help/document-design/)
+- [Brands as full identities](https://open-ledger.dev/en/help/brands/)
+- [From עוסק to company](https://open-ledger.dev/en/help/osek-to-company/)
+- [Find a setting](https://open-ledger.dev/en/help/settings/)
+
+Source: https://open-ledger.dev/en/help/reports/
+
+
+---
+
+# Salary slips
+
+Upload payslips and Form 106 from a job beside the business. Salary shows on the dashboard and, if you ask, in two income reports.
+
+Updated 2026-12-21
+
+Many freelancers also work as employees. The Ledger keeps those payslips next to the business, apart from it.
+
+## Upload a payslip
+
+1. Open **Income > Salary slips**.
+2. Click **Upload payslips**, drop PDF or image files, or click **Take a photo** on a phone.
+3. AI reads each payslip. Fields with a dashed teal border were read by AI. Check them.
+4. Pick the **Employer**. A payslip adds its employer by itself the first time.
+5. Click **Save**.
+
+If the gross minus the deductions does not match the net, a warning says so. Check the fields before you save.
+
+## Form 106
+
+At the end of the year, click **Upload Form 106**. It replaces the payslips of that employer and year, and shows the difference between the form and the payslips you uploaded.
+
+## Employers
+
+The **Employers** list holds each employer's name, deductions file number and company number. Switch off an employer you no longer work for.
+
+## Where salary shows
+
+- **The dashboard**: a Salary card with gross, taxable, income tax withheld, national insurance and net, by employer, and a **Total income this year** line with business and salary together.
+- **Income report** and **Income by payment method**: tick **Include payslips**. Pick one employer or all under **Employers**. Payslips show in a section of their own, and the totals show three lines: business income, salary, and both together. The box is off by default.
+
+Salary never enters VAT, the turnover ceiling, the Unified File, Profit and loss or the monthly pack for your accountant. Business income stays the same with the box on or off.
+
+Two employers in the same month? The card says so. Tax coordination (תיאום מס) may apply. Ask your accountant.
+
+## Who sees payslips
+
+The owner, and an accountant with the income switch on. An assistant does not.
+
+Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pricing/#setup)
+
+## More help
+
+- [Before you install: what you need](https://open-ledger.dev/en/help/before-you-start/)
+- [Install Open Ledger IL step by step](https://open-ledger.dev/en/help/install/)
+- [Create the Cloudflare API token](https://open-ledger.dev/en/help/cloudflare-token/)
+- [First sign-in and setup](https://open-ledger.dev/en/help/first-sign-in/)
+- [Give your accountant or assistant access](https://open-ledger.dev/en/help/users/)
+- [Connect to the Tax Authority for allocation numbers](https://open-ledger.dev/en/help/tax-authority/)
+- [From quote to receipt: your first documents](https://open-ledger.dev/en/help/first-invoice/)
+- [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
+- [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
+- [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
+- [Reports](https://open-ledger.dev/en/help/reports/)
+- [What counts for tax](https://open-ledger.dev/en/help/what-counts-for-tax/)
+- [Send documents by email, and keep them out of spam](https://open-ledger.dev/en/help/email/)
+- [Connect Claude or another AI app (MCP)](https://open-ledger.dev/en/help/connect-claude/)
+- [API for other apps](https://open-ledger.dev/en/help/api/)
+- [Add or change a key after the install](https://open-ledger.dev/en/help/keys-later/)
+- [Updates and backups](https://open-ledger.dev/en/help/updates-backups/)
+- [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
+- [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
+- [Document design](https://open-ledger.dev/en/help/document-design/)
+- [Brands as full identities](https://open-ledger.dev/en/help/brands/)
+- [From עוסק to company](https://open-ledger.dev/en/help/osek-to-company/)
+- [Find a setting](https://open-ledger.dev/en/help/settings/)
+
+Source: https://open-ledger.dev/en/help/salary-slips/
 
 
 ---
@@ -8370,6 +9010,9 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
 - [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
 - [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
+- [Reports](https://open-ledger.dev/en/help/reports/)
+- [Salary slips](https://open-ledger.dev/en/help/salary-slips/)
+- [What counts for tax](https://open-ledger.dev/en/help/what-counts-for-tax/)
 - [Send documents by email, and keep them out of spam](https://open-ledger.dev/en/help/email/)
 - [Connect Claude or another AI app (MCP)](https://open-ledger.dev/en/help/connect-claude/)
 - [API for other apps](https://open-ledger.dev/en/help/api/)
@@ -8440,6 +9083,9 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
 - [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
 - [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
+- [Reports](https://open-ledger.dev/en/help/reports/)
+- [Salary slips](https://open-ledger.dev/en/help/salary-slips/)
+- [What counts for tax](https://open-ledger.dev/en/help/what-counts-for-tax/)
 - [Send documents by email, and keep them out of spam](https://open-ledger.dev/en/help/email/)
 - [Connect Claude or another AI app (MCP)](https://open-ledger.dev/en/help/connect-claude/)
 - [API for other apps](https://open-ledger.dev/en/help/api/)
@@ -8515,6 +9161,9 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
 - [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
 - [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
+- [Reports](https://open-ledger.dev/en/help/reports/)
+- [Salary slips](https://open-ledger.dev/en/help/salary-slips/)
+- [What counts for tax](https://open-ledger.dev/en/help/what-counts-for-tax/)
 - [Send documents by email, and keep them out of spam](https://open-ledger.dev/en/help/email/)
 - [Connect Claude or another AI app (MCP)](https://open-ledger.dev/en/help/connect-claude/)
 - [API for other apps](https://open-ledger.dev/en/help/api/)
@@ -8573,6 +9222,9 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
 - [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
 - [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
+- [Reports](https://open-ledger.dev/en/help/reports/)
+- [Salary slips](https://open-ledger.dev/en/help/salary-slips/)
+- [What counts for tax](https://open-ledger.dev/en/help/what-counts-for-tax/)
 - [Send documents by email, and keep them out of spam](https://open-ledger.dev/en/help/email/)
 - [Connect Claude or another AI app (MCP)](https://open-ledger.dev/en/help/connect-claude/)
 - [API for other apps](https://open-ledger.dev/en/help/api/)
@@ -8593,7 +9245,7 @@ Source: https://open-ledger.dev/en/help/updates-backups/
 
 Add an accountant, an assistant or your second email to the Ledger, in the Ledger and in Cloudflare Access, and remove them again.
 
-Updated 2026-11-12
+Updated 2026-12-21
 
 Each person gets a role per business.
 
@@ -8640,6 +9292,18 @@ In the [firm edition](https://open-ledger.dev/en/help/for-accounting-firms/), Le
 
 A client owner sees the firm team in **Users** as **Firm team**, with no email, and changes only the access to their own business.
 
+## What each switch covers
+
+The accountant's switches cover every screen, not only the menu:
+
+- **Notes** covers notes on expenses.
+- **Income documents** also covers payslips.
+- Quotes stay with the owner, whatever the switches.
+
+## Several owners
+
+When businesses in one Ledger have different owners, each owner stays inside their own business. Feature switches and end dates are set per business. Settings that apply to the whole Ledger need the Ledger admin, the first owner of the first business.
+
 Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pricing/#setup)
 
 ## More help
@@ -8653,6 +9317,9 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
 - [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
 - [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
+- [Reports](https://open-ledger.dev/en/help/reports/)
+- [Salary slips](https://open-ledger.dev/en/help/salary-slips/)
+- [What counts for tax](https://open-ledger.dev/en/help/what-counts-for-tax/)
 - [Send documents by email, and keep them out of spam](https://open-ledger.dev/en/help/email/)
 - [Connect Claude or another AI app (MCP)](https://open-ledger.dev/en/help/connect-claude/)
 - [API for other apps](https://open-ledger.dev/en/help/api/)
@@ -8666,3 +9333,106 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Find a setting](https://open-ledger.dev/en/help/settings/)
 
 Source: https://open-ledger.dev/en/help/users/
+
+
+---
+
+# What counts for tax
+
+How much of each expense counts for income tax and VAT. Set your tax profile, check the yearly caps, apply new rates to past expenses.
+
+Updated 2026-12-21
+
+Not every shekel you spend counts in full. A car, a phone or a home office counts in part, and gifts and travel abroad have yearly caps. The Ledger works out both numbers for every expense: the part recognized for income tax and the part of the VAT you deduct.
+
+## The rates per category
+
+The Ledger has 32 expense categories, in English and Hebrew. Each carries two percentages: income tax and VAT.
+
+1. Open **Settings > Expenses**.
+2. Click **Rates** next to a category.
+3. Change **Income tax, %** or the **VAT** rule, and click **Save rates**.
+
+**Reset to the legal default** brings back the rate the law sets. Rates you change apply to the business you are in.
+
+An עוסק פטור deducts no VAT, so the VAT rates stay hidden.
+
+## Your tax profile
+
+Some rates depend on facts about you. Open **Settings > Business > Tax profile** and fill:
+
+- **Vehicle**: private car, motorcycle, taxi or bus, driving school car, or patrol or desert vehicle. Car costs count by the kind of vehicle.
+- **The car serves mainly the business**: yes deducts 2/3 of the VAT on car costs, no deducts 1/4.
+- **The phone serves mainly the business**: the same rule for the phone.
+- **Home office share, %**: the part of your home you work in, by area or rooms. Home costs count by this share.
+- **Home is the main place of business**: say yes only when you have no other office.
+
+Click **Save tax profile**. Expenses you add from then on use it.
+
+Taxis and buses, driving school cars and patrol or desert vehicles deduct all their VAT, on the purchase and the running costs.
+
+## On each expense
+
+Pick a category on an expense and the **Recognition** section fills **% recognized for income tax** and **% recognized for VAT**, with a line that names the rule. Type your own percent to override. **Reset** brings back the category's rate.
+
+Some categories ask for one more field:
+
+- A gift needs the **Gift recipient**. Without it nothing counts.
+- Lodging abroad needs the **Nights**, and per diem abroad the **Days**.
+- A computer, furniture or a car is a fixed asset. It counts over the years through **Depreciation a year, %**, from the **In service from** date.
+
+## Yearly caps
+
+Gifts, the mobile phone and travel abroad have amounts the law sets each year. They sit under **Settings > Tax > Annual caps**. A Ledger admin edits them.
+
+A new year starts with the amounts of the year before, marked not verified. Check each amount against its source with your accountant, then mark it **Verified**. An expense under a cap that is not verified shows a warning.
+
+## Apply new rates to past expenses
+
+Past expenses keep their earlier treatment until you choose otherwise. Expenses where you typed your own percent never change.
+
+1. Open **Settings > Expenses > Apply to past expenses**.
+2. Click **Show what changes**. A table lists each category and year, with income tax and VAT before and after.
+3. Click **Apply to** and the number of expenses.
+
+## Where you see it
+
+Expense reports show what you paid, the VAT you deduct and what counts for income tax. Profit and loss uses the part that counts. Three reports cover it:
+
+- **What counts for income tax, by category**
+- **Fixed assets and depreciation**
+- **VAT on expenses (input VAT)**
+
+The API and the MCP server take and return both percentages.
+
+The rates follow Israeli tax rules as published. Your accountant has the last word on your own case.
+
+Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pricing/#setup)
+
+## More help
+
+- [Before you install: what you need](https://open-ledger.dev/en/help/before-you-start/)
+- [Install Open Ledger IL step by step](https://open-ledger.dev/en/help/install/)
+- [Create the Cloudflare API token](https://open-ledger.dev/en/help/cloudflare-token/)
+- [First sign-in and setup](https://open-ledger.dev/en/help/first-sign-in/)
+- [Give your accountant or assistant access](https://open-ledger.dev/en/help/users/)
+- [Connect to the Tax Authority for allocation numbers](https://open-ledger.dev/en/help/tax-authority/)
+- [From quote to receipt: your first documents](https://open-ledger.dev/en/help/first-invoice/)
+- [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
+- [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
+- [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
+- [Reports](https://open-ledger.dev/en/help/reports/)
+- [Salary slips](https://open-ledger.dev/en/help/salary-slips/)
+- [Send documents by email, and keep them out of spam](https://open-ledger.dev/en/help/email/)
+- [Connect Claude or another AI app (MCP)](https://open-ledger.dev/en/help/connect-claude/)
+- [API for other apps](https://open-ledger.dev/en/help/api/)
+- [Add or change a key after the install](https://open-ledger.dev/en/help/keys-later/)
+- [Updates and backups](https://open-ledger.dev/en/help/updates-backups/)
+- [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
+- [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
+- [Document design](https://open-ledger.dev/en/help/document-design/)
+- [Brands as full identities](https://open-ledger.dev/en/help/brands/)
+- [From עוסק to company](https://open-ledger.dev/en/help/osek-to-company/)
+- [Find a setting](https://open-ledger.dev/en/help/settings/)
+
+Source: https://open-ledger.dev/en/help/what-counts-for-tax/

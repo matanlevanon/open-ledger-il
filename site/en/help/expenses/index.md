@@ -2,7 +2,7 @@
 
 Forward receipts by email, upload them, or import a month from Google Drive. Each one is read by AI and waits for your check.
 
-Updated 2026-11-12
+Updated 2026-12-21
 
 ## Forward receipts by email
 
@@ -50,6 +50,10 @@ Settings shows no address for this route, since you picked it. The allowed sende
 
 If the address leaks or gets spam, click **Make a new address**. The old one stops at once. Update the Gmail filter with the new one.
 
+### Who may send
+
+The inbox takes an email only when Cloudflare confirms who sent it, and only from your allowed senders. Mail that fails the check shows **Sender not verified** under **Last received**. The inbox reads at most 30 emails an hour.
+
 ## Upload
 
 The quickest way.
@@ -60,6 +64,17 @@ The quickest way.
 4. Without a key, type the details yourself.
 
 To add a reading key after the install, see [Add or change a key](https://open-ledger.dev/en/help/keys-later/).
+
+## An expense without a file
+
+For an expense with no file yet, like rent paid by check:
+
+1. In **Expenses**, click **New expense**.
+2. Fill in the supplier, the amount, the date and the category. Add a **Check number** if you like.
+3. For rent, tick **Repeats monthly** and set the **Deposit day of the month**. One entry makes a month for each check, each with its own check number and deposit date.
+4. Attach the file later from the expense. In a series, one file can serve every month, for example the rent contract.
+
+To remove a series, open one of its months and click **Delete the series**. Months you changed on their own and filed months stay.
 
 ## A month from Google Drive
 
@@ -178,6 +193,10 @@ It keeps the picked accounts' balances and transactions: date, amount, currency,
 
 The Financy link is a partner link. If you join a paid plan, the Ledger's developer earns a commission.
 
+### Search and card charges
+
+**Bank activity** has a search box. Type a business or a description. A card charge shows once: the pending line and the posted line of the same charge become one line, and its match or expense stays.
+
 ## Wise Business
 
 A business paid from abroad often holds a Wise Business account. The Ledger reads its balances and transactions, read only, and Wise tells the Ledger the moment money arrives. A deposit that matches an open payment request gets **Record payment**, filled in for you to confirm. The Ledger never moves money: it has no call that sends, converts or withdraws.
@@ -224,6 +243,9 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [From quote to receipt: your first documents](https://open-ledger.dev/en/help/first-invoice/)
 - [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
 - [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
+- [Reports](https://open-ledger.dev/en/help/reports/)
+- [Salary slips](https://open-ledger.dev/en/help/salary-slips/)
+- [What counts for tax](https://open-ledger.dev/en/help/what-counts-for-tax/)
 - [Send documents by email, and keep them out of spam](https://open-ledger.dev/en/help/email/)
 - [Connect Claude or another AI app (MCP)](https://open-ledger.dev/en/help/connect-claude/)
 - [API for other apps](https://open-ledger.dev/en/help/api/)

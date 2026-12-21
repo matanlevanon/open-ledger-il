@@ -2,7 +2,7 @@
 
 Connect Financy, Make, Zapier, n8n or your accountant's software to your Ledger with an API key, and what the API can and cannot do.
 
-Updated 2026-10-20
+Updated 2026-12-21
 
 The API lets another app read your Ledger: Financy matching bank charges, Make, Zapier or n8n moving data between apps, or your accountant's software. Each app gets its own key, and you can cut any one of them off at any time.
 
@@ -96,6 +96,10 @@ The draft's answer carries `editUrl`, the Ledger page where you check and issue 
 
 Your own Ledger publishes it, with every field and example, at `https://<your ledger>/v1/openapi.json`. It needs no key. Import it into Postman, Make or any OpenAPI tool.
 
+## Tax percentages
+
+Expenses in the API and the MCP server take and return the percent recognized for income tax and the percent of VAT deducted. See [What counts for tax](https://open-ledger.dev/en/help/what-counts-for-tax/).
+
 Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pricing/#setup)
 
 ## More help
@@ -110,6 +114,9 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
 - [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
 - [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
+- [Reports](https://open-ledger.dev/en/help/reports/)
+- [Salary slips](https://open-ledger.dev/en/help/salary-slips/)
+- [What counts for tax](https://open-ledger.dev/en/help/what-counts-for-tax/)
 - [Send documents by email, and keep them out of spam](https://open-ledger.dev/en/help/email/)
 - [Connect Claude or another AI app (MCP)](https://open-ledger.dev/en/help/connect-claude/)
 - [Add or change a key after the install](https://open-ledger.dev/en/help/keys-later/)

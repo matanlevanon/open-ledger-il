@@ -1,7 +1,7 @@
 ---
 title: API for other apps
 description: Connect Financy, Make, Zapier, n8n or your accountant's software to your Ledger with an API key, and what the API can and cannot do.
-updated: 2026-10-20
+updated: 2026-12-21
 published: true
 nav: API for other apps
 order: 13
@@ -115,3 +115,7 @@ The draft's answer carries `editUrl`, the Ledger page where you check and issue 
 ### The full description
 
 Your own Ledger publishes it, with every field and example, at `https://<your ledger>/v1/openapi.json`. It needs no key. Import it into Postman, Make or any OpenAPI tool.
+
+## Tax percentages
+
+Expenses in the API and the MCP server take and return the percent recognized for income tax and the percent of VAT deducted. See [What counts for tax](/en/help/what-counts-for-tax/).

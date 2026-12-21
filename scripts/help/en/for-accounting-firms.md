@@ -1,7 +1,7 @@
 ---
 title: The Ledger for accounting firms
 description: Run your clients' books in one Ledger. What the firm edition changes, who reaches what, signing keys, moving a client out, retention and the costs.
-updated: 2026-12-07
+updated: 2026-12-21
 published: true
 nav: For accounting firms
 order: 16
@@ -63,3 +63,7 @@ The firm edition has two costs on Cloudflare:
 - **Cloudflare Access seats.** Access is free for 50 users. Each person who signs in is one seat: admins, firm staff and client owners. Above 50, Access is paid per seat.
 
 A Ledger per client is also possible: each client gets their own install. Each Ledger uses 5 of the 250 cron triggers a paid Cloudflare account allows, so about 50 clients per account, each updated on its own.
+
+## Owners and switches per business
+
+A client who owns their business sees only that business. An accountant's feature switches and end date are set per business, so you can give a person income in one client's business and expenses in another's. Settings for the whole Ledger stay with the Ledger admin.

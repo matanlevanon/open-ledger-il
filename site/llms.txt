@@ -45,11 +45,14 @@
 - [Add or change a key after the install](https://open-ledger.dev/en/help/keys-later/): Add the Gemini, Anthropic, Resend, Slack or Google Drive key to your Ledger in the Cloudflare dashboard, without running the installer again.
 - [From עוסק to company](https://open-ledger.dev/en/help/osek-to-company/): Your business becomes a company (חברה בע"מ). Add the company as a new business, connect it, bring your clients over, and keep the עוסק for its history.
 - [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/): Use a card payment provider for collecting money and the Ledger for the receipts, by hand or automatically, without two documents for one payment.
+- [Reports](https://open-ledger.dev/en/help/reports/): Every report in the Ledger, what each one shows, and how the totals agree across reports.
+- [Salary slips](https://open-ledger.dev/en/help/salary-slips/): Upload payslips and Form 106 from a job beside the business. Salary shows on the dashboard and, if you ask, in two income reports.
 - [Find a setting](https://open-ledger.dev/en/help/settings/): Search Settings by name or by a related word, in English or Hebrew, and open the tab or section you need.
 - [Connect to the Tax Authority for allocation numbers](https://open-ledger.dev/en/help/tax-authority/): Allocation numbers with the installer or with your own setup: what each path takes, how to connect, and the 90-day reconnect.
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/): Fixes for the places people get stuck: Windows warnings, the Cloudflare token, Zero Trust, keys the installer refuses, sign-in, downloads and email.
 - [Updates and backups](https://open-ledger.dev/en/help/updates-backups/): How to check for a new Open Ledger IL version and update with the installer, and where the Ledger keeps its backups.
 - [Give your accountant or assistant access](https://open-ledger.dev/en/help/users/): Add an accountant, an assistant or your second email to the Ledger, in the Ledger and in Cloudflare Access, and remove them again.
+- [What counts for tax](https://open-ledger.dev/en/help/what-counts-for-tax/): How much of each expense counts for income tax and VAT. Set your tax profile, check the yearly caps, apply new rates to past expenses.
 
 ## Pages in Hebrew
 
@@ -94,11 +97,14 @@
 - [הוספה או החלפה של מפתח אחרי ההתקנה](https://open-ledger.dev/help/keys-later/): הוספת מפתח Gemini, Anthropic, Resend, Slack או גוגל דרייב ללדג'ר דרך לוח הבקרה של Cloudflare, בלי להריץ שוב את ההתקנה.
 - [מעוסק לחברה בע"מ](https://open-ledger.dev/help/osek-to-company/): העסק שלכם הופך לחברה בע"מ. מוסיפים את החברה כעסק חדש, מחברים אותה, מעבירים את הלקוחות ומשאירים את העוסק לצורך ההיסטוריה.
 - [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/): סולק גובה את הכסף והלדג'ר מוציא את הקבלות, ידנית או אוטומטית, בלי שני מסמכים לאותו תשלום.
+- [דוחות](https://open-ledger.dev/help/reports/): כל הדוחות בלדג'ר, מה כל אחד מציג, ואיך הסכומים מסכימים בין הדוחות.
+- [תלושי שכר](https://open-ledger.dev/help/salary-slips/): עובדים גם כשכירים? מעלים תלושי שכר וטופס 106. הם מופיעים בדשבורד, ולפי בקשה בשני דוחות הכנסה. נתוני העסק לא משתנים.
 - [איך מוצאים הגדרה](https://open-ledger.dev/help/settings/): חיפוש בהגדרות לפי שם או לפי מילה קשורה, באנגלית או בעברית, ופתיחת הלשונית או החלק שצריך.
 - [חיבור לרשות המסים למספרי הקצאה](https://open-ledger.dev/help/tax-authority/): מספרי הקצאה עם תוכנת ההתקנה או בהתקנה עצמית: מה כל דרך דורשת, איך מתחברים, וההתחברות מחדש כל 90 יום.
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/): פתרונות למקומות שבהם נתקעים: אזהרות Windows, הטוקן של Cloudflare, Zero Trust, מפתחות שנדחים, כניסה, הורדות ומייל.
 - [עדכונים וגיבויים](https://open-ledger.dev/help/updates-backups/): איך בודקים אם יש גרסה חדשה של Open Ledger IL ומעדכנים עם תוכנת ההתקנה, ואיפה הלדג'ר שומר גיבויים.
 - [גישה לרואה חשבון או לעוזר](https://open-ledger.dev/help/users/): הוספת רואה חשבון, עוזר או מייל נוסף שלכם ללדג'ר, בלדג'ר וב-Cloudflare Access, והסרה שלהם.
+- [מה מוכר למס](https://open-ledger.dev/help/what-counts-for-tax/): כל קטגוריית הוצאה קובעת כמה מוכר למס הכנסה וכמה מע"מ מקזזים. מגדירים פרופיל מס, בודקים את התקרות השנתיות ומחילים שיעורים חדשים על הוצאות קודמות.
 
 ## Optional
 

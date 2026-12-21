@@ -2,7 +2,7 @@
 
 Run your clients' books in one Ledger. What the firm edition changes, who reaches what, signing keys, moving a client out, retention and the costs.
 
-Updated 2026-12-07
+Updated 2026-12-21
 
 The firm edition runs many client businesses in one Ledger. Each client has its own numbers, hash chain, signing key, files and owner. The owners of two clients never see each other.
 
@@ -61,6 +61,10 @@ The firm edition has two costs on Cloudflare:
 
 A Ledger per client is also possible: each client gets their own install. Each Ledger uses 5 of the 250 cron triggers a paid Cloudflare account allows, so about 50 clients per account, each updated on its own.
 
+## Owners and switches per business
+
+A client who owns their business sees only that business. An accountant's feature switches and end date are set per business, so you can give a person income in one client's business and expenses in another's. Settings for the whole Ledger stay with the Ledger admin.
+
 Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pricing/#setup)
 
 ## More help
@@ -75,6 +79,9 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
 - [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
 - [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
+- [Reports](https://open-ledger.dev/en/help/reports/)
+- [Salary slips](https://open-ledger.dev/en/help/salary-slips/)
+- [What counts for tax](https://open-ledger.dev/en/help/what-counts-for-tax/)
 - [Send documents by email, and keep them out of spam](https://open-ledger.dev/en/help/email/)
 - [Connect Claude or another AI app (MCP)](https://open-ledger.dev/en/help/connect-claude/)
 - [API for other apps](https://open-ledger.dev/en/help/api/)

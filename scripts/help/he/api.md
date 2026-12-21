@@ -1,7 +1,7 @@
 ---
 title: API לאפליקציות אחרות
 description: מחברים את Financy, Make, Zapier, n8n או את התוכנה של רואה החשבון ללדג'ר עם מפתח API, ומה ה-API יכול ולא יכול לעשות.
-updated: 2026-10-20
+updated: 2026-12-21
 published: true
 nav: API לאפליקציות אחרות
 order: 13
@@ -115,3 +115,7 @@ Invoke-RestMethod https://ledger.example.com/v1/business -Headers @{ Authorizati
 ### התיאור המלא
 
 הלדג'ר שלכם מפרסם אותו, עם כל שדה ודוגמה, בכתובת `https://<your-ledger>/v1/openapi.json`. לא צריך מפתח. מייבאים אותו ל-Postman, ל-Make או לכל כלי OpenAPI.
+
+## אחוזי מס
+
+הוצאות ב-API ובשרת ה-MCP מקבלות ומחזירות את האחוז המוכר למס הכנסה ואת אחוז המע"מ שמקזזים. ראו [מה מוכר למס](/help/what-counts-for-tax/).

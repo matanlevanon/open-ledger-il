@@ -2,7 +2,7 @@
 
 הכניסה הראשונה ללדג'ר, פרטי העסק, לוגו, חתימה ומספור, ובדיקה של קבלה אחת לפני שמתחילים לעבוד.
 
-עודכן 2026-10-17
+עודכן 2026-12-21
 
 ## כניסה
 
@@ -12,6 +12,14 @@
 
 כל כניסה עובדת כך. מי שהמייל שלו לא ברשימה לא מגיע ללדג'ר בכלל, Cloudflare עוצר אותו קודם.
 
+## אשף ההגדרה
+
+עסק חדש פותח אשף קצר: סוג העסק, פרטי העסק, רשות המסים, אמצעי תשלום, פרטי בנק ופרופיל מס. לוגו, חתימה וחיבור הבנק הם רשות.
+
+מדלגים על שלב והאשף אומר מה לא יעבוד ואיפה להשלים אחר כך. כרטיס **Finish setup** (השלמת ההגדרה) בדשבורד מציג מה נשאר. אפשר להסתיר אותו, או להפעיל שוב מ-**Settings > Business > Run the setup walkthrough** (הפעלת אשף ההגדרה).
+
+הסעיפים הבאים עוברים על אותם שלבים ידנית.
+
 ## פרטי העסק
 
 הכניסה הראשונה פותחת את מסך ההגדרה. הלדג'ר לא יוצר אף מסמך עד שהשדות החובה מלאים: שם העסק באנגלית ובעברית, מספר העוסק והכתובת. אותו טופס נמצא ב-**Settings > Business**.
@@ -20,7 +28,7 @@
 
 ## לוגו וחתימה
 
-- **Settings > Business > Logo > Upload image.** קובץ PNG, JPEG, WebP או SVG, עד 2MB.
+- **Settings > Business > Logo > Upload image.** כשיש כמה מותגים, לכל מותג לוגו משלו תחת **Settings > Brands** (מותגים). קובץ PNG, JPEG או WebP, עד 2MB. לוגו SVG מגרסה קודמת עדיין מודפס, וההגדרות מבקשות להעלות אותו שוב כ-PNG, JPEG או WebP.
 - **Settings > Signature > Signature image > Upload image.** הכי טוב PNG עם רקע שקוף. החתימה מודפסת מעל שורת החותם בכל מסמך.
 
 ## מספור, אם עבדתם קודם בתוכנה אחרת
@@ -55,7 +63,10 @@
 - [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
 - [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
 - [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
+- [דוחות](https://open-ledger.dev/help/reports/)
 - [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)
+- [מה מוכר למס](https://open-ledger.dev/help/what-counts-for-tax/)
+- [תלושי שכר](https://open-ledger.dev/help/salary-slips/)
 - [שליחת מסמכים במייל, בלי ספאם](https://open-ledger.dev/help/email/)
 - [חיבור Claude או אפליקציית AI אחרת (MCP)](https://open-ledger.dev/help/connect-claude/)
 - [API לאפליקציות אחרות](https://open-ledger.dev/help/api/)

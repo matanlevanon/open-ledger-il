@@ -1,7 +1,7 @@
 ---
 title: Give your accountant or assistant access
 description: Add an accountant, an assistant or your second email to the Ledger, in the Ledger and in Cloudflare Access, and remove them again.
-updated: 2026-11-12
+updated: 2026-12-21
 published: true
 nav: Accountant and team access
 order: 5
@@ -51,3 +51,15 @@ A business always keeps one owner. The only owner has no Remove button and its r
 In the [firm edition](/en/help/for-accounting-firms/), Ledger admins open **Settings > Firm team**. A person added there reaches every client business, present and future, as an assistant or an accountant. An admin owns every business and the Ledger-wide settings. Each person is still one Cloudflare Access seat, so add their email to the Access policy too.
 
 A client owner sees the firm team in **Users** as **Firm team**, with no email, and changes only the access to their own business.
+
+## What each switch covers
+
+The accountant's switches cover every screen, not only the menu:
+
+- **Notes** covers notes on expenses.
+- **Income documents** also covers payslips.
+- Quotes stay with the owner, whatever the switches.
+
+## Several owners
+
+When businesses in one Ledger have different owners, each owner stays inside their own business. Feature switches and end dates are set per business. Settings that apply to the whole Ledger need the Ledger admin, the first owner of the first business.

@@ -2,7 +2,7 @@
 
 מחברים את Financy, Make, Zapier, n8n או את התוכנה של רואה החשבון ללדג'ר עם מפתח API, ומה ה-API יכול ולא יכול לעשות.
 
-עודכן 2026-10-20
+עודכן 2026-12-21
 
 ה-API נותן לאפליקציה אחרת לקרוא את הלדג'ר: Financy שמשווה חיובים בבנק, Make, Zapier או n8n שמעבירים נתונים בין אפליקציות, או התוכנה של רואה החשבון. כל אפליקציה מקבלת מפתח משלה, ואפשר לנתק כל אחת מהן בכל רגע.
 
@@ -96,6 +96,10 @@
 
 הלדג'ר שלכם מפרסם אותו, עם כל שדה ודוגמה, בכתובת `https://<your-ledger>/v1/openapi.json`. לא צריך מפתח. מייבאים אותו ל-Postman, ל-Make או לכל כלי OpenAPI.
 
+## אחוזי מס
+
+הוצאות ב-API ובשרת ה-MCP מקבלות ומחזירות את האחוז המוכר למס הכנסה ואת אחוז המע"מ שמקזזים. ראו [מה מוכר למס](https://open-ledger.dev/help/what-counts-for-tax/).
+
 עדיין תקועים? [כתבו לנו מעמוד המחירים.](https://open-ledger.dev/pricing/#setup)
 
 ## עוד עזרה
@@ -109,7 +113,10 @@
 - [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
 - [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
 - [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
+- [דוחות](https://open-ledger.dev/help/reports/)
 - [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)
+- [מה מוכר למס](https://open-ledger.dev/help/what-counts-for-tax/)
+- [תלושי שכר](https://open-ledger.dev/help/salary-slips/)
 - [שליחת מסמכים במייל, בלי ספאם](https://open-ledger.dev/help/email/)
 - [חיבור Claude או אפליקציית AI אחרת (MCP)](https://open-ledger.dev/help/connect-claude/)
 - [הוספה או החלפה של מפתח אחרי ההתקנה](https://open-ledger.dev/help/keys-later/)

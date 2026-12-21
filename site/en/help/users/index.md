@@ -2,7 +2,7 @@
 
 Add an accountant, an assistant or your second email to the Ledger, in the Ledger and in Cloudflare Access, and remove them again.
 
-Updated 2026-11-12
+Updated 2026-12-21
 
 Each person gets a role per business.
 
@@ -49,6 +49,18 @@ In the [firm edition](https://open-ledger.dev/en/help/for-accounting-firms/), Le
 
 A client owner sees the firm team in **Users** as **Firm team**, with no email, and changes only the access to their own business.
 
+## What each switch covers
+
+The accountant's switches cover every screen, not only the menu:
+
+- **Notes** covers notes on expenses.
+- **Income documents** also covers payslips.
+- Quotes stay with the owner, whatever the switches.
+
+## Several owners
+
+When businesses in one Ledger have different owners, each owner stays inside their own business. Feature switches and end dates are set per business. Settings that apply to the whole Ledger need the Ledger admin, the first owner of the first business.
+
 Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pricing/#setup)
 
 ## More help
@@ -62,6 +74,9 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
 - [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
 - [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
+- [Reports](https://open-ledger.dev/en/help/reports/)
+- [Salary slips](https://open-ledger.dev/en/help/salary-slips/)
+- [What counts for tax](https://open-ledger.dev/en/help/what-counts-for-tax/)
 - [Send documents by email, and keep them out of spam](https://open-ledger.dev/en/help/email/)
 - [Connect Claude or another AI app (MCP)](https://open-ledger.dev/en/help/connect-claude/)
 - [API for other apps](https://open-ledger.dev/en/help/api/)

@@ -114,7 +114,7 @@
   </url>
   <url>
     <loc>https://open-ledger.dev/help/api/</loc>
-    <lastmod>2026-10-20</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://open-ledger.dev/en/help/api/"/>
     <xhtml:link rel="alternate" hreflang="he" href="https://open-ledger.dev/help/api/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://open-ledger.dev/help/api/"/>
@@ -170,28 +170,28 @@
   </url>
   <url>
     <loc>https://open-ledger.dev/help/expenses/</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://open-ledger.dev/en/help/expenses/"/>
     <xhtml:link rel="alternate" hreflang="he" href="https://open-ledger.dev/help/expenses/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://open-ledger.dev/help/expenses/"/>
   </url>
   <url>
     <loc>https://open-ledger.dev/help/first-invoice/</loc>
-    <lastmod>2026-10-17</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://open-ledger.dev/en/help/first-invoice/"/>
     <xhtml:link rel="alternate" hreflang="he" href="https://open-ledger.dev/help/first-invoice/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://open-ledger.dev/help/first-invoice/"/>
   </url>
   <url>
     <loc>https://open-ledger.dev/help/first-sign-in/</loc>
-    <lastmod>2026-10-17</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://open-ledger.dev/en/help/first-sign-in/"/>
     <xhtml:link rel="alternate" hreflang="he" href="https://open-ledger.dev/help/first-sign-in/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://open-ledger.dev/help/first-sign-in/"/>
   </url>
   <url>
     <loc>https://open-ledger.dev/help/for-accounting-firms/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://open-ledger.dev/en/help/for-accounting-firms/"/>
     <xhtml:link rel="alternate" hreflang="he" href="https://open-ledger.dev/help/for-accounting-firms/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://open-ledger.dev/help/for-accounting-firms/"/>
@@ -225,6 +225,20 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://open-ledger.dev/help/payment-providers/"/>
   </url>
   <url>
+    <loc>https://open-ledger.dev/help/reports/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://open-ledger.dev/en/help/reports/"/>
+    <xhtml:link rel="alternate" hreflang="he" href="https://open-ledger.dev/help/reports/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://open-ledger.dev/help/reports/"/>
+  </url>
+  <url>
+    <loc>https://open-ledger.dev/help/salary-slips/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://open-ledger.dev/en/help/salary-slips/"/>
+    <xhtml:link rel="alternate" hreflang="he" href="https://open-ledger.dev/help/salary-slips/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://open-ledger.dev/help/salary-slips/"/>
+  </url>
+  <url>
     <loc>https://open-ledger.dev/help/settings/</loc>
     <lastmod>2026-12-08</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://open-ledger.dev/en/help/settings/"/>
@@ -254,10 +268,17 @@
   </url>
   <url>
     <loc>https://open-ledger.dev/help/users/</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://open-ledger.dev/en/help/users/"/>
     <xhtml:link rel="alternate" hreflang="he" href="https://open-ledger.dev/help/users/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://open-ledger.dev/help/users/"/>
+  </url>
+  <url>
+    <loc>https://open-ledger.dev/help/what-counts-for-tax/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://open-ledger.dev/en/help/what-counts-for-tax/"/>
+    <xhtml:link rel="alternate" hreflang="he" href="https://open-ledger.dev/help/what-counts-for-tax/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://open-ledger.dev/help/what-counts-for-tax/"/>
   </url>
   <url>
     <loc>https://open-ledger.dev/license/</loc>
@@ -394,7 +415,7 @@
   </url>
   <url>
     <loc>https://open-ledger.dev/en/help/api/</loc>
-    <lastmod>2026-10-20</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://open-ledger.dev/en/help/api/"/>
     <xhtml:link rel="alternate" hreflang="he" href="https://open-ledger.dev/help/api/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://open-ledger.dev/help/api/"/>
@@ -450,28 +471,28 @@
   </url>
   <url>
     <loc>https://open-ledger.dev/en/help/expenses/</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://open-ledger.dev/en/help/expenses/"/>
     <xhtml:link rel="alternate" hreflang="he" href="https://open-ledger.dev/help/expenses/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://open-ledger.dev/help/expenses/"/>
   </url>
   <url>
     <loc>https://open-ledger.dev/en/help/first-invoice/</loc>
-    <lastmod>2026-10-17</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://open-ledger.dev/en/help/first-invoice/"/>
     <xhtml:link rel="alternate" hreflang="he" href="https://open-ledger.dev/help/first-invoice/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://open-ledger.dev/help/first-invoice/"/>
   </url>
   <url>
     <loc>https://open-ledger.dev/en/help/first-sign-in/</loc>
-    <lastmod>2026-10-17</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://open-ledger.dev/en/help/first-sign-in/"/>
     <xhtml:link rel="alternate" hreflang="he" href="https://open-ledger.dev/help/first-sign-in/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://open-ledger.dev/help/first-sign-in/"/>
   </url>
   <url>
     <loc>https://open-ledger.dev/en/help/for-accounting-firms/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://open-ledger.dev/en/help/for-accounting-firms/"/>
     <xhtml:link rel="alternate" hreflang="he" href="https://open-ledger.dev/help/for-accounting-firms/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://open-ledger.dev/help/for-accounting-firms/"/>
@@ -505,6 +526,20 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://open-ledger.dev/help/payment-providers/"/>
   </url>
   <url>
+    <loc>https://open-ledger.dev/en/help/reports/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://open-ledger.dev/en/help/reports/"/>
+    <xhtml:link rel="alternate" hreflang="he" href="https://open-ledger.dev/help/reports/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://open-ledger.dev/help/reports/"/>
+  </url>
+  <url>
+    <loc>https://open-ledger.dev/en/help/salary-slips/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://open-ledger.dev/en/help/salary-slips/"/>
+    <xhtml:link rel="alternate" hreflang="he" href="https://open-ledger.dev/help/salary-slips/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://open-ledger.dev/help/salary-slips/"/>
+  </url>
+  <url>
     <loc>https://open-ledger.dev/en/help/settings/</loc>
     <lastmod>2026-12-08</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://open-ledger.dev/en/help/settings/"/>
@@ -534,10 +569,17 @@
   </url>
   <url>
     <loc>https://open-ledger.dev/en/help/users/</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://open-ledger.dev/en/help/users/"/>
     <xhtml:link rel="alternate" hreflang="he" href="https://open-ledger.dev/help/users/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://open-ledger.dev/help/users/"/>
+  </url>
+  <url>
+    <loc>https://open-ledger.dev/en/help/what-counts-for-tax/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://open-ledger.dev/en/help/what-counts-for-tax/"/>
+    <xhtml:link rel="alternate" hreflang="he" href="https://open-ledger.dev/help/what-counts-for-tax/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://open-ledger.dev/help/what-counts-for-tax/"/>
   </url>
   <url>
     <loc>https://open-ledger.dev/en/license/</loc>

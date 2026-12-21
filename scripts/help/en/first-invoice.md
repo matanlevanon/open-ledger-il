@@ -1,7 +1,7 @@
 ---
 title: From quote to receipt: your first documents
 description: The order of documents in the Ledger, from a quote and a payment request to the receipt, and why the receipt is the one that counts.
-updated: 2026-10-17
+updated: 2026-12-21
 published: true
 nav: Quote to receipt
 order: 7
@@ -29,6 +29,18 @@ You skip steps you do not need. A client who already paid gets a receipt straigh
 2. Fill in how and when the client paid, and the amount.
 3. Confirm. The Ledger issues the receipt, numbered and signed, and links it to the request.
 4. Send the receipt the same way.
+
+## A payment in another currency
+
+A request in euros or dollars can be paid in shekels, or in part. **Record payment** shows three fields:
+
+- **Received**: the amount that arrived, in the currency it arrived in.
+- The rate: the document's rate by default. Change it, or pick the **Bank of Israel rate** of the payment day.
+- **Settles**: how much of the document this payment closes. The Ledger works it out.
+
+Before you confirm, the Ledger shows what stays open. It refuses a payment above the open balance, and warns when the rate is more than 10% from the document's rate. A receipt for part of a document prints what is still open, and the timeline shows it too.
+
+The payment method list shows only the methods of the document's brand.
 
 ## Mistakes
 
