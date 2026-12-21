@@ -44,7 +44,9 @@ export interface E2eApp {
 /** Builds the full app with every module a whole-lifecycle test needs, real modules only. */
 export function buildE2eApp(options: { today?: () => string; ceiling?: CeilingGuard; extraModules?: ModuleDef[] } = {}): E2eApp {
   const today = options.today ?? (() => '2026-11-20');
-  const clock = makeClock();
+  // The fake ITA judges invoice dates against its own clock, so it starts on the app's today.
+  // A fixed start drifted: once the real date passed it by 30 days, every allocation was refused.
+  const clock = makeClock(`${today()}T08:00:00.000Z`);
   const mock = new MockIta(clock.now);
   const notifier = new MemoryNotifier();
   const deps: ItaDeps = { fetch: mock.fetch, now: clock.now, notifier: () => notifier, documents: (e) => new D1AllocationDocuments(e.DB) };
