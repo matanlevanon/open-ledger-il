@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.12.0 (2026-12-26)
+
+The Unified File output is unchanged. One migration, 6800, which adds tables and changes none.
+
+### Time tracking
+
+- New Time page. A live timer, or the whole day typed in at once. One timer runs per person, and starting another saves the first.
+- The price comes from a service priced by the hour. A client can have its own rate.
+- Unbilled shows the hours no document holds yet. One click makes a payment request draft with one line per service, and the timesheet PDF goes out with the email.
+- Billed hours are locked. They open again when the draft is deleted, or the document is cancelled or credited in full.
+- Settings > Time tracking: rounding up to 15 or 30 minutes, client rates, and an end of day email reminder. Rounding and the reminder are off by default.
+- New report: Hours by client. An owner sees it per person.
+
+### Quick
+
+- Track time card: start, stop, or log the day.
+- Recent activity folds, like Overdue and open, and each remembers how you left it.
+- The round + button on the phone shows for everyone who logs time.
+
 ## 1.11.3 (2026-12-22)
 
 The Unified File output is unchanged. No migrations.

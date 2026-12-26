@@ -102,6 +102,7 @@
 - [גישה לרואה חשבון או לעוזר](https://open-ledger.dev/help/users/)
 - [חיבור לרשות המסים למספרי הקצאה](https://open-ledger.dev/help/tax-authority/)
 - [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
+- [רישום שעות וחיוב לפי שעה](https://open-ledger.dev/help/time/)
 - [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
 - [דוחות](https://open-ledger.dev/help/reports/)
 - [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)

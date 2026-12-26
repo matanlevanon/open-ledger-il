@@ -604,7 +604,7 @@ Source: https://open-ledger.dev/firms/
 
 # רשומה ברשות המסים
 
-חשבונאות פתוחה (Open Ledger IL) רשומה ברשות המסים כתוכנה לניהול מערכת חשבונות ממוחשבת. כל מהדורה מקבלת תעודת רישום משלה, וכל מהדורה חדשה מוגשת לאישור. המהדורה הרשומה היא 1.8.1, תעודה 00281803. הגרסה הנוכחית היא 1.11.3. [2]
+חשבונאות פתוחה (Open Ledger IL) רשומה ברשות המסים כתוכנה לניהול מערכת חשבונות ממוחשבת. כל מהדורה מקבלת תעודת רישום משלה, וכל מהדורה חדשה מוגשת לאישור. המהדורה הרשומה היא 1.8.1, תעודה 00281803. הגרסה הנוכחית היא 1.12.0. [2]
 
 רשות המסים מחייבת רישום תוכנה מיצרני תוכנות לניהול מערכת חשבונות המיועדות למכירה, להשכרה או לשימושם של אחרים, כולל שימוש בחינם. [1]
 
@@ -687,6 +687,7 @@ Source: https://open-ledger.dev/guides/
 - [חיבור לרשות המסים למספרי הקצאה](https://open-ledger.dev/help/tax-authority/)מספרי הקצאה עם תוכנת ההתקנה או בהתקנה עצמית: מה כל דרך דורשת, איך מתחברים, וההתחברות מחדש כל 90 יום.
 - [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)סדר המסמכים בלדג'ר, מהצעת מחיר ודרישת תשלום ועד הקבלה, ולמה הקבלה היא המסמך שנחשב.
 - [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)הכללים למשלוח קבלות וחשבוניות במייל, לפי סעיף 18ב וחוק חתימה אלקטרונית, היכולת בלדג'ר שעונה על כל כלל, והצעד היחיד שנשאר לכם.
+- [רישום שעות וחיוב לפי שעה](https://open-ledger.dev/help/time/)רישום שעות לכל לקוח בזמן אמת או בסוף היום, מחיר לשעה לכל לקוח, והפיכת שעות שטרם חויבו לדרישת תשלום עם דוח שעות.
 - [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)סולק גובה את הכסף והלדג'ר מוציא את הקבלות, ידנית או אוטומטית, בלי שני מסמכים לאותו תשלום.
 - [דוחות](https://open-ledger.dev/help/reports/)כל הדוחות בלדג'ר, מה כל אחד מציג, ואיך הסכומים מסכימים בין הדוחות.
 - [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)העברת קבלות במייל, העלאה, או ייבוא חודש מגוגל דרייב. כל אחת נקראת עם AI ומחכה לבדיקה שלכם.
@@ -711,9 +712,28 @@ Source: https://open-ledger.dev/help/
 
 # יומן שינויים
 
-כל הגרסאות, מהחדשה לישנה. הגרסה הנוכחית היא 1.11.3.
+כל הגרסאות, מהחדשה לישנה. הגרסה הנוכחית היא 1.12.0.
 
 יומן השינויים נכתב באנגלית.
+
+## 1.12.0 (2026-12-26)
+
+The Unified File output is unchanged. One migration, 6800, which adds tables and changes none.
+
+### Time tracking
+
+- New Time page. A live timer, or the whole day typed in at once. One timer runs per person, and starting another saves the first.
+- The price comes from a service priced by the hour. A client can have its own rate.
+- Unbilled shows the hours no document holds yet. One click makes a payment request draft with one line per service, and the timesheet PDF goes out with the email.
+- Billed hours are locked. They open again when the draft is deleted, or the document is cancelled or credited in full.
+- Settings > Time tracking: rounding up to 15 or 30 minutes, client rates, and an end of day email reminder. Rounding and the reminder are off by default.
+- New report: Hours by client. An owner sees it per person.
+
+### Quick
+
+- Track time card: start, stop, or log the day.
+- Recent activity folds, like Overdue and open, and each remembers how you left it.
+- The round + button on the phone shows for everyone who logs time.
 
 ## 1.11.3 (2026-12-22)
 
@@ -1982,7 +2002,7 @@ Source: https://open-ledger.dev/en/firms/
 
 # Registered with the Israel Tax Authority
 
-Open Ledger IL (חשבונאות פתוחה) is registered with the Israel Tax Authority as software for a computerized accounting system. Each version gets its own registration certificate, and every new version is filed for approval. The registered version is 1.8.1, certificate 00281803. The current release is 1.11.3. [2]
+Open Ledger IL (חשבונאות פתוחה) is registered with the Israel Tax Authority as software for a computerized accounting system. Each version gets its own registration certificate, and every new version is filed for approval. The registered version is 1.8.1, certificate 00281803. The current release is 1.12.0. [2]
 
 The Israel Tax Authority requires software registration from producers of accounting software meant for sale, for rent or for use by others, free use included. [1]
 
@@ -2065,6 +2085,7 @@ Step-by-step instructions, in the order you need them. Start at the top if this 
 - [Connect to the Tax Authority for allocation numbers](https://open-ledger.dev/en/help/tax-authority/)Allocation numbers with the installer or with your own setup: what each path takes, how to connect, and the 90-day reconnect.
 - [From quote to receipt: your first documents](https://open-ledger.dev/en/help/first-invoice/)The order of documents in the Ledger, from a quote and a payment request to the receipt, and why the receipt is the one that counts.
 - [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)The rules for emailing receipts and invoices under instruction 18ב, the Ledger feature behind each rule, and the one step left to you.
+- [Track hours and bill them](https://open-ledger.dev/en/help/time/)Log hours per client live or at the end of the day, set hourly rates, and turn unbilled hours into a payment request with a timesheet.
 - [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)Use a card payment provider for collecting money and the Ledger for the receipts, by hand or automatically, without two documents for one payment.
 - [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)Forward receipts by email, upload them, or import a month from Google Drive. Each one is read by AI and waits for your check.
 - [Reports](https://open-ledger.dev/en/help/reports/)Every report in the Ledger, what each one shows, and how the totals agree across reports.
@@ -2089,7 +2110,26 @@ Source: https://open-ledger.dev/en/help/
 
 # Changelog
 
-Every release, newest first. The current version is 1.11.3.
+Every release, newest first. The current version is 1.12.0.
+
+## 1.12.0 (2026-12-26)
+
+The Unified File output is unchanged. One migration, 6800, which adds tables and changes none.
+
+### Time tracking
+
+- New Time page. A live timer, or the whole day typed in at once. One timer runs per person, and starting another saves the first.
+- The price comes from a service priced by the hour. A client can have its own rate.
+- Unbilled shows the hours no document holds yet. One click makes a payment request draft with one line per service, and the timesheet PDF goes out with the email.
+- Billed hours are locked. They open again when the draft is deleted, or the document is cancelled or credited in full.
+- Settings > Time tracking: rounding up to 15 or 30 minutes, client rates, and an end of day email reminder. Rounding and the reminder are off by default.
+- New report: Hours by client. An owner sees it per person.
+
+### Quick
+
+- Track time card: start, stop, or log the day.
+- Recent activity folds, like Overdue and open, and each remembers how you left it.
+- The round + button on the phone shows for everyone who logs time.
 
 ## 1.11.3 (2026-12-22)
 
@@ -4884,6 +4924,7 @@ Source: https://open-ledger.dev/en/guides/unified-file/
 - [חיבור לרשות המסים למספרי הקצאה](https://open-ledger.dev/help/tax-authority/)
 - [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
 - [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
+- [רישום שעות וחיוב לפי שעה](https://open-ledger.dev/help/time/)
 - [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
 - [דוחות](https://open-ledger.dev/help/reports/)
 - [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)
@@ -4949,6 +4990,7 @@ Source: https://open-ledger.dev/help/api/
 - [חיבור לרשות המסים למספרי הקצאה](https://open-ledger.dev/help/tax-authority/)
 - [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
 - [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
+- [רישום שעות וחיוב לפי שעה](https://open-ledger.dev/help/time/)
 - [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
 - [דוחות](https://open-ledger.dev/help/reports/)
 - [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)
@@ -5106,6 +5148,7 @@ Source: https://open-ledger.dev/help/before-you-start/
 - [חיבור לרשות המסים למספרי הקצאה](https://open-ledger.dev/help/tax-authority/)
 - [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
 - [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
+- [רישום שעות וחיוב לפי שעה](https://open-ledger.dev/help/time/)
 - [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
 - [דוחות](https://open-ledger.dev/help/reports/)
 - [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)
@@ -5193,6 +5236,7 @@ Source: https://open-ledger.dev/help/brands/
 - [חיבור לרשות המסים למספרי הקצאה](https://open-ledger.dev/help/tax-authority/)
 - [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
 - [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
+- [רישום שעות וחיוב לפי שעה](https://open-ledger.dev/help/time/)
 - [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
 - [דוחות](https://open-ledger.dev/help/reports/)
 - [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)
@@ -5293,6 +5337,7 @@ Cloudflare לא מציג סוד שוב, אז יוצרים טוקן חדש. הי�
 - [חיבור לרשות המסים למספרי הקצאה](https://open-ledger.dev/help/tax-authority/)
 - [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
 - [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
+- [רישום שעות וחיוב לפי שעה](https://open-ledger.dev/help/time/)
 - [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
 - [דוחות](https://open-ledger.dev/help/reports/)
 - [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)
@@ -5418,6 +5463,7 @@ Source: https://open-ledger.dev/help/connect-claude/
 - [גישה לרואה חשבון או לעוזר](https://open-ledger.dev/help/users/)
 - [חיבור לרשות המסים למספרי הקצאה](https://open-ledger.dev/help/tax-authority/)
 - [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
+- [רישום שעות וחיוב לפי שעה](https://open-ledger.dev/help/time/)
 - [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
 - [דוחות](https://open-ledger.dev/help/reports/)
 - [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)
@@ -5517,6 +5563,7 @@ Source: https://open-ledger.dev/help/digital-signature/
 - [חיבור לרשות המסים למספרי הקצאה](https://open-ledger.dev/help/tax-authority/)
 - [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
 - [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
+- [רישום שעות וחיוב לפי שעה](https://open-ledger.dev/help/time/)
 - [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
 - [דוחות](https://open-ledger.dev/help/reports/)
 - [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)
@@ -5581,6 +5628,7 @@ Source: https://open-ledger.dev/help/document-design/
 - [חיבור לרשות המסים למספרי הקצאה](https://open-ledger.dev/help/tax-authority/)
 - [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
 - [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
+- [רישום שעות וחיוב לפי שעה](https://open-ledger.dev/help/time/)
 - [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
 - [דוחות](https://open-ledger.dev/help/reports/)
 - [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)
@@ -5846,6 +5894,7 @@ Source: https://open-ledger.dev/help/email/
 - [חיבור לרשות המסים למספרי הקצאה](https://open-ledger.dev/help/tax-authority/)
 - [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
 - [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
+- [רישום שעות וחיוב לפי שעה](https://open-ledger.dev/help/time/)
 - [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
 - [דוחות](https://open-ledger.dev/help/reports/)
 - [מה מוכר למס](https://open-ledger.dev/help/what-counts-for-tax/)
@@ -5932,6 +5981,7 @@ Source: https://open-ledger.dev/help/expenses/
 - [גישה לרואה חשבון או לעוזר](https://open-ledger.dev/help/users/)
 - [חיבור לרשות המסים למספרי הקצאה](https://open-ledger.dev/help/tax-authority/)
 - [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
+- [רישום שעות וחיוב לפי שעה](https://open-ledger.dev/help/time/)
 - [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
 - [דוחות](https://open-ledger.dev/help/reports/)
 - [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)
@@ -6018,6 +6068,7 @@ Source: https://open-ledger.dev/help/first-invoice/
 - [חיבור לרשות המסים למספרי הקצאה](https://open-ledger.dev/help/tax-authority/)
 - [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
 - [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
+- [רישום שעות וחיוב לפי שעה](https://open-ledger.dev/help/time/)
 - [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
 - [דוחות](https://open-ledger.dev/help/reports/)
 - [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)
@@ -6119,6 +6170,7 @@ Source: https://open-ledger.dev/help/first-sign-in/
 - [חיבור לרשות המסים למספרי הקצאה](https://open-ledger.dev/help/tax-authority/)
 - [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
 - [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
+- [רישום שעות וחיוב לפי שעה](https://open-ledger.dev/help/time/)
 - [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
 - [דוחות](https://open-ledger.dev/help/reports/)
 - [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)
@@ -6260,6 +6312,7 @@ Source: https://open-ledger.dev/help/for-accounting-firms/
 - [חיבור לרשות המסים למספרי הקצאה](https://open-ledger.dev/help/tax-authority/)
 - [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
 - [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
+- [רישום שעות וחיוב לפי שעה](https://open-ledger.dev/help/time/)
 - [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
 - [דוחות](https://open-ledger.dev/help/reports/)
 - [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)
@@ -6331,6 +6384,7 @@ Source: https://open-ledger.dev/help/install/
 - [חיבור לרשות המסים למספרי הקצאה](https://open-ledger.dev/help/tax-authority/)
 - [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
 - [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
+- [רישום שעות וחיוב לפי שעה](https://open-ledger.dev/help/time/)
 - [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
 - [דוחות](https://open-ledger.dev/help/reports/)
 - [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)
@@ -6407,6 +6461,7 @@ Source: https://open-ledger.dev/help/keys-later/
 - [חיבור לרשות המסים למספרי הקצאה](https://open-ledger.dev/help/tax-authority/)
 - [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
 - [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
+- [רישום שעות וחיוב לפי שעה](https://open-ledger.dev/help/time/)
 - [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
 - [דוחות](https://open-ledger.dev/help/reports/)
 - [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)
@@ -6474,6 +6529,7 @@ Source: https://open-ledger.dev/help/osek-to-company/
 - [חיבור לרשות המסים למספרי הקצאה](https://open-ledger.dev/help/tax-authority/)
 - [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
 - [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
+- [רישום שעות וחיוב לפי שעה](https://open-ledger.dev/help/time/)
 - [דוחות](https://open-ledger.dev/help/reports/)
 - [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)
 - [מה מוכר למס](https://open-ledger.dev/help/what-counts-for-tax/)
@@ -6499,7 +6555,7 @@ Source: https://open-ledger.dev/help/payment-providers/
 
 כל הדוחות בלדג'ר, מה כל אחד מציג, ואיך הסכומים מסכימים בין הדוחות.
 
-עודכן 2026-12-21
+עודכן 2026-12-26
 
 פותחים **Reports** (דוחות) בתפריט. בוחרים דוח ותקופה.
 
@@ -6527,6 +6583,7 @@ Source: https://open-ledger.dev/help/payment-providers/
 
 - **מסמכים פתוחים**: דוח אחד לחשבונות עסקה, חשבוניות עסקה, דרישות תשלום וחשבוניות מס שעדיין פתוחים. מקבצים לפי איחור, סוג או לקוח. מסננים לפי לקוח, סוג או רק מאחרים.
 - **כרטסת לקוח**: בוחרים לקוח אחד ליד התאריכים. היתרה מוצגת בכל מטבע ובשקלים. גם בעמוד הלקוח יש כפתור לדוח של אותו לקוח לשנה הנוכחית.
+- **שעות לפי לקוח**: שעות שנרשמו לכל לקוח ושירות, כמה מהן במסמך, כמה טרם חויבו וכמה לא לחיוב. ראו [רישום שעות וחיוב לפי שעה](https://open-ledger.dev/help/time/).
 - **כל המסמכים**: סיכום של מה שנדרש, מה שחויב, מה שהתקבל פחות החזרים ומה שזוכה, כל אחד עם הכמות. הצעות מחיר, מסמכים מבוטלים וטיוטות לא נספרים. מסנן סוג בוחר סוג אחד או יותר.
 
 ## הוצאות
@@ -6559,6 +6616,7 @@ Source: https://open-ledger.dev/help/payment-providers/
 - [חיבור לרשות המסים למספרי הקצאה](https://open-ledger.dev/help/tax-authority/)
 - [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
 - [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
+- [רישום שעות וחיוב לפי שעה](https://open-ledger.dev/help/time/)
 - [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
 - [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)
 - [מה מוכר למס](https://open-ledger.dev/help/what-counts-for-tax/)
@@ -6631,6 +6689,7 @@ Source: https://open-ledger.dev/help/reports/
 - [חיבור לרשות המסים למספרי הקצאה](https://open-ledger.dev/help/tax-authority/)
 - [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
 - [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
+- [רישום שעות וחיוב לפי שעה](https://open-ledger.dev/help/time/)
 - [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
 - [דוחות](https://open-ledger.dev/help/reports/)
 - [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)
@@ -6682,6 +6741,7 @@ Source: https://open-ledger.dev/help/salary-slips/
 - [חיבור לרשות המסים למספרי הקצאה](https://open-ledger.dev/help/tax-authority/)
 - [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
 - [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
+- [רישום שעות וחיוב לפי שעה](https://open-ledger.dev/help/time/)
 - [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
 - [דוחות](https://open-ledger.dev/help/reports/)
 - [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)
@@ -6755,6 +6815,7 @@ Source: https://open-ledger.dev/help/settings/
 - [גישה לרואה חשבון או לעוזר](https://open-ledger.dev/help/users/)
 - [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
 - [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
+- [רישום שעות וחיוב לפי שעה](https://open-ledger.dev/help/time/)
 - [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
 - [דוחות](https://open-ledger.dev/help/reports/)
 - [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)
@@ -6773,6 +6834,106 @@ Source: https://open-ledger.dev/help/settings/
 - [איך מוצאים הגדרה](https://open-ledger.dev/help/settings/)
 
 Source: https://open-ledger.dev/help/tax-authority/
+
+
+---
+
+# רישום שעות וחיוב לפי שעה
+
+רישום שעות לכל לקוח בזמן אמת או בסוף היום, מחיר לשעה לכל לקוח, והפיכת שעות שטרם חויבו לדרישת תשלום עם דוח שעות.
+
+עודכן 2026-12-26
+
+למי שגובה לפי שעה. פותחים **Time** (שעות) בתפריט, או משתמשים בכרטיס **Track time** (רישום שעות) בעמוד **Quick** (פעולות מהירות) בטלפון.
+
+## לפני שמתחילים
+
+לשעות צריך מחיר. בעמוד **Services** (שירותים) מוסיפים שירות ובוחרים את היחידה **Hour** (שעה). מחיר השירות הוא המחיר לשעה.
+
+ללקוח שמשלם מחיר אחר קובעים מחיר משלו. עושים את זה בעמוד הלקוח תחת **Hourly rates** (מחיר לשעה), או תחת **Settings > Time tracking** (הגדרות, רישום שעות). בלי מחיר כזה קובע מחיר השירות.
+
+## רישום בזמן אמת
+
+1. פותחים **Time**, לשונית **Timer** (טיימר). בוחרים לקוח ושירות. אפשר להוסיף הערה.
+2. לוחצים **Start** (התחלה).
+3. בסיום לוחצים **Stop** (עצירה). הזמן נשמר לאותו יום.
+
+לכל אדם יש טיימר אחד. כשמתחילים לעבוד על לקוח אחר, הטיימר הראשון נעצר ונשמר לבד. הטיימר ממשיך לפעול גם כשסוגרים את האפליקציה או את הטלפון.
+
+## רישום כל היום בבת אחת
+
+פותחים **Time**, לשונית **End of day** (סוף היום). הלקוחות האחרונים כבר מופיעים. מקלידים את השעות כמו 1:30 או 1.5 ולוחצים **Save the day** (שמירת היום). שורות ריקות לא נשמרות. החיצים חוזרים לימים קודמים.
+
+מסירים את הסימון **Billable** (לחיוב) מעבודה שלא גובים עליה. השעות האלה נשארות ביומן ולא מגיעות לאף מסמך.
+
+## תיקון ומחיקה
+
+לכל רישום יש **Edit** (עריכה) ו-**Delete** (מחיקה) עד לחיוב. כל אחד משנה רק את השעות שלו.
+
+## חיוב השעות
+
+1. פותחים **Time**, לשונית **Unbilled** (טרם חויבו). בוחרים לקוח.
+2. מסירים סימון ממה שיישאר לאחר כך.
+3. לוחצים **Create payment request draft** (יצירת טיוטה של דרישת תשלום).
+
+בטיוטה יש שורה אחת לכל שירות. בודקים אותה ומפיקים כרגיל. הלשונית פתוחה למי שרשאי להפיק מסמכים.
+
+כשמסומן **Attach the timesheet PDF to the email** (צירוף דוח השעות למייל), הלקוח מקבל PDF שני עם התאריכים, ההערות והשעות. דוח השעות הוא רישום עבודה ואינו מסמך מס. הוא יוצא במייל בלבד. קישור בוואטסאפ פותח את המסמך לבדו.
+
+## שעות שחויבו נעולות
+
+אי אפשר לשנות שעות שנמצאות במסמך. הן נפתחות שוב כאשר:
+
+- מוחקים את הטיוטה
+- מבטלים את המסמך
+- מזכים אותו במלואו. גם זיכוי של הקבלה או החשבונית שנוצרו מדרישת התשלום נחשב.
+
+זיכוי חלקי משאיר אותן נעולות. כשמתקנים דרישת תשלום, השעות עוברות לדרישה החדשה. שינוי ידני של שורה בטיוטה לא משנה את היומן.
+
+## עיגול
+
+כבוי כברירת מחדל. תחת **Settings > Time tracking** אפשר לעגל כל רישום כלפי מעלה ל-15 או ל-30 דקות במסמך. ביומן תמיד נשמר הזמן המדויק.
+
+## תזכורת בסוף היום
+
+כבויה כברירת מחדל, וכל אחד מפעיל את שלו. היא נמצאת בתחתית הלשונית **End of day**, או תחת **Settings > Time tracking**. בוחרים שעה וימים. ביום שכבר נרשמו בו שעות לא יוצא מייל.
+
+## מי רואה מה
+
+- בעלים ועוזר רושמים את השעות של עצמם.
+- בעלים רואה את השעות של כל אחד תחת **Reports > Hours by client** (שעות לפי לקוח).
+- רואה חשבון לא רושם שעות. הוא רואה את הדוח הזה כשהמתג **Income documents** (מסמכי הכנסה) פתוח עבורו, בלי שמות האנשים.
+
+עדיין תקועים? [כתבו לנו מעמוד המחירים.](https://open-ledger.dev/pricing/#setup)
+
+## עוד עזרה
+
+- [לפני ההתקנה: מה צריך להכין](https://open-ledger.dev/help/before-you-start/)
+- [התקנת Open Ledger IL צעד אחר צעד](https://open-ledger.dev/help/install/)
+- [יצירת ה-API token ב-Cloudflare](https://open-ledger.dev/help/cloudflare-token/)
+- [כניסה ראשונה והגדרות](https://open-ledger.dev/help/first-sign-in/)
+- [גישה לרואה חשבון או לעוזר](https://open-ledger.dev/help/users/)
+- [חיבור לרשות המסים למספרי הקצאה](https://open-ledger.dev/help/tax-authority/)
+- [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
+- [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
+- [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
+- [דוחות](https://open-ledger.dev/help/reports/)
+- [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)
+- [מה מוכר למס](https://open-ledger.dev/help/what-counts-for-tax/)
+- [תלושי שכר](https://open-ledger.dev/help/salary-slips/)
+- [שליחת מסמכים במייל, בלי ספאם](https://open-ledger.dev/help/email/)
+- [חיבור Claude או אפליקציית AI אחרת (MCP)](https://open-ledger.dev/help/connect-claude/)
+- [API לאפליקציות אחרות](https://open-ledger.dev/help/api/)
+- [הוספה או החלפה של מפתח אחרי ההתקנה](https://open-ledger.dev/help/keys-later/)
+- [עדכונים וגיבויים](https://open-ledger.dev/help/updates-backups/)
+- [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/)
+- [הלדג'ר למשרדי רואי חשבון](https://open-ledger.dev/help/for-accounting-firms/)
+- [עיצוב מסמכים](https://open-ledger.dev/help/document-design/)
+- [מותגים כזהות מלאה](https://open-ledger.dev/help/brands/)
+- [מעוסק לחברה בע"מ](https://open-ledger.dev/help/osek-to-company/)
+- [איך מוצאים הגדרה](https://open-ledger.dev/help/settings/)
+
+Source: https://open-ledger.dev/help/time/
 
 
 ---
@@ -6833,6 +6994,7 @@ Source: https://open-ledger.dev/help/tax-authority/
 - [חיבור לרשות המסים למספרי הקצאה](https://open-ledger.dev/help/tax-authority/)
 - [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
 - [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
+- [רישום שעות וחיוב לפי שעה](https://open-ledger.dev/help/time/)
 - [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
 - [דוחות](https://open-ledger.dev/help/reports/)
 - [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)
@@ -6894,6 +7056,7 @@ Source: https://open-ledger.dev/help/troubleshooting/
 - [חיבור לרשות המסים למספרי הקצאה](https://open-ledger.dev/help/tax-authority/)
 - [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
 - [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
+- [רישום שעות וחיוב לפי שעה](https://open-ledger.dev/help/time/)
 - [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
 - [דוחות](https://open-ledger.dev/help/reports/)
 - [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)
@@ -6924,7 +7087,7 @@ Source: https://open-ledger.dev/help/updates-backups/
 לכל אדם יש תפקיד בכל עסק.
 
 - **Owner (בעלים):** הכול, כולל הגדרות, משתמשים, מספור וחיבור לרשות המסים.
-- **Assistant (עוזר):** לקוחות, הצעות מחיר, דרישות תשלום, קבלות, שליחה והוצאות. בלי הגדרות, משתמשים או רשות המסים.
+- **Assistant (עוזר):** לקוחות, הצעות מחיר, דרישות תשלום, קבלות, שליחה, הוצאות ורישום ה[שעות](https://open-ledger.dev/help/time/) שלו. בלי הגדרות, משתמשים או רשות המסים.
 - **Accountant (רואה חשבון):** רואה את מה שאתם מאשרים, עד תאריך סיום. כל פעולה נרשמת. רואה חשבון אף פעם לא מוציא או מבטל מסמך.
 
 ## הוספת אדם
@@ -6989,6 +7152,7 @@ Source: https://open-ledger.dev/help/updates-backups/
 - [חיבור לרשות המסים למספרי הקצאה](https://open-ledger.dev/help/tax-authority/)
 - [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
 - [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
+- [רישום שעות וחיוב לפי שעה](https://open-ledger.dev/help/time/)
 - [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
 - [דוחות](https://open-ledger.dev/help/reports/)
 - [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)
@@ -7093,6 +7257,7 @@ Source: https://open-ledger.dev/help/users/
 - [חיבור לרשות המסים למספרי הקצאה](https://open-ledger.dev/help/tax-authority/)
 - [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
 - [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
+- [רישום שעות וחיוב לפי שעה](https://open-ledger.dev/help/time/)
 - [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
 - [דוחות](https://open-ledger.dev/help/reports/)
 - [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)
@@ -7228,6 +7393,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Connect to the Tax Authority for allocation numbers](https://open-ledger.dev/en/help/tax-authority/)
 - [From quote to receipt: your first documents](https://open-ledger.dev/en/help/first-invoice/)
 - [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
+- [Track hours and bill them](https://open-ledger.dev/en/help/time/)
 - [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
 - [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
 - [Reports](https://open-ledger.dev/en/help/reports/)
@@ -7293,6 +7459,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Connect to the Tax Authority for allocation numbers](https://open-ledger.dev/en/help/tax-authority/)
 - [From quote to receipt: your first documents](https://open-ledger.dev/en/help/first-invoice/)
 - [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
+- [Track hours and bill them](https://open-ledger.dev/en/help/time/)
 - [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
 - [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
 - [Reports](https://open-ledger.dev/en/help/reports/)
@@ -7450,6 +7617,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Connect to the Tax Authority for allocation numbers](https://open-ledger.dev/en/help/tax-authority/)
 - [From quote to receipt: your first documents](https://open-ledger.dev/en/help/first-invoice/)
 - [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
+- [Track hours and bill them](https://open-ledger.dev/en/help/time/)
 - [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
 - [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
 - [Reports](https://open-ledger.dev/en/help/reports/)
@@ -7537,6 +7705,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Connect to the Tax Authority for allocation numbers](https://open-ledger.dev/en/help/tax-authority/)
 - [From quote to receipt: your first documents](https://open-ledger.dev/en/help/first-invoice/)
 - [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
+- [Track hours and bill them](https://open-ledger.dev/en/help/time/)
 - [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
 - [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
 - [Reports](https://open-ledger.dev/en/help/reports/)
@@ -7637,6 +7806,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Connect to the Tax Authority for allocation numbers](https://open-ledger.dev/en/help/tax-authority/)
 - [From quote to receipt: your first documents](https://open-ledger.dev/en/help/first-invoice/)
 - [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
+- [Track hours and bill them](https://open-ledger.dev/en/help/time/)
 - [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
 - [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
 - [Reports](https://open-ledger.dev/en/help/reports/)
@@ -7762,6 +7932,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Give your accountant or assistant access](https://open-ledger.dev/en/help/users/)
 - [Connect to the Tax Authority for allocation numbers](https://open-ledger.dev/en/help/tax-authority/)
 - [From quote to receipt: your first documents](https://open-ledger.dev/en/help/first-invoice/)
+- [Track hours and bill them](https://open-ledger.dev/en/help/time/)
 - [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
 - [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
 - [Reports](https://open-ledger.dev/en/help/reports/)
@@ -7861,6 +8032,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Connect to the Tax Authority for allocation numbers](https://open-ledger.dev/en/help/tax-authority/)
 - [From quote to receipt: your first documents](https://open-ledger.dev/en/help/first-invoice/)
 - [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
+- [Track hours and bill them](https://open-ledger.dev/en/help/time/)
 - [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
 - [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
 - [Reports](https://open-ledger.dev/en/help/reports/)
@@ -7925,6 +8097,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Connect to the Tax Authority for allocation numbers](https://open-ledger.dev/en/help/tax-authority/)
 - [From quote to receipt: your first documents](https://open-ledger.dev/en/help/first-invoice/)
 - [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
+- [Track hours and bill them](https://open-ledger.dev/en/help/time/)
 - [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
 - [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
 - [Reports](https://open-ledger.dev/en/help/reports/)
@@ -8190,6 +8363,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Connect to the Tax Authority for allocation numbers](https://open-ledger.dev/en/help/tax-authority/)
 - [From quote to receipt: your first documents](https://open-ledger.dev/en/help/first-invoice/)
 - [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
+- [Track hours and bill them](https://open-ledger.dev/en/help/time/)
 - [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
 - [Reports](https://open-ledger.dev/en/help/reports/)
 - [Salary slips](https://open-ledger.dev/en/help/salary-slips/)
@@ -8276,6 +8450,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Give your accountant or assistant access](https://open-ledger.dev/en/help/users/)
 - [Connect to the Tax Authority for allocation numbers](https://open-ledger.dev/en/help/tax-authority/)
 - [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
+- [Track hours and bill them](https://open-ledger.dev/en/help/time/)
 - [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
 - [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
 - [Reports](https://open-ledger.dev/en/help/reports/)
@@ -8362,6 +8537,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Connect to the Tax Authority for allocation numbers](https://open-ledger.dev/en/help/tax-authority/)
 - [From quote to receipt: your first documents](https://open-ledger.dev/en/help/first-invoice/)
 - [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
+- [Track hours and bill them](https://open-ledger.dev/en/help/time/)
 - [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
 - [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
 - [Reports](https://open-ledger.dev/en/help/reports/)
@@ -8463,6 +8639,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Connect to the Tax Authority for allocation numbers](https://open-ledger.dev/en/help/tax-authority/)
 - [From quote to receipt: your first documents](https://open-ledger.dev/en/help/first-invoice/)
 - [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
+- [Track hours and bill them](https://open-ledger.dev/en/help/time/)
 - [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
 - [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
 - [Reports](https://open-ledger.dev/en/help/reports/)
@@ -8604,6 +8781,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Connect to the Tax Authority for allocation numbers](https://open-ledger.dev/en/help/tax-authority/)
 - [From quote to receipt: your first documents](https://open-ledger.dev/en/help/first-invoice/)
 - [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
+- [Track hours and bill them](https://open-ledger.dev/en/help/time/)
 - [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
 - [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
 - [Reports](https://open-ledger.dev/en/help/reports/)
@@ -8675,6 +8853,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Connect to the Tax Authority for allocation numbers](https://open-ledger.dev/en/help/tax-authority/)
 - [From quote to receipt: your first documents](https://open-ledger.dev/en/help/first-invoice/)
 - [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
+- [Track hours and bill them](https://open-ledger.dev/en/help/time/)
 - [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
 - [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
 - [Reports](https://open-ledger.dev/en/help/reports/)
@@ -8751,6 +8930,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Connect to the Tax Authority for allocation numbers](https://open-ledger.dev/en/help/tax-authority/)
 - [From quote to receipt: your first documents](https://open-ledger.dev/en/help/first-invoice/)
 - [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
+- [Track hours and bill them](https://open-ledger.dev/en/help/time/)
 - [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
 - [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
 - [Reports](https://open-ledger.dev/en/help/reports/)
@@ -8818,6 +8998,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Connect to the Tax Authority for allocation numbers](https://open-ledger.dev/en/help/tax-authority/)
 - [From quote to receipt: your first documents](https://open-ledger.dev/en/help/first-invoice/)
 - [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
+- [Track hours and bill them](https://open-ledger.dev/en/help/time/)
 - [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
 - [Reports](https://open-ledger.dev/en/help/reports/)
 - [Salary slips](https://open-ledger.dev/en/help/salary-slips/)
@@ -8843,7 +9024,7 @@ Source: https://open-ledger.dev/en/help/payment-providers/
 
 Every report in the Ledger, what each one shows, and how the totals agree across reports.
 
-Updated 2026-12-21
+Updated 2026-12-26
 
 Open **Reports** in the menu. Pick a report and a period.
 
@@ -8871,6 +9052,7 @@ The reports agree with each other. Income report, Income by client, Sales by ser
 
 - **Open documents**: one report for pro formas, transaction invoices, payment requests and tax invoices still open. Group by how late, type or client. Filter by client, type, or late only.
 - **Client statement**: pick one client next to the dates. The balance shows in each currency and in ILS. A client page also has a button for that client's report for the current year.
+- **Hours by client**: hours logged per client and service, how many are on a document, still to bill, or not billable. See [Track hours and bill them](https://open-ledger.dev/en/help/time/).
 - **All documents**: a summary of what you requested, invoiced, received minus refunds, and credited, each with its count. Quotes, cancelled and draft documents count nowhere. A type filter picks one or more types.
 
 ## Expenses
@@ -8903,6 +9085,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Connect to the Tax Authority for allocation numbers](https://open-ledger.dev/en/help/tax-authority/)
 - [From quote to receipt: your first documents](https://open-ledger.dev/en/help/first-invoice/)
 - [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
+- [Track hours and bill them](https://open-ledger.dev/en/help/time/)
 - [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
 - [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
 - [Salary slips](https://open-ledger.dev/en/help/salary-slips/)
@@ -8975,6 +9158,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Connect to the Tax Authority for allocation numbers](https://open-ledger.dev/en/help/tax-authority/)
 - [From quote to receipt: your first documents](https://open-ledger.dev/en/help/first-invoice/)
 - [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
+- [Track hours and bill them](https://open-ledger.dev/en/help/time/)
 - [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
 - [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
 - [Reports](https://open-ledger.dev/en/help/reports/)
@@ -9026,6 +9210,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Connect to the Tax Authority for allocation numbers](https://open-ledger.dev/en/help/tax-authority/)
 - [From quote to receipt: your first documents](https://open-ledger.dev/en/help/first-invoice/)
 - [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
+- [Track hours and bill them](https://open-ledger.dev/en/help/time/)
 - [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
 - [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
 - [Reports](https://open-ledger.dev/en/help/reports/)
@@ -9099,6 +9284,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Give your accountant or assistant access](https://open-ledger.dev/en/help/users/)
 - [From quote to receipt: your first documents](https://open-ledger.dev/en/help/first-invoice/)
 - [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
+- [Track hours and bill them](https://open-ledger.dev/en/help/time/)
 - [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
 - [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
 - [Reports](https://open-ledger.dev/en/help/reports/)
@@ -9117,6 +9303,106 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Find a setting](https://open-ledger.dev/en/help/settings/)
 
 Source: https://open-ledger.dev/en/help/tax-authority/
+
+
+---
+
+# Track hours and bill them
+
+Log hours per client live or at the end of the day, set hourly rates, and turn unbilled hours into a payment request with a timesheet.
+
+Updated 2026-12-26
+
+For anyone who charges by the hour. Open **Time** in the menu, or use the **Track time** card on the **Quick** page on your phone.
+
+## Before you start
+
+Hours need a price. In **Services**, add a service and set its unit to **Hour**. The price of that service is your hourly rate.
+
+A client who pays a different rate gets their own. Set it on the client's page under **Hourly rates**, or in **Settings > Time tracking**. Without one, the price of the service counts.
+
+## Log hours live
+
+1. Open **Time**, tab **Timer**. Pick the client and the service. Add a note if you want one.
+2. Press **Start**.
+3. Press **Stop** when you finish. The time is saved to that day.
+
+One timer runs per person. When you start work for another client, the first timer stops and saves on its own. The timer keeps running when you close the app or the phone.
+
+## Log the day at once
+
+Open **Time**, tab **End of day**. The clients you worked on lately are already there. Type the hours as 1:30 or 1.5 and press **Save the day**. Empty lines are skipped. The arrows go back to an earlier day.
+
+Untick **Billable** for work you don't charge for. Those hours stay in your log and never reach a document.
+
+## Fix or delete an entry
+
+Each entry has **Edit** and **Delete** until it is billed. Each person changes only their own hours.
+
+## Bill the hours
+
+1. Open **Time**, tab **Unbilled**. Pick a client.
+2. Untick what you want to leave for later.
+3. Press **Create payment request draft**.
+
+The draft has one line per service. Check it, then issue it as usual. The tab needs permission to issue documents.
+
+With **Attach the timesheet PDF to the email** ticked, the client gets a second PDF with the dates, notes and hours. The timesheet is a work record and not a tax document. It goes out by email only. A WhatsApp link opens the document alone.
+
+## Billed hours are locked
+
+Hours on a document can't be changed. They open again when you:
+
+- delete the draft
+- cancel the document
+- credit it in full. A credit on the receipt or invoice made from the payment request counts too.
+
+A partial credit leaves them locked. When you revise a payment request, the hours move to the new one. Changing a line on the draft by hand doesn't change your log.
+
+## Rounding
+
+Off by default. In **Settings > Time tracking** you can round each entry up to 15 or 30 minutes on the document. The log always keeps the exact time.
+
+## A reminder at the end of the day
+
+Off by default, and each person turns on their own. Find it at the bottom of the **End of day** tab, or in **Settings > Time tracking**. Pick a time and days. No email goes out on a day that already has hours.
+
+## Who sees what
+
+- An owner and an assistant log their own hours.
+- An owner sees each person's hours in **Reports > Hours by client**.
+- An accountant logs nothing. They see that report when **Income documents** is on for them, without the names of the people.
+
+Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pricing/#setup)
+
+## More help
+
+- [Before you install: what you need](https://open-ledger.dev/en/help/before-you-start/)
+- [Install Open Ledger IL step by step](https://open-ledger.dev/en/help/install/)
+- [Create the Cloudflare API token](https://open-ledger.dev/en/help/cloudflare-token/)
+- [First sign-in and setup](https://open-ledger.dev/en/help/first-sign-in/)
+- [Give your accountant or assistant access](https://open-ledger.dev/en/help/users/)
+- [Connect to the Tax Authority for allocation numbers](https://open-ledger.dev/en/help/tax-authority/)
+- [From quote to receipt: your first documents](https://open-ledger.dev/en/help/first-invoice/)
+- [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
+- [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
+- [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
+- [Reports](https://open-ledger.dev/en/help/reports/)
+- [Salary slips](https://open-ledger.dev/en/help/salary-slips/)
+- [What counts for tax](https://open-ledger.dev/en/help/what-counts-for-tax/)
+- [Send documents by email, and keep them out of spam](https://open-ledger.dev/en/help/email/)
+- [Connect Claude or another AI app (MCP)](https://open-ledger.dev/en/help/connect-claude/)
+- [API for other apps](https://open-ledger.dev/en/help/api/)
+- [Add or change a key after the install](https://open-ledger.dev/en/help/keys-later/)
+- [Updates and backups](https://open-ledger.dev/en/help/updates-backups/)
+- [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/)
+- [The Ledger for accounting firms](https://open-ledger.dev/en/help/for-accounting-firms/)
+- [Document design](https://open-ledger.dev/en/help/document-design/)
+- [Brands as full identities](https://open-ledger.dev/en/help/brands/)
+- [From עוסק to company](https://open-ledger.dev/en/help/osek-to-company/)
+- [Find a setting](https://open-ledger.dev/en/help/settings/)
+
+Source: https://open-ledger.dev/en/help/time/
 
 
 ---
@@ -9177,6 +9463,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Connect to the Tax Authority for allocation numbers](https://open-ledger.dev/en/help/tax-authority/)
 - [From quote to receipt: your first documents](https://open-ledger.dev/en/help/first-invoice/)
 - [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
+- [Track hours and bill them](https://open-ledger.dev/en/help/time/)
 - [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
 - [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
 - [Reports](https://open-ledger.dev/en/help/reports/)
@@ -9238,6 +9525,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Connect to the Tax Authority for allocation numbers](https://open-ledger.dev/en/help/tax-authority/)
 - [From quote to receipt: your first documents](https://open-ledger.dev/en/help/first-invoice/)
 - [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
+- [Track hours and bill them](https://open-ledger.dev/en/help/time/)
 - [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
 - [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
 - [Reports](https://open-ledger.dev/en/help/reports/)
@@ -9268,7 +9556,7 @@ Updated 2026-12-21
 Each person gets a role per business.
 
 - **Owner:** everything, including Settings, users, numbering and the Tax Authority connection.
-- **Assistant:** clients, quotes, payment requests, receipts, sending and expenses. No Settings, users or Tax Authority.
+- **Assistant:** clients, quotes, payment requests, receipts, sending, expenses and their own [hours](https://open-ledger.dev/en/help/time/). No Settings, users or Tax Authority.
 - **Accountant:** reads what you allow, until an end date. Every request is logged. An accountant never issues or cancels a document.
 
 ## Add a person
@@ -9333,6 +9621,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Connect to the Tax Authority for allocation numbers](https://open-ledger.dev/en/help/tax-authority/)
 - [From quote to receipt: your first documents](https://open-ledger.dev/en/help/first-invoice/)
 - [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
+- [Track hours and bill them](https://open-ledger.dev/en/help/time/)
 - [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
 - [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
 - [Reports](https://open-ledger.dev/en/help/reports/)
@@ -9437,6 +9726,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Connect to the Tax Authority for allocation numbers](https://open-ledger.dev/en/help/tax-authority/)
 - [From quote to receipt: your first documents](https://open-ledger.dev/en/help/first-invoice/)
 - [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
+- [Track hours and bill them](https://open-ledger.dev/en/help/time/)
 - [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
 - [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
 - [Reports](https://open-ledger.dev/en/help/reports/)

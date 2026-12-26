@@ -44,6 +44,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Connect to the Tax Authority for allocation numbers](https://open-ledger.dev/en/help/tax-authority/)
 - [From quote to receipt: your first documents](https://open-ledger.dev/en/help/first-invoice/)
 - [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
+- [Track hours and bill them](https://open-ledger.dev/en/help/time/)
 - [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
 - [Reports](https://open-ledger.dev/en/help/reports/)
 - [Salary slips](https://open-ledger.dev/en/help/salary-slips/)

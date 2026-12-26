@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>יומן שינויים של Open Ledger IL: מה חדש בכל גרסה</title>
-<meta name="description" content="כל הגרסאות של Open Ledger IL ומה השתנה בכל אחת, מהחדשה לישנה. הגרסה הנוכחית היא 1.11.3.">
+<meta name="description" content="כל הגרסאות של Open Ledger IL ומה השתנה בכל אחת, מהחדשה לישנה. הגרסה הנוכחית היא 1.12.0.">
 <link rel="canonical" href="https://open-ledger.dev/changelog/">
 <link rel="alternate" hreflang="he" href="https://open-ledger.dev/changelog/">
 <link rel="alternate" hreflang="en" href="https://open-ledger.dev/en/changelog/">
@@ -12,7 +12,7 @@
 <link rel="alternate" type="text/markdown" href="/changelog/index.md">
 <meta property="og:site_name" content="Open Ledger IL">
 <meta property="og:title" content="יומן שינויים של Open Ledger IL: מה חדש בכל גרסה">
-<meta property="og:description" content="כל הגרסאות של Open Ledger IL ומה השתנה בכל אחת, מהחדשה לישנה. הגרסה הנוכחית היא 1.11.3.">
+<meta property="og:description" content="כל הגרסאות של Open Ledger IL ומה השתנה בכל אחת, מהחדשה לישנה. הגרסה הנוכחית היא 1.12.0.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://open-ledger.dev/changelog/">
 <meta property="og:image" content="https://open-ledger.dev/assets/og/he-changelog.png?v=0a6b294a9d">
@@ -21,7 +21,7 @@
 <meta property="og:locale" content="he_IL">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="יומן שינויים של Open Ledger IL: מה חדש בכל גרסה">
-<meta name="twitter:description" content="כל הגרסאות של Open Ledger IL ומה השתנה בכל אחת, מהחדשה לישנה. הגרסה הנוכחית היא 1.11.3.">
+<meta name="twitter:description" content="כל הגרסאות של Open Ledger IL ומה השתנה בכל אחת, מהחדשה לישנה. הגרסה הנוכחית היא 1.12.0.">
 <meta name="twitter:image" content="https://open-ledger.dev/assets/og/he-changelog.png?v=0a6b294a9d">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/heebo-hebrew.7fec3b95.woff2" as="font" type="font/woff2" crossorigin>
@@ -455,10 +455,16 @@ section[id] { scroll-margin-top: 72px; }
   <div class="wrap page">
     <nav class="crumbs" aria-label="פירורי לחם"><ol><li><a href="/">דף הבית</a></li><li aria-current="page">יומן שינויים</li></ol></nav>
     <h1>יומן שינויים</h1>
-    <p class="lead">כל הגרסאות, מהחדשה לישנה. הגרסה הנוכחית היא 1.11.3.</p>
+    <p class="lead">כל הגרסאות, מהחדשה לישנה. הגרסה הנוכחית היא 1.12.0.</p>
   </div>
   <section class="plain">
-    <div class="wrap"><p>יומן השינויים נכתב באנגלית.</p><div class="prose changelog" lang="en"><h2 id="1-11-3-2026-12-22">1.11.3 (2026-12-22)</h2>
+    <div class="wrap"><p>יומן השינויים נכתב באנגלית.</p><div class="prose changelog" lang="en"><h2 id="1-12-0-2026-12-26">1.12.0 (2026-12-26)</h2>
+<p>The Unified File output is unchanged. One migration, 6800, which adds tables and changes none.</p>
+<h3 id="time-tracking">Time tracking</h3>
+<ul><li>New Time page. A live timer, or the whole day typed in at once. One timer runs per person, and starting another saves the first.</li><li>The price comes from a service priced by the hour. A client can have its own rate.</li><li>Unbilled shows the hours no document holds yet. One click makes a payment request draft with one line per service, and the timesheet PDF goes out with the email.</li><li>Billed hours are locked. They open again when the draft is deleted, or the document is cancelled or credited in full.</li><li>Settings &gt; Time tracking: rounding up to 15 or 30 minutes, client rates, and an end of day email reminder. Rounding and the reminder are off by default.</li><li>New report: Hours by client. An owner sees it per person.</li></ul>
+<h3 id="quick">Quick</h3>
+<ul><li>Track time card: start, stop, or log the day.</li><li>Recent activity folds, like Overdue and open, and each remembers how you left it.</li><li>The round + button on the phone shows for everyone who logs time.</li></ul>
+<h2 id="1-11-3-2026-12-22">1.11.3 (2026-12-22)</h2>
 <p>The Unified File output is unchanged. No migrations.</p>
 <h3 id="security">Security</h3>
 <ul><li>The PDF engine moves to @cloudflare/puppeteer 3.0. The old version carried packages with published security advisories, used only for downloading a browser, which the Ledger never does.</li><li>Dependencies updated to versions without published advisories: vite, react-router, zod, hono, ws, undici, sharp and others. The weekly security scan passes again.</li></ul>

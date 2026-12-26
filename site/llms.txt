@@ -12,7 +12,7 @@
 - [Open Ledger IL live demo: try it in your browser](https://open-ledger.dev/en/demo/): Open the Open Ledger IL demo: sample businesses, the real screens, private drafts and preview PDFs. No install. The sample data stays as it is.
 - [Open Ledger IL guides: invoicing for Israeli businesses](https://open-ledger.dev/en/guides/): Plain guides to Israeli invoicing: allocation numbers, the עוסק פטור ceiling, registered software, the unified file and which document is income.
 - [Open Ledger IL help: install, set up and daily use](https://open-ledger.dev/en/help/): Step by step: the installer, Cloudflare, the Tax Authority, payments, expenses, email, Claude and fixes for where people get stuck.
-- [Open Ledger IL changelog: what changed in each version](https://open-ledger.dev/en/changelog/): Every Open Ledger IL release and what changed in it, newest first. The current version is 1.11.3.
+- [Open Ledger IL changelog: what changed in each version](https://open-ledger.dev/en/changelog/): Every Open Ledger IL release and what changed in it, newest first. The current version is 1.12.0.
 - [Open Ledger IL licence: FSL-1.1, free for your business](https://open-ledger.dev/en/license/): Open Ledger IL ships under the FSL-1.1 licence. Free for your own business, no reselling, and each version turns Apache 2.0 after two years.
 
 ## Guides in English
@@ -49,6 +49,7 @@
 - [Salary slips](https://open-ledger.dev/en/help/salary-slips/): Upload payslips and Form 106 from a job beside the business. Salary shows on the dashboard and, if you ask, in two income reports.
 - [Find a setting](https://open-ledger.dev/en/help/settings/): Search Settings by name or by a related word, in English or Hebrew, and open the tab or section you need.
 - [Connect to the Tax Authority for allocation numbers](https://open-ledger.dev/en/help/tax-authority/): Allocation numbers with the installer or with your own setup: what each path takes, how to connect, and the 90-day reconnect.
+- [Track hours and bill them](https://open-ledger.dev/en/help/time/): Log hours per client live or at the end of the day, set hourly rates, and turn unbilled hours into a payment request with a timesheet.
 - [Common problems and how to fix them](https://open-ledger.dev/en/help/troubleshooting/): Fixes for the places people get stuck: Windows warnings, the Cloudflare token, Zero Trust, keys the installer refuses, sign-in, downloads and email.
 - [Updates and backups](https://open-ledger.dev/en/help/updates-backups/): How to check for a new Open Ledger IL version and update with the installer, and where the Ledger keeps its backups.
 - [Give your accountant or assistant access](https://open-ledger.dev/en/help/users/): Add an accountant, an assistant or your second email to the Ledger, in the Ledger and in Cloudflare Access, and remove them again.
@@ -64,7 +65,7 @@
 - [הדגמה חיה של Open Ledger IL: נסו בדפדפן](https://open-ledger.dev/demo/): פתחו את ההדגמה של Open Ledger IL: עסקי דוגמה, המסכים האמיתיים, טיוטות פרטיות ו-PDF לתצוגה. בלי התקנה. נתוני הדוגמה לא משתנים.
 - [מדריכים: חשבוניות וניהול חשבונות לעסק בישראל](https://open-ledger.dev/guides/): מדריכים פשוטים: מספרי הקצאה, תקרת עוסק פטור, תוכנה רשומה, מבנה אחיד, ואיזה מסמך נחשב הכנסה.
 - [עזרה ל-Open Ledger IL: התקנה, הגדרה ושימוש](https://open-ledger.dev/help/): צעד אחר צעד: תוכנת ההתקנה, Cloudflare, רשות המסים, תשלומים, הוצאות, מייל, Claude ופתרונות לבעיות נפוצות.
-- [יומן שינויים של Open Ledger IL: מה חדש בכל גרסה](https://open-ledger.dev/changelog/): כל הגרסאות של Open Ledger IL ומה השתנה בכל אחת, מהחדשה לישנה. הגרסה הנוכחית היא 1.11.3.
+- [יומן שינויים של Open Ledger IL: מה חדש בכל גרסה](https://open-ledger.dev/changelog/): כל הגרסאות של Open Ledger IL ומה השתנה בכל אחת, מהחדשה לישנה. הגרסה הנוכחית היא 1.12.0.
 - [רישיון Open Ledger IL: FSL-1.1, חינם לעסק שלכם](https://open-ledger.dev/license/): Open Ledger IL ברישיון FSL-1.1. חינם לעסק שלכם, בלי מכירה חוזרת, וכל גרסה עוברת ל-Apache 2.0 אחרי שנתיים.
 
 ## Guides in Hebrew
@@ -101,6 +102,7 @@
 - [תלושי שכר](https://open-ledger.dev/help/salary-slips/): עובדים גם כשכירים? מעלים תלושי שכר וטופס 106. הם מופיעים בדשבורד, ולפי בקשה בשני דוחות הכנסה. נתוני העסק לא משתנים.
 - [איך מוצאים הגדרה](https://open-ledger.dev/help/settings/): חיפוש בהגדרות לפי שם או לפי מילה קשורה, באנגלית או בעברית, ופתיחת הלשונית או החלק שצריך.
 - [חיבור לרשות המסים למספרי הקצאה](https://open-ledger.dev/help/tax-authority/): מספרי הקצאה עם תוכנת ההתקנה או בהתקנה עצמית: מה כל דרך דורשת, איך מתחברים, וההתחברות מחדש כל 90 יום.
+- [רישום שעות וחיוב לפי שעה](https://open-ledger.dev/help/time/): רישום שעות לכל לקוח בזמן אמת או בסוף היום, מחיר לשעה לכל לקוח, והפיכת שעות שטרם חויבו לדרישת תשלום עם דוח שעות.
 - [בעיות נפוצות ואיך פותרים אותן](https://open-ledger.dev/help/troubleshooting/): פתרונות למקומות שבהם נתקעים: אזהרות Windows, הטוקן של Cloudflare, Zero Trust, מפתחות שנדחים, כניסה, הורדות ומייל.
 - [עדכונים וגיבויים](https://open-ledger.dev/help/updates-backups/): איך בודקים אם יש גרסה חדשה של Open Ledger IL ומעדכנים עם תוכנת ההתקנה, ואיפה הלדג'ר שומר גיבויים.
 - [גישה לרואה חשבון או לעוזר](https://open-ledger.dev/help/users/): הוספת רואה חשבון, עוזר או מייל נוסף שלכם ללדג'ר, בלדג'ר וב-Cloudflare Access, והסרה שלהם.

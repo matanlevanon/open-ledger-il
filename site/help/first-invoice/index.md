@@ -63,6 +63,7 @@
 - [גישה לרואה חשבון או לעוזר](https://open-ledger.dev/help/users/)
 - [חיבור לרשות המסים למספרי הקצאה](https://open-ledger.dev/help/tax-authority/)
 - [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
+- [רישום שעות וחיוב לפי שעה](https://open-ledger.dev/help/time/)
 - [גבייה עם גרואו, קארדקום או סולק אחר](https://open-ledger.dev/help/payment-providers/)
 - [דוחות](https://open-ledger.dev/help/reports/)
 - [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)

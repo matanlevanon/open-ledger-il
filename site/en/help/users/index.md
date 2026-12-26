@@ -7,7 +7,7 @@ Updated 2026-12-21
 Each person gets a role per business.
 
 - **Owner:** everything, including Settings, users, numbering and the Tax Authority connection.
-- **Assistant:** clients, quotes, payment requests, receipts, sending and expenses. No Settings, users or Tax Authority.
+- **Assistant:** clients, quotes, payment requests, receipts, sending, expenses and their own [hours](https://open-ledger.dev/en/help/time/). No Settings, users or Tax Authority.
 - **Accountant:** reads what you allow, until an end date. Every request is logged. An accountant never issues or cancels a document.
 
 ## Add a person
@@ -72,6 +72,7 @@ Still stuck? [Write to us from the pricing page.](https://open-ledger.dev/en/pri
 - [Connect to the Tax Authority for allocation numbers](https://open-ledger.dev/en/help/tax-authority/)
 - [From quote to receipt: your first documents](https://open-ledger.dev/en/help/first-invoice/)
 - [Digital signatures: what the Tax Authority requires and how the Ledger meets each rule](https://open-ledger.dev/en/help/digital-signature/)
+- [Track hours and bill them](https://open-ledger.dev/en/help/time/)
 - [Take payments with Grow, Cardcom or another provider](https://open-ledger.dev/en/help/payment-providers/)
 - [Get your expenses into the Ledger](https://open-ledger.dev/en/help/expenses/)
 - [Reports](https://open-ledger.dev/en/help/reports/)

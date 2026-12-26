@@ -44,6 +44,7 @@
 - [חיבור לרשות המסים למספרי הקצאה](https://open-ledger.dev/help/tax-authority/)
 - [מהצעת מחיר לקבלה: המסמכים הראשונים](https://open-ledger.dev/help/first-invoice/)
 - [חתימה דיגיטלית: מה רשות המסים דורשת ואיך הלדג'ר עומד בכל כלל](https://open-ledger.dev/help/digital-signature/)
+- [רישום שעות וחיוב לפי שעה](https://open-ledger.dev/help/time/)
 - [דוחות](https://open-ledger.dev/help/reports/)
 - [הכנסת הוצאות ללדג'ר](https://open-ledger.dev/help/expenses/)
 - [מה מוכר למס](https://open-ledger.dev/help/what-counts-for-tax/)

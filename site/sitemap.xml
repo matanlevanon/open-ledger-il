@@ -9,7 +9,7 @@
   </url>
   <url>
     <loc>https://open-ledger.dev/changelog/</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://open-ledger.dev/en/changelog/"/>
     <xhtml:link rel="alternate" hreflang="he" href="https://open-ledger.dev/changelog/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://open-ledger.dev/changelog/"/>
@@ -226,7 +226,7 @@
   </url>
   <url>
     <loc>https://open-ledger.dev/help/reports/</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://open-ledger.dev/en/help/reports/"/>
     <xhtml:link rel="alternate" hreflang="he" href="https://open-ledger.dev/help/reports/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://open-ledger.dev/help/reports/"/>
@@ -251,6 +251,13 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://open-ledger.dev/en/help/tax-authority/"/>
     <xhtml:link rel="alternate" hreflang="he" href="https://open-ledger.dev/help/tax-authority/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://open-ledger.dev/help/tax-authority/"/>
+  </url>
+  <url>
+    <loc>https://open-ledger.dev/help/time/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://open-ledger.dev/en/help/time/"/>
+    <xhtml:link rel="alternate" hreflang="he" href="https://open-ledger.dev/help/time/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://open-ledger.dev/help/time/"/>
   </url>
   <url>
     <loc>https://open-ledger.dev/help/troubleshooting/</loc>
@@ -310,7 +317,7 @@
   </url>
   <url>
     <loc>https://open-ledger.dev/en/changelog/</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://open-ledger.dev/en/changelog/"/>
     <xhtml:link rel="alternate" hreflang="he" href="https://open-ledger.dev/changelog/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://open-ledger.dev/changelog/"/>
@@ -527,7 +534,7 @@
   </url>
   <url>
     <loc>https://open-ledger.dev/en/help/reports/</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://open-ledger.dev/en/help/reports/"/>
     <xhtml:link rel="alternate" hreflang="he" href="https://open-ledger.dev/help/reports/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://open-ledger.dev/help/reports/"/>
@@ -552,6 +559,13 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://open-ledger.dev/en/help/tax-authority/"/>
     <xhtml:link rel="alternate" hreflang="he" href="https://open-ledger.dev/help/tax-authority/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://open-ledger.dev/help/tax-authority/"/>
+  </url>
+  <url>
+    <loc>https://open-ledger.dev/en/help/time/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://open-ledger.dev/en/help/time/"/>
+    <xhtml:link rel="alternate" hreflang="he" href="https://open-ledger.dev/help/time/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://open-ledger.dev/help/time/"/>
   </url>
   <url>
     <loc>https://open-ledger.dev/en/help/troubleshooting/</loc>
