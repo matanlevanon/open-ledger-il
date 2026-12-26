@@ -10,7 +10,7 @@ order: 5
 Each person gets a role per business.
 
 - **Owner:** everything, including Settings, users, numbering and the Tax Authority connection.
-- **Assistant:** clients, quotes, payment requests, receipts, sending and expenses. No Settings, users or Tax Authority.
+- **Assistant:** clients, quotes, payment requests, receipts, sending, expenses and their own [hours](/en/help/time/). No Settings, users or Tax Authority.
 - **Accountant:** reads what you allow, until an end date. Every request is logged. An accountant never issues or cancels a document.
 
 ## Add a person

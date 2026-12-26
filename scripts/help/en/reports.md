@@ -1,7 +1,7 @@
 ---
 title: Reports
 description: Every report in the Ledger, what each one shows, and how the totals agree across reports.
-updated: 2026-12-21
+updated: 2026-12-26
 published: true
 nav: Reports
 order: 10
@@ -33,6 +33,7 @@ The reports agree with each other. Income report, Income by client, Sales by ser
 
 - **Open documents**: one report for pro formas, transaction invoices, payment requests and tax invoices still open. Group by how late, type or client. Filter by client, type, or late only.
 - **Client statement**: pick one client next to the dates. The balance shows in each currency and in ILS. A client page also has a button for that client's report for the current year.
+- **Hours by client**: hours logged per client and service, how many are on a document, still to bill, or not billable. See [Track hours and bill them](/en/help/time/).
 - **All documents**: a summary of what you requested, invoiced, received minus refunds, and credited, each with its count. Quotes, cancelled and draft documents count nowhere. A type filter picks one or more types.
 
 ## Expenses
