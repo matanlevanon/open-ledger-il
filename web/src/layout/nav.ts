@@ -24,6 +24,7 @@ export interface NavSection {
 export const NAV: NavSection[] = [
   { label: 'nav.dashboard', path: '/', run: 'R05' },
   { label: 'nav.clients', path: '/clients', run: 'R01', feature: 'clients' },
+  { label: 'nav.time', path: '/time', run: 'R84', feature: 'time' },
   {
     label: 'nav.income',
     path: '/income',

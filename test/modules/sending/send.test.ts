@@ -59,6 +59,29 @@ describe('sendDocumentEmail', () => {
     expect(log.results).toEqual([{ channel: 'email', status: 'blocked', reason: 'consent_required' }]);
   });
 
+  it('attaches the timesheet of a document made from hours, only when the box was ticked (R84)', async () => {
+    const clientId = await insertSendingClient({ email: 'timesheet-send@example.com' });
+    await acceptConsent(db(), { clientId, ip: null, userAgent: null });
+    const docId = await finalizedPaymentRequest(clientId);
+    await run(db(), "INSERT OR IGNORE INTO users (email, role) VALUES ('hours@example.com', 'owner')");
+    const item = await run(db(), "INSERT INTO items (name_en, unit, business_id) VALUES ('Consulting', 'hour', 1)");
+    await run(
+      db(),
+      "INSERT INTO time_entries (business_id, user_id, client_id, item_id, work_date, minutes, billed_document_id, billed_minutes, billed_rate_minor) VALUES (1, (SELECT id FROM users WHERE email = 'hours@example.com'), ?, ?, '2026-10-01', 60, ?, 60, 100)",
+      clientId,
+      item.lastRowId,
+      docId,
+    );
+    const first = deps();
+    await sendDocumentEmail(first, { documentId: docId, actor });
+    expect((first.mailer as FakeMailer).sent[0]!.attachments).toHaveLength(1);
+    await run(db(), 'INSERT INTO document_timesheets (document_id, attach) VALUES (?, 1)', docId);
+    const second = deps();
+    await sendDocumentEmail(second, { documentId: docId, actor });
+    const files = (second.mailer as FakeMailer).sent[0]!.attachments!;
+    expect(files.map((f) => f.filename)[1]).toMatch(/^Timesheet-/);
+  });
+
   it('sends the signed client PDF once consent is granted, and logs the send', async () => {
     const clientId = await insertSendingClient({ email: 'signed-send@example.com' });
     await acceptConsent(db(), { clientId, ip: null, userAgent: null });

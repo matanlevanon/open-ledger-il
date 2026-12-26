@@ -37,6 +37,12 @@ const HEADER_KEYS: Record<string, MessageKey> = {
   'Amount ILS': 'rcol.amountIls',
   Service: 'rcol.service',
   Quantity: 'rcol.quantity',
+  Person: 'rcol.person',
+  Hours: 'rcol.hours',
+  Billed: 'rcol.onDocument',
+  Unbilled: 'rcol.notBilledYet',
+  'Not billable': 'rcol.notBillable',
+  'Unbilled value': 'rcol.notBilledValue',
   'Amount, original currency': 'rcol.amountOriginal',
   'Payment method': 'rcol.paymentMethod',
   Payments: 'rcol.payments',
@@ -165,7 +171,7 @@ function useCellRenderer() {
           </span>
         );
       case 'quantity':
-        return <span className="ltr-nums">{((v as number) / 1000).toLocaleString('en', { maximumFractionDigits: 3 })}</span>;
+        return <span className="ltr-nums">{quantityText(v as number)}</span>;
       case 'int':
       case 'date':
         return <span className="ltr-nums">{String(v)}</span>;
@@ -282,6 +288,7 @@ function TypePicker({ options, value, onChange }: { options: FilterOption[]; val
 /** R79: the figure under the title says what it is. Keyed by the English label the Worker sends. */
 const HEADLINE_KEYS: Record<string, MessageKey> = {
   'Open, not yet paid': 'rhead.open',
+  'Hours logged in the period': 'rhead.hours',
   'Business income, documents dated in the period': 'rhead.income',
   'Sales before VAT, documents dated in the period': 'rhead.salesBeforeVat',
   'Money received in the period': 'rhead.received',
@@ -309,6 +316,9 @@ export function FilteredNote({ shown, all }: { shown: number; all: number }) {
 const rowText = (r: ReportRow) => Object.values(r.cells).filter((v): v is string => typeof v === 'string');
 
 /** Sums an ILS column over the rows shown. */
+/** Thousandths, 1500 is "1.5". */
+const quantityText = (milli: number) => (milli / 1000).toLocaleString('en', { maximumFractionDigits: 3 });
+
 const sumColumn = (rows: ReportRow[], key: string) => rows.reduce((s, r) => s + (typeof r.cells[key] === 'number' ? (r.cells[key] as number) : 0), 0);
 
 /** Sums a money column per currency, never across currencies. */
@@ -322,13 +332,13 @@ function byCurrency(rows: ReportRow[], key: string): [string, number][] {
 }
 
 /** R79: the figure under the title, with its label. It equals the Total row of its column. */
-export function HeadlineFigure({ label, ilsMinor, currencies }: { label: string; ilsMinor: number; currencies?: [string, number][] }) {
+export function HeadlineFigure({ label, ilsMinor, currencies, value }: { label: string; ilsMinor: number; currencies?: [string, number][]; /** R84: a figure that is not money, ready to show. */ value?: string }) {
   const t = useT();
   return (
     <div data-testid="headline" className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
       <span className="text-sm text-muted">{HEADLINE_KEYS[label] ? t(HEADLINE_KEYS[label]!) : label}</span>
       <span data-testid="headline-value" className="ltr-nums font-heading text-2xl text-ink">
-        {formatMoney(ilsMinor, 'ILS')}
+        {value ?? formatMoney(ilsMinor, 'ILS')}
       </span>
       {currencies && currencies.length > 0 && (
         <span data-testid="headline-currencies" className="ltr-nums text-sm text-muted">
@@ -449,7 +459,10 @@ export function CatalogReport({ id, from, to, filters, compareColumn, compare, l
       {data.incomeVat && <p className="text-xs text-muted">{t(data.incomeVat === 'included' ? 'rep.incomeWithVat' : 'rep.incomeBeforeVat')}</p>}
       {data.documentIncomeIlsMinor !== undefined && <IncomeGapLine documentIncome={data.documentIncomeIlsMinor} received={data.totals.ils ?? 0} from={from} to={to} />}
       {data.headline && (
-        <HeadlineFigure label={data.headline.label} ilsMinor={sumColumn(rows, data.headline.column)} currencies={data.headline.byCurrency ? byCurrency(rows, data.headline.byCurrency) : undefined} />
+        <HeadlineFigure
+          label={data.headline.label}
+          value={data.columns.find((c) => c.key === data.headline!.column)?.kind === 'quantity' ? quantityText(sumColumn(rows, data.headline.column)) : undefined}
+          ilsMinor={sumColumn(rows, data.headline.column)} currencies={data.headline.byCurrency ? byCurrency(rows, data.headline.byCurrency) : undefined} />
       )}
       {data.summary && <SummaryBlock lines={summarize(rows, data.summary)} />}
       <FilteredNote shown={rows.length} all={allRows} />

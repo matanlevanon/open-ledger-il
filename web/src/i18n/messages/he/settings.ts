@@ -44,6 +44,7 @@ export const settings: Record<keyof typeof en, string> = {
   'settings.tabs.tax': 'מיסוי',
   'settings.tabs.rates': 'שערי חליפין',
   'settings.tabs.paymentMethods': 'אמצעי תשלום',
+  'settings.tabs.time': 'רישום שעות',
   'settings.tabs.services': 'שירותים',
   'settings.tabs.signature': 'חתימה',
   'settings.tabs.backups': 'גיבויים',

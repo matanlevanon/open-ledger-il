@@ -13,7 +13,7 @@
  */
 
 /** The tables a visitor's rows are tagged in. Child rows (lines, payments, events) follow their parent. */
-export const DEMO_TAGGED_TABLES = ['documents', 'clients', 'contracts', 'expenses', 'expense_files', 'suppliers', 'demo_outbox'] as const;
+export const DEMO_TAGGED_TABLES = ['documents', 'clients', 'contracts', 'expenses', 'expense_files', 'suppliers', 'demo_outbox', 'time_entries'] as const;
 
 const NAMES = DEMO_TAGGED_TABLES.join('|');
 /** Words that can follow a table name and are not an alias. */

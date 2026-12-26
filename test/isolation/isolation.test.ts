@@ -245,6 +245,10 @@ const PROBES: Record<string, Probe> = {
   'DELETE /services/:id': { id: 'service' },
   'POST /services/:id/activate': { id: 'service' },
   'POST /services/:id/archive': { id: 'service' },
+  'PATCH /time/entries/:id': { id: 'timeEntry' },
+  'DELETE /time/entries/:id': { id: 'timeEntry' },
+  'GET /time/documents/:id': { id: 'finalDocument' },
+  'GET /time/documents/:id/timesheet.pdf': { id: 'finalDocument' },
 };
 
 /** Bodies that pass validation, so the probe reaches the business check. */
@@ -399,6 +403,8 @@ beforeAll(async () => {
   B.designFont = `custom-${'b'.repeat(64)}`;
   await ins("INSERT INTO design_fonts (business_id, family, name, weight, ext, sha256, size_bytes) VALUES (?, ?, 'B font', 'regular', 'ttf', 'x', 1)", b, B.designFont);
   B.service = await ins("INSERT INTO items (name_en, business_id) VALUES ('B item', ?)", b).catch(() => 0);
+  B.hourly = await ins("INSERT INTO items (name_en, unit, business_id) VALUES ('B hours', 'hour', ?)", b);
+  B.timeEntry = await ins("INSERT INTO time_entries (business_id, user_id, client_id, item_id, work_date, minutes) VALUES (?, ?, ?, ?, '2026-10-01', 60)", b, B.userB, B.client, B.hourly);
 });
 
 describe('R48 isolation: X-Business-Id of another business', () => {
@@ -439,6 +445,18 @@ describe('R48 isolation: B ids called in A', () => {
       const res = await call(OWNER_A, A, 'GET', `${path}?clientId=${B.client}`);
       expect(res.status, path).toBe(404);
     }
+  });
+
+  it('time routes that take ids in the body or the query refuse the ids of B (R84)', async () => {
+    const pair = { clientId: B.client, itemId: B.hourly };
+    const tries: [string, string, unknown][] = [
+      ['POST', '/time/timer', pair],
+      ['POST', '/time/entries', { date: '2026-10-01', entries: [{ ...pair, minutes: 60 }] }],
+      ['PUT', '/time/rates', { ...pair, rateMinor: 1 }],
+      ['POST', '/time/bill', { entryIds: [B.timeEntry] }],
+      ['GET', `/time/timesheet?ids=${B.timeEntry}`, undefined],
+    ];
+    for (const [method, path, body] of tries) expect((await call(OWNER_A, A, method, path, body)).status, `${method} ${path}`).toBe(404);
   });
 
   it('a signed download link made for B does not open in A', async () => {

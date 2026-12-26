@@ -9,6 +9,7 @@ import { BrowserRenderingPdfEngine, type PdfEngine, assertSigningForSend, pdfFor
 import { finalCc, splitCc } from './cc';
 import { isConsentGranted } from './consent';
 import type { Mailer } from './mailer';
+import { timesheetAttachment } from '../time/timesheet';
 import { brandProfile } from '../businesses/brand-profile';
 import { documentEmailHtml, documentEmailText } from './templates';
 
@@ -131,6 +132,8 @@ export async function sendDocumentEmail(deps: SendDeps, input: SendEmailInput): 
   const options = { ownerTaxId: env.OWNER_TAX_ID ?? null, files: env.FILES, env };
   const clientPdf = await pdfForSend(db, files, engine, doc.id, 'client', options, signing);
   await pdfForSend(db, files, engine, doc.id, 'filed', options, signing);
+  // R84: the timesheet of a document made from hours.
+  const timesheet = await timesheetAttachment(db, { FILES: files }, engine, businessId, doc);
 
   const links = (await isDemand(db, doc.type)) ? profile.paymentLinks : { stripe: null, paypal: null };
   const sender = profile.senderName;
@@ -152,7 +155,7 @@ export async function sendDocumentEmail(deps: SendDeps, input: SendEmailInput): 
       ...(profile.replyTo ? { replyTo: profile.replyTo } : {}),
       html: documentEmailHtml(clientName, number, links, note, sender),
       text: documentEmailText(clientName, number, links, note, sender),
-      attachments: [{ filename: `${number ?? doc.id}.pdf`, content: clientPdf.bytes, contentType: 'application/pdf' }],
+      attachments: [{ filename: `${number ?? doc.id}.pdf`, content: clientPdf.bytes, contentType: 'application/pdf' }, ...(timesheet ? [timesheet] : [])],
     });
     messageId = sent.id;
   } catch (err) {

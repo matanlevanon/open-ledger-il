@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { useIssuing } from '../../app/issuing';
 import { Link, useNavigate } from 'react-router-dom';
 import { usePreferences } from '../../app/preferences';
@@ -10,6 +10,7 @@ import { PendingApprovalsBanner } from '../documents/PendingApprovalsBanner';
 import { type DocType, docsApi } from '../documents/api';
 import { money, newDocumentPath, offeredDocumentTypes } from '../documents/format';
 import { Card, ErrorNote, PageTitle, StatusChip, errorText, useLoad } from '../documents/ui';
+import { TrackTimeCard } from '../time/TrackTimeCard';
 import { STATUS_LABEL_KEYS } from '../expenses/format';
 import { type ActivityItem, activityApi, uploadReceipt } from './api';
 import { receiptName, shrinkForUpload } from './image';
@@ -17,7 +18,7 @@ import { dropPending, isNetworkFailure, pendingReceipts, queueReceipt, toFile } 
 import { showDate } from '../../lib/dates';
 
 /**
- * Phone home (/quick): add an expense from the camera or the gallery, issue a document, and see
+ * Phone home (/quick): add an expense from the camera or the gallery, track time, issue a document, and see
  * what happened lately. The installed app opens here (web/public/manifest.webmanifest).
  */
 
@@ -171,6 +172,8 @@ export function QuickPage() {
         </Link>
       </Card>
 
+      <TrackTimeCard />
+
       {issuing && issue.length > 0 && (
         <Card title={t('quick.issue.title')}>
           <div className="grid grid-cols-2 gap-2">
@@ -189,7 +192,7 @@ export function QuickPage() {
 
       <OpenItems />
 
-      <Card title={t('quick.activity.title')}>
+      <FoldCard title={t('quick.activity.title')} storageKey={ACTIVITY_KEY}>
         <ErrorNote error={activity.error} />
         {!activity.data && !activity.error && <p className="text-sm text-muted">{t('documents.loading')}</p>}
         {activity.data && activity.data.items.length === 0 && <p className="text-sm text-muted">{t('quick.activity.empty')}</p>}
@@ -200,7 +203,7 @@ export function QuickPage() {
             ))}
           </ul>
         )}
-      </Card>
+      </FoldCard>
     </section>
   );
 }
@@ -285,52 +288,56 @@ function ActivityRow({ item, types }: { item: ActivityItem; types: DocType[] }) 
 }
 
 const OPEN_KEY = 'mtn-ledger-quick-open-items';
+const ACTIVITY_KEY = 'mtn-ledger-quick-activity';
 
-/**
- * The Dashboard's "Overdue and open" card, also on the phone home page. It folds, and the page
- * remembers whether it was open.
- */
-export function OpenItems({ load = () => fetchDashboard({ cards: ['overdue'] }) }: { load?: () => Promise<DashboardData> }) {
-  const t = useT();
-  const open = useLoad(load, []);
+/** A card that folds. The browser remembers how it was left. Open the first time. */
+export function FoldCard({ title, count, storageKey, children }: { title: string; count?: number; storageKey: string; children: ReactNode }) {
   const [expanded, setExpanded] = useState(() => {
     try {
-      return localStorage.getItem(OPEN_KEY) !== 'closed';
+      return localStorage.getItem(storageKey) !== 'closed';
     } catch {
       return true;
     }
   });
-  const data = open.data?.cards.overdue;
-  if (!open.error && open.data && !data) return null;
 
   function toggle(next: boolean) {
     setExpanded(next);
     try {
-      localStorage.setItem(OPEN_KEY, next ? 'open' : 'closed');
+      localStorage.setItem(storageKey, next ? 'open' : 'closed');
     } catch {
       // Private mode: the card still folds, it just is not remembered.
     }
   }
 
-  const count = data?.items.length ?? 0;
   return (
     <section className="rounded-card border border-line bg-canvas shadow-card">
       <details open={expanded} onToggle={(e) => toggle((e.currentTarget as HTMLDetailsElement).open)}>
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 md:p-6 [&::-webkit-details-marker]:hidden">
           <h2 className="text-lg font-semibold text-ink">
-            {t('dash.card.overdue')}
-            {data && count > 0 && <span className="ms-2 rounded-control bg-surface px-2 py-0.5 align-middle text-sm font-semibold text-muted">{count}</span>}
+            {title}
+            {count ? <span className="ms-2 rounded-control bg-surface px-2 py-0.5 align-middle text-sm font-semibold text-muted">{count}</span> : null}
           </h2>
           <span aria-hidden="true" className={`text-muted transition-transform ${expanded ? 'rotate-180' : ''}`}>
             ▾
           </span>
         </summary>
-        <div className="px-4 pb-4 md:px-6 md:pb-6">
-          <ErrorNote error={open.error} />
-          {!data && !open.error && <p className="text-sm text-muted">{t('documents.loading')}</p>}
-          {data && <OverdueCard data={data} />}
-        </div>
+        <div className="px-4 pb-4 md:px-6 md:pb-6">{children}</div>
       </details>
     </section>
+  );
+}
+
+/** The Dashboard's "Overdue and open" card, also on the phone home page. */
+export function OpenItems({ load = () => fetchDashboard({ cards: ['overdue'] }) }: { load?: () => Promise<DashboardData> }) {
+  const t = useT();
+  const open = useLoad(load, []);
+  const data = open.data?.cards.overdue;
+  if (!open.error && open.data && !data) return null;
+  return (
+    <FoldCard title={t('dash.card.overdue')} count={data?.items.length} storageKey={OPEN_KEY}>
+      <ErrorNote error={open.error} />
+      {!data && !open.error && <p className="text-sm text-muted">{t('documents.loading')}</p>}
+      {data && <OverdueCard data={data} />}
+    </FoldCard>
   );
 }

@@ -92,6 +92,8 @@ import { createAllocationService } from './ita';
 import { salaryModule } from './salary';
 import { vatReportModule } from './vat-report';
 import { onboardingModule } from './onboarding';
+// R84: time tracking, hours to a draft, the timesheet and the end of day reminder.
+import { createTimeModule } from './time';
 import type { ItaEnv } from './ita/config';
 import type { DocumentsModuleOptions } from './documents';
 
@@ -148,6 +150,8 @@ export const modules: ModuleDef[] = [
   servicesModule,
 
   createRecurringModule({ documentsOptions: documentsServiceOptions }),
+
+  createTimeModule({ documentsOptions: documentsServiceOptions }),
   updatesModule,
 
   createBusinessesModule(documentsServiceOptions),

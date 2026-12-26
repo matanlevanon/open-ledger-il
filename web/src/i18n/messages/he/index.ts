@@ -17,6 +17,7 @@ import { reports } from './reports';
 import { settings } from './settings';
 import { vatReport } from './vatReport';
 import { onboarding } from './onboarding';
+import { time } from './time';
 
 /** Assembled the same way as `en/index.ts`. Typed against `en`'s keys for compile-time parity. */
 export const he: Record<keyof typeof en, string> = {
@@ -34,4 +35,5 @@ export const he: Record<keyof typeof en, string> = {
   ...demo,
   ...design,
   ...firm,
+  ...time,
 };

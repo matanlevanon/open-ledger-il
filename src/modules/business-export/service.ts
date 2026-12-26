@@ -173,6 +173,9 @@ export async function buildDataJson(db: D1Database, businessId: number): Promise
     paymentMethods: await all(db, 'SELECT * FROM payment_methods WHERE business_id = ? ORDER BY id', businessId),
     series: await all(db, 'SELECT id, doc_type, name_en, name_he, legal_mode, start_number, next_number, closed_at FROM series WHERE business_id = ? ORDER BY id', businessId),
     recurringSchedules: await all(db, 'SELECT * FROM recurring_schedules WHERE business_id = ? ORDER BY id', businessId),
+    // R84: logged hours and each client's own hourly rates.
+    timeEntries: await paged(db, 'SELECT * FROM time_entries WHERE business_id = ? ORDER BY id', businessId),
+    clientServiceRates: await all(db, 'SELECT * FROM client_service_rates WHERE business_id = ? ORDER BY client_id, item_id', businessId),
     settings: await businessSettings(db, businessId),
     users: await all(
       db,
@@ -311,6 +314,7 @@ const ROW_COUNT_TABLES = [
   'payment_methods',
   'series',
   'recurring_schedules',
+  'time_entries',
   'expenses',
   'external_documents',
   'contracts',

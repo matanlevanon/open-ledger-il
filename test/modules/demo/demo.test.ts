@@ -365,6 +365,8 @@ describe('the sample data is read-only', () => {
       /^POST \/api\/expenses\/(upload|suppliers)$/,
       /^POST \/api\/contracts(\/preview)?$/,
       /^PATCH \/api\/me\/preferences$/,
+      // R84: a visitor logs its own time.
+      /^(POST|PATCH) \/api\/time\/(timer|timer\/stop|entries)$/,
       /^POST \/api\/demo-app\//,
       /^POST \/api\/ita\/refresh$/,
       /^POST \/api\/demo\//,

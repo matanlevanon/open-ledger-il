@@ -25,7 +25,7 @@ export type Role = 'owner' | 'assistant' | 'accountant';
  * R24 Phase B (R23 task 6): an assistant issues and sends documents, keeps clients and expenses.
  * No Settings, numbering, users, legal-mode switch or ITA connection, no reports or exports.
  */
-export const ASSISTANT_FEATURES = ['issue_documents', 'quotes', 'income_documents', 'clients', 'expenses', 'notes', 'business_documents', 'contracts'] as const;
+export const ASSISTANT_FEATURES = ['issue_documents', 'quotes', 'income_documents', 'clients', 'expenses', 'notes', 'business_documents', 'contracts', 'time'] as const;
 
 /** Switches an owner can grant an accountant. Defaults from docs/accountant-access.md. */
 export const DEFAULT_ACCOUNTANT_FEATURES = {
@@ -48,7 +48,7 @@ export type AccountantFeature = keyof typeof DEFAULT_ACCOUNTANT_FEATURES;
 export const ACCOUNTANT_FEATURES = Object.keys(DEFAULT_ACCOUNTANT_FEATURES) as AccountantFeature[];
 
 /** Areas an accountant never reaches, whatever the switches say. */
-export const OWNER_ONLY_FEATURES = ['issue_documents', 'quotes', 'settings', 'numbering', 'ita', 'users'] as const;
+export const OWNER_ONLY_FEATURES = ['issue_documents', 'quotes', 'settings', 'numbering', 'ita', 'users', 'time'] as const;
 export type OwnerOnlyFeature = (typeof OWNER_ONLY_FEATURES)[number];
 
 export type Feature = AccountantFeature | OwnerOnlyFeature;

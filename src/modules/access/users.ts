@@ -376,7 +376,7 @@ usersRoutes.delete('/:id', requireRole('owner'), async (c) => {
     stmt(db, 'DELETE FROM user_businesses WHERE user_id = ? AND business_id = ?', id, businessId),
     stmt(db, 'DELETE FROM user_features WHERE user_id = ? AND business_id = ?', id, businessId),
     ...(last && target.role === 'accountant'
-      ? [stmt(db, 'DELETE FROM user_features WHERE user_id = ?', id), stmt(db, `DELETE FROM users WHERE id = ? AND role = 'accountant'`, id)]
+      ? [stmt(db, 'DELETE FROM user_features WHERE user_id = ?', id), stmt(db, `DELETE FROM users WHERE id = ? AND role = 'accountant' AND NOT EXISTS (SELECT 1 FROM time_entries WHERE user_id = users.id)`, id)]
       : last
         ? [stmt(db, "UPDATE users SET active = 0, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?", id)]
         : []),

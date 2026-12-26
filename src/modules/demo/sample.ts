@@ -459,6 +459,42 @@ async function addMasterContracts(env: Env, owner: Owner, businessId: number, sp
   }
 }
 
+/** R84: the hourly services and the owner's logged hours, none billed yet. */
+async function addTime(db: D1Database, owner: Owner, businessId: number, spec: Spec, clients: Map<string, number>, now: Date): Promise<void> {
+  const items = new Map<string, number>();
+  for (const [i, h] of spec.hourly.entries()) {
+    const { lastRowId } = await run(
+      db,
+      `INSERT INTO items (name_en, name_he, unit_price_minor, currency, unit, sort_order, business_id, brand_id)
+       VALUES (?, ?, ?, 'ILS', 'hour', ?, ?, (SELECT id FROM brands WHERE business_id = ? AND is_default = 1))`,
+      h.nameEn,
+      h.nameHe,
+      h.priceMinor,
+      i,
+      businessId,
+      businessId,
+    );
+    items.set(h.key, lastRowId);
+  }
+  await transaction(
+    db,
+    spec.time.map((e) =>
+      stmt(
+        db,
+        'INSERT INTO time_entries (business_id, user_id, client_id, item_id, work_date, minutes, note, billable) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+        businessId,
+        owner.userId,
+        clients.get(e.client)!,
+        items.get(e.service)!,
+        dateAgo(now, e.daysAgo),
+        e.minutes,
+        e.note,
+        e.billable,
+      ),
+    ),
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Masters
 // ---------------------------------------------------------------------------
@@ -489,6 +525,7 @@ async function buildBusiness(deps: SampleDeps, owner: Owner, spec: Spec, now: Da
   await addTemplatesAndServices(db, businessId, spec);
   const clients = await addClients(db, owner, businessId, spec);
   await addDocuments(deps, owner, businessId, spec, clients, now);
+  await addTime(db, owner, businessId, spec, clients, now);
   return { businessId, clients };
 }
 
@@ -504,6 +541,7 @@ const FINGERPRINT_SQL = [
   `SELECT id, status, title, client_id, signed_pdf_sha256 FROM contracts WHERE business_id = ?1 ${SAMPLE_ONLY} ORDER BY id`,
   `SELECT id, status, document_number, amount_minor FROM expenses WHERE business_id = ?1 ${SAMPLE_ONLY} ORDER BY id`,
   'SELECT id, name, current_version FROM contract_templates WHERE business_id = ?1 ORDER BY id',
+  `SELECT id, client_id, item_id, work_date, minutes, billed_document_id FROM time_entries WHERE business_id = ?1 ${SAMPLE_ONLY} ORDER BY id`,
 ];
 
 /** A SHA-256 over the sample rows of one master business. Pass the raw database, never a scoped one. */

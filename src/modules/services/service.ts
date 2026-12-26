@@ -91,6 +91,15 @@ export async function updateService(db: D1Database, actor: AuditActor, id: numbe
     if (b.active !== 1) throw new ValidationError('This brand is turned off. Choose an active brand.');
     brandId = b.id;
   }
+  // R84: hours are priced from the hourly price. Another unit would turn a project price into an hourly one.
+  if (existing.unit === 'hour' && patch.unit !== undefined && patch.unit !== 'hour') {
+    const open = await first<{ n: number }>(
+      db,
+      `SELECT (SELECT COUNT(*) FROM time_entries WHERE item_id = ?1 AND billed_document_id IS NULL AND billable = 1) + (SELECT COUNT(*) FROM time_timers WHERE item_id = ?1) AS n`,
+      id,
+    );
+    if ((open?.n ?? 0) > 0) throw new ValidationError('This service has hours that are not billed yet. Bill them before you change the unit.');
+  }
   await transaction(db, [
     stmt(
       db,
@@ -146,6 +155,7 @@ export async function deleteService(db: D1Database, actor: AuditActor, id: numbe
     content: row,
     refs: [
       ref('document/documents', 'SELECT COUNT(DISTINCT document_id) AS n FROM document_lines WHERE item_id = ?', id),
+      ref('time entry/time entries', 'SELECT COUNT(*) AS n FROM time_entries WHERE item_id = ?', id),
       ref('imported document/imported documents', 'SELECT COUNT(*) AS n FROM external_documents WHERE item_id = ?', id),
     ],
     deletes: [stmt(db, 'DELETE FROM items WHERE id = ? AND business_id = ?', id, actorBiz(actor))],

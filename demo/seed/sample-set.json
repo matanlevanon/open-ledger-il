@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "note": "The master sample set for demo mode. Fake people and companies only: emails on example.com, phones in the 050-0000000 range, ID numbers that pass the checksum and are not issued. daysAgo counts back from yesterday when the set loads or a sandbox copies it. Contracts use the neutral Service Agreement and Work Order templates from src/modules/contracts/seed.ts.",
   "businesses": [
     {
@@ -65,6 +65,18 @@
           "email": "finance@nordic-design.example.com",
           "addressEn": "2 Exempelgatan, Stockholm"
         }
+      ],
+      "hourly": [
+        { "key": "design", "nameEn": "Design hours", "nameHe": "שעות עיצוב", "priceMinor": 32000 },
+        { "key": "consulting", "nameEn": "Consulting", "nameHe": "ייעוץ", "priceMinor": 40000 }
+      ],
+      "time": [
+        { "client": "sample", "service": "consulting", "daysAgo": 2, "minutes": 135, "note": "Quarterly plan review", "billable": true },
+        { "client": "sample", "service": "design", "daysAgo": 3, "minutes": 90, "note": "Report template", "billable": true },
+        { "client": "sample", "service": "consulting", "daysAgo": 6, "minutes": 225, "note": "Pricing workshop", "billable": true },
+        { "client": "galil", "service": "design", "daysAgo": 2, "minutes": 80, "note": "Menu layout", "billable": true },
+        { "client": "galil", "service": "design", "daysAgo": 5, "minutes": 150, "note": "Window signs", "billable": true },
+        { "client": "yael", "service": "consulting", "daysAgo": 4, "minutes": 45, "note": "Intro call", "billable": false }
       ],
       "services": [
         {
@@ -455,6 +467,16 @@
           "email": "hello@book-corner.example.com",
           "phone": "050-0000023"
         }
+      ],
+      "hourly": [
+        { "key": "dev", "nameEn": "Development hours", "nameHe": "שעות פיתוח", "priceMinor": 35000 },
+        { "key": "consulting", "nameEn": "Consulting", "nameHe": "ייעוץ", "priceMinor": 45000 }
+      ],
+      "time": [
+        { "client": "tech", "service": "dev", "daysAgo": 1, "minutes": 240, "note": "Checkout fixes", "billable": true },
+        { "client": "tech", "service": "consulting", "daysAgo": 3, "minutes": 60, "note": "Release planning", "billable": true },
+        { "client": "global", "service": "dev", "daysAgo": 2, "minutes": 195, "note": "API review", "billable": true },
+        { "client": "books", "service": "dev", "daysAgo": 6, "minutes": 20, "note": "Internal notes", "billable": false }
       ],
       "services": [
         {

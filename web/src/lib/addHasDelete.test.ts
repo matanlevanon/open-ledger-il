@@ -17,6 +17,8 @@ export const ADD_WITHOUT_DELETE_HERE: Record<string, string> = {
   'features/import/UploadExistingDocumentsSection.tsx': 'Create client: the client deletes on the client page.',
   'features/settings/ClientGroupsPanel.tsx': 'Create a brand: the brand deletes in Settings, Brands.',
   'features/settings/BusinessesTab.tsx': 'A business holds its numbering series and legal mode history, which the law keeps. Move it out instead.',
+  'features/time/TimePage.tsx': 'Add time by hand: each entry deletes in the day list under it (DayList.tsx).',
+  'features/time/Unbilled.tsx': 'Create draft: a draft deletes on the document page, and its hours open again.',
   'layout/BusinessSwitcher.tsx': 'Add business: a business is kept, as in Settings, Businesses.',
   'features/settings/DigitalSignatureCard.tsx': 'A signing key verifies signed documents, so it is retired, never deleted.',
   'features/settings/TaxTab.tsx': 'VAT rates carry effective dates that finalized documents rely on. The law keeps them.',

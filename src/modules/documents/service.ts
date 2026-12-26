@@ -25,6 +25,7 @@ import {
 } from './repo';
 import { paymentRate, receivedRate, settledAmount } from './received';
 import type { DraftInput, DraftPatch, LineInput, PaymentInput, ReceivedPaymentInput } from './schemas';
+import { hoursFollowRevision, hoursReopenOnCredit } from '../time/hours-lock';
 import { backdateDays, quotesEditableUntilConverted, signatureMode } from './settings';
 import { CONVERSIONS, type DocTypeRow, RECEIPT_TYPES, REVISABLE_TYPES, displayNumber, getType } from './types';
 
@@ -947,6 +948,7 @@ async function finalizeDraft(ctx: Ctx, loaded: LoadedDraft, opts: { backdateReas
               ...stillOpen,
             }),
           );
+          if (s.sourceKind === 'credit') out.push(hoursReopenOnCredit(db, source.id));
           if (sourceBalance && openAfter === 0) {
             out.push(eventStatement(db, actor, source.id, 'paid', { by: label }));
           }
@@ -964,6 +966,7 @@ async function finalizeDraft(ctx: Ctx, loaded: LoadedDraft, opts: { backdateReas
         if (s.revisesId) {
           const reason = `Replaced by ${label}`;
           out.push(
+            ...hoursFollowRevision(db, s.revisesId, id),
             stmt(
               db,
               "UPDATE documents SET status = 'cancelled', cancelled_at = ?, cancel_reason = ?, updated_at = ? WHERE id = ? AND status = 'final'",

@@ -17,6 +17,7 @@ import { documentsRoutes } from './documents';
 import { SalaryRoutes } from './salary';
 import { DashboardPage } from './dashboard';
 import { QuickPage } from './quick';
+import { TimePage } from './time';
 
 import { ExpensesRoutes } from './expenses';
 
@@ -48,6 +49,7 @@ export const featureRoutes: FeatureRoute[] = [
 
   { path: '/', component: DashboardPage },
   { path: '/quick', component: QuickPage },
+  { path: '/time', component: TimePage },
 
   { path: '/expenses/*', component: ExpensesRoutes },
 

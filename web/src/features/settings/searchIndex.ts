@@ -74,6 +74,10 @@ export const SETTINGS_INDEX: SettingsSearchEntry[] = [
   section('rates', 'rates', 'settings.rates.title', ['exchange', 'currency', 'מטבע', 'שער']),
   tab('paymentMethods', 'settings.tabs.paymentMethods', ['payment', 'bank', 'bit', 'paybox', 'paypal', 'card', 'תשלום', 'בנק', 'ביט', 'כרטיס']),
   tab('services', 'settings.tabs.services', ['services', 'items', 'price', 'catalog', 'line', 'שירותים', 'פריטים', 'מחיר', 'קטלוג', 'שורה']),
+  tab('time', 'settings.tabs.time', ['time', 'hours', 'timer', 'hourly', 'timesheet', 'שעות', 'טיימר', 'שעתי', 'דוח שעות']),
+  section('time', 'rounding', 'time.rounding.title', ['round', 'minutes', 'עיגול', 'דקות']),
+  section('time', 'rates', 'time.rates.title', ['rate', 'hourly', 'price', 'מחיר', 'תעריף', 'לשעה']),
+  section('time', 'reminder', 'time.reminder.title', ['reminder', 'email', 'end of day', 'תזכורת', 'סוף היום']),
   tab('contracts', 'settings.tabs.contracts', ['contract', 'template', 'work order', 'terms', 'הסכם', 'תבנית', 'הזמנת עבודה', 'תנאים']),
   section('contracts', 'services', 'contracts.services.title', ['services', 'work order', 'scope', 'שירותים', 'הזמנת עבודה', 'היקף'], {
     en: 'Work order services',

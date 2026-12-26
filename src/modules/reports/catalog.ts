@@ -25,6 +25,7 @@ import { expenseDetail } from './expenses';
 import { incomeDetail, incomeReport } from './income';
 import { assetAccumulated, assetDepreciation, assetRecognizedCost, depreciationByMonth, fixedAssets, mobileAdjustments } from './recognition';
 import { chargesVat, netIncomeByMonth } from './net-income';
+import { ENTRY_SQL, type EntryRow, hoursAmount, hoursMilli, roundMinutes, rounding } from '../time/service';
 import { toCsv } from './csv';
 import { decimalMinor, numberMinor } from './format';
 import { type XlsxSheet, buildXlsx } from './xlsx';
@@ -114,7 +115,7 @@ export interface ReportResult {
 
 /**
  * R79: the figure under a report's title, with a label that says what it is. `column` is the
- * ILS column whose Total row it equals. `byCurrency` names a money column whose amounts show
+ * ILS or hours column whose Total row it equals. `byCurrency` names a money column whose amounts show
  * beside it, one per currency, never added together.
  */
 export interface Headline {
@@ -135,6 +136,8 @@ export interface ReportParams {
   businessId: number;
   /** R80: leave quotes out, for a person who may not see them. */
   hideQuotes?: boolean;
+  /** R84: name the people in Hours by client. Owners only. */
+  showPeople?: boolean;
 }
 
 interface ReportDef {
@@ -199,6 +202,7 @@ const HEADLINES: Record<string, Headline> = {
   'recognition-by-category': { label: 'Recognized for income tax in the period', column: 'recognized' },
   'fixed-assets': { label: 'Depreciation for the period', column: 'depreciation' },
   'input-vat': { label: 'VAT deductible in the period', column: 'vatDeductible' },
+  'hours-by-client': { label: 'Hours logged in the period', column: 'hours' },
 };
 
 export function documentSummary(rows: ReportRow[]): SummaryLine[] {
@@ -665,6 +669,58 @@ export const REPORTS: Record<string, ReportDef> = {
     async rows(db, p) {
       const b = await incomeByService(db, p.businessId, p.from, p.to);
       return shareRows(b.rows, (r) => report('all-documents', { service: r.key, from: p.from, to: p.to }), (r) => ({ quantity: r.quantityMilli ?? 0 }));
+    },
+  },
+
+  /** R84: logged hours. The value uses each entry's own rate and is worth, not income: the document it goes on is the income. */
+  'hours-by-client': {
+    title: 'Hours by client',
+    columns: [
+      { key: 'client', header: 'Client', kind: 'text' },
+      { key: 'service', header: 'Service', kind: 'text' },
+      { key: 'person', header: 'Person', kind: 'text' },
+      { key: 'hours', header: 'Hours', kind: 'quantity', total: true },
+      { key: 'billed', header: 'Billed', kind: 'quantity', total: true },
+      { key: 'open', header: 'Unbilled', kind: 'quantity', total: true },
+      { key: 'free', header: 'Not billable', kind: 'quantity', total: true },
+      { key: 'openValue', header: 'Unbilled value', kind: 'money' },
+    ],
+    async rows(db, p) {
+      const rule = await rounding(db, p.businessId);
+      const clientId = idFilter(p.filters.clientId, 'clientId');
+      const entries = await all<EntryRow>(db, `${ENTRY_SQL} WHERE e.business_id = ? AND e.work_date BETWEEN ? AND ? ORDER BY e.id`, p.businessId, p.from, p.to);
+      const map = new Map<string, { e: EntryRow; total: number; billed: number; free: number; open: number; openBill: number }>();
+      for (const e of entries) {
+        if (clientId !== undefined && e.client_id !== clientId) continue;
+        const key = `${e.client_id}:${e.item_id}${p.showPeople ? `:${e.user_id}` : ''}`;
+        const s = map.get(key) ?? { e, total: 0, billed: 0, free: 0, open: 0, openBill: 0 };
+        s.total += e.minutes;
+        if (e.billable !== 1) s.free += e.minutes;
+        else if (e.billed_document_id !== null) s.billed += e.minutes;
+        else {
+          s.open += e.minutes;
+          s.openBill += roundMinutes(e.minutes, rule);
+          // The open value counts at the rate in force now, never at a rate billed before.
+          s.e = e;
+        }
+        map.set(key, s);
+      }
+      return [...map.entries()]
+        .map(([key, s]) => ({
+          key,
+          cells: {
+            client: clientName(s.e.client_name_en, s.e.client_name_he),
+            service: s.e.service_name_en,
+            ...(p.showPeople ? { person: s.e.user_name } : {}),
+            hours: hoursMilli(s.total),
+            billed: hoursMilli(s.billed),
+            open: hoursMilli(s.open),
+            free: hoursMilli(s.free),
+            openValue: s.open > 0 ? { minor: hoursAmount(s.openBill, s.e.rate_minor), currency: s.e.currency } : null,
+          } as Record<string, Cell>,
+          link: { kind: 'client' as const, id: s.e.client_id },
+        }))
+        .sort((a, b) => String(a.cells.client).localeCompare(String(b.cells.client)) || String(a.cells.service).localeCompare(String(b.cells.service)) || String(a.cells.person ?? '').localeCompare(String(b.cells.person ?? '')));
     },
   },
 
@@ -1172,7 +1228,7 @@ export async function runReport(db: D1Database, id: string, p: ReportParams): Pr
     ...((def.headline ?? HEADLINES[id]) ? { headline: def.headline ?? HEADLINES[id] } : {}),
     ...(await allRowCount(db, def, p)),
   };
-  return { report: id, title: def.title, from: p.from, to: p.to, columns: def.columns, rows, totals, ...(incomeVat ? { incomeVat } : {}), ...documentIncome, ...extra };
+  return { report: id, title: def.title, from: p.from, to: p.to, columns: p.showPeople ? def.columns : def.columns.filter((c) => c.key !== 'person'), rows, totals, ...(incomeVat ? { incomeVat } : {}), ...documentIncome, ...extra };
 }
 
 // ---------------------------------------------------------------------------

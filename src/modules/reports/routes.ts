@@ -77,7 +77,7 @@ function reportParams(c: Context<AppEnv>, today: string) {
     if (v !== undefined && v !== '') filters[key] = v;
   }
   // R80: quotes are owner only. A report that lists documents leaves them out for the rest.
-  return { from, to, today, filters, businessId: businessIdOf(c), hideQuotes: !hasFeature(c.get('user'), 'quotes') };
+  return { from, to, today, filters, businessId: businessIdOf(c), hideQuotes: !hasFeature(c.get('user'), 'quotes'), showPeople: c.get('user').role === 'owner' };
 }
 
 /** R76: Reports > Income report, with the payslips when the user asked for them. */
@@ -100,8 +100,8 @@ async function catalogWithPayslips(c: Context<AppEnv>, id: string, today: string
   return { ...result, salary: paymentMethodSalary(section, result.totals.ils ?? 0) };
 }
 
-/** R80: reports that show bank or card rows need the accountant's Bank matches switch too. */
-const REPORT_EXTRA_FEATURE: Record<string, Feature> = { 'bank-vs-books': 'bank_matches' };
+/** R80: reports that show bank or card rows need the accountant's Bank matches switch too. R84: hours need Income documents. */
+const REPORT_EXTRA_FEATURE: Record<string, Feature> = { 'bank-vs-books': 'bank_matches', 'hours-by-client': 'income_documents' };
 
 function reportId(c: Context<AppEnv>): string {
   const id = c.req.param('id') ?? '';

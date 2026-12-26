@@ -5,7 +5,7 @@ import { type MessageKey, useT } from '../i18n';
 
 /**
  * Phone-only tab bar at the bottom of the screen: the four places used most, a New button in the
- * middle that opens the Quick page (add an expense, issue a document), and More, which opens the full sidebar. Hidden from md up, where the sidebar shows.
+ * middle that opens the Quick page (add an expense, track time, issue a document), and More, which opens the full sidebar. Hidden from md up, where the sidebar shows.
  */
 interface BottomNavProps {
   role?: Role;
@@ -80,7 +80,7 @@ export function BottomNav({ role, features, onMore }: BottomNavProps) {
   const can = (feature?: string) => role === 'owner' || !feature || features.includes(feature);
   const visible = ITEMS.filter((i) => can(i.feature));
   const [first, second, ...rest] = visible;
-  const showNew = role === 'owner' || features.includes('issue_documents');
+  const showNew = role === 'owner' || features.includes('issue_documents') || features.includes('time');
 
   const link = (i: Item) => (
     <NavLink key={i.to} to={i.to} end={i.end} className={itemClass}>

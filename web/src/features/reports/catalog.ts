@@ -32,6 +32,7 @@ export const REPORT_ENTRIES: ReportEntry[] = [
   { id: 'client-statement', label: 'rep.clientStatement', group: 'clients', catalog: false, period: 'thisYear' },
   { id: 'open-documents', label: 'rep.openDocuments', group: 'clients', catalog: true, period: null },
   { id: 'income-by-client', label: 'rep.incomeByClient', group: 'clients', catalog: true, period: 'thisYear', compare: 'ils' },
+  { id: 'hours-by-client', label: 'rep.hoursByClient', group: 'clients', catalog: true, period: 'thisMonth' },
 
   { id: 'income', label: 'rep.income', group: 'income', catalog: false, period: 'thisYear' },
   { id: 'all-documents', label: 'rep.allDocuments', group: 'income', catalog: true, period: 'thisYear' },

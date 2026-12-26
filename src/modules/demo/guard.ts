@@ -26,7 +26,7 @@ import { injectWatermark } from './watermark';
 
 const WRITE = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
-type Tagged = 'clients' | 'documents' | 'contracts' | 'expenses' | 'suppliers';
+type Tagged = 'clients' | 'documents' | 'contracts' | 'expenses' | 'suppliers' | 'time_entries';
 
 interface Rule {
   method: string;
@@ -57,6 +57,11 @@ const VISITOR_WRITES: Rule[] = [
   { method: 'POST', pattern: /^\/api\/contracts$/ },
   { method: 'POST', pattern: /^\/api\/contracts\/preview$/ },
   { method: 'PUT', pattern: /^\/api\/contracts\/(\d+)$/, owns: 'contracts' },
+  // R84: a visitor logs time. The entries carry the session key, the timer belongs to the visitor's own user.
+  { method: 'POST', pattern: /^\/api\/time\/(timer|timer\/stop|entries)$/ },
+  { method: 'PATCH', pattern: /^\/api\/time\/timer$/ },
+  { method: 'PATCH', pattern: /^\/api\/time\/entries\/(\d+)$/, owns: 'time_entries' },
+  { method: 'DELETE', pattern: /^\/api\/time\/entries\/(\d+)$/, owns: 'time_entries' },
   { method: 'PATCH', pattern: /^\/api\/me\/preferences$/ },
   // The previews check the draft's owner themselves.
   { method: 'POST', pattern: /^\/api\/demo-app\// },
@@ -82,6 +87,7 @@ export function capKindOf(method: string, path: string): CapKind | null {
   if (method === 'POST' && /^\/api\/documents\/\d+\/duplicate$/.test(path)) return 'documents';
   if (/^\/api\/pdf\/documents\/\d+\/(pdf|view|download|draft\.pdf)$/.test(path)) return 'pdfs';
   if (/^\/api\/vat-report\/report\.pdf$/.test(path)) return 'pdfs';
+  if (/^\/api\/time\/documents\/\d+\/timesheet\.pdf$/.test(path)) return 'pdfs';
   if (method === 'POST' && /^\/api\/demo-app\/(documents|contracts|sign-preview)\//.test(path)) return 'pdfs';
   if (method === 'POST' && /^\/api\/expenses\/upload$/.test(path)) return 'uploads';
   if (method === 'POST' && /^\/api\/contracts$/.test(path)) return 'contracts';
@@ -102,7 +108,7 @@ export async function assertOwnRow(db: D1Database, table: Tagged, id: number, se
   if (!row) return; // The route answers its own 404.
   if (row.demo_session_id === sessionKey) return;
   if (row.demo_session_id === null) throw new DemoReadOnlyError();
-  throw new NotFoundError(table === 'clients' ? 'Client' : table === 'documents' ? 'Document' : table === 'contracts' ? 'Contract' : table === 'expenses' ? 'Expense' : 'Supplier', id);
+  throw new NotFoundError(table === 'clients' ? 'Client' : table === 'documents' ? 'Document' : table === 'contracts' ? 'Contract' : table === 'expenses' ? 'Expense' : table === 'time_entries' ? 'Time entry' : 'Supplier', id);
 }
 
 export function demoGuard(options: { fetchFn?: typeof fetch } = {}): MiddlewareHandler<AppEnv> {

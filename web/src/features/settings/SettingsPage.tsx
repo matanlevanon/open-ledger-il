@@ -29,6 +29,7 @@ import { SettingsSearch } from './SettingsSearch';
 import { ServicesTab } from './ServicesTab';
 import { SignatureTab } from './SignatureTab';
 import { TaxTab } from './TaxTab';
+import { TimeTab } from './TimeTab';
 import { UpdatesTab } from './UpdatesTab';
 
 type BuiltInTab =
@@ -44,6 +45,7 @@ type BuiltInTab =
   | 'rates'
   | 'paymentMethods'
   | 'services'
+  | 'time'
   | 'contracts'
   | 'signature'
   | 'expenses'
@@ -68,6 +70,7 @@ const TAB_GUIDE: Partial<Record<BuiltInTab, GuideId>> = {
   expenses: 'expenses',
   backups: 'backups',
   updates: 'updates',
+  time: 'time',
 };
 
 const TABS: [Tab, MessageKey][] = [
@@ -84,6 +87,7 @@ const TABS: [Tab, MessageKey][] = [
   ['rates', 'settings.tabs.rates'],
   ['paymentMethods', 'settings.tabs.paymentMethods'],
   ['services', 'settings.tabs.services'],
+  ['time', 'settings.tabs.time'],
   ['contracts', 'settings.tabs.contracts'],
   ['signature', 'settings.tabs.signature'],
   ['expenses', 'settings.tabs.expenses'],
@@ -393,6 +397,7 @@ export function SettingsPage() {
             {shownTab === 'rates' && <RatesTab />}
             {shownTab === 'paymentMethods' && <PaymentMethodsTab />}
             {shownTab === 'services' && <ServicesTab />}
+            {shownTab === 'time' && <TimeTab />}
             {shownTab === 'contracts' && <ContractTemplatesTab />}
             {shownTab === 'signature' && <SignatureTab certifyingOnly={many} />}
             {shownTab === 'expenses' && <ExpensesTab />}

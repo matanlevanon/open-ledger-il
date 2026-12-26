@@ -11,6 +11,7 @@ import { type DocEvent, type DocView, docsApi, paymentMethodsApi, pdfApi, sendin
 import { METHOD_LABEL_KEYS, clientName, formatMilli, money, parseMinor, currencyTag } from './format';
 import { DocTypeExplainer } from './DocTypeExplainer';
 import { RecordPayment } from './RecordPayment';
+import { DocumentHours } from '../time/DocumentHours';
 import { Card, ErrorNote, Loading, PageTitle, StatusChip, btnDanger, btnPrimary, btnSecondary, errorText, input, label, useLoad } from './ui';
 import { showDate, showDateTime } from '../../lib/dates';
 import { safeFrom, withFrom } from '../../lib/from';
@@ -356,6 +357,7 @@ export function DocumentPage() {
           </span>
         )}
       </div>
+      <DocumentHours id={id} />
       <DocTypeExplainer type={d.type} issued={!isDraft} />
       {!issuing && <p className="mb-4 rounded-md bg-surface px-3 py-2 text-sm text-muted">{t('issuing.offNote')}</p>}
       {demoLocked && !isDraft && <DemoReadOnlyNote text={t('demo.readOnlyDocument')} />}

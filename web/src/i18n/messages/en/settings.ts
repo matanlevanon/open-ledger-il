@@ -46,6 +46,7 @@ export const settings = {
   'settings.tabs.tax': 'Tax',
   'settings.tabs.rates': 'Exchange rates',
   'settings.tabs.paymentMethods': 'Payment methods',
+  'settings.tabs.time': 'Time tracking',
   'settings.tabs.services': 'Services',
   'settings.tabs.signature': 'Signature',
   'settings.tabs.backups': 'Backups',

@@ -419,6 +419,7 @@ export async function deleteClient(db: D1Database, actor: AuditActor, id: number
     content: { client: row, contacts, consents },
     refs: [
       ref('document/documents', 'SELECT COUNT(*) AS n FROM documents WHERE client_id = ?', id),
+      ref('time entry/time entries', 'SELECT COUNT(*) AS n FROM time_entries WHERE client_id = ?', id),
       ref('contract/contracts', 'SELECT COUNT(*) AS n FROM contracts WHERE client_id = ?', id),
       ref('imported document/imported documents', 'SELECT COUNT(*) AS n FROM external_documents WHERE client_id = ?', id),
       ref('sent message/sent messages', 'SELECT COUNT(*) AS n FROM send_log WHERE client_id = ?', id),

@@ -18,6 +18,7 @@ function writeListPref(name: 'inactive', value: string): void {
   }
 }
 import { useIssuing } from '../../app/issuing';
+import { ClientRatesCard } from '../time/ClientRates';
 import { DemoReadOnlyNote, useDemoReadOnly } from '../../app/demo';
 import { Link, Route, Routes, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { type MessageKey, useT } from '../../i18n';
@@ -654,6 +655,7 @@ export function ClientPage() {
             </dl>
             {c.notes && <p className="mt-3 whitespace-pre-wrap text-sm">{c.notes}</p>}
           </Card>
+          <ClientRatesCard clientId={c.id} />
           <Card title={t('clients.page.contactsTitle')}>
             <ul className="mb-3 space-y-2 text-sm">
               {data.contacts.map((p) => (
