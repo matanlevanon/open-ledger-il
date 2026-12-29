@@ -90,7 +90,7 @@ describe('Sidebar: Clients', () => {
   it('also expands on a single client route, and highlights that client', async () => {
     renderSidebar('/clients/2');
     await waitFor(() => expect(screen.getByRole('link', { name: 'Alpha Inc' })).toBeInTheDocument());
-    expect(screen.getByRole('link', { name: 'Alpha Inc' })).toHaveClass('bg-band');
+    expect(screen.getByRole('link', { name: 'Alpha Inc' })).toHaveClass('bg-canvas');
   });
 
   it('has no text filter and no group dropdown (R55)', async () => {

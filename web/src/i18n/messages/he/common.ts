@@ -40,6 +40,8 @@ export const common: Record<keyof typeof en, string> = {
   'quick.activity.expense': 'הוצאה',
 
   'sidebar.closeMenu': 'סגור תפריט',
+  'sidebar.keepOpen': 'השאר את התפריט פתוח',
+  'sidebar.letClose': 'אפשר לתפריט להיסגר',
   'sidebar.clients.active': 'פעילים',
   'sidebar.clients.notActive': 'לא פעילים',
   'sidebar.clients.noMatches': 'אין לקוחות תואמים.',

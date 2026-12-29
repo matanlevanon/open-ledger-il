@@ -42,6 +42,8 @@ export const common = {
   'quick.activity.expense': 'Expense',
 
   'sidebar.closeMenu': 'Close menu',
+  'sidebar.keepOpen': 'Keep the menu open',
+  'sidebar.letClose': 'Let the menu close',
   'sidebar.clients.active': 'Active',
   'sidebar.clients.notActive': 'Not active',
   'sidebar.clients.noMatches': 'No clients match.',

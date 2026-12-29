@@ -44,6 +44,8 @@ interface CreateDocumentMenuProps {
   buttonClassName: string;
   /** stretch: the menu is as wide as the button (sidebar). end: it hangs under the button's end edge (dashboard). */
   align?: 'stretch' | 'end';
+  /** The slim menu strip: a plus sign, with the label for screen readers. The list stays closed. */
+  slim?: boolean;
   onNavigate?: () => void;
 }
 
@@ -51,7 +53,7 @@ interface CreateDocumentMenuProps {
  * R77: a button that opens the list of document types. Enter or Space opens it, the arrows move,
  * Escape closes it and returns focus to the button, a click outside closes it.
  */
-export function CreateDocumentMenu({ role, issuing, label, buttonClassName, align = 'stretch', onNavigate }: CreateDocumentMenuProps) {
+export function CreateDocumentMenu({ role, issuing, label, buttonClassName, align = 'stretch', slim = false, onNavigate }: CreateDocumentMenuProps) {
   const allowed = canCreateDocuments(role, issuing);
   const items = useOfferedDocumentTypes(allowed);
   const typeLabel = useTypeLabel();
@@ -65,6 +67,10 @@ export function CreateDocumentMenu({ role, issuing, label, buttonClassName, alig
     setOpen(false);
     if (refocus) buttonRef.current?.focus();
   };
+
+  useEffect(() => {
+    if (slim) setOpen(false);
+  }, [slim]);
 
   useEffect(() => {
     if (!open) return;
@@ -131,9 +137,18 @@ export function CreateDocumentMenu({ role, issuing, label, buttonClassName, alig
         onClick={onButtonClick}
         onKeyDown={onButtonKey}
       >
-        {label}
+        {slim ? (
+          <>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="mx-auto">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            <span className="sr-only">{label}</span>
+          </>
+        ) : (
+          label
+        )}
       </button>
-      {open && (
+      {open && !slim && (
         <ul
           role="menu"
           aria-label={label}

@@ -25,10 +25,10 @@
   --color-surface-2: 230 235 241; /* #E6EBF1 */
   --color-band: 238 242 246; /* #EEF2F6 */
   --color-ink: 23 43 61; /* #172B3D */
-  --color-muted: 95 111 133; /* #5F6F85 */
+  --color-muted: 90 106 127; /* #5A6A7F, passes on chrome */
   --color-line: 227 232 239; /* #E3E8EF */
-  /* chrome: the app header and sidebar (design kit). White in light, so light looks as before. */
-  --color-chrome: 255 255 255; /* #FFFFFF */
+  /* chrome: the floating top bar and side menu. A shade darker than the page, so they stand out. */
+  --color-chrome: 232 238 245; /* #E8EEF5 */
 
   --color-brand: 20 46 74; /* #142E4A */
   --color-brand-hover: 28 66 102; /* #1C4266 */
@@ -89,7 +89,7 @@
   /* Site muted is #A5A5A3. It reads 4.2:1 on surface, so this is the nearest lighter neutral that passes. */
   --color-muted: 171 171 169; /* #ABABA9 */
   --color-line: 74 74 74; /* #4A4A4A */
-  --color-chrome: 42 42 42; /* #2A2A2A, header and sidebar */
+  --color-chrome: 50 60 72; /* #323C48, a slate that no card or page uses */
 
   /* In dark, navy carries text too (headings, active nav), so it lightens and its buttons take dark text. */
   --color-brand: 140 184 230; /* #8CB8E6 */

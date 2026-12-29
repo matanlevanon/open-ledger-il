@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import type { Role } from '../api/client';
 import { type Locale, usePreferences } from '../app/preferences';
@@ -11,6 +11,7 @@ import { ProductMark } from '../brand/ProductMark';
 import { useT } from '../i18n';
 import { useActiveNavPath } from './activeNav';
 import { NAV, type NavItem, canSee } from './nav';
+import { NavIcon } from './NavIcon';
 
 interface SidebarProps {
   role: Role | undefined;
@@ -20,10 +21,26 @@ interface SidebarProps {
   /** False when issuing is off: the Create new menu is hidden. */
   issuing?: boolean;
   onNavigate?: () => void;
+  /** The strip of icons. Labels stay for screen readers, and every row keeps its height. */
+  slim?: boolean;
+  /** The button that keeps the floating menu open. */
+  pin?: ReactNode;
+}
+
+const SlimContext = createContext(false);
+
+function NavLabel({ path, children }: { path: string; children: ReactNode }) {
+  const slim = useContext(SlimContext);
+  return (
+    <>
+      <NavIcon path={path} />
+      <span className={slim ? 'sr-only' : 'min-w-0'}>{children}</span>
+    </>
+  );
 }
 
 const itemClass = ({ isActive }: { isActive: boolean }) =>
-  `block rounded-control px-3 py-2 text-sm ${isActive ? 'bg-band font-semibold text-brand shadow-[inset_3px_0_0_rgb(var(--color-accent))] rtl:shadow-[inset_-3px_0_0_rgb(var(--color-accent))]' : 'text-ink hover:bg-surface'}`;
+  `flex min-h-9 items-center gap-3 rounded-control px-[11px] py-2 text-sm ${isActive ? 'bg-canvas font-semibold text-brand shadow-[inset_3px_0_0_rgb(var(--color-accent))] rtl:shadow-[inset_-3px_0_0_rgb(var(--color-accent))]' : 'text-ink hover:bg-canvas/60'}`;
 
 function groupStorageKey(email: string | undefined, group: 'active' | 'notActive'): string {
   return `open-ledger-il-sidebar-clients-${group}-open:${email ?? 'anon'}`;
@@ -62,7 +79,7 @@ function ClientGroup({ title, clients, open, onToggle, locale, onNavigate }: Cli
     <div>
       <button
         type="button"
-        className="flex w-full items-center justify-between rounded-md px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-muted hover:bg-surface"
+        className="flex w-full items-center justify-between rounded-md px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-muted hover:bg-canvas/60"
         aria-expanded={open}
         onClick={onToggle}
       >
@@ -77,7 +94,7 @@ function ClientGroup({ title, clients, open, onToggle, locale, onNavigate }: Cli
           {clients.map((c) => (
             <li key={c.id}>
               <NavLink to={`/clients/${c.id}`} className={itemClass} onClick={onNavigate}>
-                <span className="block truncate text-sm">{clientName(c, locale)}</span>
+                <span className="min-w-0 truncate text-sm">{clientName(c, locale)}</span>
               </NavLink>
             </li>
           ))}
@@ -105,6 +122,7 @@ interface NavSectionProps {
 /** A menu section with sub items (Income). The header opens and closes it, and the choice is remembered. */
 function NavSection({ section, role, features, onNavigate }: NavSectionProps) {
   const t = useT();
+  const slim = useContext(SlimContext);
   const { locale } = usePreferences();
   const location = useLocation();
   const children = (section.children ?? []).filter((c) => canSee(c, role, features));
@@ -136,15 +154,15 @@ function NavSection({ section, role, features, onNavigate }: NavSectionProps) {
     <>
       <button
         type="button"
-        className="flex w-full items-center justify-between rounded-md px-3 pb-1 pt-3 text-xs font-semibold uppercase tracking-wide text-muted hover:bg-surface"
+        className="flex h-9 w-full items-end justify-between rounded-md px-3 pb-1.5 text-xs font-semibold uppercase tracking-wide text-muted hover:bg-canvas/60"
         aria-expanded={open}
         onClick={toggle}
       >
-        <span>{t(section.label)}</span>
-        <span aria-hidden="true">{open ? '▾' : locale === 'he' ? '◂' : '▸'}</span>
+        <span className={slim ? 'sr-only' : undefined}>{t(section.label)}</span>
+        {slim ? <span aria-hidden="true" className="w-full border-t border-line" /> : <span aria-hidden="true">{open ? '▾' : locale === 'he' ? '◂' : '▸'}</span>}
       </button>
       {(open || current) && (
-        <ul className="ms-3 flex flex-col gap-1 border-s border-line ps-2">
+        <ul className={`flex flex-col gap-1 ${slim ? '' : 'ms-3 border-s border-line ps-2'}`}>
           {(open ? children : [current!]).map((child) => (
             <li key={child.path}>
               {override !== null ? (
@@ -154,11 +172,11 @@ function NavSection({ section, role, features, onNavigate }: NavSectionProps) {
                   aria-current={ownsOverride && child.path === override ? 'page' : undefined}
                   onClick={onNavigate}
                 >
-                  {t(child.label)}
+                  <NavLabel path={child.path}>{t(child.label)}</NavLabel>
                 </Link>
               ) : (
                 <NavLink to={child.path} className={itemClass} onClick={onNavigate}>
-                  {t(child.label)}
+                  <NavLabel path={child.path}>{t(child.label)}</NavLabel>
                 </NavLink>
               )}
             </li>
@@ -177,6 +195,7 @@ interface ClientsNavItemProps {
 /** The expandable Clients menu item (R18 task 5): opens the list page and, in place, two collapsible groups. */
 function ClientsNavItem({ onNavigate, email }: ClientsNavItemProps) {
   const t = useT();
+  const slim = useContext(SlimContext);
   const location = useLocation();
   const { locale } = usePreferences();
   const expanded = location.pathname === '/clients' || location.pathname.startsWith('/clients/');
@@ -230,11 +249,11 @@ function ClientsNavItem({ onNavigate, email }: ClientsNavItemProps) {
     <li>
       <div className="flex items-center gap-1">
         <NavLink to="/clients" end className={(s) => `${itemClass(s)} flex-1`} onClick={onNavigate}>
-          {t('nav.clients')}
+          <NavLabel path="/clients">{t('nav.clients')}</NavLabel>
         </NavLink>
-        <BrandVisibility brands={brands} state={visibility} testId="sidebar-brand-visibility" />
+        {!slim && <BrandVisibility brands={brands} state={visibility} testId="sidebar-brand-visibility" />}
       </div>
-      {expanded && (
+      {expanded && !slim && (
         <div className="mt-1 space-y-2 ps-2">
           <ClientGroup
             title={t('sidebar.clients.active')}
@@ -266,20 +285,25 @@ function ClientsNavItem({ onNavigate, email }: ClientsNavItemProps) {
   );
 }
 
-export function Sidebar({ role, features, email, onNavigate, issuing = true }: SidebarProps) {
+export function Sidebar({ role, features, email, onNavigate, issuing = true, slim = false, pin }: SidebarProps) {
   const t = useT();
 
   return (
-    <nav aria-label="Main" className="flex h-full flex-col gap-4 overflow-y-auto border-e border-line bg-chrome p-4">
-      <Link to="/" className="px-3 py-1" onClick={onNavigate}>
-        <ProductMark />
-      </Link>
+    <SlimContext.Provider value={slim}>
+    <nav aria-label="Main" className={`flex h-full flex-col gap-4 overflow-y-auto overflow-x-hidden p-2 ${slim ? '[scrollbar-width:none]' : ''}`}>
+      <div className="flex min-h-9 items-center justify-between gap-2">
+        <Link to="/" className={slim ? 'mx-auto' : 'min-w-0 px-[11px] py-1'} onClick={onNavigate}>
+          <ProductMark slim={slim} />
+        </Link>
+        {pin}
+      </div>
 
       <CreateDocumentMenu
         role={role}
         issuing={issuing}
         label={t('nav.createNew')}
-        buttonClassName="w-full rounded-control bg-brand px-4 py-3 text-sm font-semibold text-brand-ink hover:opacity-90 md:py-2"
+        slim={slim}
+        buttonClassName={`w-full rounded-control bg-brand py-3 text-sm font-semibold text-brand-ink hover:opacity-90 md:min-h-9 md:py-2 ${slim ? 'px-0' : 'px-4'}`}
         onNavigate={onNavigate}
       />
 
@@ -293,7 +317,7 @@ export function Sidebar({ role, features, email, onNavigate, issuing = true }: S
                 <NavSection section={section} role={role} features={features} onNavigate={onNavigate} />
               ) : (
                 <NavLink to={section.path} end={section.path === '/'} className={itemClass} onClick={onNavigate}>
-                  {t(section.label)}
+                  <NavLabel path={section.path}>{t(section.label)}</NavLabel>
                 </NavLink>
               )}
             </li>
@@ -301,5 +325,6 @@ export function Sidebar({ role, features, email, onNavigate, issuing = true }: S
         )}
       </ul>
     </nav>
+    </SlimContext.Provider>
   );
 }
