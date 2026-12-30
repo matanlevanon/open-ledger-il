@@ -66,6 +66,27 @@ export function ProviderBadge({ provider }: { provider: string | null }) {
   );
 }
 
+type CardSort = 'provider' | 'amount';
+type CardRow = FinancyDashboardData['accounts']['cards']['rows'][number];
+const CARD_SORT_KEY = 'financy.cardSort';
+
+/** This browser's last choice. Storage can be blocked, and then the order is by provider. */
+function savedCardSort(): CardSort {
+  try {
+    return localStorage.getItem(CARD_SORT_KEY) === 'amount' ? 'amount' : 'provider';
+  } catch {
+    return 'provider';
+  }
+}
+
+/** By this cycle's charges, highest first, or by provider and then by charges. Blocked cards stay last. */
+export function sortCards(cards: CardRow[], by: CardSort): CardRow[] {
+  const provider = (c: CardRow) => (c.provider ?? '\uffff').toLowerCase();
+  return [...cards].sort(
+    (a, b) => Number(a.blocked) - Number(b.blocked) || (by === 'provider' ? provider(a).localeCompare(provider(b)) : 0) || b.currentMinor - a.currentMinor,
+  );
+}
+
 /** What Recent transactions shows: everything, bank accounts, cards, or one account. */
 type RecentFilter = { show: 'all' | 'BANK' | 'CARD' } | { show: 'account'; id: string; label: string };
 
@@ -163,6 +184,7 @@ export function FinancyDashboard() {
   const [filtered, setFiltered] = useState<{ key: string; rows: BankTransaction[] } | null>(null);
   // Goes up when the dashboard's numbers come again, so the filtered rows come again too.
   const [version, setVersion] = useState(0);
+  const [cardSort, setCardSort] = useState<CardSort>(savedCardSort);
   const recentRef = useRef<HTMLElement>(null);
 
   const load = useCallback(
@@ -196,6 +218,15 @@ export function FinancyDashboard() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filterKey, version]);
+
+  const sortBy = (by: CardSort) => {
+    setCardSort(by);
+    try {
+      localStorage.setItem(CARD_SORT_KEY, by);
+    } catch {
+      // The order still changes, it is only not remembered.
+    }
+  };
 
   const pickFilter = (next: RecentFilter) => {
     setRowError(null);
@@ -550,11 +581,25 @@ export function FinancyDashboard() {
                   {wholeIls(d.accounts.cards.totalCurrent)} <span className="text-xs font-normal text-muted">{t('financy.dash.currentMonth')}</span>
                 </span>
               </div>
+              {d.accounts.cards.rows.length > 1 && (
+                <div className="flex items-center justify-between gap-2 px-1 pt-2">
+                  <span className="text-xs text-muted">{t('financy.dash.sortCards')}</span>
+                  <Switch<CardSort>
+                    label={t('financy.dash.sortCards')}
+                    value={cardSort}
+                    onChange={sortBy}
+                    options={[
+                      { value: 'provider', label: t('financy.dash.sortProvider') },
+                      { value: 'amount', label: t('financy.dash.sortAmount') },
+                    ]}
+                  />
+                </div>
+              )}
               {d.accounts.cards.rows.length === 0 ? (
                 <p className="px-3 py-2 text-muted">{t('financy.dash.noCards')}</p>
               ) : (
                 <ul className="divide-y divide-line">
-                  {d.accounts.cards.rows.map((c) => (
+                  {sortCards(d.accounts.cards.rows, cardSort).map((c) => (
                     <li key={c.id} data-testid={`card-${c.id}`} className={`py-0.5 ${c.blocked ? 'opacity-50' : ''}`}>
                       <AccountRow
                         provider={c.provider}

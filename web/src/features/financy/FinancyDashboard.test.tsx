@@ -185,6 +185,19 @@ describe('FinancyDashboard', () => {
     expect(screen.queryByTestId('recent-filter')).not.toBeInTheDocument();
   });
 
+  it('sorts the cards by provider or by amount, blocked last, and remembers the choice', async () => {
+    const card = (id: string, provider: string, currentMinor: number, blocked = false) => ({ id, provider, name: 'Credit', last4: '0000', currentMinor, statementMinor: 0, dueDay: null, blocked });
+    const rows = [card('max1', 'max', 500), card('cal1', 'cal', 100), card('old', 'amex', 900, true), card('cal2', 'cal', 300)];
+    stub({ ...DASH, accounts: { ...DASH.accounts, cards: { totalCurrent: 900, rows } } });
+    show();
+    const accounts = await screen.findByTestId('accounts');
+    const order = () => within(accounts).getAllByTestId(/^card-/).map((el) => el.getAttribute('data-testid'));
+    expect(order()).toEqual(['card-cal2', 'card-cal1', 'card-max1', 'card-old']);
+    fireEvent.click(within(accounts).getByRole('button', { name: 'Amount' }));
+    expect(order()).toEqual(['card-max1', 'card-cal2', 'card-cal1', 'card-old']);
+    expect(localStorage.getItem('financy.cardSort')).toBe('amount');
+  });
+
   it('the buttons show bank accounts or credit cards only', async () => {
     const card = tx(9, { kind: 'CARD', accountId: 'acc-card' });
     const fetchMock = stub({ ...DASH, recent: [...RECENT, card] }, { 'GET /api/financy/dashboard/recent': () => new Response(JSON.stringify({ transactions: [card] }), { status: 200 }) });

@@ -178,7 +178,7 @@ Open **Dashboard** and click **Financy Dashboard**. It shows only the accounts y
 - **Not counted:** a card bill paid from checking is the same money as the card charges, and a transfer between your own accounts is no money at all. The Ledger leaves both out of income and expenses and shows their sum under the strip.
 - **Cash flow:** income and expenses for 3 or 6 months, with the numbers under the chart.
 - **By category:** where the money went, or came from, by Financy's categories.
-- **Accounts:** each checking account and card, with **Original** or **₪** for the balances. Click one to see only its transactions, and click it again to see all. Hover to read the full name.
+- **Accounts:** each checking account and card, with **Original** or **₪** for the balances. Click one to see only its transactions, and click it again to see all. Hover to read the full name. Sort the cards by **Provider** or **Amount**.
 - **Recent transactions:** each row has a status: Matched, To match, Suggested, Not business or Not counted. The buttons above the list show **Bank accounts** or **Credit cards** only.
 
 A row marked Not counted by mistake: click **Count this**. It counts from then on, also after the next sync.

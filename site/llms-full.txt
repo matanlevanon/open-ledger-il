@@ -726,6 +726,7 @@ The Unified File output is unchanged. One migration, 6801, which adds one column
 - Click a bank account or a card to see only its recent transactions. Click it again to see all.
 - Recent transactions has buttons: All, Bank accounts, Credit cards.
 - Hover over an account to read its full name.
+- Sort the credit cards by provider or by amount. The browser remembers the choice.
 - The accounts show each bank's and card company's logo, as Financy lists it. The Ledger's server fetches it once and keeps a copy. Without a logo the letters stay.
 
 ## 1.12.1 (2026-12-30)
@@ -2151,6 +2152,7 @@ The Unified File output is unchanged. One migration, 6801, which adds one column
 - Click a bank account or a card to see only its recent transactions. Click it again to see all.
 - Recent transactions has buttons: All, Bank accounts, Credit cards.
 - Hover over an account to read its full name.
+- Sort the credit cards by provider or by amount. The browser remembers the choice.
 - The accounts show each bank's and card company's logo, as Financy lists it. The Ledger's server fetches it once and keeps a copy. Without a logo the letters stay.
 
 ## 1.12.1 (2026-12-30)
@@ -5888,7 +5890,7 @@ Source: https://open-ledger.dev/help/email/
 - **לא נספר:** חיוב כרטיס אשראי שיורד מהעו"ש הוא אותו כסף כמו החיובים בכרטיס, והעברה בין החשבונות שלכם היא לא כסף בכלל. הלדג'ר משאיר את שניהם מחוץ להכנסות ולהוצאות ומציג את הסכום שלהם מתחת לפס.
 - **תזרים מזומנים:** הכנסות והוצאות ל-3 או ל-6 חודשים, עם המספרים מתחת לגרף.
 - **פילוח לפי קטגוריה:** לאן הלך הכסף, או מאיפה הגיע, לפי הקטגוריות של Financy.
-- **חשבונות:** כל עו"ש וכל כרטיס, עם **מקורי** או **₪** ליתרות. לחיצה על חשבון מציגה רק את התנועות שלו, ולחיצה נוספת מציגה שוב את הכל. מעבר עם העכבר מציג את השם המלא.
+- **חשבונות:** כל עו"ש וכל כרטיס, עם **מקורי** או **₪** ליתרות. לחיצה על חשבון מציגה רק את התנועות שלו, ולחיצה נוספת מציגה שוב את הכל. מעבר עם העכבר מציג את השם המלא. ממיינים את הכרטיסים לפי **חברה** או **סכום**.
 - **תנועות אחרונות:** לכל שורה יש סטטוס: מותאם, להתאמה, מוצע, לא עסקי או לא נספר. הכפתורים מעל הרשימה מציגים רק **חשבונות בנק** או רק **כרטיסי אשראי**.
 
 שורה שסומנה לא נספר בטעות: לוחצים **לספור את זה**. מאז היא נספרת, גם אחרי הסנכרון הבא.
@@ -8357,7 +8359,7 @@ Open **Dashboard** and click **Financy Dashboard**. It shows only the accounts y
 - **Not counted:** a card bill paid from checking is the same money as the card charges, and a transfer between your own accounts is no money at all. The Ledger leaves both out of income and expenses and shows their sum under the strip.
 - **Cash flow:** income and expenses for 3 or 6 months, with the numbers under the chart.
 - **By category:** where the money went, or came from, by Financy's categories.
-- **Accounts:** each checking account and card, with **Original** or **₪** for the balances. Click one to see only its transactions, and click it again to see all. Hover to read the full name.
+- **Accounts:** each checking account and card, with **Original** or **₪** for the balances. Click one to see only its transactions, and click it again to see all. Hover to read the full name. Sort the cards by **Provider** or **Amount**.
 - **Recent transactions:** each row has a status: Matched, To match, Suggested, Not business or Not counted. The buttons above the list show **Bank accounts** or **Credit cards** only.
 
 A row marked Not counted by mistake: click **Count this**. It counts from then on, also after the next sync.
