@@ -70,14 +70,14 @@ export function BusinessSwitcher({ load = fetchBusinesses, onSwitch = switchBusi
   const movedOut = matching.filter((b) => b.status === 'moved_out');
 
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className="relative min-w-0">
       <button
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={t('businesses.switcher.label')}
         onClick={() => setOpen((v) => !v)}
-        className="flex min-w-[8rem] max-w-[11rem] items-center gap-1 rounded-md px-2 py-1 text-sm font-semibold text-ink hover:bg-canvas focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-2"
+        className="flex w-full max-w-[11rem] items-center gap-0.5 rounded-md px-0.5 py-1 md:gap-1 md:min-w-[8rem] md:px-2 text-sm font-semibold text-ink hover:bg-canvas focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-2"
       >
         <span className="truncate" data-testid="current-business">
           {current ? name(current) : t('businesses.switcher.label')}

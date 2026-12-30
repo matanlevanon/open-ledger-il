@@ -66,8 +66,8 @@ export function AppShell({ children, loadMe = fetchMe }: AppShellProps) {
   useEffect(checkSetup, [me]);
   const showSetup = missing.length > 0 && !/^\/(settings|about)(\/|$)/.test(location.pathname);
 
-  const sidebar = (slim: boolean, pin: ReactNode) => (
-    <Sidebar role={me?.role} features={me?.features ?? []} email={me?.email} issuing={issuing} slim={slim} pin={pin} onNavigate={() => setDrawerOpen(false)} />
+  const sidebar = (slim: boolean, pin: ReactNode, footer?: ReactNode) => (
+    <Sidebar role={me?.role} features={me?.features ?? []} email={me?.email} issuing={issuing} slim={slim} pin={pin} footer={footer} onNavigate={() => setDrawerOpen(false)} />
   );
 
   return (
@@ -80,7 +80,14 @@ export function AppShell({ children, loadMe = fetchMe }: AppShellProps) {
       {drawerOpen && (
         <div className="fixed inset-0 z-30 md:hidden">
           <button type="button" aria-label={t('sidebar.closeMenu')} className="absolute inset-0 bg-ink/30" onClick={() => setDrawerOpen(false)} />
-          <aside className="relative h-full w-[var(--sidebar-width)] max-w-[85vw] border-e border-line bg-chrome">{sidebar(false, null)}</aside>
+          <aside className="relative h-full w-[var(--sidebar-width)] max-w-[85vw] border-e border-line bg-chrome">{sidebar(
+            false,
+            null,
+            // The top bar has no room for it on phones. Same logout path as TopBar.
+            <a href="/cdn-cgi/access/logout" className="flex min-h-11 items-center border-t border-line px-[11px] text-sm text-ink hover:bg-canvas">
+              {t('topbar.signOut')}
+            </a>,
+          )}</aside>
         </div>
       )}
       <div className="flex min-w-0 flex-1 flex-col">

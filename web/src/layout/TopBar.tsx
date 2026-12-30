@@ -44,10 +44,10 @@ export function TopBar({ me, error, onMenu }: TopBarProps) {
   const [uploaded, setUploaded] = useState(true);
 
   return (
-    <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line bg-chrome px-3 py-2 pt-[max(0.5rem,env(safe-area-inset-top))] md:top-2 md:mx-2 md:mt-2 md:gap-4 md:rounded-card md:border md:px-4 md:py-2 md:shadow-card">
+    <header className="sticky top-0 z-10 flex items-center justify-between gap-1 border-b border-line bg-chrome pe-2 ps-1 py-2 pt-[max(0.5rem,env(safe-area-inset-top))] md:top-2 md:mx-2 md:mt-2 md:gap-4 md:rounded-card md:border md:pe-4 md:ps-4 md:py-2 md:shadow-card">
       <button
         type="button"
-        className="grid h-11 w-11 place-items-center rounded-md text-sm text-ink hover:bg-canvas md:hidden"
+        className="grid h-11 w-11 shrink-0 place-items-center rounded-md text-sm text-ink hover:bg-canvas md:hidden"
         aria-label={t('topbar.openMenu')}
         onClick={onMenu}
       >
@@ -56,11 +56,11 @@ export function TopBar({ me, error, onMenu }: TopBarProps) {
         </svg>
       </button>
 
-      <Link to="/" className="flex items-center">
+      <Link to="/" className="flex shrink-0 items-center">
         <img
           src={uploaded ? UPLOADED_LOGO_URL : theme === 'light' ? defaultLogo : defaultLogoDark}
           alt={t('app.name')}
-          className="h-7 w-auto"
+          className="h-7 w-auto max-w-[4.25rem] object-contain md:max-w-none"
           onError={() => setUploaded(false)}
         />
       </Link>
@@ -69,10 +69,10 @@ export function TopBar({ me, error, onMenu }: TopBarProps) {
         <img src={theme === 'light' ? makerLogoLight : makerLogoDark} alt="MTN" className="h-5 w-auto" />
       </span>
 
-      <div className="ms-auto flex items-center gap-1 text-sm md:gap-3">
+      <div className="ms-auto flex min-w-0 items-center gap-0.5 text-sm md:gap-3">
         <button
           type="button"
-          className="grid h-11 w-11 place-items-center rounded-md text-ink hover:bg-canvas focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-2 md:h-auto md:w-auto md:p-1.5"
+          className="grid h-11 w-10 shrink-0 place-items-center rounded-md text-ink hover:bg-canvas focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-2 md:h-auto md:w-auto md:p-1.5"
           aria-label={theme === 'dark' ? t('topbar.switchToLightTheme') : t('topbar.switchToDarkTheme')}
           onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
         >
@@ -81,7 +81,7 @@ export function TopBar({ me, error, onMenu }: TopBarProps) {
 
         <button
           type="button"
-          className="grid h-11 min-w-[2.75rem] place-items-center rounded-md px-2 text-sm font-semibold text-ink hover:bg-canvas focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-2 md:h-auto md:min-w-0 md:py-1 md:text-xs"
+          className="grid h-11 min-w-[2.5rem] shrink-0 place-items-center rounded-md px-1 text-sm font-semibold text-ink hover:bg-canvas focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-2 md:h-auto md:min-w-0 md:px-2 md:py-1 md:text-xs"
           aria-label={locale === 'he' ? t('topbar.switchToEnglish') : t('topbar.switchToHebrew')}
           onClick={() => setLocale(locale === 'he' ? 'en' : 'he')}
         >
@@ -100,10 +100,11 @@ export function TopBar({ me, error, onMenu }: TopBarProps) {
           <span className="text-muted">{error ?? t('topbar.signingIn')}</span>
         )}
 
+        {/* On phones Sign out sits in the menu drawer (AppShell), so the logo keeps its size. */}
         {/* Cloudflare Access ends the session at its own logout path, then shows its sign-in page again. */}
         <a
           href="/cdn-cgi/access/logout"
-          className="whitespace-nowrap rounded-md px-2 py-1 text-sm text-ink hover:bg-canvas focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-2"
+          className="hidden whitespace-nowrap rounded-md px-2 py-1 text-sm text-ink hover:bg-canvas focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-2 md:inline"
         >
           {t('topbar.signOut')}
         </a>

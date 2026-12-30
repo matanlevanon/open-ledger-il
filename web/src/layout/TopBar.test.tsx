@@ -24,6 +24,13 @@ beforeEach(() => {
 });
 
 describe('TopBar', () => {
+  it('keeps the logo and the menu button at full size on phones, with Sign out off the bar', () => {
+    renderTopBar();
+    expect(screen.getByRole('button', { name: 'Open menu' })).toHaveClass('shrink-0');
+    expect(document.querySelector('header a[href="/"]')).toHaveClass('shrink-0');
+    expect(screen.getByRole('link', { name: 'Sign out' })).toHaveClass('hidden', 'md:inline');
+  });
+
   it('shows a Sign out link to the Cloudflare Access logout path', () => {
     renderTopBar();
     expect(screen.getByRole('link', { name: 'Sign out' })).toHaveAttribute('href', '/cdn-cgi/access/logout');

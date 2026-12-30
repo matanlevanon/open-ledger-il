@@ -9,6 +9,7 @@ The Unified File output is unchanged. No migrations.
 - The side menu and the top bar float as cards, a shade darker than the page. In dark they are slate.
 - Every menu page has an icon. The button at the top of the menu lets it close to a strip of icons, which opens over the page on hover or keyboard focus. The browser remembers the choice.
 - Phones keep the drawer and the bottom bar.
+- On phones the logo in the top bar keeps its full size. Sign out moved from the bar to the menu.
 
 ## 1.12.0 (2026-12-26)
 

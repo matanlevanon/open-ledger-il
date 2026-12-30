@@ -25,6 +25,8 @@ interface SidebarProps {
   slim?: boolean;
   /** The button that keeps the floating menu open. */
   pin?: ReactNode;
+  /** Under the pages: Sign out in the phone drawer. */
+  footer?: ReactNode;
 }
 
 const SlimContext = createContext(false);
@@ -285,7 +287,7 @@ function ClientsNavItem({ onNavigate, email }: ClientsNavItemProps) {
   );
 }
 
-export function Sidebar({ role, features, email, onNavigate, issuing = true, slim = false, pin }: SidebarProps) {
+export function Sidebar({ role, features, email, onNavigate, issuing = true, slim = false, pin, footer }: SidebarProps) {
   const t = useT();
 
   return (
@@ -324,6 +326,7 @@ export function Sidebar({ role, features, email, onNavigate, issuing = true, sli
           ),
         )}
       </ul>
+      {footer}
     </nav>
     </SlimContext.Provider>
   );
