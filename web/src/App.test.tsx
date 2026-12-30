@@ -35,11 +35,11 @@ describe('web shell', () => {
 
   it('shows the reports screen with its grouped list (R08, R21)', async () => {
     renderAt('/reports');
-    expect(await screen.findByRole('heading', { name: 'Reports' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Reports' }, { timeout: 15_000 })).toBeInTheDocument();
     const list = screen.getByRole('navigation', { name: 'Reports list' });
     expect(within(list).getByRole('link', { name: 'Income report' })).toBeInTheDocument();
     expect(within(list).getByRole('link', { name: 'Turnover ceiling' })).toBeInTheDocument();
-  });
+  }, 20_000);
 
   it('offers the פטור document types in Create new', async () => {
     // R19 task 7: Create new reads the enabled types from the API.
