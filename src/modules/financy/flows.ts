@@ -18,7 +18,7 @@ export const CARD_COMPANIES: readonly { key: string; providers: readonly string[
   { key: 'isracard', providers: ['isracard'], names: ['isracard', 'ישראכרט'] },
   { key: 'max', providers: ['max', 'leumi-card', 'leumicard'], names: ['max', 'leumi card', 'leumicard', 'מקס', 'לאומי קארד'] },
   { key: 'cal', providers: ['cal', 'visa-cal', 'visacal'], names: ['cal', 'visa cal', 'כאל', 'ויזה כאל'] },
-  { key: 'amex', providers: ['amex', 'american-express', 'americanexpress'], names: ['american express', 'amex', 'אמריקן אקספרס', 'אמקס'] },
+  { key: 'amex', providers: ['amex', 'american-express', 'americanexpress'], names: ['american express', 'amex', 'אמריקן אקספרס', 'אמקס', 'פרימיום אקספרס'] },
   { key: 'diners', providers: ['diners'], names: ['diners', 'דיינרס'] },
 ];
 
@@ -28,6 +28,22 @@ export const CARD_COMPANIES: readonly { key: string; providers: readonly string[
  * this category, and they count as a transfer between own accounts.
  */
 export const OWN_MOVE_CATEGORY = 'CURRENCY_CONVERSION';
+
+/**
+ * Bank lines where the owner's own money changes place: into a deposit and back, into securities
+ * and back, or from one currency to another. Interest and dividends name neither side of such a
+ * move, so they still count as income.
+ */
+const OWN_MOVE_LINES = [
+  /(?:הפקדה|הפקדת|משיכה|משיכת|פרעון|פירעון|שבירת|חידוש)\s+[למה]?פי?קדון/,
+  /ני["”״']{1,2}ע[\s-]*(?:קני|מכיר|פדיון)/,
+  /מט["”״']{0,2}ח[\s-]*(?:קני|מכיר)/,
+  /המרת\s+מט["”״']{0,2}ח/,
+];
+
+export function isOwnMove(row: { kind: string; description: string | null }): boolean {
+  return row.kind === 'BANK' && OWN_MOVE_LINES.some((line) => line.test(row.description ?? ''));
+}
 
 /** A Financy category that names a card bill, if such a category shows up. */
 const CARD_PAYMENT_CATEGORY = /CREDIT_?CARD|CARD_?PAYMENT/i;
@@ -69,13 +85,14 @@ interface FlowRow {
   category_sub: string | null;
   flow: Flow;
   flow_locked: number;
+  match_status: string;
 }
 
 /** Sets `flow` on every row of the business. Locked rows stay normal. Returns how many rows changed. */
 export async function classifyFlows(db: D1Database, businessId: number): Promise<number> {
   const rows = await all<FlowRow>(
     db,
-    `SELECT id, account_financy_id, kind, booked_on, amount_minor, currency, description, merchant, category_main, category_sub, flow, flow_locked
+    `SELECT id, account_financy_id, kind, booked_on, amount_minor, currency, description, merchant, category_main, category_sub, flow, flow_locked, match_status
        FROM bank_transactions WHERE business_id = ? ORDER BY booked_on, id`,
     businessId,
   );
@@ -107,6 +124,8 @@ export async function classifyFlows(db: D1Database, businessId: number): Promise
     if (r.flow_locked || paired.has(r.id)) continue;
     if (r.category_main === OWN_MOVE_CATEGORY) next.set(r.id, 'own_transfer');
     else if (isCardPayment(r, companies)) next.set(r.id, 'card_payment');
+    // A line already tied to an expense or a document is what the person said it is.
+    else if (isOwnMove(r) && r.match_status !== 'matched' && r.match_status !== 'added') next.set(r.id, 'own_transfer');
   }
 
   const changes = rows.filter((r) => next.get(r.id) !== r.flow);

@@ -177,6 +177,8 @@ export function FinancyDashboard() {
   const [syncing, setSyncing] = useState(false);
   const locked = useDemoLocked();
   const [catMode, setCatMode] = useState<'expenses' | 'income'>('expenses');
+  // Off on every visit: money moving between own accounts is neither income nor an expense.
+  const [moves, setMoves] = useState(false);
   const [showIls, setShowIls] = useState(false);
   const [rowError, setRowError] = useState<string | null>(null);
   const [filter, setFilter] = useState<RecentFilter>({ show: 'all' });
@@ -188,9 +190,9 @@ export function FinancyDashboard() {
   const recentRef = useRef<HTMLElement>(null);
 
   const load = useCallback(
-    (m: 3 | 6) =>
+    (m: 3 | 6, mv: boolean) =>
       financyApi
-        .dashboard(m)
+        .dashboard(m, mv)
         .then((r) => {
           setData(r.dashboard);
           setError(null);
@@ -202,8 +204,8 @@ export function FinancyDashboard() {
   );
 
   useEffect(() => {
-    void load(months);
-  }, [load, months]);
+    void load(months, moves);
+  }, [load, months, moves]);
 
   // One account can have few rows in the dashboard's own list, so the filter asks for its rows.
   useEffect(() => {
@@ -245,7 +247,7 @@ export function FinancyDashboard() {
     setSyncing(true);
     try {
       await financyApi.sync();
-      await load(months);
+      await load(months, moves);
     } catch (err) {
       setError(err instanceof Error ? err.message : t('financy.dash.loadError'));
     } finally {
@@ -259,7 +261,7 @@ export function FinancyDashboard() {
     const swap = (rows: BankTransaction[]) => rows.map((r) => (r.id === next.id ? next : r));
     setData((d) => (d ? { ...d, recent: swap(d.recent) } : d));
     setFiltered((f) => (f ? { ...f, rows: swap(f.rows) } : f));
-    void load(months);
+    void load(months, moves);
   };
 
   if (error && data === undefined) {
@@ -356,10 +358,16 @@ export function FinancyDashboard() {
             <Change pct={d.month.changePct.net} goodWhenUp />
           </Tile>
         </div>
-        <p data-testid="not-counted" className="border-t border-line px-4 py-2 text-xs text-muted">
-          {t('financy.dash.notCounted', { amount: wholeIls(d.excluded.sum) })}
-          {d.unconverted.length > 0 && ` ${t('financy.dash.unconverted', { list: d.unconverted.join(', ') })}`}
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-line px-4 py-2 text-xs text-muted">
+          <p data-testid="not-counted">
+            {t(moves ? 'financy.dash.notCountedCards' : 'financy.dash.notCounted', { amount: wholeIls(d.excluded.sum) })}
+            {d.unconverted.length > 0 && ` ${t('financy.dash.unconverted', { list: d.unconverted.join(', ') })}`}
+          </p>
+          <label className="flex cursor-pointer items-center gap-2 py-1 text-ink">
+            <input type="checkbox" checked={moves} onChange={(e) => setMoves(e.target.checked)} />
+            {t('financy.dash.countMoves')}
+          </label>
+        </div>
       </section>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">

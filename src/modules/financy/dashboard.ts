@@ -102,7 +102,7 @@ export async function recentTransactions(db: D1Database, businessId: number, mon
   return rows;
 }
 
-export async function financyDashboard(db: D1Database, fx: RateSource, businessId: number, today: string, months = 3): Promise<FinancyDashboard | null> {
+export async function financyDashboard(db: D1Database, fx: RateSource, businessId: number, today: string, months = 3, countMoves = false): Promise<FinancyDashboard | null> {
   // R49: Financy with a picked account, a Wise connection, or both.
   const feed = await bankFeed(db, businessId);
   if (!feed.financy && !feed.wise) return null;
@@ -184,7 +184,8 @@ export async function financyDashboard(db: D1Database, fx: RateSource, businessI
     const ils = await toIls(r.amount_minor, r.currency);
     if (ils === null) continue;
     const m = monthOf(r.booked_on);
-    if (r.flow !== 'normal') {
+    // The checkbox on the tab: money moving between own accounts counts too. Card bills never do.
+    if (r.flow !== 'normal' && !(countMoves && r.flow === 'own_transfer')) {
       // The money-out side, this month: what moved between accounts or paid a card bill.
       if (m === thisMonth && ils < 0) {
         excluded.sum += -ils;

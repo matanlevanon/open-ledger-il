@@ -163,7 +163,7 @@ export const financyApi = {
   addExpense: (id: number) => apiSend<{ expenseId: number; transaction: BankTransaction }>('POST', `/financy/transactions/${id}/add-expense`),
   ignore: (id: number) => apiSend<{ transaction: BankTransaction }>('POST', `/financy/transactions/${id}/ignore`),
   // R42
-  dashboard: (months: 3 | 6) => apiGet<{ dashboard: FinancyDashboardData | null }>(`/financy/dashboard?months=${months}`),
+  dashboard: (months: 3 | 6, moves: boolean) => apiGet<{ dashboard: FinancyDashboardData | null }>(`/financy/dashboard?months=${months}${moves ? '&moves=1' : ''}`),
   recent: (filter: { account?: string; kind?: 'BANK' | 'CARD' }) =>
     apiGet<{ transactions: BankTransaction[] }>(`/financy/dashboard/recent?${new URLSearchParams(Object.entries(filter).filter(([, v]) => v) as [string, string][])}`),
   count: (id: number) => apiSend<{ transaction: BankTransaction }>('POST', `/financy/transactions/${id}/count`),

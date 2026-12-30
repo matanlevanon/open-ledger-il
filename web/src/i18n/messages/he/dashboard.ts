@@ -83,6 +83,8 @@ export const dashboard: Record<keyof typeof en, string> = {
   'financy.dash.vsLastMonth': 'מחודש שעבר',
   'financy.dash.noCompare': 'אין עם מה להשוות בחודש שעבר.',
   'financy.dash.notCounted': 'לא נספרו {amount} שעברו בין החשבונות שלכם ושולמו לכרטיסי אשראי.',
+  'financy.dash.countMoves': 'לספור כסף שעובר בין חשבונות',
+  'financy.dash.notCountedCards': 'לא נספר: {amount} ששולמו לכרטיסי אשראי.',
   'financy.dash.unconverted': 'לא נכללו, אין שער היום: {list}.',
   'financy.dash.cashflow': 'תזרים מזומנים',
   'financy.dash.months3': '3 חודשים',

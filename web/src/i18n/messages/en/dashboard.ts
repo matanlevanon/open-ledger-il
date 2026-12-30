@@ -81,6 +81,8 @@ export const dashboard = {
   'financy.dash.vsLastMonth': 'vs last month',
   'financy.dash.noCompare': 'Nothing to compare with last month.',
   'financy.dash.notCounted': 'Not counted: {amount} moved between your accounts and paid to credit cards.',
+  'financy.dash.countMoves': 'Count money moving between accounts',
+  'financy.dash.notCountedCards': 'Not counted: {amount} paid to credit cards.',
   'financy.dash.unconverted': 'Left out, no rate today: {list}.',
   'financy.dash.cashflow': 'Cash flow',
   'financy.dash.months3': '3 months',

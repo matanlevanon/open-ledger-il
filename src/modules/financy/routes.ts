@@ -165,7 +165,7 @@ export function createFinancyRoutes(resolveDeps: (env: AppEnv['Bindings']) => Fi
   r.get('/dashboard', requireRole('owner', 'assistant'), async (c) => {
     const months = c.req.query('months') === '6' ? 6 : 3;
     const deps = resolveDeps(c.env);
-    return c.json({ dashboard: await financyDashboard(c.env.DB, deps.fx ?? boiRateSource(c.env.DB), businessIdOf(c), todayIsrael(), months) });
+    return c.json({ dashboard: await financyDashboard(c.env.DB, deps.fx ?? boiRateSource(c.env.DB), businessIdOf(c), todayIsrael(), months, c.req.query('moves') === '1') });
   });
 
   // The bank's or card company's logo, as Financy lists it. A miss is a 404, and the letters stay.

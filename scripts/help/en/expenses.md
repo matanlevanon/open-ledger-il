@@ -178,7 +178,7 @@ Every night the Ledger pulls the last 35 days. **Sync now** pulls on demand.
 Open **Dashboard** and click **Financy Dashboard**. It shows only the accounts you picked.
 
 - **The top strip:** liquidity (cash in checking minus the current card charges, loans not counted), then income, expenses and net this month, each against last month.
-- **Not counted:** a card bill paid from checking is the same money as the card charges, and a transfer between your own accounts is no money at all. The Ledger leaves both out of income and expenses and shows their sum under the strip.
+- **Not counted:** a card bill paid from checking is the same money as the card charges, and a transfer between your own accounts is no money at all. Moving money into a deposit, securities or another currency, and back, is a transfer too. The Ledger leaves these out of income and expenses and shows their sum under the strip. Tick **Count money moving between accounts** to count the transfers as well. Card bills are never counted.
 - **Cash flow:** income and expenses for 3 or 6 months, with the numbers under the chart.
 - **By category:** where the money went, or came from, by Financy's categories.
 - **Accounts:** each checking account and card, with **Original** or **₪** for the balances. Click one to see only its transactions, and click it again to see all. Hover to read the full name. Sort the cards by **Provider** or **Amount**.

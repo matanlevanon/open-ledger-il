@@ -198,6 +198,18 @@ describe('FinancyDashboard', () => {
     expect(localStorage.getItem('financy.cardSort')).toBe('amount');
   });
 
+  it('money moving between accounts counts only when its box is ticked', async () => {
+    const fetchMock = stub(DASH);
+    show();
+    const box = await screen.findByRole('checkbox', { name: 'Count money moving between accounts' });
+    expect(box).not.toBeChecked();
+    expect(fetchMock.mock.calls.some((c) => String(c[0]).includes('moves='))).toBe(false);
+    fireEvent.click(box);
+    await waitFor(() => expect(fetchMock.mock.calls.some((c) => /dashboard\?months=3.*&moves=1$/.test(String(c[0])))).toBe(true));
+    expect(screen.getByTestId('not-counted')).toHaveTextContent('paid to credit cards.');
+    expect(screen.getByTestId('not-counted')).not.toHaveTextContent('moved between');
+  });
+
   it('the buttons show bank accounts or credit cards only', async () => {
     const card = tx(9, { kind: 'CARD', accountId: 'acc-card' });
     const fetchMock = stub({ ...DASH, recent: [...RECENT, card] }, { 'GET /api/financy/dashboard/recent': () => new Response(JSON.stringify({ transactions: [card] }), { status: 200 }) });

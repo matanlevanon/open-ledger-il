@@ -169,6 +169,30 @@ describe('R42: the Financy Dashboard numbers', () => {
     expect((await pick('x'.repeat(41))).status).toBe(400);
   });
 
+  it('deposits, securities and currency conversions are own money, counted only on request', async () => {
+    const line = (id: string, amount: number, description: string) => bankRow(id, amount, { description: { description } });
+    const fake = new FakeFinancy({
+      transactions: [
+        line('d1', -35000, 'הפקדה לפקדון'),
+        line('d2', 35000, 'משיכת פקדון'),
+        line('s1', 30067.55, 'ני”ע-מכירה-נט'),
+        line('s2', 12, 'ני"ע-דיבידנד'),
+        line('f1', 15078.41, 'מטח-מכירה'),
+        line('f2', -400, 'המרת מט”ח'),
+        line('i1', 5, 'ריבית פקדון'),
+        line('c1', -100, 'קנס'),
+      ],
+    });
+    const { app } = financyApp(fake, fakeFx());
+    await connect(app);
+    const d = await dashboard(app);
+    expect(d.month.current).toMatchObject({ income: minor(17), expenses: minor(100) });
+    expect(d.excluded).toMatchObject({ ownTransfer: minor(35400), cardPayment: 0 });
+    const all = (await call(app, '/dashboard?months=3&moves=1')).body.dashboard;
+    expect(all.month.current).toMatchObject({ income: minor(80162.96), expenses: minor(35500) });
+    expect(all.excluded.sum).toBe(0);
+  });
+
   it('the recent rows of one account, or of cards only, follow the same rule', async () => {
     const before = new Date(Date.UTC(Number(thisMonth.slice(0, 4)), Number(thisMonth.slice(5)) - 2, 15)).toISOString().slice(0, 10);
     const fake = new FakeFinancy({

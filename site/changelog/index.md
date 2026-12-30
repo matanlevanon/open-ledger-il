@@ -15,6 +15,7 @@ The Unified File output is unchanged. One migration, 6801, which adds one column
 - Recent transactions has buttons: All, Bank accounts, Credit cards.
 - Hover over an account to read its full name.
 - Sort the credit cards by provider or by amount. The browser remembers the choice.
+- Money that goes into a deposit, securities or another currency, and back, is no longer counted as income or an expense. A checkbox, off by default, counts money moving between accounts. The American Express bill is recognized under its Hebrew company name.
 - The accounts show each bank's and card company's logo, as Financy lists it. The Ledger's server fetches it once and keeps a copy. Without a logo the letters stay.
 
 ## 1.12.1 (2026-12-30)
