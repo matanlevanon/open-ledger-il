@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.12.1 (2026-12-30)
 
 The Unified File output is unchanged. No migrations.
 

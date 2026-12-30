@@ -604,7 +604,7 @@ Source: https://open-ledger.dev/firms/
 
 # רשומה ברשות המסים
 
-חשבונאות פתוחה (Open Ledger IL) רשומה ברשות המסים כתוכנה לניהול מערכת חשבונות ממוחשבת. כל מהדורה מקבלת תעודת רישום משלה, וכל מהדורה חדשה מוגשת לאישור. המהדורה הרשומה היא 1.8.1, תעודה 00281803. הגרסה הנוכחית היא 1.12.0. [2]
+חשבונאות פתוחה (Open Ledger IL) רשומה ברשות המסים כתוכנה לניהול מערכת חשבונות ממוחשבת. כל מהדורה מקבלת תעודת רישום משלה, וכל מהדורה חדשה מוגשת לאישור. המהדורה הרשומה היא 1.8.1, תעודה 00281803. הגרסה הנוכחית היא 1.12.1. [2]
 
 רשות המסים מחייבת רישום תוכנה מיצרני תוכנות לניהול מערכת חשבונות המיועדות למכירה, להשכרה או לשימושם של אחרים, כולל שימוש בחינם. [1]
 
@@ -712,9 +712,26 @@ Source: https://open-ledger.dev/help/
 
 # יומן שינויים
 
-כל הגרסאות, מהחדשה לישנה. הגרסה הנוכחית היא 1.12.0.
+כל הגרסאות, מהחדשה לישנה. הגרסה הנוכחית היא 1.12.1.
 
 יומן השינויים נכתב באנגלית.
+
+## 1.12.1 (2026-12-30)
+
+The Unified File output is unchanged. No migrations.
+
+### Look
+
+- The side menu and the top bar float as cards, a shade darker than the page. In dark they are slate.
+- Every menu page has an icon. The button at the top of the menu lets it close to a strip of icons, which opens over the page on hover or keyboard focus. The browser remembers the choice.
+- Phones keep the drawer and the bottom bar.
+- On phones the logo in the top bar keeps its full size. Sign out moved from the bar to the menu.
+
+### Speed
+
+- Screens open faster. A screen you already opened shows its last answer at once and refreshes in the background. A save anywhere clears those answers.
+- The first download is less than half the size. Each screen is its own file, fetched ahead of the click.
+- Sign-in checks and the dashboard wait for the database fewer times.
 
 ## 1.12.0 (2026-12-26)
 
@@ -2002,7 +2019,7 @@ Source: https://open-ledger.dev/en/firms/
 
 # Registered with the Israel Tax Authority
 
-Open Ledger IL (חשבונאות פתוחה) is registered with the Israel Tax Authority as software for a computerized accounting system. Each version gets its own registration certificate, and every new version is filed for approval. The registered version is 1.8.1, certificate 00281803. The current release is 1.12.0. [2]
+Open Ledger IL (חשבונאות פתוחה) is registered with the Israel Tax Authority as software for a computerized accounting system. Each version gets its own registration certificate, and every new version is filed for approval. The registered version is 1.8.1, certificate 00281803. The current release is 1.12.1. [2]
 
 The Israel Tax Authority requires software registration from producers of accounting software meant for sale, for rent or for use by others, free use included. [1]
 
@@ -2110,7 +2127,24 @@ Source: https://open-ledger.dev/en/help/
 
 # Changelog
 
-Every release, newest first. The current version is 1.12.0.
+Every release, newest first. The current version is 1.12.1.
+
+## 1.12.1 (2026-12-30)
+
+The Unified File output is unchanged. No migrations.
+
+### Look
+
+- The side menu and the top bar float as cards, a shade darker than the page. In dark they are slate.
+- Every menu page has an icon. The button at the top of the menu lets it close to a strip of icons, which opens over the page on hover or keyboard focus. The browser remembers the choice.
+- Phones keep the drawer and the bottom bar.
+- On phones the logo in the top bar keeps its full size. Sign out moved from the bar to the menu.
+
+### Speed
+
+- Screens open faster. A screen you already opened shows its last answer at once and refreshes in the background. A save anywhere clears those answers.
+- The first download is less than half the size. Each screen is its own file, fetched ahead of the click.
+- Sign-in checks and the dashboard wait for the database fewer times.
 
 ## 1.12.0 (2026-12-26)
 

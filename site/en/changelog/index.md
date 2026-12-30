@@ -1,6 +1,23 @@
 # Changelog
 
-Every release, newest first. The current version is 1.12.0.
+Every release, newest first. The current version is 1.12.1.
+
+## 1.12.1 (2026-12-30)
+
+The Unified File output is unchanged. No migrations.
+
+### Look
+
+- The side menu and the top bar float as cards, a shade darker than the page. In dark they are slate.
+- Every menu page has an icon. The button at the top of the menu lets it close to a strip of icons, which opens over the page on hover or keyboard focus. The browser remembers the choice.
+- Phones keep the drawer and the bottom bar.
+- On phones the logo in the top bar keeps its full size. Sign out moved from the bar to the menu.
+
+### Speed
+
+- Screens open faster. A screen you already opened shows its last answer at once and refreshes in the background. A save anywhere clears those answers.
+- The first download is less than half the size. Each screen is its own file, fetched ahead of the click.
+- Sign-in checks and the dashboard wait for the database fewer times.
 
 ## 1.12.0 (2026-12-26)
 
