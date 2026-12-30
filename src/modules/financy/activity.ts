@@ -69,6 +69,8 @@ export interface ActivityFilter {
   /** R81: YYYY-MM-DD. Only rows booked before that day. The dashboard uses it, no route takes it. */
   before?: string;
   accountId?: string;
+  /** Bank accounts only, or credit cards only. */
+  kind?: 'BANK' | 'CARD';
   direction?: 'in' | 'out';
   status?: MatchStatus;
   /** R42 */
@@ -141,7 +143,7 @@ function view(r: TxSqlRow): BankTransactionView {
   };
 }
 
-const TX_SELECT = `SELECT t.*, a.name AS account_name, a.masked_number, d.type AS doc_type, d.number AS doc_number
+const TX_SELECT = `SELECT t.*, COALESCE(a.nickname, a.name) AS account_name, a.masked_number, d.type AS doc_type, d.number AS doc_number
   FROM bank_transactions t
   LEFT JOIN bank_accounts a ON a.business_id = t.business_id AND a.financy_id = t.account_financy_id
   LEFT JOIN documents d ON d.id = t.matched_document_id`;
@@ -161,6 +163,10 @@ export async function listBankTransactions(db: D1Database, businessId: number, f
   if (filter.accountId) {
     clauses.push('t.account_financy_id = ?');
     params.push(filter.accountId);
+  }
+  if (filter.kind) {
+    clauses.push('t.kind = ?');
+    params.push(filter.kind);
   }
   if (filter.direction === 'in') clauses.push('t.amount_minor > 0');
   if (filter.direction === 'out') clauses.push('t.amount_minor < 0');
@@ -400,6 +406,7 @@ export async function listBankAccounts(db: D1Database, businessId: number): Prom
     financy_id: string;
     account_type: string;
     name: string | null;
+    nickname: string | null;
     masked_number: string | null;
     currency: string | null;
     balance_minor: number | null;
@@ -412,11 +419,11 @@ export async function listBankAccounts(db: D1Database, businessId: number): Prom
     provider_id: string | null;
     statement_minor: number | null;
     updated_at: string;
-  }>(db, "SELECT * FROM bank_accounts WHERE business_id = ? ORDER BY CASE account_type WHEN 'CHECKING' THEN 0 WHEN 'CARD' THEN 1 ELSE 2 END, name", businessId);
+  }>(db, "SELECT * FROM bank_accounts WHERE business_id = ? ORDER BY CASE account_type WHEN 'CHECKING' THEN 0 WHEN 'CARD' THEN 1 ELSE 2 END, COALESCE(nickname, name)", businessId);
   return rows.map((r) => ({
     id: r.financy_id,
     type: r.account_type,
-    name: r.name,
+    name: r.nickname ?? r.name,
     last4: r.masked_number,
     currency: r.currency,
     balanceMinor: r.balance_minor,

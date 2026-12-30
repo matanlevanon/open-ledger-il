@@ -290,6 +290,7 @@ function AccountPicker({
   onCancel: () => void;
 }) {
   const t = useT();
+  const [nicknames, setNicknames] = useState<Record<string, string>>(() => Object.fromEntries(accounts.map((a) => [a.id, a.nickname ?? ''])));
   const [ticked, setTicked] = useState<Set<string>>(() => new Set(accounts.filter((a) => a.picked).map((a) => a.id)));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -307,7 +308,7 @@ function AccountPicker({
     setBusy(true);
     setError(null);
     try {
-      const res = await financyApi.pickAccounts([...ticked], confirm);
+      const res = await financyApi.pickAccounts([...ticked], confirm, Object.fromEntries([...ticked].map((id) => [id, (nicknames[id] ?? '').trim()])));
       setUnpick(null);
       onSaved(res.connection, res.sync);
     } catch (err) {
@@ -321,28 +322,42 @@ function AccountPicker({
   return (
     <div data-testid="financy-picker" className="flex flex-col gap-3">
       <p className="text-sm font-semibold text-ink">{t('settings.financy.pickTitle')}</p>
-      <p className="text-sm text-muted">{t('settings.financy.pickHint')}</p>
+      <p className="text-sm text-muted">{t('settings.financy.pickHint')} {t('settings.financy.nicknameHint')}</p>
       {accounts.length === 0 ? (
         <p className="text-sm text-muted">{t('settings.financy.pickEmpty')}</p>
       ) : (
         <ul className="flex flex-col gap-2">
-          {accounts.map((a) => (
-            <li key={a.id}>
-              <label className="flex items-start gap-2 text-sm text-ink">
-                <input type="checkbox" className="mt-1" checked={ticked.has(a.id)} onChange={() => toggle(a.id)} />
-                <span>
-                  <span dir="auto">{a.name ?? (a.type === 'CARD' ? t('settings.financy.card') : t('settings.financy.bankAccount'))}</span>
-                  {a.last4 && <span className="ltr-nums"> ··{a.last4}</span>}
-                  <span className="block text-xs text-muted">
-                    {[a.type === 'CARD' ? t('settings.financy.card') : t('settings.financy.bankAccount'), a.provider, a.currencies.join(', ') || null, a.dueDay && !/-/.test(a.dueDay) ? t('settings.financy.dueDay', { day: a.dueDay }) : null]
-                      .filter(Boolean)
-                      .join(' · ')}
+          {accounts.map((a) => {
+            const name = a.name ?? (a.type === 'CARD' ? t('settings.financy.card') : t('settings.financy.bankAccount'));
+            return (
+              <li key={a.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                <label className="flex items-start gap-2 text-sm text-ink">
+                  <input type="checkbox" className="mt-1" checked={ticked.has(a.id)} onChange={() => toggle(a.id)} />
+                  <span>
+                    <span dir="auto">{name}</span>
+                    {a.last4 && <span className="ltr-nums"> ··{a.last4}</span>}
+                    <span className="block text-xs text-muted">
+                      {[a.type === 'CARD' ? t('settings.financy.card') : t('settings.financy.bankAccount'), a.provider, a.currencies.join(', ') || null, a.dueDay && !/-/.test(a.dueDay) ? t('settings.financy.dueDay', { day: a.dueDay }) : null]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </span>
+                    {a.blocked && <span className="ms-0 mt-1 inline-block rounded-control border border-line px-2 py-0.5 text-xs text-muted">{t('settings.financy.blocked')}</span>}
                   </span>
-                  {a.blocked && <span className="ms-0 mt-1 inline-block rounded-control border border-line px-2 py-0.5 text-xs text-muted">{t('settings.financy.blocked')}</span>}
-                </span>
-              </label>
-            </li>
-          ))}
+                </label>
+                {ticked.has(a.id) && (
+                  <input
+                    className={`${input} sm:w-56`}
+                    dir="auto"
+                    maxLength={40}
+                    aria-label={t('settings.financy.nicknameFor', { account: a.last4 ? `${name} ··${a.last4}` : name })}
+                    placeholder={t('settings.financy.nickname')}
+                    value={nicknames[a.id] ?? ''}
+                    onChange={(e) => setNicknames((all) => ({ ...all, [a.id]: e.target.value }))}
+                  />
+                )}
+              </li>
+            );
+          })}
         </ul>
       )}
       <div className="flex flex-wrap gap-2">

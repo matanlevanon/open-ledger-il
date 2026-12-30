@@ -4,6 +4,7 @@ import { actorFrom } from '../../core/audit';
 import { requireFeatureOrAssistant, requireRole } from '../../core/auth';
 import { businessIdOf } from '../../core/business';
 import { ForbiddenError, ValidationError } from '../../core/errors';
+import { fileResponse } from '../../core/file-response';
 import type { AppEnv } from '../../env';
 import { isDemo } from '../demo/config';
 import {
@@ -19,8 +20,9 @@ import {
   suggestDocument,
   unmatchTransaction,
 } from './activity';
-import { financyDashboard } from './dashboard';
+import { financyDashboard, recentTransactions } from './dashboard';
 import { FLOWS } from './flows';
+import { providerLogo } from './logos';
 import { boiRateSource } from '../fx';
 import { todayIsrael } from '../../core/db';
 import { availableAccounts, pickAccounts } from './accounts';
@@ -41,6 +43,7 @@ const ConnectBody = z.object({
 const PickBody = z.object({
   accountIds: z.array(z.string().min(1).max(200)).max(100),
   confirm: z.boolean().optional(),
+  nicknames: z.record(z.string().max(200), z.string().max(40, 'A nickname has 40 characters at most.')).optional(),
 });
 
 const MatchBody = z
@@ -56,6 +59,11 @@ const ActivityQuery = z.object({
   q: z.string().max(100, 'Search with 100 characters at most.').optional(),
   limit: z.coerce.number().int().min(1).max(1000).optional(),
   offset: z.coerce.number().int().min(0).optional(),
+});
+
+const RecentQuery = z.object({
+  account: z.string().max(200).optional(),
+  kind: z.enum(['BANK', 'CARD']).optional(),
 });
 
 function idParam(value: string): number {
@@ -91,7 +99,7 @@ export function createFinancyRoutes(resolveDeps: (env: AppEnv['Bindings']) => Fi
   // Task 3b: save the picks, then sync them. Unticking an account with stored rows needs `confirm`.
   r.put('/picked-accounts', owner, notInDemo, async (c) => {
     const body = PickBody.parse(await c.req.json().catch(() => ({})));
-    const result = await pickAccounts(c.env, resolveDeps(c.env), body.accountIds, body.confirm === true, actorFrom(c));
+    const result = await pickAccounts(c.env, resolveDeps(c.env), body.accountIds, body.confirm === true, actorFrom(c), body.nicknames);
     return c.json({ connection: await view(c.env.DB, businessIdOf(c)), ...result });
   });
 
@@ -158,6 +166,21 @@ export function createFinancyRoutes(resolveDeps: (env: AppEnv['Bindings']) => Fi
     const months = c.req.query('months') === '6' ? 6 : 3;
     const deps = resolveDeps(c.env);
     return c.json({ dashboard: await financyDashboard(c.env.DB, deps.fx ?? boiRateSource(c.env.DB), businessIdOf(c), todayIsrael(), months) });
+  });
+
+  // The bank's or card company's logo, as Financy lists it. A miss is a 404, and the letters stay.
+  r.get('/logos/:provider', requireRole('owner', 'assistant'), async (c) => {
+    const logo = isDemo(c.env) ? null : await providerLogo(c.env, resolveDeps(c.env), businessIdOf(c), c.req.param('provider'));
+    if (!logo) return c.body(null, 404, { 'Cache-Control': 'private, max-age=3600' });
+    return fileResponse(logo.bytes, { contentType: logo.type, cacheControl: 'private, max-age=604800' });
+  });
+
+  // The dashboard's recent rows for one account, or for bank accounts or cards only.
+  r.get('/dashboard/recent', requireRole('owner', 'assistant'), async (c) => {
+    const q = RecentQuery.parse(c.req.query());
+    const businessId = businessIdOf(c);
+    await assertConnected(c.env.DB, businessId);
+    return c.json({ transactions: await recentTransactions(c.env.DB, businessId, todayIsrael().slice(0, 7), { accountId: q.account, kind: q.kind }) });
   });
 
   r.post('/transactions/:id/ignore', requireRole('owner', 'assistant'), async (c) =>

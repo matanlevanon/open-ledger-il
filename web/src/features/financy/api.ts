@@ -30,6 +30,7 @@ export interface AvailableAccount {
   type: 'CHECKING' | 'CARD';
   provider: string | null;
   name: string | null;
+  nickname: string | null;
   last4: string | null;
   currencies: string[];
   blocked: boolean;
@@ -148,8 +149,8 @@ export const financyApi = {
   get: () => apiGet<{ connection: FinancyConnection }>('/financy'),
   connect: (details: FinancyDetails) => apiSend<{ connection: FinancyConnection; accounts: AvailableAccount[] }>('PUT', '/financy', details),
   availableAccounts: () => apiGet<{ accounts: AvailableAccount[] }>('/financy/available-accounts'),
-  pickAccounts: (accountIds: string[], confirm = false) =>
-    apiSend<{ connection: FinancyConnection; sync: SyncCounts | null; deletedTransactions: number }>('PUT', '/financy/picked-accounts', { accountIds, confirm }),
+  pickAccounts: (accountIds: string[], confirm: boolean, nicknames: Record<string, string>) =>
+    apiSend<{ connection: FinancyConnection; sync: SyncCounts | null; deletedTransactions: number }>('PUT', '/financy/picked-accounts', { accountIds, confirm, nicknames }),
   sync: () => apiSend<{ connection: FinancyConnection; sync: SyncCounts }>('POST', '/financy/sync'),
   disconnect: () => apiSend<{ connection: FinancyConnection }>('DELETE', '/financy'),
   deleteData: () => apiSend<{ deleted: { accounts: number; transactions: number } }>('DELETE', '/financy/data'),
@@ -163,6 +164,8 @@ export const financyApi = {
   ignore: (id: number) => apiSend<{ transaction: BankTransaction }>('POST', `/financy/transactions/${id}/ignore`),
   // R42
   dashboard: (months: 3 | 6) => apiGet<{ dashboard: FinancyDashboardData | null }>(`/financy/dashboard?months=${months}`),
+  recent: (filter: { account?: string; kind?: 'BANK' | 'CARD' }) =>
+    apiGet<{ transactions: BankTransaction[] }>(`/financy/dashboard/recent?${new URLSearchParams(Object.entries(filter).filter(([, v]) => v) as [string, string][])}`),
   count: (id: number) => apiSend<{ transaction: BankTransaction }>('POST', `/financy/transactions/${id}/count`),
   candidates: (id: number, q = '') => apiGet<{ candidates: MatchCandidate[] }>(`/financy/transactions/${id}/candidates${q ? `?q=${encodeURIComponent(q)}` : ''}`),
   match: (id: number, target: { expenseId: number } | { documentId: number }) => apiSend<{ transaction: BankTransaction }>('PUT', `/financy/transactions/${id}/match`, target),

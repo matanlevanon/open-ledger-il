@@ -2,6 +2,18 @@
 
 Every release, newest first. The current version is 1.12.1.
 
+## Unreleased
+
+The Unified File output is unchanged. One migration, 6801, which adds one column.
+
+### Financy Dashboard
+
+- Settings > Expenses > Choose accounts: a nickname for each account. It shows instead of the bank's name, next to the last 4 digits. Empty shows the bank's name.
+- Click a bank account or a card to see only its recent transactions. Click it again to see all.
+- Recent transactions has buttons: All, Bank accounts, Credit cards.
+- Hover over an account to read its full name.
+- The accounts show each bank's and card company's logo, as Financy lists it. The Ledger's server fetches it once and keeps a copy. Without a logo the letters stay.
+
 ## 1.12.1 (2026-12-30)
 
 The Unified File output is unchanged. No migrations.

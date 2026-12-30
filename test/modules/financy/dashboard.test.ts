@@ -149,6 +149,46 @@ describe('R42: the Financy Dashboard numbers', () => {
     expect(recent.every((r: any) => r.date.startsWith(thisMonth))).toBe(true);
   });
 
+  it('a nickname shows instead of the bank name, outlives a sync, and an empty one brings the name back', async () => {
+    const { app } = financyApp(new FakeFinancy(), fakeFx());
+    await connect(app);
+    const card = async () => (await dashboard(app)).accounts.cards.rows.find((c: any) => c.id === 'acc-card').name;
+    const pick = (nickname: string) => call(app, '/picked-accounts', put({ accountIds: [...BUSINESS_ACCOUNTS, 'acc-card-max'], nicknames: { 'acc-card': nickname, 'acc-card-max': 'New one' } }));
+    expect((await pick(' Ads card ')).status).toBe(200);
+    expect(await card()).toBe('Ads card');
+    // Picked in the same save, so its row did not exist before the sync.
+    expect((await dashboard(app)).accounts.cards.rows.find((c: any) => c.id === 'acc-card-max').name).toBe('New one');
+    expect((await call(app, '/sync', { method: 'POST' })).status).toBe(200);
+    expect(await card()).toBe('Ads card');
+    const rows = (await call(app, '/transactions?account=acc-card')).body.transactions;
+    expect(rows[0].accountName).toBe('Ads card');
+    const offered = (await call(app, '/available-accounts')).body.accounts.find((a: any) => a.id === 'acc-card');
+    expect(offered).toMatchObject({ name: 'Business card', nickname: 'Ads card' });
+    await pick('');
+    expect(await card()).toBe('Business card');
+    expect((await pick('x'.repeat(41))).status).toBe(400);
+  });
+
+  it('the recent rows of one account, or of cards only, follow the same rule', async () => {
+    const before = new Date(Date.UTC(Number(thisMonth.slice(0, 4)), Number(thisMonth.slice(5)) - 2, 15)).toISOString().slice(0, 10);
+    const fake = new FakeFinancy({
+      transactions: [
+        ...Array.from({ length: 25 }, (_, i) => bankRow(`bank-${i}`, -10 - i)),
+        bankRow('card-old', -50, { date: { transactionDate: before, bookingDate: before } }, 'acc-card'),
+      ],
+    });
+    const { app } = financyApp(fake, fakeFx());
+    await connect(app);
+    expect((await dashboard(app)).recent.some((r: any) => r.description === 'card-old')).toBe(false);
+    for (const q of ['account=acc-card', 'kind=CARD']) {
+      const { status, body } = await call(app, `/dashboard/recent?${q}`);
+      expect(status).toBe(200);
+      expect(body.transactions.map((r: any) => r.description)).toEqual(['card-old']);
+    }
+    expect((await call(app, '/dashboard/recent?kind=BANK')).body.transactions).toHaveLength(25);
+    expect((await call(app, '/dashboard/recent?kind=LOAN')).status).toBe(400);
+  });
+
   it('recent fills up to 20 from earlier months when the month is short', async () => {
     const fake = new FakeFinancy();
     const before = daysAgo(Number(today.slice(8)));

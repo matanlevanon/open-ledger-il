@@ -1,4 +1,4 @@
-import { type ReactNode, useCallback, useEffect, useState } from 'react';
+import { type ReactNode, type Ref, useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { DemoReadOnlyNote, useDemoLocked } from '../../app/demo';
@@ -11,6 +11,7 @@ import { type BankTransaction, type CategoryRow, type FinancyDashboardData, fina
 import { RowActions } from './actions';
 import { BankTxTable } from './BankTxTable';
 import { categoryLabel } from './categories';
+import { providerLogo } from './providerLogo';
 
 /**
  * R42: Dashboard > Financy Dashboard. Built like Financy's own dashboard:
@@ -29,7 +30,7 @@ export function wholeIls(minor: number): string {
   return `${sign}₪${Math.round(Math.abs(minor) / 100).toLocaleString('en-US')}`;
 }
 
-/** A provider badge: two or three letters in the provider's color. No external images. */
+/** The badge's letters and color, for a provider with no logo or until it loads. */
 const PROVIDERS: Record<string, { text: string; color: string }> = {
   hapoalim: { text: 'פו', color: '#d7141a' },
   leumi: { text: 'לא', color: '#0071bc' },
@@ -41,6 +42,8 @@ const PROVIDERS: Record<string, { text: string; color: string }> = {
   max: { text: 'MAX', color: '#14193d' },
   cal: { text: 'CAL', color: '#0060a9' },
   amex: { text: 'AX', color: '#2e77bb' },
+  americanexpress: { text: 'AX', color: '#2e77bb' },
+  wise: { text: 'W', color: '#163300' },
   diners: { text: 'DC', color: '#004a97' },
 };
 
@@ -48,21 +51,51 @@ export function ProviderBadge({ provider }: { provider: string | null }) {
   const key = (provider ?? '').toLowerCase();
   const known = PROVIDERS[key] ?? Object.entries(PROVIDERS).find(([k]) => key.includes(k))?.[1];
   const text = known?.text ?? (key.slice(0, 2).toUpperCase() || '··');
+  const logo = providerLogo(provider);
+  const [failed, setFailed] = useState(false);
   return (
     <span
       aria-hidden="true"
       data-testid="provider-badge"
-      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-line text-xs font-bold text-white"
+      className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-md border border-line text-xs font-bold text-white"
       style={{ background: known?.color ?? 'rgb(var(--color-muted))' }}
     >
       {text}
+      {logo && !failed && <img src={logo} alt="" onError={() => setFailed(true)} className="absolute inset-0 h-full w-full bg-white object-contain" />}
     </span>
   );
 }
 
-function Panel({ title, aside, children, testid }: { title: ReactNode; aside?: ReactNode; children: ReactNode; testid?: string }) {
+/** What Recent transactions shows: everything, bank accounts, cards, or one account. */
+type RecentFilter = { show: 'all' | 'BANK' | 'CARD' } | { show: 'account'; id: string; label: string };
+
+/** An account row. A click shows only its transactions, a second click shows all of them again. */
+function AccountRow({ provider, label, name, below, pressed, onPress, children }: { provider: string | null; label: string; name: string; below: ReactNode; pressed: boolean; onPress: () => void; children: ReactNode }) {
   return (
-    <section data-testid={testid} className="rounded-card border border-line bg-surface p-4 shadow-card">
+    <button
+      type="button"
+      title={label}
+      aria-pressed={pressed}
+      onClick={onPress}
+      className={`flex w-full items-center justify-between gap-3 rounded-md px-1 py-2.5 text-start ${pressed ? 'bg-canvas ring-1 ring-inset ring-accent-2' : 'hover:bg-canvas'}`}
+    >
+      <span className="flex min-w-0 items-center gap-2">
+        <ProviderBadge provider={provider} />
+        <span className="min-w-0">
+          <span className="block truncate" dir="auto">
+            {name}
+          </span>
+          {below}
+        </span>
+      </span>
+      {children}
+    </button>
+  );
+}
+
+function Panel({ title, aside, children, testid, anchor }: { title: ReactNode; aside?: ReactNode; children: ReactNode; testid?: string; anchor?: Ref<HTMLElement> }) {
+  return (
+    <section ref={anchor} data-testid={testid} className="scroll-mt-24 rounded-card border border-line bg-surface p-4 shadow-card">
       <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
         <h2 className="font-heading text-lg text-ink">{title}</h2>
         {aside}
@@ -125,6 +158,12 @@ export function FinancyDashboard() {
   const [catMode, setCatMode] = useState<'expenses' | 'income'>('expenses');
   const [showIls, setShowIls] = useState(false);
   const [rowError, setRowError] = useState<string | null>(null);
+  const [filter, setFilter] = useState<RecentFilter>({ show: 'all' });
+  const filterKey = filter.show === 'account' ? `account:${filter.id}` : filter.show;
+  const [filtered, setFiltered] = useState<{ key: string; rows: BankTransaction[] } | null>(null);
+  // Goes up when the dashboard's numbers come again, so the filtered rows come again too.
+  const [version, setVersion] = useState(0);
+  const recentRef = useRef<HTMLElement>(null);
 
   const load = useCallback(
     (m: 3 | 6) =>
@@ -133,6 +172,7 @@ export function FinancyDashboard() {
         .then((r) => {
           setData(r.dashboard);
           setError(null);
+          setVersion((n) => n + 1);
         })
         .catch((err) => setError(err instanceof Error ? err.message : t('financy.dash.loadError'))),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -142,6 +182,33 @@ export function FinancyDashboard() {
   useEffect(() => {
     void load(months);
   }, [load, months]);
+
+  // One account can have few rows in the dashboard's own list, so the filter asks for its rows.
+  useEffect(() => {
+    if (filter.show === 'all') return;
+    let live = true;
+    financyApi
+      .recent(filter.show === 'account' ? { account: filter.id } : { kind: filter.show })
+      .then((r) => live && setFiltered({ key: filterKey, rows: r.transactions }))
+      .catch((err) => live && setRowError(err instanceof Error ? err.message : t('financy.dash.loadError')));
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filterKey, version]);
+
+  const pickFilter = (next: RecentFilter) => {
+    setRowError(null);
+    setFilter(next);
+  };
+
+  /** The accounts sit away from the transactions, so a click brings the filtered list into view. */
+  const pickAccount = (id: string, label: string) => {
+    if (filter.show === 'account' && filter.id === id) return pickFilter({ show: 'all' });
+    pickFilter({ show: 'account', id, label });
+    const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    recentRef.current?.scrollIntoView?.({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+  };
 
   const sync = async () => {
     setSyncing(true);
@@ -158,7 +225,9 @@ export function FinancyDashboard() {
   const replaceRow = (next: BankTransaction) => {
     setRowError(null);
     // A change moves the tiles and the to-match counts too, so the numbers come again.
-    setData((d) => (d ? { ...d, recent: d.recent.map((r) => (r.id === next.id ? next : r)) } : d));
+    const swap = (rows: BankTransaction[]) => rows.map((r) => (r.id === next.id ? next : r));
+    setData((d) => (d ? { ...d, recent: swap(d.recent) } : d));
+    setFiltered((f) => (f ? { ...f, rows: swap(f.rows) } : f));
     void load(months);
   };
 
@@ -183,6 +252,13 @@ export function FinancyDashboard() {
 
   const d = data;
   const thisMonth = d.month.month;
+  const loaded = filtered?.key === filterKey ? filtered.rows : null;
+  // Until the filtered rows arrive, the ones already here show.
+  const recent = filter.show === 'all' ? d.recent : (loaded ?? d.recent.filter((r) => (filter.show === 'account' ? r.accountId === filter.id : r.kind === filter.show)));
+  const waiting = filter.show !== 'all' && !loaded && !rowError;
+  const accountLabel = (name: string, last4: string | null) => (last4 ? `${name} ··${last4}` : name);
+  const isPicked = (id: string) => filter.show === 'account' && filter.id === id;
+  const showAllPath = filter.show === 'account' ? `/expenses/bank?account=${encodeURIComponent(filter.id)}` : `/expenses/bank?month=${thisMonth}`;
   const cats = d.categories[catMode];
   const cashTotals = d.cashflow.reduce((s, m) => ({ income: s.income + m.income, expenses: s.expenses + m.expenses }), { income: 0, expenses: 0 });
   const liquidityShare = d.liquidity.cash + d.liquidity.cardsCurrent > 0 ? (d.liquidity.cash / (d.liquidity.cash + d.liquidity.cardsCurrent)) * 100 : 100;
@@ -369,12 +445,25 @@ export function FinancyDashboard() {
 
           {/* Recent transactions. */}
           <Panel
+            anchor={recentRef}
             testid="recent"
             title={t('financy.dash.recent')}
             aside={
-              <Link to={withFrom(`/expenses/bank?month=${thisMonth}`, FINANCY_DASHBOARD_PATH)} className="text-sm font-semibold text-accent-2 hover:underline">
-                {t('financy.dash.showAll')}
-              </Link>
+              <div className="flex flex-wrap items-center gap-3">
+                <Switch<RecentFilter['show']>
+                  label={t('financy.dash.filterLabel')}
+                  value={filter.show}
+                  onChange={(show) => show !== 'account' && pickFilter({ show })}
+                  options={[
+                    { value: 'all', label: t('financy.dash.filterAll') },
+                    { value: 'BANK', label: t('financy.dash.filterBank') },
+                    { value: 'CARD', label: t('financy.dash.filterCards') },
+                  ]}
+                />
+                <Link to={withFrom(showAllPath, FINANCY_DASHBOARD_PATH)} className="text-sm font-semibold text-accent-2 hover:underline">
+                  {t('financy.dash.showAll')}
+                </Link>
+              </div>
             }
           >
             {rowError && (
@@ -382,13 +471,23 @@ export function FinancyDashboard() {
                 {rowError}
               </p>
             )}
-            {d.recent.length === 0 ? (
-              <p className="py-8 text-center text-sm text-muted">{t('financy.dash.recentEmpty')}</p>
+            {filter.show === 'account' && (
+              <p data-testid="recent-filter" role="status" className="mb-2 flex flex-wrap items-center gap-2 text-sm text-muted">
+                <span>
+                  {t('financy.dash.showingOnly')} <bdi className="font-semibold text-ink">{filter.label}</bdi>
+                </span>
+                <button type="button" onClick={() => pickFilter({ show: 'all' })} className="font-semibold text-accent-2 hover:underline">
+                  {t('financy.dash.clearFilter')}
+                </button>
+              </p>
+            )}
+            {recent.length === 0 ? (
+              <p className="py-8 text-center text-sm text-muted">{waiting ? t('financy.loading') : t('financy.dash.recentEmpty')}</p>
             ) : (
               // R81: the whole month can be long, so past about 15 rows the panel scrolls and the header stays.
-              <div data-testid="recent-scroll" className={`-mx-1 overflow-x-auto ${d.recent.length > 15 ? 'max-h-[75vh] overflow-y-auto md:max-h-[60rem]' : ''}`}>
+              <div data-testid="recent-scroll" className={`-mx-1 overflow-x-auto ${recent.length > 15 ? 'max-h-[75vh] overflow-y-auto md:max-h-[60rem]' : ''}`}>
                 <BankTxTable
-                  rows={d.recent}
+                  rows={recent}
                   from={FINANCY_DASHBOARD_PATH}
                   testIdPrefix="recent"
                   formatAmount={(r) => `${r.amountMinor > 0 ? '+' : '−'}${formatMoney(Math.abs(r.amountMinor), r.currency)}`}
@@ -420,25 +519,25 @@ export function FinancyDashboard() {
               ) : (
                 <ul className="divide-y divide-line">
                   {d.accounts.checking.rows.map((a) => (
-                    <li key={a.id} className="flex items-center justify-between gap-3 px-1 py-2.5">
-                      <span className="flex min-w-0 items-center gap-2">
-                        <ProviderBadge provider={a.provider} />
-                        <span className="min-w-0">
-                          <span className="block truncate" dir="auto">
-                            {a.name ?? t('financy.dash.account')}
-                          </span>
-                          {a.last4 && <span className="ltr-nums text-xs text-muted">··{a.last4}</span>}
+                    <li key={a.id} data-testid={`checking-${a.id}`} className="py-0.5">
+                      <AccountRow
+                        provider={a.provider}
+                        name={a.name ?? t('financy.dash.account')}
+                        label={accountLabel(a.name ?? t('financy.dash.account'), a.last4)}
+                        below={a.last4 && <span className="ltr-nums text-xs text-muted">··{a.last4}</span>}
+                        pressed={isPicked(a.id)}
+                        onPress={() => pickAccount(a.id, accountLabel(a.name ?? t('financy.dash.account'), a.last4))}
+                      >
+                        <span className="ltr-nums text-end">
+                          {showIls
+                            ? wholeIls(a.balances.reduce((s, b) => s + (b.ilsMinor ?? 0), 0))
+                            : a.balances.map((b) => (
+                                <span key={b.currency} className="block">
+                                  {formatMoney(b.balanceMinor, b.currency)}
+                                </span>
+                              ))}
                         </span>
-                      </span>
-                      <span className="ltr-nums text-end">
-                        {showIls
-                          ? wholeIls(a.balances.reduce((s, b) => s + (b.ilsMinor ?? 0), 0))
-                          : a.balances.map((b) => (
-                              <span key={b.currency} className="block">
-                                {formatMoney(b.balanceMinor, b.currency)}
-                              </span>
-                            ))}
-                      </span>
+                      </AccountRow>
                     </li>
                   ))}
                 </ul>
@@ -456,24 +555,26 @@ export function FinancyDashboard() {
               ) : (
                 <ul className="divide-y divide-line">
                   {d.accounts.cards.rows.map((c) => (
-                    <li key={c.id} data-testid={`card-${c.id}`} className={`flex items-center justify-between gap-3 px-1 py-2.5 ${c.blocked ? 'opacity-50' : ''}`}>
-                      <span className="flex min-w-0 items-center gap-2">
-                        <ProviderBadge provider={c.provider} />
-                        <span className="min-w-0">
-                          <span className="block truncate" dir="auto">
-                            {c.name ?? t('financy.dash.card')}
-                          </span>
+                    <li key={c.id} data-testid={`card-${c.id}`} className={`py-0.5 ${c.blocked ? 'opacity-50' : ''}`}>
+                      <AccountRow
+                        provider={c.provider}
+                        name={c.name ?? t('financy.dash.card')}
+                        label={accountLabel(c.name ?? t('financy.dash.card'), c.last4)}
+                        below={
                           <span className="text-xs text-muted">
                             {c.last4 && <span className="ltr-nums">··{c.last4}</span>}
                             {c.blocked && <span className="ms-2">{t('financy.dash.blocked')}</span>}
                           </span>
+                        }
+                        pressed={isPicked(c.id)}
+                        onPress={() => pickAccount(c.id, accountLabel(c.name ?? t('financy.dash.card'), c.last4))}
+                      >
+                        <span className="text-end">
+                          <span className="ltr-nums block font-semibold">{wholeIls(c.currentMinor)}</span>
+                          <span className="ltr-nums block text-xs text-muted">{t('financy.dash.lastStatement', { amount: wholeIls(c.statementMinor ?? 0) })}</span>
+                          {c.dueDay && !c.dueDay.includes('-') && <span className="block text-xs text-muted">{t('financy.dash.dueDay', { day: c.dueDay })}</span>}
                         </span>
-                      </span>
-                      <span className="text-end">
-                        <span className="ltr-nums block font-semibold">{wholeIls(c.currentMinor)}</span>
-                        <span className="ltr-nums block text-xs text-muted">{t('financy.dash.lastStatement', { amount: wholeIls(c.statementMinor ?? 0) })}</span>
-                        {c.dueDay && !c.dueDay.includes('-') && <span className="block text-xs text-muted">{t('financy.dash.dueDay', { day: c.dueDay })}</span>}
-                      </span>
+                      </AccountRow>
                     </li>
                   ))}
                 </ul>

@@ -69,6 +69,12 @@ export interface FinancyTransaction {
   isDuplicate?: boolean;
 }
 
+export interface FinancyProvider {
+  providerFriendlyId?: string;
+  /** The address of the provider's logo. */
+  image?: string | null;
+}
+
 /** The plain messages the owner sees. */
 export const FINANCY_MESSAGES = {
   financy_plan: 'Your Financy plan has no API access. Starter or higher is needed.',
@@ -178,6 +184,12 @@ export class FinancyClient {
       if (!nextPage) break;
     }
     return items;
+  }
+
+  /** Every bank and card company Financy knows. The answer is a plain array, not a page. */
+  async providers(): Promise<FinancyProvider[]> {
+    const body = await this.get('/v2/providers', {});
+    return Array.isArray(body) ? (body as FinancyProvider[]) : [];
   }
 
   accounts(): Promise<FinancyAccount[]> {

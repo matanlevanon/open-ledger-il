@@ -21,9 +21,9 @@ const CONNECTED = {
 };
 const NEEDS = { ...CONNECTED, lastSyncAt: null, lastSyncResult: null, accountIds: [], needsAccounts: true };
 const AVAILABLE = [
-  { id: 'acc-checking', type: 'CHECKING', provider: 'hapoalim', name: 'Business current account', last4: '8901', currencies: ['ILS'], blocked: false, dueDay: null, picked: false },
-  { id: 'acc-card', type: 'CARD', provider: 'isracard', name: 'Business card', last4: '9012', currencies: ['ILS'], blocked: false, dueDay: '2', picked: false },
-  { id: 'acc-old', type: 'CARD', provider: 'cal', name: 'Old card', last4: '1111', currencies: [], blocked: true, dueDay: '15', picked: false },
+  { id: 'acc-checking', type: 'CHECKING', provider: 'hapoalim', name: 'Business current account', nickname: null, last4: '8901', currencies: ['ILS'], blocked: false, dueDay: null, picked: false },
+  { id: 'acc-card', type: 'CARD', provider: 'isracard', name: 'Business card', nickname: null, last4: '9012', currencies: ['ILS'], blocked: false, dueDay: '2', picked: false },
+  { id: 'acc-old', type: 'CARD', provider: 'cal', name: 'Old card', nickname: null, last4: '1111', currencies: [], blocked: true, dueDay: '15', picked: false },
 ];
 
 type Handler = (init?: RequestInit) => Response;
@@ -95,8 +95,26 @@ describe('FinancySection', () => {
     const connectCall = fetchMock.mock.calls.find((c) => c[1]?.method === 'PUT' && String(c[0]).endsWith('/api/financy'))!;
     expect(JSON.parse(String(connectCall[1]!.body))).toEqual({ clientId: 'client-1', clientSecret: 'secret-abcd', userId: 'user-1' });
     const pickCall = fetchMock.mock.calls.find((c) => String(c[0]).endsWith('/picked-accounts'))!;
-    expect(JSON.parse(String(pickCall[1]!.body))).toEqual({ accountIds: ['acc-checking', 'acc-card'], confirm: false });
+    expect(JSON.parse(String(pickCall[1]!.body))).toEqual({ accountIds: ['acc-checking', 'acc-card'], confirm: false, nicknames: { 'acc-checking': '', 'acc-card': '' } });
     expect(screen.queryByDisplayValue('secret-abcd')).toBeNull();
+  });
+
+  it('a ticked account takes a nickname, and it goes with the picks', async () => {
+    const fetchMock = stub({
+      'GET /api/financy': ok({ connection: NEEDS }),
+      'GET /api/financy/available-accounts': ok({ accounts: AVAILABLE.map((a) => (a.id === 'acc-card' ? { ...a, picked: true, nickname: 'Ads card' } : a)) }),
+      'PUT /api/financy/picked-accounts': ok({ connection: CONNECTED, sync: null, deletedTransactions: 0 }),
+    });
+    show();
+    fireEvent.click(await screen.findByRole('button', { name: 'Choose accounts' }));
+    const field = await screen.findByRole('textbox', { name: 'Nickname for Business card ··9012' });
+    expect(field).toHaveValue('Ads card');
+    expect(screen.queryByRole('textbox', { name: 'Nickname for Business current account ··8901' })).toBeNull();
+    fireEvent.change(field, { target: { value: ' Travel card ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save and pull' }));
+    await waitFor(() => expect(fetchMock.mock.calls.some((c) => c[1]?.method === 'PUT')).toBe(true));
+    const put = fetchMock.mock.calls.find((c) => c[1]?.method === 'PUT')!;
+    expect(JSON.parse(String(put[1]!.body)).nicknames).toEqual({ 'acc-card': 'Travel card' });
   });
 
   it('connected with no account picked: says to choose, and Choose accounts opens the picker', async () => {
@@ -131,8 +149,8 @@ describe('FinancySection', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: 'Delete and save' }));
     expect(await screen.findByText('Connected. 1 accounts, 24 transactions.')).toBeInTheDocument();
     expect(calls).toEqual([
-      { accountIds: ['acc-checking'], confirm: false },
-      { accountIds: ['acc-checking'], confirm: true },
+      { accountIds: ['acc-checking'], confirm: false, nicknames: { 'acc-checking': '' } },
+      { accountIds: ['acc-checking'], confirm: true, nicknames: { 'acc-checking': '' } },
     ]);
   });
 

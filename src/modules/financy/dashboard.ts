@@ -92,6 +92,16 @@ interface Row {
 /** R81: the Recent panel shows at least this many rows when the bank has them. */
 const RECENT_MIN = 20;
 
+/**
+ * R81: every row of the month, newest first. A month with fewer than 20 is filled from earlier
+ * ones. With a filter the same rule holds for one account, or for bank accounts or cards only.
+ */
+export async function recentTransactions(db: D1Database, businessId: number, month: string, filter: { accountId?: string; kind?: 'BANK' | 'CARD' } = {}): Promise<BankTransactionView[]> {
+  const rows = await listBankTransactions(db, businessId, { ...filter, month, limit: 1000 });
+  if (rows.length < RECENT_MIN) rows.push(...(await listBankTransactions(db, businessId, { ...filter, before: `${month}-01`, limit: RECENT_MIN - rows.length })));
+  return rows;
+}
+
 export async function financyDashboard(db: D1Database, fx: RateSource, businessId: number, today: string, months = 3): Promise<FinancyDashboard | null> {
   // R49: Financy with a picked account, a Wise connection, or both.
   const feed = await bankFeed(db, businessId);
@@ -221,9 +231,7 @@ export async function financyDashboard(db: D1Database, fx: RateSource, businessI
     if (r.amount_minor > 0 && r.matched_document_id !== null) toMatch.in.suggested += 1;
   }
 
-  // R81: every row of the month, newest first. A month with fewer than 20 is filled from earlier ones.
-  const recent = await listBankTransactions(db, businessId, { month: thisMonth, limit: 1000 });
-  if (recent.length < RECENT_MIN) recent.push(...(await listBankTransactions(db, businessId, { before: `${thisMonth}-01`, limit: RECENT_MIN - recent.length })));
+  const recent = await recentTransactions(db, businessId, thisMonth);
 
   return {
     accountCount: accounts.length,

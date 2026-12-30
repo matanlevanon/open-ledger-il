@@ -166,6 +166,38 @@ describe('FinancyDashboard', () => {
     expect(screen.getByTestId('checking-totals')).toHaveTextContent('₪19,742');
   });
 
+  it('a click on an account shows only its transactions, and a second click shows all', async () => {
+    const card = tx(9, { kind: 'CARD', accountId: 'acc-card', accountName: 'Isracard', accountLast4: '3125', description: 'Older card charge' });
+    const fetchMock = stub(DASH, { 'GET /api/financy/dashboard/recent': () => new Response(JSON.stringify({ transactions: [card] }), { status: 200 }) });
+    show();
+    const row = within(await screen.findByTestId('card-acc-card')).getByRole('button');
+    expect(row).toHaveAttribute('title', 'Isracard ··3125');
+    expect(within(screen.getByTestId('checking-acc-fx')).getByRole('button')).toHaveAttribute('title', 'Foreign ··1112');
+    fireEvent.click(row);
+    expect(await screen.findByTestId('recent-9')).toBeInTheDocument();
+    expect(screen.queryByTestId('recent-1')).not.toBeInTheDocument();
+    expect(row).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByTestId('recent-filter')).toHaveTextContent('Showing only Isracard ··3125');
+    expect(fetchMock.mock.calls.some((c) => String(c[0]) === '/api/financy/dashboard/recent?account=acc-card')).toBe(true);
+    expect(screen.getByRole('link', { name: 'Show all' })).toHaveAttribute('href', '/expenses/bank?account=acc-card&from=%2F%3Fview%3Dfinancy');
+    fireEvent.click(row);
+    expect(screen.getByTestId('recent-1')).toBeInTheDocument();
+    expect(screen.queryByTestId('recent-filter')).not.toBeInTheDocument();
+  });
+
+  it('the buttons show bank accounts or credit cards only', async () => {
+    const card = tx(9, { kind: 'CARD', accountId: 'acc-card' });
+    const fetchMock = stub({ ...DASH, recent: [...RECENT, card] }, { 'GET /api/financy/dashboard/recent': () => new Response(JSON.stringify({ transactions: [card] }), { status: 200 }) });
+    show();
+    const recent = await screen.findByTestId('recent');
+    fireEvent.click(within(recent).getByRole('button', { name: 'Credit cards' }));
+    expect(screen.getByTestId('recent-9')).toBeInTheDocument();
+    expect(screen.queryByTestId('recent-1')).not.toBeInTheDocument();
+    await waitFor(() => expect(fetchMock.mock.calls.some((c) => String(c[0]) === '/api/financy/dashboard/recent?kind=CARD')).toBe(true));
+    fireEvent.click(within(recent).getByRole('button', { name: 'All' }));
+    expect(screen.getByTestId('recent-1')).toBeInTheDocument();
+  });
+
   it('shows each row with its status and the actions it allows', async () => {
     stub(DASH);
     show();

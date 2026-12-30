@@ -178,8 +178,8 @@ Open **Dashboard** and click **Financy Dashboard**. It shows only the accounts y
 - **Not counted:** a card bill paid from checking is the same money as the card charges, and a transfer between your own accounts is no money at all. The Ledger leaves both out of income and expenses and shows their sum under the strip.
 - **Cash flow:** income and expenses for 3 or 6 months, with the numbers under the chart.
 - **By category:** where the money went, or came from, by Financy's categories.
-- **Accounts:** each checking account and card, with **Original** or **₪** for the balances.
-- **Recent transactions:** each row has a status: Matched, To match, Suggested, Not business or Not counted.
+- **Accounts:** each checking account and card, with **Original** or **₪** for the balances. Click one to see only its transactions, and click it again to see all. Hover to read the full name.
+- **Recent transactions:** each row has a status: Matched, To match, Suggested, Not business or Not counted. The buttons above the list show **Bank accounts** or **Credit cards** only.
 
 A row marked Not counted by mistake: click **Count this**. It counts from then on, also after the next sync.
 
@@ -189,7 +189,7 @@ A charge the Ledger did not match: click **Match to expense** and pick the expen
 
 It keeps the picked accounts' balances and transactions: date, amount, currency, description, merchant and Financy's category. It never stores your ID number, the account owner's name or a full account number. The Client Secret is encrypted and shows only its last 4 characters.
 
-**Choose accounts** changes the picks. Unticking an account deletes its stored transactions. **Disconnect** stops the sync. **Delete bank data** removes everything pulled.
+**Choose accounts** changes the picks. Each ticked account has a **Nickname** field: the nickname shows instead of the bank's name, next to the last 4 digits. Leave it empty to show the bank's name. Unticking an account deletes its stored transactions. **Disconnect** stops the sync. **Delete bank data** removes everything pulled.
 
 The Financy link is a partner link. If you join a paid plan, the Ledger's developer earns a commission.
 

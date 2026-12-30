@@ -1,5 +1,5 @@
 import { todayIsrael } from '../../core/db';
-import { FINANCY_API, type FinancyAccount, type FinancyTransaction } from './client';
+import { FINANCY_API, type FinancyAccount, type FinancyProvider, type FinancyTransaction } from './client';
 
 /**
  * R40: an in-memory Financy behind a fake `fetch`, so tests run the real client: the token, the
@@ -9,6 +9,8 @@ import { FINANCY_API, type FinancyAccount, type FinancyTransaction } from './cli
 export const FAKE_CLIENT_ID = 'fake-client-id';
 export const FAKE_CLIENT_SECRET = 'fake-secret-0123456789-abcd';
 export const FAKE_USER_ID = 'fake-user-1';
+
+export const FAKE_LOGO_HOST = 'https://logos.example.test';
 
 export interface FakeFinancyOptions {
   /** Defaults: the live-data shapes below. */
@@ -199,8 +201,17 @@ export class FakeFinancy {
     this.pageSize = options.pageSize ?? 25;
   }
 
+  /** GET /v2/providers, and what each logo address answers. */
+  providers: FinancyProvider[] = [];
+  images: Record<string, string | Uint8Array<ArrayBuffer>> = {};
+
   readonly fetch: typeof fetch = async (input, init) => {
     const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url);
+    if (url.origin === FAKE_LOGO_HOST) {
+      this.calls.push(url.pathname);
+      const image = this.images[url.pathname];
+      return image === undefined ? new Response('gone', { status: 404 }) : new Response(image);
+    }
     if (url.origin !== FINANCY_API) throw new Error(`FakeFinancy got a call to ${url.origin}`);
     this.calls.push(url.pathname);
     const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
@@ -231,6 +242,7 @@ export class FakeFinancy {
       const next = start + this.pageSize < items.length ? String(start + this.pageSize) : '';
       return json(200, { nextPage: next, items: slice });
     };
+    if (url.pathname === '/v2/providers') return json(200, this.providers);
     if (url.pathname === '/v2/data/accounts') return page(this.accounts);
     if (url.pathname === '/v2/data/transactions') {
       const from = url.searchParams.get('dateFrom') ?? '0000-00-00';
