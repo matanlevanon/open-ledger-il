@@ -269,6 +269,7 @@ export function ImportedDocuments({ kinds, clientId }: { kinds?: ImportedKind[];
   const { data, error } = useLoad(
     () => apiGet<{ documents: ImportedDocument[] }>(`/import/external-documents${clientId ? `?clientId=${clientId}` : ''}`),
     [clientId, reload],
+    `imported:${clientId ?? ''}`,
   );
   useEffect(() => {
     if (editing === null || clients.length > 0) return;

@@ -39,7 +39,7 @@ export function ruleLabel(rule: string, t: ReturnType<typeof useT>): string {
 export function ClientReminders({ clientId }: { clientId: number }) {
   const t = useT();
   const { locale } = usePreferences();
-  const { data, error } = useLoad(() => apiGet<{ reminders: ReminderLogItem[] }>(`/sending/clients/${clientId}/reminders`), [clientId]);
+  const { data, error } = useLoad(() => apiGet<{ reminders: ReminderLogItem[] }>(`/sending/clients/${clientId}/reminders`), [clientId], `client-reminders:${clientId}`);
   if (!data) return error ? <ErrorNote error={error} /> : <Loading />;
   return (
     <Card title={t('clients.reminders.title')}>

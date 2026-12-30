@@ -11,6 +11,12 @@ The Unified File output is unchanged. No migrations.
 - Phones keep the drawer and the bottom bar.
 - On phones the logo in the top bar keeps its full size. Sign out moved from the bar to the menu.
 
+### Speed
+
+- Screens open faster. A screen you already opened shows its last answer at once and refreshes in the background. A save anywhere clears those answers.
+- The first download is less than half the size. Each screen is its own file, fetched ahead of the click.
+- Sign-in checks and the dashboard wait for the database fewer times.
+
 ## 1.12.0 (2026-12-26)
 
 The Unified File output is unchanged. One migration, 6800, which adds tables and changes none.

@@ -1,10 +1,12 @@
 import type { ComponentType } from 'react';
+import { lazyPage } from '../app/lazyPage';
 
 /**
  * Feature screen registry. Each run replaces its own slot line with one entry, for example
  *   { path: '/clients/*', component: ClientsRoutes },
  * after importing its screen in the matching import slot. Keep the blank lines between slots
  * so parallel PRs merge without conflicts. A registered path replaces the placeholder.
+ * Each screen is its own file (`lazyPage`), so opening the app never downloads all of them first.
  */
 export interface FeatureRoute {
   /** Router path, relative to the app root. Use a trailing /* for nested routes. */
@@ -14,31 +16,31 @@ export interface FeatureRoute {
 
 import { documentsRoutes } from './documents';
 
-import { SalaryRoutes } from './salary';
-import { DashboardPage } from './dashboard';
-import { QuickPage } from './quick';
-import { TimePage } from './time';
+const SalaryRoutes = lazyPage(() => import('./salary').then((m) => m.SalaryRoutes));
+const DashboardPage = lazyPage(() => import('./dashboard').then((m) => m.DashboardPage));
+const QuickPage = lazyPage(() => import('./quick').then((m) => m.QuickPage));
+const TimePage = lazyPage(() => import('./time').then((m) => m.TimePage));
 
-import { ExpensesRoutes } from './expenses';
+const ExpensesRoutes = lazyPage(() => import('./expenses').then((m) => m.ExpensesRoutes));
 
-import { ReportsPage } from './reports';
-import { UnifiedFilePage } from './exports/UnifiedFilePage';
+const ReportsPage = lazyPage(() => import('./reports').then((m) => m.ReportsPage));
+const UnifiedFilePage = lazyPage(() => import('./exports/UnifiedFilePage').then((m) => m.UnifiedFilePage));
 
-import { AccessPage } from './access';
+const AccessPage = lazyPage(() => import('./access').then((m) => m.AccessPage));
 
-import { ImportPage } from './import';
+const ImportPage = lazyPage(() => import('./import').then((m) => m.ImportPage));
 
 // R11 legal-mode: import { ... } from './legal-mode';
 
-import { ItaScreen } from './ita/ItaScreen';
+const ItaScreen = lazyPage(() => import('./ita/ItaScreen').then((m) => m.ItaScreen));
 
-import { ServicesPage } from './settings/ServicesTab';
-import { SettingsPage } from './settings/SettingsPage';
-import { BusinessDocumentsPage } from './business-documents/BusinessDocumentsPage';
+const ServicesPage = lazyPage(() => import('./settings/ServicesTab').then((m) => m.ServicesPage));
+const SettingsPage = lazyPage(() => import('./settings/SettingsPage').then((m) => m.SettingsPage));
+const BusinessDocumentsPage = lazyPage(() => import('./business-documents/BusinessDocumentsPage').then((m) => m.BusinessDocumentsPage));
 
-import { ContractsRoutes } from './contracts';
+const ContractsRoutes = lazyPage(() => import('./contracts').then((m) => m.ContractsRoutes));
 
-import { AboutPage } from './about/AboutPage';
+const AboutPage = lazyPage(() => import('./about/AboutPage').then((m) => m.AboutPage));
 
 // R48, R52: screens a licensed build adds. None in Open Ledger.
 import { proRoutes } from '../pro';

@@ -8,6 +8,7 @@ export const common = {
   'issuing.recurringPaused': 'Issuing is off, so recurring schedules are paused.',
   'app.footer.builtBy': 'Built by Matan Levanon',
   'app.name': 'Open Ledger IL',
+  'app.pageNotLoaded': 'This page did not load. Check your connection and reload.',
 
   'topbar.by': 'by',
   'topbar.openMenu': 'Open menu',

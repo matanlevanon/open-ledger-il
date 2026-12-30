@@ -1,13 +1,16 @@
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { lazyPage } from '../../app/lazyPage';
 import { useT } from '../../i18n';
 import type { FeatureRoute } from '../index';
-import { ClientsArea } from './Clients';
-import { DocumentListPage } from './DocumentList';
-import { DocumentPage } from './DocumentPage';
-import { DocumentEditor } from './Editor';
-import { StatementsPage } from './Ledger';
-import { ApprovalsPage, RecurringPage } from './Recurring';
 import { Card, PageTitle } from './ui';
+
+const ClientsArea = lazyPage(() => import('./Clients').then((m) => m.ClientsArea));
+const DocumentListPage = lazyPage(() => import('./DocumentList').then((m) => m.DocumentListPage));
+const DocumentPage = lazyPage(() => import('./DocumentPage').then((m) => m.DocumentPage));
+const DocumentEditor = lazyPage(() => import('./Editor').then((m) => m.DocumentEditor));
+const StatementsPage = lazyPage(() => import('./Ledger').then((m) => m.StatementsPage));
+const ApprovalsPage = lazyPage(() => import('./Recurring').then((m) => m.ApprovalsPage));
+const RecurringPage = lazyPage(() => import('./Recurring').then((m) => m.RecurringPage));
 
 function DocumentsArea() {
   const t = useT();

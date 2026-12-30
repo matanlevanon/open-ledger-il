@@ -42,7 +42,7 @@ export function ClientContracts({ clientId, canCreate: issuing }: { clientId: nu
   const me = useLoad(() => fetchMe(), []);
   const canCreate = issuing && (me.data?.role === 'owner' || me.data?.role === 'assistant');
   const { locale } = usePreferences();
-  const { data, error, reload } = useLoad(() => contractsApi.forClient(clientId), [clientId]);
+  const { data, error, reload } = useLoad(() => contractsApi.forClient(clientId), [clientId], `client-contracts:${clientId}`);
   const [note, setNote] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   // Remind opens a choice of how to send, the same as the first send. Nothing goes out on the first tap.

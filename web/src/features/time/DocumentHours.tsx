@@ -6,7 +6,7 @@ import { showHours } from './hours';
 /** On a document made from hours: how many, and its timesheet. Nothing on any other document. */
 export function DocumentHours({ id }: { id: number }) {
   const t = useT();
-  const { data } = useLoad(() => timeApi.ofDocument(id), [id]);
+  const { data } = useLoad(() => timeApi.ofDocument(id), [id], `document-hours:${id}`);
   if (!data?.entries) return null;
   return (
     <p className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md bg-surface px-3 py-2 text-sm">

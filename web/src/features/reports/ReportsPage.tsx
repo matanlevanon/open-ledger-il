@@ -67,7 +67,7 @@ function IncomePanel({ from, to }: { from: string; to: string }) {
   const { locale } = usePreferences();
   // R76: payslips only when ticked. The business figures above them never change.
   const [payslips, setPayslips] = usePayslipChoice('income');
-  const { data, error } = useLoad(() => fetchIncomeReport(from, to, payslips), [from, to, JSON.stringify(payslips)]);
+  const { data, error } = useLoad(() => fetchIncomeReport(from, to, payslips), [from, to, JSON.stringify(payslips)], `report-income:${from}:${to}:${JSON.stringify(payslips)}`);
   const [shown, setShown] = useState<IncomeRow[] | null>(null);
   if (error) return <ErrorNote error={error} />;
   if (!data) return <Loading />;
@@ -171,7 +171,7 @@ function IncomePanel({ from, to }: { from: string; to: string }) {
 
 function ExpensesPanel({ from, to }: { from: string; to: string }) {
   const t = useT();
-  const { data, error } = useLoad(() => fetchExpenseReport(from, to), [from, to]);
+  const { data, error } = useLoad(() => fetchExpenseReport(from, to), [from, to], `report-expenses:${from}:${to}`);
   const [shown, setShown] = useState<ExpenseRow[] | null>(null);
   if (error) return <ErrorNote error={error} />;
   if (!data) return <Loading />;
@@ -250,8 +250,8 @@ const PL_COLUMNS = [
 function ProfitLossPanel({ from, to }: { from: string; to: string }) {
   const t = useT();
   const month = useMonthLabel();
-  const pl = useLoad(() => fetchProfitLoss(from, to), [from, to]);
-  const base = useLoad(() => fetchAdvanceBase(from, to), [from, to]);
+  const pl = useLoad(() => fetchProfitLoss(from, to), [from, to], `report-pl:${from}:${to}`);
+  const base = useLoad(() => fetchAdvanceBase(from, to), [from, to], `report-advances:${from}:${to}`);
   if (pl.error || base.error) return <ErrorNote error={pl.error ?? base.error} />;
   if (!pl.data || !base.data) return <Loading />;
   const { data } = pl;
@@ -370,7 +370,7 @@ function StatementSummary({ clients }: { clients: { ledger: { closing: Record<st
 function ClientStatementPanel({ from, to, clientId }: { from: string; to: string; clientId?: string }) {
   const t = useT();
   // R76: the server narrows the report to the picked client, so the exports follow it too.
-  const { data, error } = useLoad(() => fetchClientLedgers(from, to, clientId), [from, to, clientId]);
+  const { data, error } = useLoad(() => fetchClientLedgers(from, to, clientId), [from, to, clientId], `report-ledgers:${from}:${to}:${clientId ?? ''}`);
   if (error) return <ErrorNote error={error} />;
   if (!data) return <Loading />;
   const clients = data.clients;
@@ -470,7 +470,7 @@ function DocumentsZipPanel({ from, to }: { from: string; to: string }) {
 
 function CeilingPanel() {
   const t = useT();
-  const { data, error } = useLoad(() => fetchCeilingMeter(), []);
+  const { data, error } = useLoad(() => fetchCeilingMeter(), [], 'report-ceiling');
   if (error) return <ErrorNote error={error} />;
   if (!data) return <Loading />;
   const { meter } = data;

@@ -88,6 +88,7 @@ export function ClientList() {
   const { data, error } = useLoad(
     () => clientsApi.list({ q, active: showInactive ? 'all' : '1', ...(shownBrands ? { brands: shownBrands } : {}) }),
     [q, showInactive, shownBrands],
+    `clients:${q}:${showInactive}:${shownBrands}`,
   );
 
   return (
@@ -487,7 +488,7 @@ export function ClientPage() {
   const [search] = useSearchParams();
   const wantedTab = TABS.find((x) => x.key === search.get('tab'))?.key ?? 'overview';
   const [tab, setTab] = useState<(typeof TABS)[number]['key']>(wantedTab);
-  const { data, error, setData } = useLoad(() => clientsApi.get(id), [id]);
+  const { data, error, setData } = useLoad(() => clientsApi.get(id), [id], `client:${id}`);
   const brands = useBrands();
   const [actionError, setActionError] = useState<string | null>(null);
   const [contact, setContact] = useState({ name: '', email: '', role: '' });

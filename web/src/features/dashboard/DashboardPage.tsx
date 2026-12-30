@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode, useEffect, useRef, useState } from 'react';
+import { recall, remember, writeCount } from '../../api/remember';
 import { useIssuing } from '../../app/issuing';
 import { useRole } from '../../app/role';
 import { CreateDocumentMenu } from '../documents/CreateDocumentMenu';
@@ -733,11 +734,19 @@ export function DashboardPage({ loadDashboard = fetchDashboard, today = todayIsr
 
   useEffect(() => {
     let live = true;
+    const show = (d: DashboardData) => {
+      setData(d);
+      if (d.layout) setLayout(d.layout);
+    };
+    // The last dashboard shows at once, and a new one comes in the background.
+    const keep = `dashboard:${JSON.stringify(rangesRef.current)}`;
+    const known = recall<DashboardData>(keep);
+    if (known) show(known);
+    const before = writeCount();
     loadDashboard({ ranges: rangesRef.current })
       .then((d) => {
-        if (!live) return;
-        setData(d);
-        if (d.layout) setLayout(d.layout);
+        if (writeCount() === before) remember(keep, d);
+        if (live) show(d);
       })
       .catch(() => live && setError(t('dashboard.loadError')));
     return () => {

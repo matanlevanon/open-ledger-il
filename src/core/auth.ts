@@ -224,21 +224,32 @@ export function authenticate(options: AuthOptions = {}): MiddlewareHandler<AppEn
       throw new UnauthorizedError();
     }
 
-    let user = await first<UserRow>(env.DB, 'SELECT * FROM users WHERE email = ?', email);
-    const edition = await ledgerEdition(env);
-    const grantsOf = (u: UserRow) =>
-      businessGrants(env.DB, u.id, (options.today ?? todayIsrael)(), { edition, isAdmin: u.is_ledger_admin === 1 });
-    if (!user || (await grantsOf(user)).length === 0) user = (await bootstrapOwner(env.DB, env, email)) ?? user;
+    const today = (options.today ?? todayIsrael)();
+    // Every request passes here, so reads that do not need each other run side by side.
+    const [found, edition] = await Promise.all([
+      first<UserRow>(env.DB, 'SELECT * FROM users WHERE email = ?', email),
+      ledgerEdition(env),
+    ]);
+    const grantsOf = (u: UserRow) => businessGrants(env.DB, u.id, today, { edition, isAdmin: u.is_ledger_admin === 1 });
+    const sharedOwners = () => (edition === 'firm' ? undefined : ownersShared(env.DB, today));
+    let user = found;
+    let [grants, shared] = user ? await Promise.all([grantsOf(user), sharedOwners()]) : [[], undefined];
+    if (grants.length === 0) {
+      // The first sign-in of the owner. Only then can the grants change, so only then are they read again.
+      const owner = await bootstrapOwner(env.DB, env, email);
+      if (owner) {
+        user = owner;
+        [grants, shared] = await Promise.all([grantsOf(owner), sharedOwners()]);
+      }
+    }
     if (!user) throw new ForbiddenError('This account has no access to Open Ledger IL.');
     if (user.active !== 1) throw new ForbiddenError('This account is disabled.');
-    const today = (options.today ?? todayIsrael)();
     if (user.access_ends_on && user.access_ends_on < today) {
       throw new ForbiddenError('Access for this account has ended.');
     }
 
     // R24: the business comes from X-Business-Id, checked against this person's grants before
     // anything is read or written. Without the header, the first business they may open.
-    const grants = await grantsOf(user);
     if (grants.length === 0) throw new ForbiddenError('This account has no access to any business.');
     // The header wins and is checked strictly. The web app also sets a cookie, so a plain link or a
     // new tab opens the same business. A cookie for a business no longer open to this person falls
@@ -267,7 +278,7 @@ export function authenticate(options: AuthOptions = {}): MiddlewareHandler<AppEn
       businesses: grants.map((g) => ({ id: g.id, role: g.role })),
       ledgerAdmin: user.is_ledger_admin === 1,
       edition,
-      ...(edition === 'firm' || grant.role !== 'owner' ? {} : { ownersShared: await ownersShared(env.DB, today) }),
+      ...(edition === 'firm' || grant.role !== 'owner' ? {} : { ownersShared: shared }),
     });
 
     await next();

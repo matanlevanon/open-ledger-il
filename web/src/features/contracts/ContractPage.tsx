@@ -188,7 +188,7 @@ export function ContractPage() {
   const navigate = useNavigate();
   const id = Number(useParams().id);
   const me = useLoad(() => fetchMe(), []);
-  const { data, error, reload } = useLoad(() => contractsApi.get(id), [id]);
+  const { data, error, reload } = useLoad(() => contractsApi.get(id), [id], `contract:${id}`);
   const [actionError, setActionError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [voiding, setVoiding] = useState(false);

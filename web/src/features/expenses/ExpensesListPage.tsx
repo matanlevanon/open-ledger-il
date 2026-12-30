@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { recall, remember, writeCount } from '../../api/remember';
 import { useCanSeeBank } from '../financy/useCanSeeBank';
 import { Link } from 'react-router-dom';
 import { GuideTip } from '../../components/GuideTip';
@@ -31,7 +32,7 @@ export function ExpensesListPage() {
   const t = useT();
   const canSeeBank = useCanSeeBank();
   const [tab, setTab] = useState<ExpenseStatus | 'all'>('new');
-  const [expenses, setExpenses] = useState<Expense[]>([]);
+  const [expenses, setExpenses] = useState<Expense[]>(() => recall<Expense[]>('expenses:new') ?? []);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -43,10 +44,17 @@ export function ExpensesListPage() {
   const [adding, setAdding] = useState(false);
 
   const load = useCallback(async () => {
-    setLoading(true);
+    // The last answer for this tab shows at once, and a new one comes in the background.
+    const keep = `expenses:${tab}`;
+    const known = recall<Expense[]>(keep);
+    if (known) setExpenses(known);
+    setLoading(!known);
     setError(null);
     try {
-      setExpenses(await listExpenses(tab === 'all' ? {} : { status: tab }));
+      const before = writeCount();
+      const rows = await listExpenses(tab === 'all' ? {} : { status: tab });
+      if (writeCount() === before) remember(keep, rows);
+      setExpenses(rows);
     } catch {
       setError(t('expenses.list.loadError'));
     } finally {

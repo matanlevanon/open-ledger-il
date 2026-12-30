@@ -241,7 +241,7 @@ export function ApprovalsPage() {
   const t = useT();
   const issuing = useIssuing();
   const { locale } = usePreferences();
-  const { data, error } = useLoad(() => apiGet<RecurringState>('/recurring'), []);
+  const { data, error } = useLoad(() => apiGet<RecurringState>('/recurring'), [], 'recurring');
   const [state, setState] = useState<RecurringState | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -334,7 +334,7 @@ export function ApprovalsPage() {
 
 /** How many recurring copies wait for approval, for the Quick page and the menu. */
 export function usePendingApprovals(): number {
-  const { data } = useLoad(() => apiGet<RecurringState>('/recurring').catch(() => null), []);
+  const { data } = useLoad(() => apiGet<RecurringState>('/recurring').catch(() => null), [], 'recurring');
   return (data?.runs ?? []).filter((r) => r.status === 'pending_approval').length;
 }
 
@@ -342,7 +342,7 @@ export function RecurringPage() {
   const t = useT();
   const issuing = useIssuing();
   const { locale } = usePreferences();
-  const { data, error } = useLoad(() => apiGet<RecurringState>('/recurring'), []);
+  const { data, error } = useLoad(() => apiGet<RecurringState>('/recurring'), [], 'recurring');
   const [state, setState] = useState<RecurringState | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -568,7 +568,7 @@ export function RecurringPage() {
 export function ClientRecurring({ clientId }: { clientId: number }) {
   const t = useT();
   const { locale } = usePreferences();
-  const { data, error } = useLoad(() => apiGet<RecurringState>('/recurring'), []);
+  const { data, error } = useLoad(() => apiGet<RecurringState>('/recurring'), [], 'recurring');
   const brands = useBrands();
   const mine = (data?.schedules ?? []).filter((s) => s.client_id === clientId);
   return (

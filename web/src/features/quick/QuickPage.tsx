@@ -41,7 +41,7 @@ export function QuickPage() {
   const [upload, setUpload] = useState<UploadState>({ phase: 'idle' });
   const [pending, setPending] = useState(0);
   const [types, setTypes] = useState<DocType[] | null>(null);
-  const activity = useLoad(() => activityApi.recent(15), []);
+  const activity = useLoad(() => activityApi.recent(15), [], 'activity');
 
   useEffect(() => {
     let live = true;
@@ -330,7 +330,7 @@ export function FoldCard({ title, count, storageKey, children }: { title: string
 /** The Dashboard's "Overdue and open" card, also on the phone home page. */
 export function OpenItems({ load = () => fetchDashboard({ cards: ['overdue'] }) }: { load?: () => Promise<DashboardData> }) {
   const t = useT();
-  const open = useLoad(load, []);
+  const open = useLoad(load, [], 'open-items');
   const data = open.data?.cards.overdue;
   if (!open.error && open.data && !data) return null;
   return (

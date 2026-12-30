@@ -6,6 +6,8 @@
  * tested before its API route ships.
  */
 
+import { recall, remember, shareRequest, writeCount } from './remember';
+
 export type Role = 'owner' | 'assistant' | 'accountant';
 
 export interface Me {
@@ -53,8 +55,26 @@ async function mockGet<T>(path: string): Promise<T> {
   return structuredClone(fixture()) as T;
 }
 
+/**
+ * Answers the menu, the top bar and most screens ask for again and again. They change only in
+ * Settings, which is a write, so they are asked once a minute at most. Everything else is always asked.
+ */
+const STEADY = ['/me', '/documents/types', '/businesses', '/businesses/brands', '/firm/menu', '/signing'];
+const STEADY_MS = 60_000;
+
 export async function apiGet<T>(path: string, init?: RequestInit): Promise<T> {
   if (MOCK_MODE) return mockGet<T>(path);
+  if (init) return get<T>(path, init);
+  const steady = STEADY.includes(path);
+  const known = steady ? recall<T>(path, STEADY_MS) : null;
+  if (known) return known;
+  const before = writeCount();
+  const answer = await shareRequest(path, () => get<T>(path));
+  if (steady && writeCount() === before) remember(path, answer);
+  return answer;
+}
+
+async function get<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`/api${path}`, { ...init, headers: { Accept: 'application/json', ...init?.headers } });
   if (!res.ok) {
     const body = (await res.json().catch(() => null)) as ApiErrorBody | null;

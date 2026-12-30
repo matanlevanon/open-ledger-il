@@ -1,5 +1,7 @@
+import { Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import type { Me } from './api/client';
+import { PageLoading } from './app/lazyPage';
 import { PreferencesProvider } from './app/preferences';
 import { PageErrorBoundary } from './components/ErrorBoundary';
 import { featureRoutes } from './features';
@@ -19,6 +21,7 @@ export function App({ loadMe }: AppProps) {
     <PreferencesProvider>
       <AppShell loadMe={loadMe}>
         <PageErrorBoundary>
+          <Suspense fallback={<PageLoading />}>
           <Routes>
             {featureRoutes.map(({ path, component: Screen }) => (
               <Route key={path} path={path} element={<Screen />} />
@@ -28,6 +31,7 @@ export function App({ loadMe }: AppProps) {
             ))}
             <Route path="*" element={<NotFound />} />
           </Routes>
+          </Suspense>
         </PageErrorBoundary>
       </AppShell>
     </PreferencesProvider>

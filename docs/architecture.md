@@ -28,6 +28,15 @@ Cron triggers call `scheduled()` in `src/index.ts`, which hands the event to eve
 | `errors.ts` | Typed domain errors and the trigger code map |
 | `module.ts` | `ModuleDef`, the shape every module exports |
 
+## How a screen loads fast
+
+- Sign-in runs on every request, so `authenticate` (`src/core/auth.ts`) reads side by side and reads the grants once.
+- Each screen is its own file (`web/src/app/lazyPage.tsx`). Two seconds after the first screen loads, the app fetches the others, so a click never waits for a file. When a new version replaced a file, the app reloads once.
+- `web/src/api/remember.ts` keeps answers in the tab's memory. `useLoad(load, deps, keep)` shows the last answer at once and asks for a new one in the background. `keep` names exactly that data, with every filter in it. Leave it out where a form starts from the data.
+- Every request that is not a read forgets everything, whichever helper sends it. A reload, a business switch and a sign out do too.
+- The menu's own answers (`STEADY` in `web/src/api/client.ts`) are asked at most once a minute.
+- Do not add `[placement]` to `wrangler.toml` to run near the database unless `ITA_RELAY_URL` is set. The Tax Authority refuses some calls that leave from outside Israel.
+
 ## Finalize, numbering and the hash chain
 
 D1 has no interactive transactions, so finalize is optimistic. `finalizeDocument` reads the draft, the series' next number and the chain head. It hashes the frozen record, then commits one batch: `INSERT INTO finalizations`, `UPDATE documents`, extra statements, audit row. Triggers on `finalizations` refuse the insert when the number is no longer next, the chain head moved or the draft changed since it was read (`documents.version`). The batch rolls back and finalize retries. Result: no gaps and no reuse, even under concurrent finalize.

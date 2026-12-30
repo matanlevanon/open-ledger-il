@@ -33,9 +33,9 @@ describe('web shell', () => {
     expect(await screen.findByTestId('role-chip')).toHaveTextContent('owner');
   });
 
-  it('shows the reports screen with its grouped list (R08, R21)', () => {
+  it('shows the reports screen with its grouped list (R08, R21)', async () => {
     renderAt('/reports');
-    expect(screen.getByRole('heading', { name: 'Reports' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Reports' })).toBeInTheDocument();
     const list = screen.getByRole('navigation', { name: 'Reports list' });
     expect(within(list).getByRole('link', { name: 'Income report' })).toBeInTheDocument();
     expect(within(list).getByRole('link', { name: 'Turnover ceiling' })).toBeInTheDocument();

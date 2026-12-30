@@ -405,6 +405,14 @@ export async function buildDashboard(db: D1Database, today: string, businessId: 
     };
   }
   await Promise.all(jobs);
+  // The lines around the cards do not need each other either.
+  const [ita, expiring, contracts, vatReport] = await Promise.all([
+    // The Tax Authority connection of this business, from its stored tokens.
+    itaCard(db, businessId, legalMode.mode === 'murshe'),
+    expiringDocuments(db, businessId, today),
+    contractLines(db, businessId),
+    full ? vatReportStatus(db, businessId, today) : null,
+  ]);
 
   // R24: output VAT minus input VAT for the period that holds today. The due date comes from the deadline calendar.
   let vatDue: DashboardData['vatDue'] = { applicable: false, amountMinor: 0, currency: 'ILS', period: null, outputMinor: 0, inputMinor: 0 };
@@ -428,13 +436,12 @@ export async function buildDashboard(db: D1Database, today: string, businessId: 
       : null,
     // VAT reporting belongs to עוסק מורשה and a company. עוסק פטור owes no VAT.
     vatDue,
-    // The Tax Authority connection of this business, from its stored tokens.
-    ita: await itaCard(db, businessId, legalMode.mode === 'murshe'),
+    ita,
     businessType: { entityType, showCeiling },
-    expiringDocuments: await expiringDocuments(db, businessId, today),
-    contracts: await contractLines(db, businessId),
+    expiringDocuments: expiring,
+    contracts,
     cards,
-    ...(figures ? { figures, attention, vatReport: await vatReportStatus(db, businessId, today), ...(business ? { business } : {}) } : {}),
+    ...(figures ? { figures, attention, vatReport, ...(business ? { business } : {}) } : {}),
   };
 }
 
@@ -539,15 +546,19 @@ export function createDashboardModule(options: DashboardModuleOptions = {}): Mod
     const role = c.get('user').role;
     // R70: payslips are personal data. The owner and an accountant who reads income see them.
     const withSalary = role === 'owner' || (role === 'accountant' && hasFeature(c.get('user'), 'income_documents'));
-    const due = role === 'owner' || role === 'assistant' ? await whatsappDue(c.env.DB, businessId, today()) : [];
+    const staff = role === 'owner' || role === 'assistant';
     // R42: the Financy Dashboard tab, for the owner and the assistant, when Financy is connected and an account is picked.
     // R43: the demo shows the tab too, on the sample company's invented bank data.
-    const financyTab = role === 'owner' || role === 'assistant' ? await financyTabAvailable(c.env.DB, businessId) : false;
+    // The three reads do not need each other, so they run side by side.
+    const [due, financyTab, layout] = await Promise.all([
+      staff ? whatsappDue(c.env.DB, businessId, today()) : [],
+      staff ? financyTabAvailable(c.env.DB, businessId) : false,
+      request.cards ? null : getDashboardLayout(c.env.DB, businessId),
+    ]);
     // R29: in the demo the Tax Authority always shows as connected, as on its own page.
     const demoIta = (d: DashboardData): DashboardData =>
       isDemo(c.env) ? { ...d, ita: { connected: true, state: 'connected', message: 'Connected. Allocation numbers are requested on their own.' } } : d;
-    if (request.cards) return c.json({ ...scoped(demoIta(await buildDashboard(c.env.DB, today(), businessId, { ...request, withSalary }))), whatsappDue: due, financyTab });
-    const layout = await getDashboardLayout(c.env.DB, businessId);
+    if (!layout) return c.json({ ...scoped(demoIta(await buildDashboard(c.env.DB, today(), businessId, { ...request, withSalary }))), whatsappDue: due, financyTab });
     const cards = layout.filter((e) => e.visible).map((e) => e.id);
     return c.json({ ...scoped(demoIta(await buildDashboard(c.env.DB, today(), businessId, { ...request, cards, withSummary: true, withSalary }))), whatsappDue: due, financyTab, layout });
   });

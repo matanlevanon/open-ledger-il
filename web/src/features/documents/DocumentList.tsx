@@ -49,7 +49,7 @@ export function DocumentListPage({ title, types, newPath, newLabel, hasUnpaid = 
   // R53: a brand filter beside the tabs, for a business with more than one brand. '' is every brand.
   const brands = useBrands();
   const [brand, setBrand] = useState('');
-  const { data, error } = useLoad(() => docsApi.list({ tab, type: types, ...(brand ? { brand } : {}) }), [tab, types, brand]);
+  const { data, error } = useLoad(() => docsApi.list({ tab, type: types, ...(brand ? { brand } : {}) }), [tab, types, brand], `documents:${types}:${tab}:${brand}`);
   // R61: search and a date range sit with the status tabs in one filter bar. They filter the loaded rows.
   const [query, setQuery] = useState('');
   const [from, setFrom] = useState('');
@@ -177,7 +177,7 @@ function SummaryTile({ label, value, tone = 'text-ink' }: { label: string; value
 /** Documents of one client, for the client page. */
 export function DocumentTable({ clientId }: { clientId: number }) {
   const t = useT();
-  const { data, error } = useLoad(() => docsApi.list({ tab: 'all', clientId }), [clientId]);
+  const { data, error } = useLoad(() => docsApi.list({ tab: 'all', clientId }), [clientId], `client-documents:${clientId}`);
   // R53: one client can have documents under two brands. Each row shows its brand.
   const brands = useBrands();
   return (

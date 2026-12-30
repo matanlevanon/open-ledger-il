@@ -1,4 +1,5 @@
-import { type ReactNode, useCallback, useEffect, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { recall, remember, writeCount } from '../../api/remember';
 import { useT } from '../../i18n';
 import { StatusChip as Chip, type ChipTone } from '../../components/StatusChip';
 import { STATE_LABEL_KEYS } from './format';
@@ -78,17 +79,38 @@ export function Loading() {
   return <p className="text-sm text-muted">{t('documents.loading')}</p>;
 }
 
-/** Loads data on mount and whenever `deps` change. `reload` fetches again. */
-export function useLoad<T>(load: () => Promise<T>, deps: unknown[]) {
+/**
+ * Loads data on mount and whenever `deps` change. `reload` fetches again.
+ *
+ * With `keep`, a name for exactly this data, a screen that opens again shows the last answer at once
+ * and asks for a new one in the background. Leave it out where a form starts from the data: a late
+ * answer would replace what someone types.
+ */
+export function useLoad<T>(load: () => Promise<T>, deps: unknown[], keep?: string) {
   const t = useT();
-  const [data, setData] = useState<T | null>(null);
+  const [data, setData] = useState<T | null>(() => (keep ? recall<T>(keep) : null));
+  const shown = useRef(keep);
   const [error, setError] = useState<string | null>(null);
   const [tick, setTick] = useState(0);
   useEffect(() => {
     let live = true;
     setError(null);
+    if (keep && shown.current !== keep) {
+      shown.current = keep;
+      const known = recall<T>(keep);
+      if (known) setData(known);
+    }
+    const before = writeCount();
     load()
-      .then((d) => live && setData(d))
+      .then((d) => {
+        if (!live) return;
+        if (keep) {
+          // Something was saved while this was on its way, so it may be old. Ask again.
+          if (writeCount() !== before) return setTick((n) => n + 1);
+          remember(keep, d);
+        }
+        setData(d);
+      })
       .catch((e: unknown) => live && setError(e instanceof Error ? e.message : t('documents.error.generic')));
     return () => {
       live = false;

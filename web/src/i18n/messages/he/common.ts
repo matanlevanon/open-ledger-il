@@ -6,6 +6,7 @@ export const common: Record<keyof typeof en, string> = {
   'issuing.recurringPaused': 'הפקת המסמכים כבויה, ולכן המסמכים החוזרים מושהים.',
   'app.footer.builtBy': 'נבנה על ידי מתן לבנון',
   'app.name': 'Open Ledger IL',
+  'app.pageNotLoaded': 'העמוד לא נטען. בדקו את החיבור לאינטרנט וטענו מחדש.',
 
   'topbar.by': 'מאת',
   'topbar.openMenu': 'פתח תפריט',
